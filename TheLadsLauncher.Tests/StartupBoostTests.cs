@@ -50,6 +50,22 @@ public class StartupBoostTests
     }
 
     [Fact]
+    public void Arguments_NoneWhenEnvOff()
+    {
+        string? old = Environment.GetEnvironmentVariable("LADS_BOOST");
+        try
+        {
+            Environment.SetEnvironmentVariable("LADS_BOOST", "0");
+            var args = StartupBoost.Arguments(new LauncherSettings { StartupBoost = true }, @"C:\game", "26.3", ShippedJar(), out var why);
+            Assert.Empty(args);
+            Assert.Equal("off in settings", why);
+            Environment.SetEnvironmentVariable("LADS_BOOST", "1");
+            Assert.NotEmpty(StartupBoost.Arguments(new LauncherSettings { StartupBoost = true }, @"C:\game", "26.3", ShippedJar(), out _));
+        }
+        finally { Environment.SetEnvironmentVariable("LADS_BOOST", old); }
+    }
+
+    [Fact]
     public void Arguments_NoneWhenJarChanged()
     {
         var copy = Path.Combine(Path.GetTempPath(), "lads-boost-test-" + Guid.NewGuid().ToString("N") + ".jar");
