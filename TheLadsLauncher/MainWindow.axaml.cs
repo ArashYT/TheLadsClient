@@ -779,6 +779,8 @@ public partial class MainWindow : Window
     /// meanwhile, and the click arrives inside a layout pass (as a UI Automation invoke does).</summary>
     private async Task RunInstallingPreviewAsync(string output)
     {
+        // Like every other --preview-* mode it takes an output folder; a .png path is still accepted.
+        if (!output.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) output = Path.Combine(output, "installing.png");
         foreach (string message in new[] { "Checking for launcher updates…", "Downloading v9.9.9: 100%", "" })
         {
             ReportUpdate(message);
