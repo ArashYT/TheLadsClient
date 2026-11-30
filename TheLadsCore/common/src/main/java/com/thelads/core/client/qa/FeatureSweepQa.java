@@ -14,7 +14,6 @@ import com.thelads.core.config.Module;
 import com.thelads.core.config.ModuleManager;
 import com.thelads.core.config.Option;
 import com.thelads.core.config.ParticleReductionOption;
-import com.thelads.core.config.PlayerActionOption;
 import com.thelads.core.config.SliderOption;
 import com.thelads.core.config.SoundOption;
 import com.thelads.core.config.StringOption;
@@ -239,9 +238,7 @@ public final class FeatureSweepQa {
     /** Null = this option type is not swept; empty = nothing to change on this one. Each mutation sets the value and checks it reads back. */
     private static List<Runnable> mutations(Option option) {
         List<Runnable> list = new ArrayList<>();
-        if (option instanceof PlayerActionOption) {
-            return null;
-        } else if (option instanceof BoolOption) {
+        if (option instanceof BoolOption) { // player actions too: a per-action switch
             BoolOption b = (BoolOption) option;
             list.add(() -> {
                 boolean next = !b.getOwn();
