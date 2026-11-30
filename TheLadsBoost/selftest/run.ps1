@@ -128,9 +128,9 @@ Write-Host "--- run13 unusable boost dir"; $r13 | ForEach-Object { Write-Host " 
 Check "unusable dir: agent disables itself, game path runs, same bytes" (($r13 -join "") -match 'DISABLED' -and ($r13 -join "") -match "sha=$baseSha")
 
 # 1.20.1 runs on Java 17: the agent must load there (a class-version error would stop the game from starting)
-$jdk17 = if ($Jdk17) { Get-Item $Jdk17 } else { Get-ChildItem "C:\Program Files\Eclipse Adoptium" -Directory -Filter "jdk-17*" -ea 0 | Select-Object -First 1 }
-if ($jdk17) {
-  $r17 = & "$($jdk17.FullName)\bin\java.exe" -javaagent:$agent "-Dlads.boost.dir=$t\boost17" -cp "$t\classes;$asm" -version 2>&1
+$jdk17Dir = if ($Jdk17) { Get-Item $Jdk17 } else { Get-ChildItem "C:\Program Files\Eclipse Adoptium" -Directory -Filter "jdk-17*" -ea 0 | Select-Object -First 1 }
+if ($jdk17Dir) {
+  $r17 = & "$($jdk17Dir.FullName)\bin\java.exe" -javaagent:$agent "-Dlads.boost.dir=$t\boost17" -cp "$t\classes;$asm" -version 2>&1
   Check "agent loads on Java 17" ($LASTEXITCODE -eq 0 -and ($r17 -join "") -notmatch 'UnsupportedClassVersion|ASSERTION' -and ($r17 -join "") -match 'LadsBoost\] init')
 } else { Write-Host "FAIL no JDK 17 to check the agent on"; $fail++ }
 
