@@ -47,7 +47,8 @@ final class QaAreaA189 {
             case "chatlink": { // chatlink <row>: a real /lads:social link clicked through GuiScreen.handleComponentClick
                 String tok = QaAreaA.chatLinkToken();
                 net.minecraft.util.ChatStyle style = new net.minecraft.util.ChatStyle().setChatClickEvent(new net.minecraft.event.ClickEvent(net.minecraft.event.ClickEvent.Action.RUN_COMMAND, "/lads:social " + tok));
-                new net.minecraft.client.gui.GuiChat().handleComponentClick(new ChatComponentText("QA").setChatStyle(style));
+                final net.minecraft.util.ChatStyle st = style;
+                new net.minecraft.client.gui.GuiChat() { { handleComponentClick(new ChatComponentText("QA").setChatStyle(st)); } };
                 QaAreaA.chatLinkResult(s[1], tok, "GuiScreen.handleComponentClick");
                 break;
             }
