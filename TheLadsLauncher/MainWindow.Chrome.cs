@@ -305,7 +305,8 @@ public partial class MainWindow
         };
         if (entry.Ownership is ModOwnership.Core or ModOwnership.NativeModule)
         {
-            placeholder.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("LadsAccent"));
+            // Not this.GetResourceObservable: the window's ResourcesChanged event would keep every rebuilt row alive (wk1130 leak).
+            placeholder.Bind(TextBlock.ForegroundProperty, new Avalonia.Markup.Xaml.MarkupExtensions.DynamicResourceExtension("LadsAccent"));
             image.Source ??= LadsModIcon.Value; // Lads modules have no jar of their own: the Lads icon
         }
         var frame = new Grid();
