@@ -38,7 +38,7 @@ public final class EmoteProbe189 {
     private static final TreeMap<Long, List<Runnable>> STEPS = new TreeMap<Long, List<Runnable>>();
     private static long startedAt = -1, walkAt;
     private static int passed, failed;
-    private static boolean done, stoppedSeen, hudWas;
+    private static boolean done, stoppedSeen, hudWas, chainAll;
     private static File out;
     private static String pendingShot;
     private static EntityOtherPlayerMP remote;
@@ -63,7 +63,9 @@ public final class EmoteProbe189 {
             out = new File(mc.mcDataDir.getAbsoluteFile().getParentFile(), "emote1911/1.8.9");
             startedAt = System.currentTimeMillis();
             LOG.info("Lads emote capture BEGIN: {}", out);
-            plan(mc);
+            boolean all = "all".equalsIgnoreCase(System.getenv("LADS_QA_EMOTE"));
+            chainAll = !all && System.getenv("LADS_QA_EMOTE_ALL") != null; // LADS_QA_EMOTE_ALL=1: the full plan, then planAll
+            if (all) planAll(mc, 0); else plan(mc);
         }
         long now = System.currentTimeMillis() - startedAt;
         while (!STEPS.isEmpty() && STEPS.firstKey() <= now) for (Runnable step : STEPS.pollFirstEntry().getValue()) step.run();
@@ -234,6 +236,82 @@ public final class EmoteProbe189 {
         at(grooveKeyTest + 1800, () -> {
             mc.gameSettings.thirdPersonView = 0;
             mc.gameSettings.hideGUI = hudWas;
+            if (chainAll) { planAll(mc, grooveKeyTest + 1900); return; }
+            done = true;
+            LOG.info("Lads emote capture END: {} passed, {} failed; frames in {}", passed, failed, out);
+        });
+    }
+
+    /**
+     * LADS_QA_EMOTE=all (or LADS_QA_EMOTE_ALL=1 after the full plan), shots named all-*: each wearable equipped on the local player and
+     * photographed (capes from behind, hats and glasses from the front), then each emote started by its own key (a free key bound for the
+     * press), photographed twice in its loop with the pose logged, and stopped by the key again.
+     */
+    private static void planAll(final Minecraft mc, long base) {
+        final UUID self = mc.thePlayer.getUniqueID();
+        final com.thelads.core.client.cosmetics.wearables.CosmeticsManager manager = com.thelads.core.client.cosmetics.wearables.CosmeticsManager.get();
+        final boolean[] hudBefore = new boolean[1];
+        at(base, () -> {
+            command("time set 6000"); command("weather clear");
+            mc.thePlayer.rotationYaw = 180; mc.thePlayer.rotationYawHead = 180; mc.thePlayer.renderYawOffset = 180; mc.thePlayer.rotationPitch = 0;
+            hudBefore[0] = mc.gameSettings.hideGUI;
+            mc.gameSettings.hideGUI = true;
+        });
+        long t = base + 800;
+        for (final com.thelads.core.client.cosmetics.wearables.CosmeticItem item : com.thelads.core.client.cosmetics.wearables.CosmeticLibrary.allItems()) {
+            if (item.slot() == com.thelads.core.client.cosmetics.wearables.CosmeticSlot.EMOTE) continue;
+            final String tag = item.id().replace(':', '-');
+            at(t, () -> {
+                mc.gameSettings.thirdPersonView = item.slot() == com.thelads.core.client.cosmetics.wearables.CosmeticSlot.CAPE ? 1 : 2;
+                manager.setLocalEquipped(item.slot(), item.id());
+            });
+            at(t + 700, () -> check(item.id().equals(manager.getEquipped(self, item.slot())) && manager.shouldRender(self, item.slot()), item.id() + " equipped and rendering on the local player"));
+            shot(t + 710, "all-wear-" + tag);
+            at(t + 1000, () -> manager.setLocalEquipped(item.slot(), null));
+            at(t + 1200, () -> check(manager.getEquipped(self, item.slot()) == null, item.id() + " unequipped"));
+            t += 1400;
+        }
+        for (final String id : EmoteLibrary.ids()) {
+            final Emote e = EmoteLibrary.get(id);
+            final String tag = id.replace(':', '-');
+            final float[][] snap = new float[2][];
+            long start = t;
+            at(start, () -> {
+                mc.gameSettings.thirdPersonView = 2;
+                KeyBinding key = EmoteAnim189.key(id);
+                check(key != null, e.name + " has its own key binding");
+                if (key != null) {
+                    qaKey = freeKey(mc);
+                    key.setKeyCode(qaKey);
+                    KeyBinding.resetKeyBindingArrayAndHash();
+                    KeyBinding.onTick(qaKey);
+                } else Emotes.playLocal(self, id);
+            });
+            at(start + 400, () -> {
+                Emotes.Playing p = Emotes.get(self);
+                check(p != null && id.equals(p.id()) && !p.stopping(), e.name + " starts from its key");
+            });
+            long a = start + 700 + Math.round(e.periodMs * 0.25), b = start + 700 + Math.round(e.periodMs * 0.75);
+            at(a, () -> { EmotePose pose = EmoteAnimator.pose(self, false, 0, 0, 0); snap[0] = com.thelads.core.client.cosmetics.anim.EmoteQaLog.snapshot(pose); LOG.info("Lads emote capture pose {} a: {}", id, com.thelads.core.client.cosmetics.anim.EmoteQaLog.line(pose)); });
+            shot(a + 5, "all-emote-" + tag + "-a");
+            at(b, () -> { EmotePose pose = EmoteAnimator.pose(self, false, 0, 0, 0); snap[1] = com.thelads.core.client.cosmetics.anim.EmoteQaLog.snapshot(pose); LOG.info("Lads emote capture pose {} b: {}", id, com.thelads.core.client.cosmetics.anim.EmoteQaLog.line(pose)); });
+            shot(b + 5, "all-emote-" + tag + "-b");
+            at(b + 100, () -> {
+                double moved = com.thelads.core.client.cosmetics.anim.EmoteQaLog.distance(snap[0], snap[1]);
+                check(snap[0] != null && snap[1] != null && moved > 0.05, e.name + " animates: the pose moved " + String.format(Locale.ROOT, "%.2f", moved) + " rad between 25% and 75% of its loop");
+                if (EmoteAnim189.key(id) != null) KeyBinding.onTick(qaKey); else Emotes.stopLocal(self);
+            });
+            at(b + 200, () -> { Emotes.Playing p = Emotes.get(self); check(p == null || p.stopping(), e.name + " its key again stops it"); });
+            at(b + 700, () -> {
+                check(Emotes.get(self) == null, e.name + " blended out and left Emotes");
+                KeyBinding key = EmoteAnim189.key(id);
+                if (key != null) { key.setKeyCode(Keyboard.KEY_NONE); KeyBinding.resetKeyBindingArrayAndHash(); }
+            });
+            t = b + 900;
+        }
+        at(t, () -> {
+            mc.gameSettings.thirdPersonView = 0;
+            mc.gameSettings.hideGUI = hudBefore[0];
             done = true;
             LOG.info("Lads emote capture END: {} passed, {} failed; frames in {}", passed, failed, out);
         });

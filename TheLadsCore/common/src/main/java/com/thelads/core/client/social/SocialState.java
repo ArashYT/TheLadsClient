@@ -456,6 +456,7 @@ public class SocialState {
         }
         client.start();
         ModSyncQa.second(this, bridge, activeInvites.values());
+        SocialDriveQa.second(this);
         launcherLink.second(this, bridge.gameDir(), client.isConnected());
         if (hostSession.isHosting() && bridge.worldId() == null) stopHosting();
         refreshPresence();
