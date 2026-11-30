@@ -103,6 +103,7 @@ public final class QaProbe189 {
     }
 
     private static void title(Minecraft mc) {
+        if (Boolean.getBoolean("thelads.verify189Core") && !CoreProbe.finished()) return; // the core probe drives the same screens; run after it
         if (mc.theWorld != null && mc.thePlayer != null && mc.currentScreen == null && mc.thePlayer.ticksExisted >= 20) {
             LOGGER.info("Lads 1.8.9 QA READY: joined server/world alive and unpaused");
             phase = Phase.SCRIPT;

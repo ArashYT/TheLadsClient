@@ -282,6 +282,9 @@ public final class CoreProbe {
     private static LadsSettingsScreen189 menu;
     private CoreProbe() {}
 
+    /** True once the probe has ended (passed or failed); a QA script in the same run waits for it (both drive the pause menu). */
+    static boolean finished() { return finished; }
+
     /** Every client tick (END); one step at a time, each after the previous one's screens had frames to render. */
     public static void tick() {
         String barShot = QaProgress.finalShot(); // QA progress bar: its final state, photographed a moment after the run is done
