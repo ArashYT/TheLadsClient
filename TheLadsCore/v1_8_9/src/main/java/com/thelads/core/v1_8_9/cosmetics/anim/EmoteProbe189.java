@@ -291,7 +291,7 @@ public final class EmoteProbe189 {
                 Emotes.Playing p = Emotes.get(self);
                 check(p != null && id.equals(p.id()) && !p.stopping(), e.name + " starts from its key");
             });
-            long a = start + 700 + Math.round(e.periodMs * 0.25), b = start + 700 + Math.round(e.periodMs * 0.75);
+            long a = start + 700 + Math.round(e.periodMs * 0.25), b = start + 700 + Math.round(e.periodMs * (EmoteLibrary.CLAP.equals(id) ? 0.875 : 0.75)); // Clap: 25% and 75% are both on a beat (identical pose), so b is a half-beat later
             at(a, () -> { EmotePose pose = EmoteAnimator.pose(self, false, 0, 0, 0); snap[0] = com.thelads.core.client.cosmetics.anim.EmoteQaLog.snapshot(pose); LOG.info("Lads emote capture pose {} a: {}", id, com.thelads.core.client.cosmetics.anim.EmoteQaLog.line(pose)); });
             shot(a + 5, "all-emote-" + tag + "-a");
             at(b, () -> { EmotePose pose = EmoteAnimator.pose(self, false, 0, 0, 0); snap[1] = com.thelads.core.client.cosmetics.anim.EmoteQaLog.snapshot(pose); LOG.info("Lads emote capture pose {} b: {}", id, com.thelads.core.client.cosmetics.anim.EmoteQaLog.line(pose)); });
