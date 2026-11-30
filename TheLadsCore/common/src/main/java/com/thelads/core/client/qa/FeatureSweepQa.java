@@ -261,7 +261,11 @@ public final class FeatureSweepQa {
                 int index = i;
                 list.add(() -> {
                     d.setIndex(index);
-                    require(d.getOwnIndex() == index && d.save().getAsInt() == index, "choice " + index + " did not stick");
+                    // Most dropdowns save the index; some (Panorama Version) save the choice's name so it survives list changes.
+                    JsonElement saved = d.save();
+                    boolean savedOk = saved.isJsonPrimitive() && (saved.getAsJsonPrimitive().isNumber()
+                            ? saved.getAsInt() == index : saved.getAsString().equals(d.getChoices()[index]));
+                    require(d.getOwnIndex() == index && savedOk, "choice " + index + " did not stick (save() " + saved + ")");
                 });
             }
         } else if (option instanceof ColorOption) {

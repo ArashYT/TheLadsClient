@@ -83,7 +83,7 @@ final class FixesCapture {
         list.load();
         for (int i = 0; i < list.size(); i++) {
             String ip = list.get(i).ip.toLowerCase(Locale.ROOT);
-            if (!ip.startsWith("localhost") && !ip.startsWith("127.0.0.1")) throw new IllegalStateException("the QA server list has a non-local entry " + ip);
+            if (!com.thelads.core.client.HypixelSafetyManager.isOwnOrLocal(ip)) throw new IllegalStateException("the QA server list has a non-local, non-Lads entry " + ip);
         }
         if (list.size() == 0) {
             list.add(new ServerData("QA Local 1", "127.0.0.1:25599", ServerData.Type.OTHER), false);

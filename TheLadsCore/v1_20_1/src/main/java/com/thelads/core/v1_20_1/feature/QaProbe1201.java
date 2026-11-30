@@ -631,7 +631,8 @@ public final class QaProbe1201 {
     }
 
     /**
-     * Rule 5 of the QA brief: the Multiplayer screen pings every listed server, so it only opens on a list of local entries. An
+     * Rule 5 of the QA brief: the Multiplayer screen pings every listed server, so it only opens on a list of local entries (and our own
+     * network, which the game pins on every list load). An
      * empty QA list gets two local ones (nothing listens there) so the list has rows to photograph.
      */
     private static void localServersOnly(Minecraft mc) {
@@ -639,7 +640,7 @@ public final class QaProbe1201 {
         list.load();
         for (int i = 0; i < list.size(); i++) {
             String ip = list.get(i).ip.toLowerCase(Locale.ROOT);
-            if (!ip.startsWith("localhost") && !ip.startsWith("127.0.0.1")) throw new IllegalStateException("refusing to open Multiplayer: the QA server list has a non-local entry '" + ip + "'");
+            if (!com.thelads.core.client.HypixelSafetyManager.isOwnOrLocal(ip)) throw new IllegalStateException("refusing to open Multiplayer: the QA server list has a non-local, non-Lads entry '" + ip + "'");
         }
         if (list.size() == 0) {
             list.add(new ServerData("QA Local 1", "127.0.0.1:25599", false), false);

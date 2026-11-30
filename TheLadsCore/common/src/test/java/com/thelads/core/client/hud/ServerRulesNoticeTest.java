@@ -66,6 +66,8 @@ class ServerRulesNoticeTest {
     void tearDown() {
         ServerRulesNotice.clearPolicyToast();
         ModuleManager.getInstance().resetToDefaults();
+        // The test bridge reports play.thelads.net; later test classes must not inherit it.
+        LadsGameBridge.set(new DefaultGameBridge());
     }
 
     @Test

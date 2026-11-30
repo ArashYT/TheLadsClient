@@ -71,7 +71,13 @@ final class NativeReconnectProbe {
             check(connects[0] == 1, "Reconnect retries the target at once");
 
             session.begin(LAN, () -> connects[0]++, mc.getUser().getProfileId());
-            session.joined(null, lists, false, false, false, System.nanoTime());
+            // joined() reads the rules target from the live connection; on the title screen that is "", an unknown server.
+            var bridge = com.thelads.core.client.bridge.LadsGameBridge.get();
+            com.thelads.core.client.bridge.LadsGameBridge.set(new com.thelads.core.client.bridge.DefaultGameBridge() {
+                @Override public String getServerAddress() { return LAN; }
+            });
+            try { session.joined(null, lists, false, false, false, System.nanoTime()); }
+            finally { com.thelads.core.client.bridge.LadsGameBridge.set(bridge); }
             for (String kick : List.of("multiplayer.disconnect.kicked", "multiplayer.disconnect.banned", "multiplayer.disconnect.not_whitelisted")) {
                 mc.gui.setScreen(new DisconnectedScreen(title, Component.literal("Lads QA"), Component.translatable(kick)));
                 check(NativeReconnect.retryButton() != null && !session.counting(), "no countdown after " + kick);
