@@ -112,12 +112,12 @@
       "projectSlug": "collective",
       "name": "Collective",
       "modId": "collective",
-      "versionId": "N66pAiDK",
-      "version": "1.20.1-8.72-fabric+forge+neo",
-      "fileName": "collective-1.20.1-8.72.jar",
-      "url": "https://cdn.modrinth.com/data/e0M1UDsY/versions/N66pAiDK/collective-1.20.1-8.72.jar",
-      "sha512": "28345a26c883fe4079582c5af4069dd4082294dd3cd1f32c65ace8687d6bf3e147803eb7b3cc1ba07014ef4811dbb45c9e29b34310e61ade883c1eeaa67558ff",
-      "size": 919839,
+      "versionId": "3QuXlHQm",
+      "version": "1.20.1-8.88-fabric+forge+neo",
+      "fileName": "collective-1.20.1-8.88.jar",
+      "url": "https://cdn.modrinth.com/data/e0M1UDsY/versions/3QuXlHQm/collective-1.20.1-8.88.jar",
+      "sha512": "d28e7a542b2fe6baa4a3e4848037426cb198bfddc91636b39269d47ba57c9d236601c68b492cb4ae9c09d92f9ad18b2a5ff4b238d742d14f8c086be17264c0de",
+      "size": 1131599,
       "license": "LicenseRef-All-Rights-Reserved",
       "sourceUrl": "https://github.com/Serilum/Collective",
       "projectUrl": "https://modrinth.com/mod/collective"
@@ -157,12 +157,12 @@
       "projectSlug": "euphoria-patches",
       "name": "Euphoria Patches",
       "modId": "euphoria_patcher",
-      "versionId": "YYczPGkW",
-      "version": "1.10.5-r5.9.3-fabric",
-      "fileName": "EuphoriaPatcher-1.10.5-r5.9.3-fabric.jar",
-      "url": "https://cdn.modrinth.com/data/4H6sumDB/versions/YYczPGkW/EuphoriaPatcher-1.10.5-r5.9.3-fabric.jar",
-      "sha512": "683d3b1d4c123247b1b0745683c7788ed0b30daeeb30d2e7f8b4d66193c7c7a0d228813fe47d83138af381423e37a9377dd7fd2e0818803b1e380d30ec4ad2e6",
-      "size": 4602936,
+      "versionId": "i5Yuafoq",
+      "version": "1.11.2-r5.10-fabric",
+      "fileName": "EuphoriaPatcher-1.11.2-r5.10-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/4H6sumDB/versions/i5Yuafoq/EuphoriaPatcher-1.11.2-r5.10-fabric.jar",
+      "sha512": "bcc256f7e5f786da0c115be52a54184c752985887993602f8d2a9a5da3cde8a7d7eb7a069e681586850f97ffc10fc6d408b2657f0a4ce390a2ec24056c294522",
+      "size": 5467200,
       "license": "MPL-2.0",
       "sourceUrl": "https://github.com/EuphoriaPatches/EuphoriaPatcher",
       "projectUrl": "https://modrinth.com/mod/euphoria-patches"
@@ -682,7 +682,11 @@
   ],
   "published": {
     "collective": [
-      "c751a429f042e6d6ee5338fdaf136f154c924809b39ff8efa5042f8702b6839e7836a165f1b803b7071f303838ecc36d27c608e567ad7b00c2ee154d599292f8"
+      "c751a429f042e6d6ee5338fdaf136f154c924809b39ff8efa5042f8702b6839e7836a165f1b803b7071f303838ecc36d27c608e567ad7b00c2ee154d599292f8",
+      "28345a26c883fe4079582c5af4069dd4082294dd3cd1f32c65ace8687d6bf3e147803eb7b3cc1ba07014ef4811dbb45c9e29b34310e61ade883c1eeaa67558ff"
+    ],
+    "euphoria_patcher": [
+      "683d3b1d4c123247b1b0745683c7788ed0b30daeeb30d2e7f8b4d66193c7c7a0d228813fe47d83138af381423e37a9377dd7fd2e0818803b1e380d30ec4ad2e6"
     ],
     "fabric-language-kotlin": [
       "91404f87774466ce8604aafea791d8cc97b603bc310dce17c8188f94f7783cca6dc14fc726ce871ca317bfe9033c199d8d858d51284106a00754e952147703b8"
