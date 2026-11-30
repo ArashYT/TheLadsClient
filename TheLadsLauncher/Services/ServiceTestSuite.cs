@@ -109,7 +109,7 @@ public static class ServiceTestSuite
             // Ensure shared directory exists
             Directory.CreateDirectory(pathService.SharedDirectory);
             string sharedOptions = Path.Combine(pathService.SharedDirectory, "options.txt");
-            string testContent = $"test_keybind:key.keyboard.space\nmodified_at:{DateTime.UtcNow.Ticks}";
+            string testContent = $"key_key.jump:key.keyboard.space\nmodified_at:{DateTime.UtcNow.Ticks}";
             File.WriteAllText(sharedOptions, testContent);
 
             var testProfile = profileService.CreateProfile("SyncTestProfile", "26.3", 25, isIsolated: false);
@@ -122,8 +122,9 @@ public static class ServiceTestSuite
             if (!File.Exists(profileOptions))
                 throw new Exception("options.txt was not synchronized to profile directory");
 
-            string syncedContent = File.ReadAllText(profileOptions);
-            if (syncedContent != testContent)
+            // Merged per key (GameOptionsService.SyncToInstance), not copied: every shared line must be there, other keys may be added.
+            var syncedLines = File.ReadAllText(profileOptions).Split('\n').Select(l => l.TrimEnd('\r')).ToHashSet();
+            if (!testContent.Split('\n').All(syncedLines.Contains))
                 throw new Exception("options.txt content mismatch after shared -> profile sync");
             if (SafeFileOps.GetLinkTarget(Path.Combine(profileDir, "saves")) is not { } savesTarget
                 || !SafeFileOps.PathsEqual(savesTarget, sandboxShared.SavesDirectory))

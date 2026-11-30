@@ -243,7 +243,7 @@ public partial class MainWindow
             items[0].RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
             if (profile.IsFavorite == favorite) throw new InvalidOperationException("Favorite action did not update profile.");
             int before = _profileService.GetProfiles().Count;
-            items[1].RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+            items.First(i => i.Header as string == "Duplicate settings…").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
             for (int i = 0; i < 100 && _profileService.GetProfiles().Count == before; i++) await Task.Delay(50);
             if (_profileService.GetProfiles().Count != before + 1) throw new InvalidOperationException("Duplicate settings action did not create a profile.");
             await Task.Delay(250);
