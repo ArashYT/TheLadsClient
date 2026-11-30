@@ -114,7 +114,7 @@ final class SocialDriveQa {
             case 3 -> { return new String[] {find(s.incoming(), "QaDan") == null && find(s.friends(), "QaDan") == null ? "PASS" : "FAIL", "incoming " + names(s.incoming())}; }
             case 4 -> { return new String[] {find(s.friends(), "QaEve") == null ? "PASS" : "FAIL", "friends " + names(s.friends())}; }
             case 5, 7 -> {
-                boolean ok = s.blockedUuids().contains(target) && find(s.friends(), "QaIvy") == null && find(s.friends(), "QaFay") == null;
+                boolean ok = s.blockedUuids().contains(target) && s.friends().stream().noneMatch(e -> e.id().equals(target));
                 return new String[] {ok ? "PASS" : "FAIL", "blocked " + names(s.blocked())};
             }
             case 6 -> { return new String[] {!s.blockedUuids().contains(target) ? "PASS" : "FAIL", "blocked " + names(s.blocked())}; }
