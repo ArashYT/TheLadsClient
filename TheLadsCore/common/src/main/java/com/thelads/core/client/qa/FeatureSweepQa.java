@@ -16,6 +16,9 @@ import com.thelads.core.config.Option;
 import com.thelads.core.config.ParticleReductionOption;
 import com.thelads.core.config.PlayerActionOption;
 import com.thelads.core.config.SliderOption;
+import com.thelads.core.config.SoundOption;
+import com.thelads.core.config.StringOption;
+import com.thelads.core.config.TextOption;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -306,8 +309,29 @@ public final class FeatureSweepQa {
                 require(p.value(id) == target, id + " set to " + target + " reads " + p.value(id));
                 require(p.save().getAsJsonObject().has(ParticleReductionOption.normalise(id)), "save() lacks " + id);
             });
+        } else if (option instanceof TextOption) {
+            TextOption t = (TextOption) option;
+            list.add(() -> {
+                String next = t.getValue() + " qa";
+                t.setValue(next);
+                require(t.getValue().equals(next) && t.save().getAsString().equals(next), "text " + next + " did not stick");
+            });
+        } else if (option instanceof StringOption) {
+            StringOption s = (StringOption) option;
+            list.add(() -> {
+                String next = s.get() + " qa";
+                s.set(next);
+                require(s.get().equals(next) && s.save().getAsJsonObject().get("value").getAsString().equals(next), "string " + next + " did not stick");
+            });
+        } else if (option instanceof SoundOption) {
+            SoundOption s = (SoundOption) option;
+            list.add(() -> {
+                String next = s.isSet() ? "" : "lads-qa-sweep.ogg"; // a name only; restored before any event could play it
+                s.set(next);
+                require(s.get().equals(next) && s.save().getAsString().equals(next), "sound " + next + " did not stick");
+            });
         } else {
-            return null; // actions, sounds, text, strings: not a value a sweep can judge
+            return null; // actions and player actions: not a value a sweep can judge
         }
         return list;
     }

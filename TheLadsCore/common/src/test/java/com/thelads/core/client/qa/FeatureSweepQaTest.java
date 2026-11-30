@@ -9,6 +9,9 @@ import com.thelads.core.config.DropdownOption;
 import com.thelads.core.config.Module;
 import com.thelads.core.config.ModuleManager;
 import com.thelads.core.config.SliderOption;
+import com.thelads.core.config.SoundOption;
+import com.thelads.core.config.StringOption;
+import com.thelads.core.config.TextOption;
 import org.junit.jupiter.api.Test;
 
 class FeatureSweepQaTest {
@@ -23,6 +26,9 @@ class FeatureSweepQaTest {
         SliderOption size = good.addOption(new SliderOption("Size", 70, 50, 200, 5));
         DropdownOption mode = good.addOption(new DropdownOption("Mode", 1, "A", "B", "C"));
         ColorOption tint = good.addOption(new ColorOption("Tint", true, 0x80123456));
+        TextOption text = good.addOption(new TextOption("Text", "gg"));
+        StringOption name = good.addOption(new StringOption("Name", "Lads"));
+        SoundOption sound = good.addOption(new SoundOption("Sound"));
         good.addOption(new ActionOption("Do", "Do it"));
         good.setEnabled(true);
         Module broken = new Module("QaSweepBroken", "test") {
@@ -36,13 +42,16 @@ class FeatureSweepQaTest {
         runToEnd();
 
         assertEquals(1, FeatureSweepQa.failed(), "only the module whose onEnable throws fails");
-        assertTrue(FeatureSweepQa.passed() >= 5, "the good module and its four swept options pass");
+        assertTrue(FeatureSweepQa.passed() >= 8, "the good module and its seven swept options pass");
         assertTrue(good.isEnabledSetting());
         assertTrue(flag.getOwn());
         assertEquals(70.0, size.getOwnValue());
         assertEquals(1, mode.getOwnIndex());
         assertEquals(0x80123456, tint.getOwnColor());
         assertTrue(tint.save().getAsJsonObject().get("useGlobal").getAsBoolean());
+        assertEquals("gg", text.getValue());
+        assertEquals("Lads", name.get());
+        assertFalse(sound.isSet());
         assertFalse(broken.isEnabledSetting());
     }
 
