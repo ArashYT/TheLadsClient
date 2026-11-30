@@ -432,8 +432,9 @@ public final class CoreProbe {
         check(lads.screen() != null && lads.screen() == mc.currentScreen, "the TitleScreen module put the Lads layout on the title screen" + at);
         List<String> labels = new java.util.ArrayList<>();
         for (GuiButton button : lads.mainButtons()) labels.add(button.displayString);
-        List<String> expected = new java.util.ArrayList<>(Arrays.asList(I18n.format("menu.singleplayer"), I18n.format("menu.multiplayer"),
-            "Lads Mods", I18n.format("fml.menu.mods"), "Cosmetics", I18n.format("menu.options")));
+        List<String> expected = new java.util.ArrayList<>(Arrays.asList(I18n.format("menu.singleplayer"), I18n.format("menu.multiplayer")));
+        if (com.thelads.core.client.LadsNetwork.titleButton()) expected.add(com.thelads.core.client.LadsNetwork.TITLE_LABEL);
+        expected.addAll(Arrays.asList("Lads Mods", I18n.format("fml.menu.mods"), "Cosmetics", I18n.format("menu.options"), LadsTitleScreen189.friendsButtonLabel()));
         if (com.thelads.core.v1_8_9.feature.Screenshots189.active()) expected.add("Screenshots");
         if (Loader.isModLoaded("replaymod")) expected.add("Replays");
         expected.addAll(Arrays.asList("More...", I18n.format("menu.quit"), "Switch Versions"));

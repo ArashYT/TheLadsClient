@@ -131,6 +131,10 @@ if ($jdk17) {
   Check "agent loads on Java 17" ($LASTEXITCODE -eq 0 -and ($r17 -join "") -notmatch 'UnsupportedClassVersion|ASSERTION' -and ($r17 -join "") -match 'LadsBoost\] init')
 } else { Write-Host "FAIL no JDK 17 to check the agent on"; $fail++ }
 
+# cache must not replay classes that name Mixin-generated classes (generated/, asm/synthetic/, $Anonymous$)
+& $java -cp "$t\classes;$agent" lads.boost.RefsCheck
+if ($LASTEXITCODE) { $fail++ ; Write-Host "FAIL RefsCheck" }
+
 # real class
 $rc = Join-Path $t "real"
 & $java -cp "$t\classes;$agent;$asm;$tree;$ana;$util" RealCheck knot $rc $fl $mixin $asm

@@ -154,6 +154,7 @@ public final class QaProbe1201 {
 
     private static void tick(Minecraft mc) {
         if (!active || failed) return;
+        com.thelads.core.client.qa.QaHeap.sample(mc.getFps());
         long now = System.nanoTime();
         if (now >= nextStopCheck) {
             nextStopCheck = now + 250_000_000L;
@@ -375,6 +376,18 @@ public final class QaProbe1201 {
             case "click" -> { InputConstants.Key k = InputConstants.Type.MOUSE.getOrCreate(mouse(arg(s, 1))); KeyMapping.click(k); }
             case "hotbar" -> { needWorld(mc); mc.player.getInventory().selected = Math.max(0, Math.min(8, Integer.parseInt(arg(s, 1)) - 1)); }
             case "look" -> { needWorld(mc); mc.player.setYRot(Float.parseFloat(arg(s, 1))); mc.player.setXRot(Float.parseFloat(arg(s, 2))); }
+            case "heap" -> com.thelads.core.client.qa.QaHeap.histogram(arg(s, 1), gameDir.resolve("lads-qa")); // heap <tag>: live-object class histogram after a full GC (soak)
+            case "jfr" -> com.thelads.core.client.qa.QaHeap.jfr(arg(s, 1), arg(s, 2), gameDir.resolve("lads-qa")); // jfr start|stop <tag>
+            case "fps" -> com.thelads.core.client.qa.QaHeap.fps(arg(s, 1), s.length > 2 ? s[2] : "fps"); // fps start|stop [tag]: average FPS in between
+            case "sweep" -> { // every module and option toggled and read back, then the Anti-Ban gate; sweep [filter|gate]; later steps wait for it
+                com.thelads.core.client.qa.FeatureSweepQa.start(rest(s, 1));
+                routineStep = s;
+                routine = stepArgs -> {
+                    if (!com.thelads.core.client.qa.FeatureSweepQa.tick()) return false;
+                    if (com.thelads.core.client.qa.FeatureSweepQa.failed() > 0) throw new IllegalStateException(com.thelads.core.client.qa.FeatureSweepQa.failed() + " sweep rows failed (Lads qa sweep FAIL)");
+                    return true;
+                };
+            }
             case "module" -> module(arg(s, 1), s.length > 2 ? s[2] : "toggle");
             case "lookat", "bind", "fakeplayer", "fakemove", "mapzero", "safety", "state" -> { needWorld(mc); QaTce1Ext1201.step(mc, s); }
             case "option" -> option(arg(s, 1), arg(s, 2), rest(s, 3));

@@ -1,0 +1,355 @@
+package com.thelads.core.client.qa;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonNull;
+import com.google.gson.JsonObject;
+import com.thelads.core.client.HypixelSafetyManager;
+import com.thelads.core.client.bridge.LadsGameBridge;
+import com.thelads.core.config.BoolOption;
+import com.thelads.core.config.ColorOption;
+import com.thelads.core.config.DoubleOption;
+import com.thelads.core.config.DropdownOption;
+import com.thelads.core.config.IntTextOption;
+import com.thelads.core.config.Module;
+import com.thelads.core.config.ModuleManager;
+import com.thelads.core.config.Option;
+import com.thelads.core.config.ParticleReductionOption;
+import com.thelads.core.config.PlayerActionOption;
+import com.thelads.core.config.SliderOption;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * QA only, the same on every version (the probes' "sweep [filter]" script step): every module is turned on, each of its options is
+ * changed and read back, then everything is put back as it was, with a few ticks in between so the renderers read the new values.
+ * A second phase checks the Anti-Ban gate: every risky module must be blocked on an unknown server and on Hypixel (Fullbright is
+ * allowed there by Hypixel's published rules) and free in singleplayer. Singleplayer or menus only: it refuses to start on a server.
+ * Filter: "all" or empty = modules and gate, "gate" = gate only, anything else = modules whose name contains it (case-insensitive).
+ * Skip list: LADS_QA_SWEEP_SKIP or -Dlads.qa.sweepskip, comma separated module names (default DiscordRpc).
+ * Lines "Lads qa sweep PASS|FAIL|SKIP|BLOCKED <row>", ending with "Lads qa sweep END: N passed, M failed, S skipped, B blocked".
+ */
+public final class FeatureSweepQa {
+    private static final Logger LOGGER = LoggerFactory.getLogger("TheLadsCore");
+    private static final String PREFIX = "Lads qa sweep ";
+    private static final String DEFAULT_SKIP = "DiscordRpc";
+    private static final int ENABLE_TICKS = 3, MUTATE_TICKS = 1, MAX_CHOICES = 8;
+    private static final String UNKNOWN_SERVER = "unknown-qa.example", HYPIXEL_SERVER = "mc.hypixel.net";
+
+    private static final class Step {
+        final String row;
+        final int after;
+        final Runnable action;
+
+        Step(String row, int after, Runnable action) {
+            this.row = row;
+            this.after = after;
+            this.action = action;
+        }
+    }
+
+    private static final class Snap {
+        final boolean enabled;
+        final List<Option> options;
+        final List<JsonElement> values = new ArrayList<>();
+
+        Snap(Module module) {
+            enabled = module.isEnabledSetting();
+            options = new ArrayList<>();
+            for (Option option : module.getOptions()) {
+                if (mutations(option) == null) continue; // not swept: left alone
+                options.add(option);
+                JsonElement value = option.save();
+                values.add(value == null ? JsonNull.INSTANCE : value.deepCopy());
+            }
+        }
+    }
+
+    private static final Deque<Step> QUEUE = new ArrayDeque<>();
+    private static final Map<Module, Snap> SNAPS = new LinkedHashMap<>();
+    private static final Set<String> FAILED_ROWS = new HashSet<>();
+    private static boolean running, gateSaved, savedOverride;
+    private static String savedAddress;
+    private static int wait, passed, failed, skipped, blocked;
+
+    private FeatureSweepQa() {}
+
+    public static boolean running() { return running; }
+
+    public static int passed() { return passed; }
+
+    public static int failed() { return failed; }
+
+    /** Begins a sweep; throws when connected to a server that is not this PC, the local network or ours. */
+    public static void start(String filter) {
+        LadsGameBridge game = LadsGameBridge.get();
+        String address = game.getServerAddress();
+        if (game.isIngame() && !"Singleplayer".equalsIgnoreCase(address) && !HypixelSafetyManager.isOwnOrLocal(address))
+            throw new IllegalStateException("sweep refuses to run connected to " + address + " (singleplayer QA only)");
+        if (running) finish();
+        QUEUE.clear();
+        SNAPS.clear();
+        FAILED_ROWS.clear();
+        wait = passed = failed = skipped = blocked = 0;
+        String f = filter == null ? "" : filter.trim();
+        boolean all = f.isEmpty() || f.equalsIgnoreCase("all");
+        boolean gateOnly = f.equalsIgnoreCase("gate");
+        if (!gateOnly) {
+            Set<String> skip = skipList();
+            String needle = f.toLowerCase(Locale.ROOT);
+            for (Module module : new ArrayList<>(ModuleManager.getInstance().getModules())) {
+                String name = module.getName();
+                if (!all && !name.toLowerCase(Locale.ROOT).contains(needle)) continue;
+                if (skip.contains(name.toLowerCase(Locale.ROOT))) {
+                    skipped++;
+                    LOGGER.info(PREFIX + "SKIP {}: skip list", name);
+                    continue;
+                }
+                SNAPS.put(module, new Snap(module));
+                QUEUE.addLast(new Step(name, 0, () -> beginModule(module)));
+            }
+        }
+        if (all || gateOnly) queueGate();
+        running = true;
+        LOGGER.info(PREFIX + "BEGIN: filter '{}', {} modules", f, SNAPS.size());
+    }
+
+    /** Each client tick; true once the sweep has ended (or none is running). */
+    public static boolean tick() {
+        if (!running) return true;
+        if (wait > 0) { wait--; return false; }
+        Step step = QUEUE.pollFirst();
+        if (step == null) { finish(); return true; }
+        try {
+            step.action.run();
+        } catch (Throwable t) {
+            fail(step.row, String.valueOf(t));
+        }
+        wait = step.after;
+        return false;
+    }
+
+    private static Set<String> skipList() {
+        String raw = System.getenv("LADS_QA_SWEEP_SKIP");
+        if (raw == null) raw = System.getProperty("lads.qa.sweepskip");
+        if (raw == null) raw = DEFAULT_SKIP;
+        Set<String> names = new HashSet<>();
+        for (String name : raw.split(",")) if (!name.trim().isEmpty()) names.add(name.trim().toLowerCase(Locale.ROOT));
+        return names;
+    }
+
+    private static void finish() {
+        running = false;
+        QUEUE.clear();
+        restoreGate();
+        for (Map.Entry<Module, Snap> e : SNAPS.entrySet()) restore(e.getKey(), e.getValue());
+        SNAPS.clear();
+        LOGGER.info(PREFIX + "END: {} passed, {} failed, {} skipped, {} blocked", passed, failed, skipped, blocked);
+    }
+
+    /** Puts the module and every option back to what the sweep found; never throws. */
+    private static void restore(Module module, Snap snap) {
+        for (int i = 0; i < snap.options.size(); i++) {
+            try { snap.options.get(i).load(snap.values.get(i)); } catch (Throwable ignored) {}
+        }
+        try { module.setEnabled(snap.enabled); } catch (Throwable ignored) {}
+    }
+
+    private static void insertFirst(List<Step> steps) {
+        for (int i = steps.size() - 1; i >= 0; i--) QUEUE.addFirst(steps.get(i));
+    }
+
+    private static void pass(String row) {
+        if (FAILED_ROWS.contains(row)) return;
+        passed++;
+        LOGGER.info(PREFIX + "PASS {}", row);
+    }
+
+    private static void fail(String row, String reason) {
+        if (FAILED_ROWS.add(row)) failed++;
+        LOGGER.error(PREFIX + "FAIL {}: {}", row, reason);
+    }
+
+    private static void skip(String row, String why) {
+        skipped++;
+        LOGGER.info(PREFIX + "SKIP {}: {}", row, why);
+    }
+
+    private static void require(boolean ok, String what) {
+        if (!ok) throw new IllegalStateException(what);
+    }
+
+    // ---- modules and options ---------------------------------------------------------------------------------------
+
+    private static void beginModule(Module module) {
+        String row = module.getName();
+        if (module.isBlockedByServer()) {
+            blocked++;
+            LOGGER.info(PREFIX + "BLOCKED {}", row);
+            return;
+        }
+        Snap snap = SNAPS.get(module);
+        List<Step> steps = new ArrayList<>();
+        if (snap.enabled) steps.add(new Step(row, MUTATE_TICKS, () -> module.setEnabled(false)));
+        steps.add(new Step(row, ENABLE_TICKS, () -> module.setEnabled(true)));
+        steps.add(new Step(row, 0, () -> require(module.isEnabledSetting(), "still off after setEnabled(true)")));
+        for (Option option : new ArrayList<>(module.getOptions())) optionSteps(module, option, steps);
+        steps.add(new Step(row, MUTATE_TICKS, () -> restore(module, snap)));
+        steps.add(new Step(row, 0, () -> {
+            require(module.isEnabledSetting() == snap.enabled, "enabled is " + module.isEnabledSetting() + ", was " + snap.enabled);
+            pass(row);
+        }));
+        insertFirst(steps);
+    }
+
+    private static void optionSteps(Module module, Option option, List<Step> steps) {
+        String row = module.getName() + "/" + option.getName();
+        List<Runnable> mutations = mutations(option);
+        if (mutations == null) {
+            steps.add(new Step(row, 0, () -> skip(row, option.getClass().getSimpleName())));
+            return;
+        }
+        if (mutations.isEmpty()) {
+            steps.add(new Step(row, 0, () -> skip(row, option.getClass().getSimpleName() + " with nothing to change")));
+            return;
+        }
+        JsonElement[] original = new JsonElement[1];
+        steps.add(new Step(row, 0, () -> original[0] = option.save().deepCopy()));
+        for (Runnable mutation : mutations) steps.add(new Step(row, MUTATE_TICKS, mutation));
+        steps.add(new Step(row, MUTATE_TICKS, () -> {
+            require(original[0] != null, "no original value was read");
+            option.load(original[0]);
+            JsonElement now = option.save();
+            require(original[0].equals(now), "after load(original) save() is " + now + ", was " + original[0]);
+            pass(row);
+        }));
+    }
+
+    /** Null = this option type is not swept; empty = nothing to change on this one. Each mutation sets the value and checks it reads back. */
+    private static List<Runnable> mutations(Option option) {
+        List<Runnable> list = new ArrayList<>();
+        if (option instanceof PlayerActionOption) {
+            return null;
+        } else if (option instanceof BoolOption) {
+            BoolOption b = (BoolOption) option;
+            list.add(() -> {
+                boolean next = !b.getOwn();
+                b.set(next);
+                require(b.getOwn() == next && b.save().getAsBoolean() == next, "flip to " + next + " did not stick");
+            });
+        } else if (option instanceof SliderOption) {
+            SliderOption s = (SliderOption) option;
+            for (double target : new double[] {s.getMax(), s.getMin()}) {
+                list.add(() -> {
+                    s.setValue(target);
+                    double v = s.getOwnValue();
+                    require(Math.abs(v - target) <= s.getStep() / 2 + 1e-9, "set " + target + " reads " + v);
+                    require(Math.abs(s.save().getAsDouble() - v) < 1e-9, "save() " + s.save() + " is not " + v);
+                });
+            }
+        } else if (option instanceof DropdownOption) {
+            DropdownOption d = (DropdownOption) option;
+            for (int i = 0; i < Math.min(d.getChoices().length, MAX_CHOICES); i++) {
+                int index = i;
+                list.add(() -> {
+                    d.setIndex(index);
+                    require(d.getOwnIndex() == index && d.save().getAsInt() == index, "choice " + index + " did not stick");
+                });
+            }
+        } else if (option instanceof ColorOption) {
+            ColorOption c = (ColorOption) option;
+            list.add(() -> {
+                boolean wasGlobal = c.save().getAsJsonObject().get("useGlobal").getAsBoolean();
+                int next = c.getOwnColor() ^ 0x00FFFFFF;
+                c.setColor(next);
+                c.setUseGlobal(!wasGlobal);
+                JsonObject saved = c.save().getAsJsonObject();
+                require(c.getOwnColor() == next && saved.get("color").getAsInt() == next, "color " + next + " did not stick");
+                require(saved.get("useGlobal").getAsBoolean() == !wasGlobal, "useGlobal flip did not stick");
+            });
+        } else if (option instanceof DoubleOption) {
+            DoubleOption d = (DoubleOption) option;
+            for (double target : new double[] {d.getMax(), d.getMin()}) {
+                list.add(() -> {
+                    d.set(target);
+                    require(d.get() == target && d.save().getAsJsonObject().get("value").getAsDouble() == target, "set " + target + " reads " + d.get());
+                });
+            }
+        } else if (option instanceof IntTextOption) {
+            IntTextOption t = (IntTextOption) option;
+            for (int target : new int[] {t.getMax(), t.getMin()}) {
+                list.add(() -> {
+                    t.setValue(Integer.toString(target));
+                    require(t.get() == target && t.save().getAsInt() == target, "set " + target + " reads " + t.get());
+                });
+            }
+        } else if (option instanceof ParticleReductionOption) {
+            ParticleReductionOption p = (ParticleReductionOption) option;
+            list.add(() -> {
+                List<String> ids = p.ids();
+                String id = ids.isEmpty() ? "qa_sweep" : ids.get(0);
+                int target = p.color ? 0xFF123456 : (p.vanilla == p.min ? p.max : p.min);
+                if (target == p.vanilla) return;
+                p.set(id, target);
+                require(p.value(id) == target, id + " set to " + target + " reads " + p.value(id));
+                require(p.save().getAsJsonObject().has(ParticleReductionOption.normalise(id)), "save() lacks " + id);
+            });
+        } else {
+            return null; // actions, sounds, text, strings: not a value a sweep can judge
+        }
+        return list;
+    }
+
+    // ---- Anti-Ban gate ----------------------------------------------------------------------------------------------
+
+    private static void queueGate() {
+        QUEUE.addLast(new Step("gate", 0, () -> {
+            savedOverride = HypixelSafetyManager.qaOverride;
+            savedAddress = HypixelSafetyManager.qaAddress;
+            gateSaved = true;
+            HypixelSafetyManager.qaOverride = false;
+        }));
+        QUEUE.addLast(new Step("gate", 0, () -> {
+            for (Module module : new ArrayList<>(ModuleManager.getInstance().getModules())) {
+                String name = module.getName();
+                if (HypixelSafetyManager.isRiskyModule(name)) gateRows(name);
+            }
+        }));
+        QUEUE.addLast(new Step("gate", 0, FeatureSweepQa::restoreGate));
+    }
+
+    private static void gateRows(String name) {
+        gateRow("gate/" + name + "/unknown", name, UNKNOWN_SERVER, false);
+        gateRow("gate/" + name + "/hypixel", name, HYPIXEL_SERVER, HypixelSafetyManager.isFullbrightModule(name)); // Hypixel's rules allow Fullbright
+        gateRow("gate/" + name + "/sp", name, null, true);
+    }
+
+    private static void gateRow(String row, String name, String address, boolean expectFree) {
+        try {
+            HypixelSafetyManager.qaAddress = address;
+            HypixelSafetyManager.Block block = HypixelSafetyManager.blockOf(name);
+            if ((block == HypixelSafetyManager.Block.NONE) != expectFree)
+                fail(row, "blockOf is " + block + ", expected " + (expectFree ? "NONE" : "a block"));
+            else pass(row);
+        } catch (Throwable t) {
+            fail(row, String.valueOf(t));
+        } finally {
+            HypixelSafetyManager.qaAddress = savedAddress;
+        }
+    }
+
+    private static void restoreGate() {
+        if (!gateSaved) return;
+        gateSaved = false;
+        HypixelSafetyManager.qaOverride = savedOverride;
+        HypixelSafetyManager.qaAddress = savedAddress;
+    }
+}

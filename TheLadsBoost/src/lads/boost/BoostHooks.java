@@ -23,7 +23,7 @@ import java.util.zip.CRC32;
  *  Every entry point is exception-safe. */
 public final class BoostHooks {
     static final String P = "[LadsBoost] ";
-    static final int MAGIC = 0x4C424332; // LBC2: index names a data file, per-entry CRC32
+    static final int MAGIC = 0x4C424333; // LBC3: index names a data file, per-entry CRC32
     static final String MARK = "#TRIGGER";
 
     static volatile boolean disabled;
@@ -365,7 +365,7 @@ public final class BoostHooks {
 
     /** Transformed bytes that reference a class generated at runtime (MixinExtras ref/generated/*) must not be replayed:
      *  the generator only runs while the class is being transformed, so a cache hit leaves the generated class undefined. */
-    static boolean refsGenerated(byte[] b) { return has(b, GEN) || has(b, SYN); }
+    static boolean refsGenerated(byte[] b) { return has(b, GEN) || has(b, SYN) || has(b, ANON); }
     private static boolean has(byte[] b, byte[] p) {
         outer:
         for (int i = 0, n = b.length - p.length; i <= n; i++) {
@@ -377,6 +377,8 @@ public final class BoostHooks {
     }
     /** Mixin's own runtime classes (ModifyArgs Args$N, ...) are numbered per run: a replay can name a different class. */
     static final byte[] SYN = "asm/synthetic/".getBytes(StandardCharsets.US_ASCII);
+    /** Mixin names inner classes of a mixin "Target$Anonymous$<uuid>" (InnerClassGenerator.getUniqueReference). */
+    static final byte[] ANON = "$Anonymous$".getBytes(StandardCharsets.US_ASCII);
     static final byte[] GEN = "/generated/".getBytes(StandardCharsets.US_ASCII);
 
     static boolean canTransform(Object d, String name) {

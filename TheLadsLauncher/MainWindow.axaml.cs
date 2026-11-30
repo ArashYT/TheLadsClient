@@ -5617,6 +5617,7 @@ public partial class MainWindow : Window
                 try
                 {
                     process = await launcher.BuildProcessAsync(launchVersionId, launchOpt, token);
+                    LaunchService.EnsureClassPathPresent(process, installedMarker);
                 }
                 catch (Exception qEx) when (qEx is not OperationCanceledException)
                 {

@@ -136,7 +136,8 @@ public final class Nicknames {
             for (Map.Entry<String, String> name : names.entrySet()) {
                 int end = i + name.getKey().length();
                 if (text.regionMatches(true, i, name.getKey(), 0, name.getKey().length()) && (end == text.length() || !word(text.charAt(end)))) {
-                    if (text.startsWith(name.getValue(), i)) { // already renamed (a tab row passes through two hooks), as a marked name starts with the name
+                    int renamedEnd = i + name.getValue().length();
+                    if (text.startsWith(name.getValue(), i) && (renamedEnd == text.length() || !word(text.charAt(renamedEnd)))) { // already renamed (a tab row passes through two hooks), as a marked name starts with the name; a nick that is only a prefix of the name is not
                         i += name.getValue().length() - 1;
                         break;
                     }

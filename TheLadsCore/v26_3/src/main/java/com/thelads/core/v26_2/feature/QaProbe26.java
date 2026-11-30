@@ -40,6 +40,8 @@ public final class QaProbe26 {
     private static String pendingShot;
     /** The "hudedit" script step is running (HudEditorQa, driven every tick). */
     private static boolean hudEdit;
+    /** The "sweep" script step is running (FeatureSweepQa, driven every tick). */
+    private static boolean sweep;
     private static long nextStopCheck;
 
     private QaProbe26() {}
@@ -72,6 +74,7 @@ public final class QaProbe26 {
 
     private static void tick(Minecraft mc) {
         if (!active || failed) return;
+        com.thelads.core.client.qa.QaHeap.sample(mc.getFps());
         long now = System.nanoTime();
         if (now >= nextStopCheck) {
             nextStopCheck = now + 250_000_000L;
@@ -132,6 +135,17 @@ public final class QaProbe26 {
             }
             hudEdit = false;
             if (com.thelads.core.client.hud.HudEditorQa.failed() > 0) stepFailed("hudedit", new IllegalStateException(com.thelads.core.client.hud.HudEditorQa.failed() + " HUD editor checks failed (Lads hud layout FAILED)"));
+            waitTicks = 10;
+            return;
+        }
+        if (sweep) {
+            try {
+                if (!com.thelads.core.client.qa.FeatureSweepQa.tick()) return;
+            } catch (RuntimeException e) {
+                stepFailed("sweep", e);
+            }
+            sweep = false;
+            if (com.thelads.core.client.qa.FeatureSweepQa.failed() > 0) stepFailed("sweep", new IllegalStateException(com.thelads.core.client.qa.FeatureSweepQa.failed() + " sweep rows failed (Lads qa sweep FAIL)"));
             waitTicks = 10;
             return;
         }
@@ -235,6 +249,10 @@ public final class QaProbe26 {
             case "shotfast" -> { pendingShot = arg(s, 1); waitTicks = 1; } // a shot one tick on: catches an eased hover mid-way
             case "bar" -> com.thelads.core.client.qa.QaProgress.hide("off".equals(arg(s, 1))); // bar on|off: the QA progress bar over the top of the screen
             case "hudedit" -> { hudEdit = true; HudLayoutCapture.scriptShots = true; } // the HUD editor's wheel and drags at several window sizes (HudEditorQa); needs the QA world
+            case "heap" -> com.thelads.core.client.qa.QaHeap.histogram(arg(s, 1), gameDir.resolve("lads-qa")); // heap <tag>: live-object class histogram after a full GC (soak)
+            case "jfr" -> com.thelads.core.client.qa.QaHeap.jfr(arg(s, 1), arg(s, 2), gameDir.resolve("lads-qa")); // jfr start|stop <tag>
+            case "fps" -> com.thelads.core.client.qa.QaHeap.fps(arg(s, 1), s.length > 2 ? s[2] : "fps"); // fps start|stop [tag]: average FPS in between
+            case "sweep" -> { com.thelads.core.client.qa.FeatureSweepQa.start(rest(s, 1)); sweep = true; } // every module and option toggled and read back, then the Anti-Ban gate; sweep [filter|gate]
             case "ladsapi" -> LadsApiQa.recordProbe(s.length > 1 ? rest(s, 1) : ("step-" + index));
             case "import113" -> com.thelads.core.client.gui.ClientImportQa.step(((LadsSettingsScreen26) mc.gui.screen()).ui(), s);
             case "packs113" -> packs113(mc);
