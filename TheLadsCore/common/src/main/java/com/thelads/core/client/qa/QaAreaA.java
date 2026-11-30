@@ -341,7 +341,7 @@ public final class QaAreaA {
         log(now ? "PASS" : "FAIL", row, what + " " + dlg.getClass().getSimpleName() + ".open() -> isOpen=" + now);
     }
 
-    private static String squash(String n) { return n.replaceAll("[ _\-]", "").toLowerCase(java.util.Locale.ROOT); }
+    private static String squash(String n) { return n.replaceAll("[ _-]", "").toLowerCase(java.util.Locale.ROOT); }
 
     /** modrow: each named module switched on and off through setEnabled, read back (names squashed: spaces, dashes and case ignored). */
     public static void moduleRow(String row, String csv) {
