@@ -316,6 +316,7 @@ public final class QaProbe26 {
                 com.thelads.core.client.qa.QaProgress.hide(down);
             }
             case "module", "key", "look", "lookat", "bind", "fakeplayer", "fakemove", "mapzero", "safety", "state" -> QaTce1Ext26.step(mc, s);
+            case "modrow", "pseudo", "uidlg", "uirow", "screenrow", "screenverify", "hudrow", "hudcheck", "hudoff", "keyrow", "keyverify", "chatlink" -> QaAreaA26.step(mc, s); // weekly-maintenance area A rows
             case "srv" -> ServerListQa26.step(mc, s);
             case "ladsui" -> com.thelads.core.v26_2.ladsapi.ui.LadsApiUiQa26.step(mc, s);
             case "friendso" -> friendso(mc);

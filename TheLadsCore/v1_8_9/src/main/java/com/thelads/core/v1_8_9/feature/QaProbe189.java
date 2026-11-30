@@ -298,6 +298,13 @@ public final class QaProbe189 {
                 if (s.length > 1) screen.openModule(rest(s, 1));
                 break;
             }
+            case "modrow":
+            case "pseudo":
+            case "uidlg":
+            case "uirow":
+            case "screenrow": case "screenverify": case "hudrow": case "hudcheck": case "hudoff": case "keyrow": case "keyverify": case "chatlink": // weekly-maintenance area A rows
+                QaAreaA189.step(mc, s);
+                break;
             case "screen": {
                 String target = arg(s, 1).toLowerCase(Locale.ROOT);
                 if ("none".equals(target) || "close".equals(target)) {
