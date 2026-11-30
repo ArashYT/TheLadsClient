@@ -812,6 +812,21 @@ public class Minecraft189Tests
     }
 
     [Fact]
+    public async Task CoreJarIsNotReplacedWhileAGameRunsFromTheFolder()
+    {
+        using var box = new ModSandbox();
+        var old = ForgeCore("1.3.9");
+        File.WriteAllBytes(box.Mod("theladscore.jar"), old);
+        box.WriteCore("1.8.9", ForgeCore());
+        using var java = RunningJava.Start(box.Game);
+        if (java == null) return; // no Java on this machine
+        RunningGameMarker.Write(box.Game, java.Process.Id, java.Process.StartTime.ToUniversalTime(), new[] { "theladscore" });
+
+        Assert.False(await BundledModInstaller.InstallAsync(box.Bundle, box.Game, "1.8.9")); // an open jar replaced under a running game: "invalid LOC header"
+        Assert.Equal(old, File.ReadAllBytes(box.Mod("theladscore.jar")));
+    }
+
+    [Fact]
     public async Task TheOtherLoadersCoreIsNeverInstalledEitherWay()
     {
         using var box = new ModSandbox();
