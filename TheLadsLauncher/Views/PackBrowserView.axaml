@@ -23,14 +23,14 @@
             <ComboBoxItem Content="Modrinth" />
             <ComboBoxItem Content="CurseForge" />
           </ComboBox>
-          <ComboBox x:Name="SortBox" Grid.Column="2" Width="130" Height="34" SelectedIndex="0" Margin="0,0,8,0" SelectionChanged="Filter_Changed">
+          <ComboBox x:Name="SortBox" Grid.Column="2" MinWidth="150" Height="34" SelectedIndex="0" Margin="0,0,8,0" SelectionChanged="Filter_Changed">
             <ComboBoxItem Content="Most downloads" />
             <ComboBoxItem Content="Relevance" />
             <ComboBoxItem Content="Most follows" />
             <ComboBoxItem Content="Newest" />
             <ComboBoxItem Content="Recently updated" />
           </ComboBox>
-          <ComboBox x:Name="CategoryBox" Grid.Column="3" Width="130" Height="34" SelectedIndex="0" SelectionChanged="Filter_Changed" />
+          <ComboBox x:Name="CategoryBox" Grid.Column="3" MinWidth="130" Height="34" SelectedIndex="0" SelectionChanged="Filter_Changed" />
         </Grid>
         <ScrollViewer Grid.Row="1">
           <StackPanel x:Name="ResultsList" Spacing="6" />

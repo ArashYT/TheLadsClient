@@ -31,6 +31,17 @@
       </DataTemplate>
     </Setter>
   </Style>
+  <!-- An icon button whose text can be long in other languages (Accounts): wraps onto a second line instead of clipping. -->
+  <Style Selector="Button:ico.wrap">
+    <Setter Property="ContentTemplate">
+      <DataTemplate x:DataType="x:Object">
+        <Grid ColumnDefinitions="Auto,*" VerticalAlignment="Center">
+          <c:Glyph Kind="{Binding $parent[Button].(c:Ico.Name)}" Size="{Binding $parent[ContentPresenter].FontSize}" VerticalAlignment="Center"/>
+          <TextBlock Grid.Column="1" Text="{Binding}" Margin="7,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"/>
+        </Grid>
+      </DataTemplate>
+    </Setter>
+  </Style>
   <!-- The Flaticon credit under the sidebar's version: muted small text that lights up on hover. -->
   <Style Selector="Button.credit">
     <Setter Property="Background" Value="Transparent"/>
@@ -40,6 +51,12 @@
     <Setter Property="MinHeight" Value="0"/>
     <Setter Property="HorizontalAlignment" Value="Left"/>
     <Setter Property="HorizontalContentAlignment" Value="Left"/>
+    <!-- Translated credits run longer than the sidebar (de, ja): wrap instead of clipping. -->
+    <Setter Property="ContentTemplate">
+      <DataTemplate x:DataType="x:Object">
+        <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+      </DataTemplate>
+    </Setter>
   </Style>
   <Style Selector="Button.credit:pointerover /template/ ContentPresenter">
     <Setter Property="Background" Value="Transparent"/>

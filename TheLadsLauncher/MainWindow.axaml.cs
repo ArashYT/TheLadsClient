@@ -1023,6 +1023,8 @@ public partial class MainWindow : Window
         var tab = ModsSubTabControl.SelectedItem;
         DiscordPresence.Page(tab == ModsBrowseTab ? "BrowseMods" : tab == ModsSettingsTab ? "ModSettings" : tab == PacksBrowseTab ? "Packs"
             : tab == ShaderPacksTab ? "Shaders" : tab == DataPacksTab ? "DataPacks" : "Mods");
+        // The shader and data pack views have their own status; a resource pack update line does not belong there.
+        if (tab == ShaderPacksTab || tab == DataPacksTab) ModsStatus("");
 
         if (tab == ModsBrowseTab)
         {

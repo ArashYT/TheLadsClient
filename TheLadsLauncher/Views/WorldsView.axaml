@@ -24,15 +24,15 @@
       <TextBlock Text="Every save in Global .minecraft, your profiles and added instance folders. Read-only — worlds are never moved or changed." Classes="pageSubtitle" />
     </StackPanel>
 
-    <Grid x:Name="Toolbar" Grid.Row="1" Margin="0,18,0,0" ColumnDefinitions="*,8,150,8,130,8,160,8,Auto,8,Auto">
+    <Grid x:Name="Toolbar" Grid.Row="1" Margin="0,18,0,0" ColumnDefinitions="*,8,Auto,8,Auto,8,Auto,8,Auto,8,Auto">
       <TextBox x:Name="Search" PlaceholderText="Search worlds, versions or instances…" MinWidth="160" TextChanged="FilterChanged">
         <TextBox.InnerLeftContent>
           <c:Glyph Kind="search" Size="14" Foreground="#8F919C" Margin="11,0,2,0" VerticalAlignment="Center" />
         </TextBox.InnerLeftContent>
       </TextBox>
-      <ComboBox x:Name="Location" Grid.Column="2" Classes="notranslate" SelectionChanged="SelectionChanged" ToolTip.Tip="Location" />
-      <ComboBox x:Name="Version" Grid.Column="4" SelectionChanged="SelectionChanged" ToolTip.Tip="Minecraft version" />
-      <ComboBox x:Name="Sort" Grid.Column="6" SelectionChanged="SortChanged" ToolTip.Tip="Sort worlds" />
+      <ComboBox x:Name="Location" Grid.Column="2" MinWidth="150" Classes="notranslate" SelectionChanged="SelectionChanged" ToolTip.Tip="Location" />
+      <ComboBox x:Name="Version" Grid.Column="4" MinWidth="130" SelectionChanged="SelectionChanged" ToolTip.Tip="Minecraft version" />
+      <ComboBox x:Name="Sort" Grid.Column="6" MinWidth="160" SelectionChanged="SortChanged" ToolTip.Tip="Sort worlds" />
       <Button x:Name="AddButton" Grid.Column="8" Classes="action" Click="AddInstance" Padding="12,0" ToolTip.Tip="Add another launcher's instance folder (one that contains a saves folder)">
         <StackPanel Orientation="Horizontal" Spacing="7">
           <c:Glyph Kind="plus" Size="12" VerticalAlignment="Center" />
