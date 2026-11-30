@@ -82,7 +82,7 @@ final class NativeImprovementsProbe {
             try {
                 mc.player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SPEED, 1200));
                 mc.player.tickCount++;
-                require(bridge.getActivePotionEffects().stream().anyMatch(t -> t.contains("60s")), "next player tick refreshes real effects");
+                require(bridge.getActivePotionEffects().stream().anyMatch(t -> t.contains("1:00")), "next player tick refreshes real effects");
             } finally {
                 mc.player.removeEffect(net.minecraft.world.effect.MobEffects.SPEED);
                 if (oldSpeed != null) mc.player.addEffect(oldSpeed);
