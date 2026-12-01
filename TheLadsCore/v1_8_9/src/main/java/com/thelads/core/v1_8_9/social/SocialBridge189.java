@@ -521,6 +521,12 @@ public final class SocialBridge189 implements SocialBridge {
     }
 
     @Override
+    public java.nio.file.Path gameDir() { // DM screenshot picker, LauncherLink and ModSync read the game folder; without it they were silently off on 1.8.9
+        Minecraft mc = mc();
+        return mc == null || mc.mcDataDir == null ? null : mc.mcDataDir.toPath().toAbsolutePath().normalize();
+    }
+
+    @Override
     public java.nio.file.Path worldDir() {
         Minecraft mc = mc();
         IntegratedServer server = mc == null ? null : mc.getIntegratedServer();
