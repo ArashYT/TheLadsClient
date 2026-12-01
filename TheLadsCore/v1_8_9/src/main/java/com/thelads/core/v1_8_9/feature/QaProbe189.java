@@ -472,13 +472,13 @@ public final class QaProbe189 {
                     mc.currentScreen instanceof com.thelads.core.v1_8_9.gui.AccountSwitcherScreen189 ? ((com.thelads.core.v1_8_9.gui.AccountSwitcherScreen189) mc.currentScreen).ui().getStatusMessage() : "");
                 break;
             case "spworld":
-                mc.launchIntegratedServer("qa_b1_sp", "QA Singleplayer",
+                mc.launchIntegratedServer("qa_b1_sp_189", "QA Singleplayer",
                     new net.minecraft.world.WorldSettings(135L, net.minecraft.world.WorldSettings.GameType.CREATIVE, false, false, net.minecraft.world.WorldType.FLAT));
                 break;
             case "world":
                 break;
             case "rmspworld": {
-                Path sp = gameDir.resolve("saves").resolve("qa_b1_sp");
+                Path sp = gameDir.resolve("saves").resolve("qa_b1_sp_189");
                 if (Files.exists(sp)) {
                     java.util.Comparator<Path> rev = java.util.Comparator.reverseOrder();
                     for (Path p : Files.walk(sp).sorted(rev).toArray(Path[]::new)) Files.deleteIfExists(p);

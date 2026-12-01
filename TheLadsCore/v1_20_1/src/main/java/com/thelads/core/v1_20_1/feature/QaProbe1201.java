@@ -502,13 +502,13 @@ public final class QaProbe1201 {
                 KeyMapping mapping = java.util.Arrays.stream(mc.options.keyMappings).filter(m -> m.getName().equals(arg(s, 1))).findFirst().orElseThrow();
                 LOGGER.info("Lads qa keylog: {} = {}", mapping.getName(), mapping.getTranslatedKeyMessage().getString());
             }
-            case "spworld" -> {
-                save = "qa_b1_sp";
+            case "spworld" -> { // own world per version: the rig shares saves, and 26.3 writes qa_b1_sp in a format 1.20.1 cannot read
+                save = "qa_b1_sp_1201";
                 openOrCreate(mc);
             }
             case "world" -> routine = stepArgs -> mc.level != null && mc.player != null && mc.player.tickCount >= 20;
             case "rmspworld" -> {
-                Path sp = gameDir.resolve("saves").resolve("qa_b1_sp");
+                Path sp = gameDir.resolve("saves").resolve("qa_b1_sp_1201");
                 if (Files.exists(sp)) {
                     try (var stream = Files.walk(sp)) {
                         for (Path p : stream.sorted(java.util.Comparator.reverseOrder()).toList()) Files.deleteIfExists(p);
