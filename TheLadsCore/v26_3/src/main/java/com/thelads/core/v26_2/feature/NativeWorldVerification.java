@@ -199,7 +199,7 @@ public final class NativeWorldVerification {
             SoundBreakProbe26.tick(captureReady && !captureBusy());
             HudOverrideCapture26.tick(captureReady && !captureBusy());
             Anim1910Capture26.tick(captureReady && !captureBusy());
-            com.thelads.core.v26_2.cosmetics.anim.EmoteCapture26.tick(gameDirectory, captureReady && !captureBusy()); // LADS_QA_EMOTE=1
+            com.thelads.core.v26_2.cosmetics.anim.EmoteCapture26.tick(gameDirectory, captureReady && !captureBusy() && chatCaptureStep >= 2 && !NativeRenderScaleProbe.pending() && !com.thelads.core.v26_2.feature.screenshots.screen.manage_screenshots.NativeScreenshotsProbe.pending()); // LADS_QA_EMOTE=1: after the world probes, which move the player and open screens
             Anim1911Capture26.tick(captureReady && !captureBusy());
             ServerFeaturesCapture.tick(gameDirectory, captureReady && (ServerFeaturesCapture.busy() || !captureBusy()));
             // After the Chat module's own capture, so its message does not land among the heads, and after the render scale probe,
