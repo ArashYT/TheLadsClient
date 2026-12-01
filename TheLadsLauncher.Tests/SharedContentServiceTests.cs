@@ -969,17 +969,37 @@ internal sealed class RunningJava : IDisposable
     private RunningJava(Process process) => Process = process;
     public Process Process { get; }
 
-    /// <summary>Null when Java is not installed.</summary>
+    /// <summary>Null when Java is not installed. Returns once the idle JVM runs its main (it printed "ready"): a java that exits at
+    /// start (CI's Temurin 25.0.5+100000002 did, 1.14.10) would otherwise look like a game that closed during the test. Tries
+    /// JAVA_HOME, then CI's JAVA_HOME_*_X64 JDKs, then PATH; throws with each java's output when none of them stays up.</summary>
     public static RunningJava? Start(string workDirectory)
     {
-        var home = Environment.GetEnvironmentVariable("JAVA_HOME");
-        var java = home != null && File.Exists(Path.Combine(home, "bin", "java.exe")) ? Path.Combine(home, "bin", "java.exe")
-            : (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator)
-                .Select(p => Path.Combine(p.Trim('"'), "java.exe")).FirstOrDefault(File.Exists);
-        if (java == null) return null;
+        var homes = new[] { Environment.GetEnvironmentVariable("JAVA_HOME") }
+            .Concat(Environment.GetEnvironmentVariables().Keys.Cast<string>().Where(k => k.StartsWith("JAVA_HOME_", StringComparison.OrdinalIgnoreCase))
+                .OrderByDescending(k => k, StringComparer.Ordinal).Select(Environment.GetEnvironmentVariable))
+            .Where(h => !string.IsNullOrEmpty(h)).Select(h => Path.Combine(h!, "bin", "java.exe"));
+        var path = (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator).Select(p => Path.Combine(p.Trim('"'), "java.exe"));
+        var javas = homes.Concat(path).Where(File.Exists).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        if (javas.Count == 0) return null;
+        Directory.CreateDirectory(workDirectory);
         var source = Path.Combine(workDirectory, "Idle.java");
-        File.WriteAllText(source, "class Idle { public static void main(String[] a) throws Exception { Thread.sleep(120000); } }");
-        return new RunningJava(Process.Start(new ProcessStartInfo(java, $"\"{source}\"") { UseShellExecute = false, CreateNoWindow = true })!);
+        File.WriteAllText(source, "class Idle { public static void main(String[] a) throws Exception { System.out.println(\"ready\"); System.out.flush(); Thread.sleep(120000); } }");
+        var failures = new List<string>();
+        foreach (var java in javas)
+        {
+            var process = Process.Start(new ProcessStartInfo(java, $"\"{source}\"")
+            {
+                UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true
+            })!;
+            var error = process.StandardError.ReadToEndAsync();
+            var line = process.StandardOutput.ReadLineAsync();
+            if (line.Wait(TimeSpan.FromSeconds(60)) && line.Result == "ready" && !process.HasExited) return new RunningJava(process);
+            if (!process.HasExited) process.Kill(entireProcessTree: true);
+            process.WaitForExit();
+            failures.Add($"{java}: exit {process.ExitCode}, {line.Result ?? "no output"}, {error.Result.Trim()}");
+            process.Dispose();
+        }
+        throw new InvalidOperationException("No java stayed up to stand in for a running game: " + string.Join(" | ", failures));
     }
 
     public void Dispose()
