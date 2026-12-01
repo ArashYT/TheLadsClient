@@ -65,7 +65,7 @@ public final class QaAreaA {
                 }
             }
         } catch (Throwable ignored) {
-            // not found
+            LOGGER.info("Lads qa areaA resolve {}: jar scan failed: {}", name, ignored);
         }
         return null;
     }

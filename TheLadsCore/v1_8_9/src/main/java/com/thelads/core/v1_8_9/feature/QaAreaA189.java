@@ -87,12 +87,33 @@ final class QaAreaA189 {
         KeyBinding.onTick(pendingSpare);
     }
 
+    /**
+     * Some 1.8.9 key handlers run only on the event Forge posts for a real LWJGL key event (Friends: InputEvent.KeyInputEvent;
+     * the Lads menu key reads Keyboard.getEventKey inside NativeMenuKey.route). LWJGL 2 cannot synthesize one, so the harness
+     * posts the same Forge event, or calls route with the key, once the binding is held.
+     */
+    private static void deliverKeyEvent(KeyBinding k) {
+        try {
+            if (k == NativeMenuKey.MODULES) {
+                java.lang.reflect.Method route = NativeMenuKey.class.getDeclaredMethod("route", int.class, com.thelads.core.client.MenuKeyController.Action.class, boolean.class);
+                route.setAccessible(true);
+                for (com.thelads.core.client.MenuKeyController.Action a : new com.thelads.core.client.MenuKeyController.Action[] {com.thelads.core.client.MenuKeyController.Action.PRESS, com.thelads.core.client.MenuKeyController.Action.RELEASE})
+                    route.invoke(null, k.getKeyCode(), a, false);
+            } else {
+                net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.fml.common.gameevent.InputEvent.KeyInputEvent());
+            }
+        } catch (ReflectiveOperationException e) {
+            QaAreaA.log("FAIL", pendingName, "the harness could not deliver the key event: " + e);
+        }
+    }
+
     private static void keyVerify(Minecraft mc, String[] s) {
         if (pendingKey == null) return; // keyRow logged it
         KeyBinding k = pendingKey;
         boolean down = k.isKeyDown();
-        String scr = mc.currentScreen == null ? "none" : mc.currentScreen.getClass().getSimpleName();
         String want = s.length > 2 && s[2].startsWith("screen=") ? s[2].substring(7) : null;
+        if (want != null && mc.currentScreen == null) deliverKeyEvent(k);
+        String scr = mc.currentScreen == null ? "none" : mc.currentScreen.getClass().getSimpleName();
         KeyBinding.setKeyBindState(pendingSpare, false);
         boolean was = pendingOriginal == Keyboard.KEY_NONE;
         if (was) { k.setKeyCode(Keyboard.KEY_NONE); KeyBinding.resetKeyBindingArrayAndHash(); }
