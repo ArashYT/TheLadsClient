@@ -3,8 +3,11 @@ package com.thelads.core.client.qa;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
+import com.thelads.core.client.ClientTools;
 import com.thelads.core.client.HypixelSafetyManager;
 import com.thelads.core.client.bridge.LadsGameBridge;
+import com.thelads.core.client.util.FileDialogs;
+import com.thelads.core.config.ActionOption;
 import com.thelads.core.config.BoolOption;
 import com.thelads.core.config.ColorOption;
 import com.thelads.core.config.DoubleOption;
@@ -26,7 +29,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -36,6 +41,8 @@ import org.slf4j.LoggerFactory;
  * A second phase checks the Anti-Ban gate: every risky module must be blocked on an unknown server and on Hypixel (Fullbright is
  * allowed there by Hypixel's published rules) and free in singleplayer. Singleplayer or menus only: it refuses to start on a server.
  * Filter: "all" or empty = modules and gate, "gate" = gate only, anything else = modules whose name contains it (case-insensitive).
+ * Buttons (ActionOption) are pressed: a file dialog answers at once (a QA picture, a temp folder, or cancel), a screen they open is
+ * named and closed, and "Lads qa sweep ACTION <row>: <effect>" says what changed (screen, dialog, options, label, clipboard, stopwatch).
  * Skip list: LADS_QA_SWEEP_SKIP or -Dlads.qa.sweepskip, comma separated module names (default DiscordRpc).
  * Lines "Lads qa sweep PASS|FAIL|SKIP|BLOCKED <row>", ending with "Lads qa sweep END: N passed, M failed, S skipped, B blocked".
  */
@@ -80,6 +87,10 @@ public final class FeatureSweepQa {
     private static final Set<String> FAILED_ROWS = new HashSet<>();
     private static boolean running, gateSaved, savedOverride;
     private static String savedAddress;
+    private static java.nio.file.Path qaPicture, qaFolder;
+    /** Each version's probe sets these before a sweep (the button pass): the open screen's class, closing it, the clipboard text. */
+    public static volatile Supplier<String> screenName = () -> null, clipboard = () -> null;
+    public static volatile Runnable closeScreen = () -> {};
     private static int wait, passed, failed, skipped, blocked;
 
     private FeatureSweepQa() {}
@@ -214,6 +225,10 @@ public final class FeatureSweepQa {
 
     private static void optionSteps(Module module, Option option, List<Step> steps) {
         String row = module.getName() + "/" + option.getName();
+        if (option instanceof ActionOption) {
+            actionSteps(module, (ActionOption) option, row, steps);
+            return;
+        }
         List<Runnable> mutations = mutations(option);
         if (mutations == null) {
             steps.add(new Step(row, 0, () -> skip(row, option.getClass().getSimpleName())));
@@ -233,6 +248,80 @@ public final class FeatureSweepQa {
             require(original[0].equals(now), "after load(original) save() is " + now + ", was " + original[0]);
             pass(row);
         }));
+    }
+
+    /** Presses the button, then reports what it did; a screen it opened is closed again. Values it changed are put back by restore. */
+    private static void actionSteps(Module module, ActionOption action, String row, List<Step> steps) {
+        if (!action.isAvailable()) {
+            steps.add(new Step(row, 0, () -> skip(row, "ActionOption with no action on this version")));
+            return;
+        }
+        String[] before = new String[5];
+        List<String> asked = new ArrayList<>();
+        steps.add(new Step(row, ENABLE_TICKS, () -> {
+            before[0] = screenName.get();
+            before[1] = values(module);
+            before[2] = action.getLabel();
+            before[3] = clipboard.get();
+            before[4] = ClientTools.STOPWATCH.running() + "/" + ClientTools.STOPWATCH.millis();
+            FileDialogs.qaAnswer = (title, folder) -> {
+                asked.add(title);
+                return folder ? qaFolder() : title.toLowerCase(Locale.ROOT).contains("picture") ? qaPicture() : null;
+            };
+            try { action.run(); } finally { FileDialogs.qaAnswer = null; }
+        }));
+        steps.add(new Step(row, MUTATE_TICKS, () -> {
+            List<String> effects = new ArrayList<>();
+            String screen = screenName.get();
+            if (!Objects.equals(screen, before[0])) {
+                effects.add("opened " + screen);
+                closeScreen.run();
+            }
+            for (String title : asked) effects.add("file dialog '" + title + "'");
+            if (!values(module).equals(before[1])) effects.add("options changed");
+            if (!action.getLabel().equals(before[2])) effects.add("label '" + before[2] + "' -> '" + action.getLabel() + "'");
+            String clip = clipboard.get();
+            if (!Objects.equals(clip, before[3])) effects.add("clipboard '" + clip + "'");
+            String watch = ClientTools.STOPWATCH.running() + "/" + ClientTools.STOPWATCH.millis();
+            if (!before[4].split("/")[0].equals(watch.split("/")[0]) || Long.parseLong(watch.split("/")[1]) < Long.parseLong(before[4].split("/")[1]))
+                effects.add("stopwatch " + before[4] + " -> " + watch);
+            LOGGER.info(PREFIX + "ACTION {}: {}", row, effects.isEmpty() ? "ran, nothing outside changed" : String.join(", ", effects));
+            pass(row);
+        }));
+        steps.add(new Step(row, MUTATE_TICKS, () -> require(Objects.equals(screenName.get(), before[0]), "screen " + screenName.get() + " still open")));
+    }
+
+    private static String values(Module module) {
+        StringBuilder out = new StringBuilder();
+        for (Option option : module.getOptions()) {
+            JsonElement value = option.save();
+            out.append(option.getName()).append('=').append(value).append(';');
+        }
+        return out.toString();
+    }
+
+    private static java.nio.file.Path qaPicture() {
+        try {
+            if (qaPicture == null || !java.nio.file.Files.isRegularFile(qaPicture)) {
+                java.nio.file.Path file = java.nio.file.Files.createTempFile("lads-qa-sweep", ".png");
+                java.awt.image.BufferedImage image = new java.awt.image.BufferedImage(16, 16, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+                for (int i = 0; i < 16; i++) image.setRGB(i, i, 0xFFFF0000);
+                javax.imageio.ImageIO.write(image, "png", file.toFile());
+                qaPicture = file;
+            }
+            return qaPicture;
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException("QA picture: " + e);
+        }
+    }
+
+    private static java.nio.file.Path qaFolder() {
+        try {
+            if (qaFolder == null || !java.nio.file.Files.isDirectory(qaFolder)) qaFolder = java.nio.file.Files.createTempDirectory("lads-qa-sweep");
+            return qaFolder;
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException("QA folder: " + e);
+        }
     }
 
     /** Null = this option type is not swept; empty = nothing to change on this one. Each mutation sets the value and checks it reads back. */

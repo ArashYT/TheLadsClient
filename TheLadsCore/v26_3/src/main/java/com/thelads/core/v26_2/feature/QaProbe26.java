@@ -59,6 +59,14 @@ public final class QaProbe26 {
     /** A script's "screen pause": NativeWorldVerification, which closes stray pause menus in the QA world, leaves that one open. */
     static boolean holdsPause() { return holdPause; }
 
+    /** The sweep's button pass: which screen a button opened, closing it, the clipboard (Copy coordinates). */
+    private static void sweepHooks() {
+        Minecraft mc = Minecraft.getInstance();
+        com.thelads.core.client.qa.FeatureSweepQa.screenName = () -> mc.screen == null ? null : mc.screen.getClass().getName();
+        com.thelads.core.client.qa.FeatureSweepQa.closeScreen = () -> mc.setScreen(null);
+        com.thelads.core.client.qa.FeatureSweepQa.clipboard = () -> mc.keyboardHandler.getClipboard();
+    }
+
     private static void begin(Minecraft mc) {
         try {
             gameDir = FabricLoader.getInstance().getGameDir().toRealPath();
@@ -252,7 +260,7 @@ public final class QaProbe26 {
             case "heap" -> com.thelads.core.client.qa.QaHeap.histogram(arg(s, 1), gameDir.resolve("lads-qa")); // heap <tag>: live-object class histogram after a full GC (soak)
             case "jfr" -> com.thelads.core.client.qa.QaHeap.jfr(arg(s, 1), arg(s, 2), gameDir.resolve("lads-qa")); // jfr start|stop <tag>
             case "fps" -> com.thelads.core.client.qa.QaHeap.fps(arg(s, 1), s.length > 2 ? s[2] : "fps"); // fps start|stop [tag]: average FPS in between
-            case "sweep" -> { com.thelads.core.client.qa.FeatureSweepQa.start(rest(s, 1)); sweep = true; } // every module and option toggled and read back, then the Anti-Ban gate; sweep [filter|gate]
+            case "sweep" -> { sweepHooks(); com.thelads.core.client.qa.FeatureSweepQa.start(rest(s, 1)); sweep = true; } // every module and option toggled and read back, then the Anti-Ban gate; sweep [filter|gate]
             case "ladsapi" -> LadsApiQa.recordProbe(s.length > 1 ? rest(s, 1) : ("step-" + index));
             case "import113" -> com.thelads.core.client.gui.ClientImportQa.step(((LadsSettingsScreen26) mc.gui.screen()).ui(), s);
             case "packs113" -> packs113(mc);

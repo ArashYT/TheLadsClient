@@ -30,6 +30,8 @@ class FeatureSweepQaTest {
         StringOption name = good.addOption(new StringOption("Name", "Lads"));
         SoundOption sound = good.addOption(new SoundOption("Sound"));
         good.addOption(new ActionOption("Do", "Do it"));
+        int[] pressed = {0};
+        good.addOption(new ActionOption("Press", "Press it")).setAction(() -> pressed[0]++);
         good.setEnabled(true);
         Module broken = new Module("QaSweepBroken", "test") {
             @Override public void onEnable() { throw new IllegalStateException("boom"); }
@@ -42,7 +44,8 @@ class FeatureSweepQaTest {
         runToEnd();
 
         assertEquals(1, FeatureSweepQa.failed(), "only the module whose onEnable throws fails");
-        assertTrue(FeatureSweepQa.passed() >= 8, "the good module and its seven swept options pass");
+        assertTrue(FeatureSweepQa.passed() >= 9, "the good module, its seven swept options and its button pass");
+        assertEquals(1, pressed[0], "the button was pressed once");
         assertTrue(good.isEnabledSetting());
         assertTrue(flag.getOwn());
         assertEquals(70.0, size.getOwnValue());

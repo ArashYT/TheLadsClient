@@ -380,6 +380,10 @@ public final class QaProbe1201 {
             case "jfr" -> com.thelads.core.client.qa.QaHeap.jfr(arg(s, 1), arg(s, 2), gameDir.resolve("lads-qa")); // jfr start|stop <tag>
             case "fps" -> com.thelads.core.client.qa.QaHeap.fps(arg(s, 1), s.length > 2 ? s[2] : "fps"); // fps start|stop [tag]: average FPS in between
             case "sweep" -> { // every module and option toggled and read back, then the Anti-Ban gate; sweep [filter|gate]; later steps wait for it
+                Minecraft game = Minecraft.getInstance(); // the button pass: which screen a button opened, closing it, the clipboard
+                com.thelads.core.client.qa.FeatureSweepQa.screenName = () -> game.screen == null ? null : game.screen.getClass().getName();
+                com.thelads.core.client.qa.FeatureSweepQa.closeScreen = () -> game.setScreen(null);
+                com.thelads.core.client.qa.FeatureSweepQa.clipboard = () -> game.keyboardHandler.getClipboard();
                 com.thelads.core.client.qa.FeatureSweepQa.start(rest(s, 1));
                 routineStep = s;
                 routine = stepArgs -> {

@@ -254,6 +254,10 @@ public final class QaProbe189 {
                 com.thelads.core.client.qa.QaHeap.fps(arg(s, 1), s.length > 2 ? s[2] : "fps");
                 break;
             case "sweep": // every module and option toggled and read back, then the Anti-Ban gate; sweep [filter|gate]
+                // the button pass: which screen a button opened, closing it, the clipboard
+                com.thelads.core.client.qa.FeatureSweepQa.screenName = () -> Minecraft.getMinecraft().currentScreen == null ? null : Minecraft.getMinecraft().currentScreen.getClass().getName();
+                com.thelads.core.client.qa.FeatureSweepQa.closeScreen = () -> Minecraft.getMinecraft().displayGuiScreen(null);
+                com.thelads.core.client.qa.FeatureSweepQa.clipboard = net.minecraft.client.gui.GuiScreen::getClipboardString;
                 com.thelads.core.client.qa.FeatureSweepQa.start(rest(s, 1));
                 sweep = true;
                 break;
