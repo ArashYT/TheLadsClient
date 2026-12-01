@@ -77,6 +77,7 @@ public partial class MainWindow : Window
             if (RemoveAccountBtn != null)
             {
                 RemoveAccountBtn.Content = string.IsNullOrEmpty(value) ? "Remove Account" : $"Remove '{value.Replace("_", "__")}'";
+                RemoveAccountBtn.IsEnabled = !string.IsNullOrEmpty(value);
             }
             ExperiencesPage?.RefreshState();
         }
@@ -1751,6 +1752,8 @@ public partial class MainWindow : Window
             if (u != null)
                 allAccountNames.Add(u);
         }
+        // Nothing to sign out of or remove: the buttons stay visible but disabled (design rule: no live destructive action without a target).
+        ClearCacheBtn.IsEnabled = allAccountNames.Count > 0;
         foreach (var off in settings.OfflineAccounts)
         {
             if (!allAccountNames.Contains(off))
@@ -1779,6 +1782,7 @@ public partial class MainWindow : Window
             }
             MiniAccountName.Text = _selectedAccount;
             RemoveAccountBtn.Content = $"Remove '{_selectedAccount.Replace("_", "__")}'";
+            RemoveAccountBtn.IsEnabled = true;
             _ = LoadPlayerSkin(_selectedAccount);
         }
         else
@@ -1786,6 +1790,7 @@ public partial class MainWindow : Window
             _selectedAccount = "";
             MiniAccountName.Text = "Offline User";
             RemoveAccountBtn.Content = "Remove Account";
+            RemoveAccountBtn.IsEnabled = false;
         }
 
         // Listing accounts is local. Only launch or explicit refresh authenticates.

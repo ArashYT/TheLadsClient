@@ -181,9 +181,7 @@
                                 </Grid>
                                 <Button c:Ico.Name="document" Content="Release notes" Click="ReleaseNotes_Click" Background="Transparent" FontSize="11" Height="28" Padding="6,0" Margin="-6,0,0,-2" HorizontalAlignment="Left" />
                                 <TextBlock x:Name="VersionText" Foreground="#8F919C" FontSize="10" TextTrimming="CharacterEllipsis" />
-                                <Button Classes="credit" ToolTip.Tip="Uicons by Flaticon, https://www.flaticon.com/uicons" Click="IconCredit_Click">
-                                    <TextBlock Text="Icons by Flaticon (flaticon.com)" TextTrimming="CharacterEllipsis" />
-                                </Button>
+                                <Button Classes="credit" ToolTip.Tip="Uicons by Flaticon, https://www.flaticon.com/uicons" Click="IconCredit_Click" Content="Icons by Flaticon (flaticon.com)" />
                             </StackPanel>
                         </Border>
                     </Grid>
