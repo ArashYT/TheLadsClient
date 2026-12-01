@@ -894,9 +894,10 @@ public final class CoreProbe {
             com.thelads.core.modules.CosmeticsModule.NAME, com.thelads.core.modules.CloudHeightModule.NAME));
         // Later-lane modules with no 1.8.9 status yet (the launcher shows "not connected to this game version yet"): a gap worth closing, not a crash.
         expectedPending.addAll(Arrays.asList("Audio Engine", "Hide Clouds", "Lads Badge", "Mace Optimizer", "Pearl Optimizer", "Rentities", "Server Control", "Smooth Movement", "Sword Optimizer"));
-        check(modules.size() == ModuleManager.getInstance().getModules().size() && builtIn == expected.size()
+        int settingsOnly = ModuleManager.getInstance().getModule("TitleScreen") != null ? 1 : 0; // settings-only: registered, no catalog row
+        check(modules.size() + settingsOnly == ModuleManager.getInstance().getModules().size() && builtIn == expected.size()
             && unavailableNames.equals(expectedUnavailable) && pendingNames.equals(expectedPending)
-            && pending == modules.size() - unavailable - builtIn - external, "catalog statuses: " + builtIn + " built in, " + unavailable + " unavailable "
+            && pending == modules.size() - unavailable - builtIn - external, "catalog statuses (" + modules.size() + " rows, " + ModuleManager.getInstance().getModules().size() + " registered, " + expected.size() + " expected built in): " + builtIn + " built in, " + unavailable + " unavailable "
             + unavailableNames + (unavailableNames.equals(expectedUnavailable) ? "" : " (expected " + expectedUnavailable + ")") + ", "
             + external + " external, " + pending + " pending " + pendingNames + (pendingNames.equals(expectedPending) ? "" : " (expected " + expectedPending + ")"));
         mc.displayGuiScreen(null); // Back to Game: the HUD checks run in gameplay
