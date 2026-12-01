@@ -53,6 +53,8 @@ final class QaAreaA1201 {
         return null;
     }
 
+    private static final java.util.Map<KeyMapping, InputConstants.Key> pendingClash = new java.util.LinkedHashMap<>();
+
     private static void keyRow(Minecraft mc, String[] s) {
         pendingKey = null;
         pendingName = s[2].startsWith("key.") ? s[2] : "key.theladscore." + s[2];
@@ -62,6 +64,9 @@ final class QaAreaA1201 {
         pendingSpare = k.isUnbound() ? InputConstants.Type.KEYSYM.getOrCreate(302 + (Math.abs(pendingName.hashCode()) % 12)) : pendingOriginal; // F13..F24 when unbound
         if (k.isUnbound()) { k.setKey(pendingSpare); KeyMapping.resetMapping(); }
         pendingKey = k;
+        pendingClash.clear(); // other mappings on the same key (a mod default): parked in memory for the press, restored in keyVerify
+        for (KeyMapping o : mc.options.keyMappings) if (o != k && !o.isUnbound() && o.same(k)) pendingClash.put(o, InputConstants.getKey(o.saveString()));
+        if (!pendingClash.isEmpty()) { pendingClash.keySet().forEach(o -> o.setKey(InputConstants.UNKNOWN)); KeyMapping.resetMapping(); }
         long win = mc.getWindow().getWindow();
         mc.keyboardHandler.keyPress(win, pendingSpare.getValue(), 0, 1, 0);
     }
@@ -77,7 +82,9 @@ final class QaAreaA1201 {
         String defKey = k.getDefaultKey().getName();
         boolean was = pendingOriginal == InputConstants.UNKNOWN;
         if (was) { k.setKey(InputConstants.UNKNOWN); KeyMapping.resetMapping(); }
-        String how = (was ? "unbound by default, bound to " + pendingSpare.getName() + " for the test" : "default " + defKey) + "; real key press through the keyboard handler: isDown=" + down + " screen=" + scr;
+        String clash = pendingClash.isEmpty() ? "" : "; same key held by " + pendingClash.keySet().stream().map(KeyMapping::getName).toList() + " (parked for the press, restored after)";
+        if (!pendingClash.isEmpty()) { pendingClash.forEach(KeyMapping::setKey); KeyMapping.resetMapping(); pendingClash.clear(); }
+        String how = (was ? "unbound by default, bound to " + pendingSpare.getName() + " for the test" : "default " + defKey) + "; real key press through the keyboard handler: isDown=" + down + " screen=" + scr + clash;
         if (want != null) {
             if (scr.contains(want)) QaAreaA.log("PASS", s[1], pendingName + " opened " + scr + " (" + how + ")");
             else QaAreaA.log("FAIL", s[1], pendingName + " did not open a '" + want + "' screen (" + how + ")");

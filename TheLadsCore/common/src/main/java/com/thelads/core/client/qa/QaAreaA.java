@@ -162,6 +162,7 @@ public final class QaAreaA {
                 if (rt == float.class) return 0f;
                 if (rt == double.class) return 0d;
                 if (rt == void.class) return null;
+                if (rt == Object.class) return null; // a Supplier<Screen> must not hand back an unrelated sample (the Minecraft instance)
                 for (Object o : samples) if (o != null && rt.isInstance(o)) return o;
                 return null;
             };

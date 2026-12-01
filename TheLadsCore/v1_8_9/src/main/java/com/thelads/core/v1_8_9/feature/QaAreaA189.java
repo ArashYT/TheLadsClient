@@ -68,6 +68,8 @@ final class QaAreaA189 {
         return b.toString();
     }
 
+    private static final java.util.Map<KeyBinding, Integer> pendingClash = new java.util.LinkedHashMap<>();
+
     private static void keyRow(Minecraft mc, String[] s) {
         pendingKey = null;
         pendingName = s[2].startsWith("key.") ? s[2] : "key.theladscore." + s[2];
@@ -78,6 +80,9 @@ final class QaAreaA189 {
         pendingSpare = pendingOriginal == Keyboard.KEY_NONE ? Keyboard.KEY_F13 + (Math.abs(pendingName.hashCode()) % 3) : pendingOriginal;
         if (pendingOriginal == Keyboard.KEY_NONE) { k.setKeyCode(pendingSpare); KeyBinding.resetKeyBindingArrayAndHash(); }
         pendingKey = k;
+        pendingClash.clear(); // other bindings on the same key (a mod default): parked in memory for the press, restored in keyVerify
+        for (KeyBinding o : mc.gameSettings.keyBindings) if (o != k && o.getKeyCode() == pendingSpare && pendingSpare != Keyboard.KEY_NONE) pendingClash.put(o, o.getKeyCode());
+        if (!pendingClash.isEmpty()) { pendingClash.keySet().forEach(o -> o.setKeyCode(Keyboard.KEY_NONE)); KeyBinding.resetKeyBindingArrayAndHash(); }
         KeyBinding.setKeyBindState(pendingSpare, true);
         KeyBinding.onTick(pendingSpare);
     }
@@ -91,8 +96,10 @@ final class QaAreaA189 {
         KeyBinding.setKeyBindState(pendingSpare, false);
         boolean was = pendingOriginal == Keyboard.KEY_NONE;
         if (was) { k.setKeyCode(Keyboard.KEY_NONE); KeyBinding.resetKeyBindingArrayAndHash(); }
+        String clash = pendingClash.isEmpty() ? "" : "; same key held by " + pendingClash.keySet().stream().map(KeyBinding::getKeyDescription).collect(java.util.stream.Collectors.toList()) + " (parked for the press, restored after)";
+        if (!pendingClash.isEmpty()) { pendingClash.forEach(KeyBinding::setKeyCode); KeyBinding.resetKeyBindingArrayAndHash(); pendingClash.clear(); }
         String how = (was ? "unbound by default, bound to " + Keyboard.getKeyName(pendingSpare) + " for the test" : "default " + Keyboard.getKeyName(k.getKeyCodeDefault()))
-            + "; press as the game delivers it (setKeyBindState + onTick): isDown=" + down + " screen=" + scr;
+            + "; press as the game delivers it (setKeyBindState + onTick): isDown=" + down + " screen=" + scr + clash;
         if (want != null) {
             if (scr.contains(want)) QaAreaA.log("PASS", s[1], pendingName + " opened " + scr + " (" + how + ")");
             else QaAreaA.log("FAIL", s[1], pendingName + " did not open a '" + want + "' screen (" + how + ")");
