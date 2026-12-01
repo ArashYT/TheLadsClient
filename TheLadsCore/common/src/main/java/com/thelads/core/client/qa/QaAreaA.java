@@ -78,6 +78,7 @@ public final class QaAreaA {
             if (c == null) { log("FAIL", row, "class " + name + " not found in the game jar"); return; }
             if (Modifier.isAbstract(c.getModifiers()) || c.isInterface()) { log("NOT TESTABLE", row, c.getName() + " is abstract: only its subclasses are screens that open"); return; }
             if (!base.isAssignableFrom(c)) { log("NOT TESTABLE", row, c.getName() + " is not a Screen (" + c.getSuperclass().getName() + "): a helper, checked inside the screens that use it"); return; }
+            if (c.getSimpleName().startsWith("DialogScreen")) openQaModal(); // a server modal screen closes by itself unless a modal is open
             Object screen = construct(c, base, samples, 0);
             show.accept(screen);
             expected = c;
@@ -96,6 +97,16 @@ public final class QaAreaA {
         if (cur != null && cur.getClass() == expected) log("PASS", row, "open and stayed open " + expected.getSimpleName() + note);
         else log("FAIL", row, "screen is " + (cur == null ? "none" : cur.getClass().getName()) + " after opening " + expected.getName());
         expected = null;
+        if (modalOpen) { modalOpen = false; com.thelads.core.client.hud.DialogOverlay.dismissModals(); }
+    }
+
+    private static boolean modalOpen;
+
+    /** A server modal as the Lads API would send it, so the modal screen has something to show. */
+    private static void openQaModal() {
+        var j = com.google.gson.JsonParser.parseString("{\"op\":\"open\",\"id\":\"qa\",\"style\":\"modal\",\"title\":\"QA modal\",\"body\":\"Area A screen row\",\"buttons\":[{\"id\":\"ok\",\"label\":\"OK\"}],\"ms\":20000}").getAsJsonObject();
+        com.thelads.core.client.ladsapi.minigame.Minigame.dialogs.apply(j, com.thelads.core.client.ladsapi.minigame.Minigame.now());
+        modalOpen = true;
     }
 
     static final class NoCtor extends Exception {
@@ -162,6 +173,7 @@ public final class QaAreaA {
                 if (rt == float.class) return 0f;
                 if (rt == double.class) return 0d;
                 if (rt == void.class) return null;
+                if (rt == java.nio.file.Path.class) return java.nio.file.Path.of(System.getProperty("java.io.tmpdir"));
                 if (rt == Object.class) return null; // a Supplier<Screen> must not hand back an unrelated sample (the Minecraft instance)
                 for (Object o : samples) if (o != null && rt.isInstance(o)) return o;
                 return null;
