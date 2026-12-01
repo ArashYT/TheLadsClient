@@ -6,6 +6,7 @@ import static com.thelads.core.v1_8_9.feature.CoreProbe.retry;
 import static com.thelads.core.v1_8_9.feature.CoreProbe.screenshot;
 
 import com.google.gson.JsonElement;
+import com.thelads.core.client.HypixelSafetyManager;
 import com.thelads.core.client.PacketErrorPolicy;
 import com.thelads.core.client.ReconnectSettings;
 import com.thelads.core.config.Module;
@@ -14,6 +15,7 @@ import io.netty.buffer.Unpooled;
 import io.netty.channel.Channel;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -56,6 +58,7 @@ final class ProbeServer170 {
     private static int skippedBefore;
     private static GuiScreen seen;
     private static boolean started;
+    private static Boolean trustBefore;
 
     private ProbeServer170() {}
 
@@ -154,7 +157,11 @@ final class ProbeServer170 {
     }
 
     /** A server that refuses connections: Retry Initial Failures on, two delays, so two automatic re-dials and then the limit. */
-    private static boolean closedPort(Minecraft mc) {
+    private static boolean closedPort(Minecraft mc) throws Exception {
+        // A server on this computer has unknown rules (anti-ban), so AutoReconnect stays off there; trusted as with LADS_QA_TRUST_LOCAL=1 for these steps.
+        trustBefore = trustLocal(null);
+        if (!trustBefore) check(!HypixelSafetyManager.isAllowedOn("AutoReconnect", "127.0.0.1:1"), "AutoReconnect: off on a local server with unknown rules");
+        trustLocal(true);
         AutoReconnect189.module().initial.set(true);
         seen = null;
         FMLClientHandler.instance().connectToServer(new GuiMultiplayer(new GuiMainMenu()), new ServerData("Lads QA closed port", "127.0.0.1:1", false));
@@ -232,9 +239,24 @@ final class ProbeServer170 {
     static void stop() {
         if (!started) return;
         started = false;
+        if (trustBefore != null) try { trustLocal(trustBefore); } catch (Exception ignored) { }
+        trustBefore = null;
         OPTIONS.forEach(Option::load);
         ENABLED.forEach(Module::setEnabled);
         AutoReconnect189.useSettings(listsBefore);
+    }
+
+    /** HypixelSafetyManager's trust in servers on this computer: read (null) or set; returns the value before. */
+    private static boolean trustLocal(Boolean trust) throws Exception {
+        Field field = HypixelSafetyManager.class.getDeclaredField("trustLocal");
+        field.setAccessible(true);
+        boolean before = field.getBoolean(null);
+        if (trust != null) {
+            Method set = HypixelSafetyManager.class.getDeclaredMethod("trustLocalForTests", boolean.class);
+            set.setAccessible(true);
+            set.invoke(null, trust);
+        }
+        return before;
     }
 
     private static void inject(Minecraft mc) {

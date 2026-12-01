@@ -305,7 +305,8 @@ public final class CoreProbe {
             if (barStep != step) QaProgress.step("step " + (step + 1));
             barStep = step;
             if (!STEPS.get(step).run(Minecraft.getMinecraft())) {
-                if (++waited > 2400) throw new IllegalStateException("step " + (step + 1) + " did not complete within 120 s");
+                if (++waited > 2400) { GuiScreen open = Minecraft.getMinecraft().currentScreen;
+                    throw new IllegalStateException("step " + (step + 1) + " did not complete within 120 s (screen " + (open == null ? "none" : open.getClass().getName()) + ")"); }
                 return;
             }
             waited = 0;
