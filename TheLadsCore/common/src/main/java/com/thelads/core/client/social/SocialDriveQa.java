@@ -18,7 +18,7 @@ final class SocialDriveQa {
     private static final Logger LOGGER = LoggerFactory.getLogger("TheLadsCore");
     private static final String[] NAMES = {"add by name", "accept request", "decline request", "remove friend", "block a friend",
         "unblock", "block (kept)", "nick", "appear offline on", "appear offline off", "hide server on", "hide server off",
-        "request answered by peer", "dm received", "dm picture received", "dm sent, echoed", "dm screenshot sent, echoed", "accept party invite", "decline party invite", "leave party", "party invite (peer accepts)", "party kick", "party re-invite", "party promote", "party warp offered", "party warp ignore", "second warp", "party warp join offers the switch", "invite toast shown", "toast deny", "second invite toast", "toast accept"};
+        "request answered by peer", "dm received", "dm picture received", "dm sent, echoed", "dm screenshot sent, echoed", "accept party invite", "decline party invite", "leave party", "party invite (peer accepts)", "party kick", "party re-invite", "party promote", "party warp offered", "party warp ignore", "second warp", "party warp join offers the switch", "invite toast shown", "toast deny", "second invite toast", "toast accept", "launcher link command", "launcher link friends.json"};
     private static int sec, step, passed, failed, waited;
     private static boolean ended, acted;
     private static UUID target;
@@ -97,6 +97,10 @@ final class SocialDriveQa {
             case 30 -> { if (!com.thelads.core.client.social.ui.SocialToasts.denyNewest()) return false; }
             case 31 -> { UUID b = bob(s); if (b == null) return false; s.sendDm(b, "qa:invite2"); }
             case 32 -> { if (!com.thelads.core.client.social.ui.SocialToasts.acceptNewest()) return false; }
+            case 33 -> { UUID b = bob(s); java.nio.file.Path g = s.gameDir(); if (b == null || g == null) return false; // what the launcher's Friends page writes: a DM through command.json
+                try { java.nio.file.Path d = java.nio.file.Files.createDirectories(g.resolve(LauncherLink.FOLDER)); java.nio.file.Files.writeString(d.resolve(LauncherLink.COMMAND), "{\"t\":\"dm\",\"to\":\"" + b + "\",\"text\":\"launcher page hello\"}"); }
+                catch (java.io.IOException e) { return false; } }
+            case 34 -> { }
             default -> { return false; }
         }
         return true;
@@ -131,6 +135,8 @@ final class SocialDriveQa {
             case 15 -> { return dm(s, d -> d.img() != null && d.from().equals(bob(s))) ? new String[] {"PASS", "picture DM from QaBob in the thread"} : null; }
             case 16 -> { return dm(s, d -> d.text() != null && d.text().startsWith("echo: hello from the game")) ? new String[] {"PASS", "QaBob's echo of the game's text DM"} : null; }
             case 17 -> { return dm(s, d -> d.text() != null && d.text().startsWith("echo: " + DmMedia.SCREENSHOT_TEXT)) ? new String[] {"PASS", "QaBob's echo of the game's screenshot DM"} : null; }
+            case 33 -> { return dm(s, d -> d.text() != null && d.text().startsWith("echo: launcher page hello")) ? new String[] {"PASS", "command.json DM sent, QaBob echoed it"} : null; }
+            case 34 -> { try { String j = java.nio.file.Files.readString(s.gameDir().resolve(LauncherLink.FOLDER).resolve(LauncherLink.FRIENDS)); return j.contains("\"connected\":true") && j.contains("QaBob") ? new String[] {"PASS", "friends.json has QaBob, connected true (" + j.length() + " bytes)"} : null; } catch (java.io.IOException | RuntimeException e) { return null; } }
             case 20 -> { return s.party() == null ? new String[] {"PASS", "no party"} : null; }
             case 21, 23 -> { return inParty(s, true) ? new String[] {"PASS", "party leader " + s.party().leader() + ", members " + s.party().members()} : null; }
             case 22 -> { return new String[] {!inParty(s, true) ? "PASS" : "FAIL", "party " + s.party()}; }
