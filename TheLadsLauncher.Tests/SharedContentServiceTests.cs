@@ -970,8 +970,10 @@ internal sealed class RunningJava : IDisposable
     public Process Process { get; }
 
     /// <summary>Null when Java is not installed. Returns once the idle JVM runs its main (it printed "ready"): a java that exits at
-    /// start (CI's Temurin 25.0.5+100000002 did, 1.14.10) would otherwise look like a game that closed during the test. Tries
-    /// JAVA_HOME, then CI's JAVA_HOME_*_X64 JDKs, then PATH; throws with each java's output when none of them stays up.</summary>
+    /// start would otherwise look like a game that closed during the test. Its environment drops the Java option variables, as the
+    /// launcher does for games: ExternalLaunchTests sets JDK_JAVA_OPTIONS=-javaagent:malware.jar process-wide while it runs, and a
+    /// stand-in started in parallel died with "Error occurred during initialization of VM" (CI, 1.14.10). Tries JAVA_HOME, then CI's
+    /// JAVA_HOME_*_X64 JDKs, then PATH; throws with each java's output when none of them stays up.</summary>
     public static RunningJava? Start(string workDirectory)
     {
         var homes = new[] { Environment.GetEnvironmentVariable("JAVA_HOME") }
@@ -987,10 +989,12 @@ internal sealed class RunningJava : IDisposable
         var failures = new List<string>();
         foreach (var java in javas)
         {
-            var process = Process.Start(new ProcessStartInfo(java, $"\"{source}\"")
+            var start = new ProcessStartInfo(java, $"\"{source}\"")
             {
                 UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true
-            })!;
+            };
+            foreach (var name in GameSession.JavaOptionVariables) start.Environment.Remove(name);
+            var process = Process.Start(start)!;
             var error = process.StandardError.ReadToEndAsync();
             var line = process.StandardOutput.ReadLineAsync();
             if (line.Wait(TimeSpan.FromSeconds(60)) && line.Result == "ready" && !process.HasExited) return new RunningJava(process);
