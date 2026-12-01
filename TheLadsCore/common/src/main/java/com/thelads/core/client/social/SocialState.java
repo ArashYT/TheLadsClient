@@ -947,6 +947,7 @@ public class SocialState {
                 if (question == null) {
                     acceptInvite(arg);
                 } else { // in a world or on a server: the Friends screen asks first; Cancel keeps everything
+                    lastSwitchQuestion = question;
                     pendingSwitch = new SwitchConfirm(question, () -> acceptInvite(arg));
                     bridge().openFriendsScreen();
                 }
