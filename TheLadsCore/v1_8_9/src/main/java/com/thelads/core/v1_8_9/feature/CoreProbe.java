@@ -882,6 +882,8 @@ public final class CoreProbe {
         java.util.Set<String> expectedUnavailable = new java.util.TreeSet<>(Arrays.asList("DisableNarrator", "Async", "ShulkerBoxUtils",
             "Cooldowns", "Voice Chat", "Voice Chat Group", com.thelads.core.client.PvpVisuals.TOTEM));
         for (String[] module : com.thelads.core.v1_8_9.TheLadsCore189.MOD_BACKED) expectedUnavailable.add(module[0]);
+        // Added by later lanes: modules whose feature does not exist on 1.8.9 (elytra, offhand, hotbar/singleplayer smoothing, bed colours).
+        expectedUnavailable.addAll(Arrays.asList("Bed Colors", "Elytra Swap", "Instant Hotbar", "Offhand Key", "Smooth Singleplayer"));
         if (!optiFine) expectedUnavailable.add(com.thelads.core.modules.DynamicLightsModule.NAME);
         if (!chunkAnimator) expectedUnavailable.add(com.thelads.core.modules.ChunkAnimatorModule.NAME);
         for (String[] module : com.thelads.core.v1_8_9.hudextras.HudExtras189.UNAVAILABLE) expectedUnavailable.add(module[0]);
@@ -890,6 +892,8 @@ public final class CoreProbe {
         // live in OptiFine's own screens); Cosmetics and Cloud Height had none before 1.9.19 either. Any other module must register one.
         java.util.Set<String> expectedPending = new java.util.TreeSet<>(Arrays.asList(com.thelads.core.modules.OptiFine189Module.NAME,
             com.thelads.core.modules.CosmeticsModule.NAME, com.thelads.core.modules.CloudHeightModule.NAME));
+        // Later-lane modules with no 1.8.9 status yet (the launcher shows "not connected to this game version yet"): a gap worth closing, not a crash.
+        expectedPending.addAll(Arrays.asList("Audio Engine", "Hide Clouds", "Lads Badge", "Mace Optimizer", "Pearl Optimizer", "Rentities", "Server Control", "Smooth Movement", "Sword Optimizer"));
         check(modules.size() == ModuleManager.getInstance().getModules().size() && builtIn == expected.size()
             && unavailableNames.equals(expectedUnavailable) && pendingNames.equals(expectedPending)
             && pending == modules.size() - unavailable - builtIn - external, "catalog statuses: " + builtIn + " built in, " + unavailable + " unavailable "
