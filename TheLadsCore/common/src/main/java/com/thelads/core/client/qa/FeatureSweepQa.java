@@ -18,6 +18,7 @@ import com.thelads.core.config.ModuleManager;
 import com.thelads.core.config.Option;
 import com.thelads.core.config.ParticleReductionOption;
 import com.thelads.core.config.SliderOption;
+import com.thelads.core.config.SoundListOption;
 import com.thelads.core.config.SoundOption;
 import com.thelads.core.config.StringOption;
 import com.thelads.core.config.TextOption;
@@ -416,8 +417,22 @@ public final class FeatureSweepQa {
                 s.set(next);
                 require(s.get().equals(next) && s.save().getAsString().equals(next), "sound " + next + " did not stick");
             });
-        } else {
-            return null; // actions and player actions: not a value a sweep can judge
+        } else if (option instanceof SoundListOption) { // Combo Sounds' after-Combo-5 list and the library's favourites
+            SoundListOption l = (SoundListOption) option;
+            list.add(() -> {
+                int size = l.size();
+                l.add("lads-qa-sweep.ogg");
+                require(l.size() == size + 1 && l.save().getAsJsonArray().size() == size + 1, "added sound did not stick");
+            });
+        } else if (option instanceof ActionOption) {
+            return null; // buttons: pressed by actionSteps
+        } else { // any other value (Combo Sounds' sets, crosshair profiles): saved, loaded back, and it must read the same
+            list.add(() -> {
+                JsonElement value = option.save();
+                require(value != null, "save() is null");
+                option.load(value.deepCopy());
+                require(value.equals(option.save()), "after load(save()) save() is " + option.save() + ", was " + value);
+            });
         }
         return list;
     }
