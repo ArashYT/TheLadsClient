@@ -303,6 +303,7 @@ class TitleScreenThemeTest {
         var images = new java.util.ArrayList<TitleScreenTheme.Rect>();
         var pictures = new LadsGraphicsTest.MockGraphics() {
             @Override public boolean drawImage(String source, int x, int y, int width, int height) {
+                if (source.endsWith("_glow.png")) return true; // logoGlow's sweep (first 3.2 s of every 8.5 s by nanoTime) redraws the logo's glow picture
                 assertEquals(TitleScreenTheme.LEGACY_LOGO, source, "Legacy layout draws pre-1.13.3 one-line logo");
                 images.add(new TitleScreenTheme.Rect(x, y, width, height));
                 return true;
