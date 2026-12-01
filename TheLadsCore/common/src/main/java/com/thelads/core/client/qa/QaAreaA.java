@@ -174,7 +174,10 @@ public final class QaAreaA {
                 if (rt == double.class) return 0d;
                 if (rt == void.class) return null;
                 if (rt == java.nio.file.Path.class) return java.nio.file.Path.of(System.getProperty("java.io.tmpdir"));
-                if (rt == Object.class) return null; // a Supplier<Screen> must not hand back an unrelated sample (the Minecraft instance)
+                if (rt == Object.class) { // a Supplier<Screen>: the blank screen sample, never an unrelated one (the Minecraft instance)
+                    for (Object o : samples) if (o != null && o.getClass().isAnonymousClass()) return o;
+                    return null;
+                }
                 for (Object o : samples) if (o != null && rt.isInstance(o)) return o;
                 return null;
             };

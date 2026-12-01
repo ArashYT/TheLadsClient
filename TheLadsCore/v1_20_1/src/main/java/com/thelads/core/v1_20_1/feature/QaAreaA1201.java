@@ -21,6 +21,7 @@ final class QaAreaA1201 {
         switch (s[0].toLowerCase(java.util.Locale.ROOT)) {
             case "screenrow" -> { // screenrow <row> <class name>
                 List<Object> samples = new ArrayList<>(List.of(mc, mc.options, Component.literal("QA")));
+        samples.add(new Screen(Component.literal("QA blank")) { }); // what a Supplier<Screen> parameter hands back
                 try { samples.add(new com.mojang.blaze3d.platform.NativeImage(16, 16, false)); } catch (Throwable ignored) { /* no sample */ }
                 QaAreaA.openRow(s[1], s[2], Screen.class, samples, o -> mc.setScreen((Screen) o));
             }
