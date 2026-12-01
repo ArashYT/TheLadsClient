@@ -145,7 +145,8 @@ final class SocialDriveQa {
             }
             case 29, 31 -> { return toasts().isEmpty() ? null : new String[] {"PASS", "toasts " + toasts() + ", invites " + s.invites().size()}; }
             case 30 -> { return new String[] {s.invites().isEmpty() ? "PASS" : "FAIL", "toasts " + toasts() + ", invites " + s.invites().size()}; }
-            case 32 -> { return s.connectingTo() != null || s.isGuestSessionActive() || s.invites().isEmpty()
+            case 32 -> { String q = s.lastSwitchQuestion(); // in a QA world the accept asks "Leave ... and join QaBob's world?" first (the invite stays until Join)
+                return s.connectingTo() != null || s.isGuestSessionActive() || s.invites().isEmpty() || q != null && q.contains("Bob")
                 ? new String[] {"PASS", "connectingTo " + s.connectingTo() + " (" + s.connectingStatus() + "), invites " + s.invites().size() + ", toasts " + toasts()} : null; }
             default -> { return new String[] {"FAIL", "?"}; }
         }
