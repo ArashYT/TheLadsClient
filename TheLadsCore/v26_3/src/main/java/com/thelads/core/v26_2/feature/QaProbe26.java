@@ -62,8 +62,8 @@ public final class QaProbe26 {
     /** The sweep's button pass: which screen a button opened, closing it, the clipboard (Copy coordinates). */
     private static void sweepHooks() {
         Minecraft mc = Minecraft.getInstance();
-        com.thelads.core.client.qa.FeatureSweepQa.screenName = () -> mc.screen == null ? null : mc.screen.getClass().getName();
-        com.thelads.core.client.qa.FeatureSweepQa.closeScreen = () -> mc.setScreen(null);
+        com.thelads.core.client.qa.FeatureSweepQa.screenName = () -> mc.gui.screen() == null ? null : mc.gui.screen().getClass().getName();
+        com.thelads.core.client.qa.FeatureSweepQa.closeScreen = () -> mc.gui.setScreen(null);
         com.thelads.core.client.qa.FeatureSweepQa.clipboard = () -> mc.keyboardHandler.getClipboard();
     }
 
