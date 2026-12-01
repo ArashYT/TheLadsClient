@@ -39,9 +39,13 @@ class FeatureSweepQaTest {
         ModuleManager manager = ModuleManager.getInstance();
         manager.register(good);
         manager.register(broken);
-
-        FeatureSweepQa.start("qasweep");
-        runToEnd();
+        try {
+            FeatureSweepQa.start("qasweep");
+            runToEnd();
+        } finally {
+            // The manager is a shared singleton: leftover test modules would show up in other tests (ShareCodeTest payloads).
+            manager.getModules().removeIf(m -> m == good || m == broken);
+        }
 
         assertEquals(1, FeatureSweepQa.failed(), "only the module whose onEnable throws fails");
         assertTrue(FeatureSweepQa.passed() >= 9, "the good module, its seven swept options and its button pass");

@@ -32,6 +32,21 @@ class KeystrokesCleanTest {
     private JsonObject before;
 
     private record Fill(int left, int top, int right, int bottom, int color) {}
+
+    /** Height of the shape (fills of one colour that touch) holding the widest fill of that colour: the space bar. A rounded
+     *  box is drawn as several strips (MenuGraphics.round), so no single fill spans its full height. */
+    private static int widestShapeHeight(List<Fill> fills, int color) {
+        List<Fill> same = fills.stream().filter(f -> f.color() == color).toList();
+        if (same.isEmpty()) return 0;
+        List<Fill> shape = new ArrayList<>(List.of(same.stream().max((a, b) -> Integer.compare(a.right() - a.left(), b.right() - b.left())).get()));
+        for (int i = 0; i < shape.size(); i++) {
+            Fill a = shape.get(i);
+            for (Fill b : same) {
+                if (!shape.contains(b) && a.left() <= b.right() && b.left() <= a.right() && a.top() <= b.bottom() && b.top() <= a.bottom()) shape.add(b);
+            }
+        }
+        return shape.stream().mapToInt(Fill::bottom).max().getAsInt() - shape.stream().mapToInt(Fill::top).min().getAsInt();
+    }
     private record Text(String value, int x, int y, int color, boolean shadow) {}
 
     private static class RecordingGraphics extends LadsGraphicsTest.MockGraphics {
@@ -321,7 +336,7 @@ class KeystrokesCleanTest {
         // Frame 2: still tick 100 -> key must still be held!
         graphics.fills.clear();
         keys.render(graphics);
-        boolean stillPressed = graphics.fills.stream().anyMatch(f -> (f.bottom() - f.top() == 15) && (f.color() == module.keyPressedBackgroundColor.getColor()));
+        boolean stillPressed = widestShapeHeight(graphics.fills, module.keyPressedBackgroundColor.getColor()) == 15;
         assertTrue(stillPressed, "Space bar still held pressed within tick 100");
 
         // Frame 3: tick advances to 101 -> key state sampled as released
@@ -329,7 +344,7 @@ class KeystrokesCleanTest {
         graphics.fills.clear();
         keys.render(graphics);
         int idleBg = module.keyBackgroundColor.isUseGlobal() ? HudSettings.getInstance().getGlobalBackground() : module.keyBackgroundColor.getColor();
-        boolean released = graphics.fills.stream().anyMatch(f -> (f.bottom() - f.top() == 15) && (f.color() == idleBg));
+        boolean released = widestShapeHeight(graphics.fills, idleBg) == 15;
         assertTrue(released, "Space bar released at tick 101");
     }
 
