@@ -138,10 +138,8 @@ public static class ServiceTestSuite
             // Sync profile -> shared
             await profileService.SyncProfileToSharedAsync(testProfile);
             // Merged per key (GameOptionsService.SyncFromInstance) as well: every profile line must be in the shared copy.
-            var sharedLines = File.ReadAllText(sharedOptions).Split('
-').Select(l => l.TrimEnd('')).ToHashSet();
-            if (!updatedContent.Split('
-').All(sharedLines.Contains))
+            var sharedLines = File.ReadAllText(sharedOptions).Split('\n').Select(l => l.TrimEnd('\r')).ToHashSet();
+            if (!updatedContent.Split('\n').All(sharedLines.Contains))
                 throw new Exception("options.txt content mismatch after profile -> shared sync");
 
             // Clean up
