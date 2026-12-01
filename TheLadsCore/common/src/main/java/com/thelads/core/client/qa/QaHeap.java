@@ -27,6 +27,11 @@ public final class QaHeap {
             for (int i = 2; i < Math.min(lines.length - 1, 12); i++) top.append("\n  ").append(lines[i].trim().replaceAll("\\s+", " "));
             LOGGER.info("Lads qa heap {}: {} (used {} MB){}", tag, total,
                 (Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) >> 20, top);
+            // Thread dump next to it, so a growing java.lang.Thread count can be named.
+            String threads = (String) ManagementFactory.getPlatformMBeanServer().invoke(new ObjectName("com.sun.management:type=DiagnosticCommand"),
+                "threadPrint", new Object[] {new String[0]}, new String[] {String[].class.getName()});
+            Files.write(dir.resolve("threads-" + tag + ".txt"), threads.getBytes(StandardCharsets.UTF_8));
+            LOGGER.info("Lads qa heap {}: {} threads", tag, Thread.activeCount());
         } catch (Throwable e) {
             LOGGER.error("Lads qa heap {} FAILED", tag, e);
         }
