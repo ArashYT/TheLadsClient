@@ -87,7 +87,11 @@ final class SkinPreview189 {
         GlStateManager.color(1f, 1f, 1f, 1f);
         // ModelPlayer.render would ask its entity whether it sneaks: the parts are drawn straight, in the idle pose.
         float unit = 0.0625f;
-        model.setRotationAngles(0f, 0f, 0f, 0f, 0f, unit, null);
+        try {
+            model.setRotationAngles(0f, 0f, 0f, 0f, 0f, unit, null);
+        } catch (NullPointerException noEntity) {
+            // ModelPlayer reads its entity's sneaking after it has posed every part, and a screen has no entity: the idle pose stands.
+        }
         model.bipedHead.render(unit);
         model.bipedBody.render(unit);
         model.bipedRightArm.render(unit);
