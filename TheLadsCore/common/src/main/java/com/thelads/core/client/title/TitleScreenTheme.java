@@ -651,18 +651,24 @@ public final class TitleScreenTheme {
         }
     }
 
-    private static void roundRect(LadsGraphics g, int x, int y, int w, int h, int radius, int color) {
+    static void roundRect(LadsGraphics g, int x, int y, int w, int h, int radius, int color) {
         int r = Math.min(radius, Math.min(w, h) / 2);
-        g.fill(x + r, y, x + w - r, y + h, color);
-        g.fill(x, y + r, x + r, y + h - r, color);
-        g.fill(x + w - r, y + r, x + w, y + h - r, color);
-        for (int row = 0; row < r; row++) {
-            int inset = r - (int)Math.sqrt(r * r - (r - row - 1) * (r - row - 1));
-            g.fill(x + inset, y + row, x + r, y + row + 1, color);
-            g.fill(x + w - r, y + row, x + w - inset, y + row + 1, color);
-            g.fill(x + inset, y + h - row - 1, x + r, y + h - row, color);
-            g.fill(x + w - r, y + h - row - 1, x + w - inset, y + h - row, color);
+        // Full-width strips, one per run of corner rows with the same inset, then the body: the same pixels as a centre column, two side
+        // columns and four corner pieces per row, in a few fills instead of 3 + 4r (on 26.3 every fill scans the GUI layer for overlaps).
+        int row = 0;
+        while (row < r) {
+            int inset = cornerInset(r, row), end = row + 1;
+            if (inset == 0) break;
+            while (end < r && cornerInset(r, end) == inset) end++;
+            g.fill(x + inset, y + row, x + w - inset, y + end, color);
+            g.fill(x + inset, y + h - end, x + w - inset, y + h - row, color);
+            row = end;
         }
+        if (h > 2 * row) g.fill(x, y + row, x + w, y + h - row, color);
+    }
+
+    private static int cornerInset(int r, int row) {
+        return r - (int)Math.sqrt(r * r - (r - row - 1) * (r - row - 1));
     }
 
     static String fit(LadsGraphics g, String value, int width) {
