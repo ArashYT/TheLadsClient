@@ -107,7 +107,8 @@ final class SocialDriveQa {
         switch (n) {
             case 1 -> {
                 String r = s.addFriendResult();
-                boolean out = find(s.outgoing(), "QaHal") != null || (r != null && r.toLowerCase().contains("sent"));
+                String rl = r == null ? "" : r.toLowerCase(); // QaHal auto-accepts: the answer is "sent" or already "now your friend"
+                boolean out = find(s.outgoing(), "QaHal") != null || find(s.friends(), "QaHal") != null || rl.contains("sent") || rl.contains("now your friend");
                 return new String[] {out ? "PASS" : "FAIL", "result '" + r + "', outgoing " + names(s.outgoing())};
             }
             case 2 -> { return find(s.friends(), "QaCarl") != null ? new String[] {"PASS", "QaCarl is a friend"} : null; }
@@ -138,11 +139,12 @@ final class SocialDriveQa {
             case 26 -> { return new String[] {s.pendingPartyWarp() == null ? "PASS" : "FAIL", "pending warp " + s.pendingPartyWarp()}; }
             case 27 -> { return s.pendingPartyWarp() != null ? new String[] {"PASS", "second warp from the leader: " + s.pendingPartyWarp().server()} : null; }
             case 28 -> {
-                SocialState.SwitchConfirm sw = s.takePendingSwitch();
-                return sw != null || s.connectingTo() != null ? new String[] {"PASS", "join offered: " + (sw != null ? sw.question() : "connecting to " + s.connectingTo())} : null;
+                SocialState.SwitchConfirm sw = s.takePendingSwitch(); // the Friends screen usually took it already: lastSwitchQuestion remembers
+                String q = sw != null ? sw.question() : s.lastSwitchQuestion();
+                return q != null || s.connectingTo() != null ? new String[] {"PASS", "join offered: " + (q != null ? q : "connecting to " + s.connectingTo())} : null;
             }
             case 29, 31 -> { return toasts().isEmpty() ? null : new String[] {"PASS", "toasts " + toasts() + ", invites " + s.invites().size()}; }
-            case 30 -> { return new String[] {toasts().isEmpty() ? "PASS" : "FAIL", "toasts " + toasts() + ", invites " + s.invites().size()}; }
+            case 30 -> { return new String[] {s.invites().isEmpty() ? "PASS" : "FAIL", "toasts " + toasts() + ", invites " + s.invites().size()}; }
             case 32 -> { return s.connectingTo() != null || s.isGuestSessionActive() || s.invites().isEmpty()
                 ? new String[] {"PASS", "connectingTo " + s.connectingTo() + " (" + s.connectingStatus() + "), invites " + s.invites().size() + ", toasts " + toasts()} : null; }
             default -> { return new String[] {"FAIL", "?"}; }

@@ -106,6 +106,7 @@ public class SocialState {
     private volatile Presence lastPresence;
     private volatile UUID dmTarget;
     private volatile SwitchConfirm pendingSwitch;
+    private volatile String lastSwitchQuestion; // QA: the Friends screen takes pendingSwitch at once, this stays readable
     private volatile boolean backingUp;
     private volatile long lastBadMessageLog;
     /** host -> when and where we asked to join it or accepted its invite: its p2p_start is expected for 5 min (F9; the backend's expiry). */
@@ -352,6 +353,8 @@ public class SocialState {
     }
 
     /** An invite accepted while in a world, to confirm in the Friends screen before leaving (once). */
+    public String lastSwitchQuestion() { return lastSwitchQuestion; }
+
     public SwitchConfirm takePendingSwitch() {
         SwitchConfirm s = pendingSwitch;
         pendingSwitch = null;
@@ -1141,6 +1144,7 @@ public class SocialState {
             if (question == null) {
                 switchToServer(address);
             } else if (!address.equalsIgnoreCase(here())) {
+                lastSwitchQuestion = question;
                 pendingSwitch = new SwitchConfirm(question, () -> switchToServer(address));
                 bridge().openFriendsScreen();
             }
