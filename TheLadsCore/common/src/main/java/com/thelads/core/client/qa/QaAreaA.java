@@ -161,6 +161,8 @@ public final class QaAreaA {
         if (p.isAssignableFrom(LinkedHashSet.class) && Set.class.isAssignableFrom(p)) return new LinkedHashSet<>();
         if (p.isAssignableFrom(HashSet.class) && Set.class.isAssignableFrom(p)) return new HashSet<>();
         if (p.isAssignableFrom(HashMap.class) && Map.class.isAssignableFrom(p)) return new HashMap<>();
+        if (p == java.nio.file.Path.class) return java.nio.file.Path.of(System.getProperty("java.io.tmpdir"));
+        if (p == java.util.Optional.class) return java.util.Optional.empty();
         if (p.isInterface()) {
             InvocationHandler h = (proxy, m, a) -> {
                 Class<?> rt = m.getReturnType();
@@ -173,6 +175,7 @@ public final class QaAreaA {
                 if (rt == float.class) return 0f;
                 if (rt == double.class) return 0d;
                 if (rt == void.class) return null;
+                if (rt == java.util.Optional.class) return java.util.Optional.empty();
                 if (rt == java.nio.file.Path.class) return java.nio.file.Path.of(System.getProperty("java.io.tmpdir"));
                 if (rt == Object.class) { // a Supplier<Screen>: the blank screen sample, never an unrelated one (the Minecraft instance)
                     for (Object o : samples) if (o != null && o.getClass().isAnonymousClass()) return o;
