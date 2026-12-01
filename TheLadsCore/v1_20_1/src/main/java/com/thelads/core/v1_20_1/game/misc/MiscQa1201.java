@@ -49,6 +49,7 @@ final class MiscQa1201 {
         if (!Gameplay1201.qaActive()) return;
         ClientSendMessageEvents.ALLOW_COMMAND.register(command -> {
             if (!command.startsWith("ladsqa")) return true;
+            if (command.startsWith("ladsqa dummy") || command.startsWith("ladsqa nodummy")) return true; // real client commands of SkinLayersQa1201
             try {
                 run(Minecraft.getInstance(), command.substring(6).strip().split("\\s+"));
             } catch (Exception e) {

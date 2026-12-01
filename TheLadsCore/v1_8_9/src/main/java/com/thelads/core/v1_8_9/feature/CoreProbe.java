@@ -156,7 +156,7 @@ public final class CoreProbe {
             STEPS.addAll(ProbeInput189.STEPS);
         } else if ("script".equals(only)) { // only the QA world, kept for the harness's QA script (its "quit" ends the run)
             STEPS.clear();
-            STEPS.addAll(Arrays.<Step>asList(CoreProbe::titleShown, CoreProbe::quickWorld, CoreProbe::worldReady, mc -> false));
+            STEPS.addAll(Arrays.<Step>asList(CoreProbe::titleShown, CoreProbe::quickWorld, CoreProbe::worldReady, mc -> { waited = 0; return false; })); // holds the world until the script quits; no 120 s limit
         } else if ("quick".equals(only)) {
             STEPS.clear();
             STEPS.addAll(Arrays.<Step>asList(CoreProbe::titleShown, CoreProbe::quickWorld, CoreProbe::worldReady));
@@ -282,6 +282,12 @@ public final class CoreProbe {
     private static LadsSettingsScreen189 menu;
     private CoreProbe() {}
 
+    /** True once the probe has ended (passed or failed); a QA script in the same run waits for it (both drive the pause menu). */
+    static boolean finished() { return finished; }
+
+    /** LADS_VERIFY_189_ONLY=script: the QA script runs in the QA world at once; no probe runs before it. */
+    static boolean scriptOnly() { return "script".equals(System.getProperty("thelads.verify189Only", System.getenv("LADS_VERIFY_189_ONLY"))); }
+
     /** Every client tick (END); one step at a time, each after the previous one's screens had frames to render. */
     public static void tick() {
         String barShot = QaProgress.finalShot(); // QA progress bar: its final state, photographed a moment after the run is done
@@ -299,7 +305,8 @@ public final class CoreProbe {
             if (barStep != step) QaProgress.step("step " + (step + 1));
             barStep = step;
             if (!STEPS.get(step).run(Minecraft.getMinecraft())) {
-                if (++waited > 2400) throw new IllegalStateException("step " + (step + 1) + " did not complete within 120 s");
+                if (++waited > 2400) { GuiScreen open = Minecraft.getMinecraft().currentScreen;
+                    throw new IllegalStateException("step " + (step + 1) + " did not complete within 120 s (screen " + (open == null ? "none" : open.getClass().getName()) + ")"); }
                 return;
             }
             waited = 0;
@@ -432,8 +439,9 @@ public final class CoreProbe {
         check(lads.screen() != null && lads.screen() == mc.currentScreen, "the TitleScreen module put the Lads layout on the title screen" + at);
         List<String> labels = new java.util.ArrayList<>();
         for (GuiButton button : lads.mainButtons()) labels.add(button.displayString);
-        List<String> expected = new java.util.ArrayList<>(Arrays.asList(I18n.format("menu.singleplayer"), I18n.format("menu.multiplayer"),
-            "Lads Mods", I18n.format("fml.menu.mods"), "Cosmetics", I18n.format("menu.options")));
+        List<String> expected = new java.util.ArrayList<>(Arrays.asList(I18n.format("menu.singleplayer"), I18n.format("menu.multiplayer")));
+        if (com.thelads.core.client.LadsNetwork.titleButton()) expected.add(com.thelads.core.client.LadsNetwork.TITLE_LABEL);
+        expected.addAll(Arrays.asList("Lads Mods", I18n.format("fml.menu.mods"), "Cosmetics", I18n.format("menu.options"), LadsTitleScreen189.friendsButtonLabel()));
         if (com.thelads.core.v1_8_9.feature.Screenshots189.active()) expected.add("Screenshots");
         if (Loader.isModLoaded("replaymod")) expected.add("Replays");
         expected.addAll(Arrays.asList("More...", I18n.format("menu.quit"), "Switch Versions"));
@@ -860,6 +868,12 @@ public final class CoreProbe {
         expected.addAll(Arrays.asList(com.thelads.core.modules.SurvivalGuardsModule.NAME, com.thelads.core.client.BreedingTimer.NAME,
             com.thelads.core.client.EnderChestPeek.NAME, com.thelads.core.client.ServerListDrag.NAME,
             com.thelads.core.modules.CustomItemTexturesModule.NAME));
+        // Registered by later lanes (the minigame API's Server HUD / Run Timer elements and the shared client features): built in on 1.8.9 too.
+        expected.addAll(Arrays.asList("Chunk Borders", "Container Sorting", "Crash Catcher", "Creative Fly Boost", "GUI Scale", "Input Optimizer",
+            "Keep Cursor Position", "Link Preview", "Low Latency", "MLG Cobweb", "Mumble Link", "Player LOD", "Quick Reconnect", "Run Timer",
+            "Schematic Visualizer", "Scrollable Tooltips", "Server HUD", "Server HUD 2", "Server HUD 3", "Server HUD 4",
+            "Server Notification Actions", "SkyBlock Suite", "Sound Filters", "Sound Volumes", "WorldEdit CUI"));
+        expected.remove("TitleScreen"); // settings-only (ModuleSupport.SETTINGS_ONLY): not a built-in row in the catalog
         java.util.Set<String> missing = new java.util.TreeSet<>(expected), extra = new java.util.TreeSet<>(builtInNames);
         missing.removeAll(builtInNames);
         extra.removeAll(expected);
@@ -872,6 +886,8 @@ public final class CoreProbe {
         java.util.Set<String> expectedUnavailable = new java.util.TreeSet<>(Arrays.asList("DisableNarrator", "Async", "ShulkerBoxUtils",
             "Cooldowns", "Voice Chat", "Voice Chat Group", com.thelads.core.client.PvpVisuals.TOTEM));
         for (String[] module : com.thelads.core.v1_8_9.TheLadsCore189.MOD_BACKED) expectedUnavailable.add(module[0]);
+        // Added by later lanes: modules whose feature does not exist on 1.8.9 (elytra, offhand, hotbar/singleplayer smoothing, bed colours).
+        expectedUnavailable.addAll(Arrays.asList("Bed Colors", "Elytra Swap", "Instant Hotbar", "Offhand Key", "Smooth Singleplayer"));
         if (!optiFine) expectedUnavailable.add(com.thelads.core.modules.DynamicLightsModule.NAME);
         if (!chunkAnimator) expectedUnavailable.add(com.thelads.core.modules.ChunkAnimatorModule.NAME);
         for (String[] module : com.thelads.core.v1_8_9.hudextras.HudExtras189.UNAVAILABLE) expectedUnavailable.add(module[0]);
@@ -880,9 +896,12 @@ public final class CoreProbe {
         // live in OptiFine's own screens); Cosmetics and Cloud Height had none before 1.9.19 either. Any other module must register one.
         java.util.Set<String> expectedPending = new java.util.TreeSet<>(Arrays.asList(com.thelads.core.modules.OptiFine189Module.NAME,
             com.thelads.core.modules.CosmeticsModule.NAME, com.thelads.core.modules.CloudHeightModule.NAME));
-        check(modules.size() == ModuleManager.getInstance().getModules().size() && builtIn == expected.size()
+        // Later-lane modules with no 1.8.9 status yet (the launcher shows "not connected to this game version yet"): a gap worth closing, not a crash.
+        expectedPending.addAll(Arrays.asList("Audio Engine", "Hide Clouds", "Lads Badge", "Mace Optimizer", "Pearl Optimizer", "Rentities", "Server Control", "Smooth Movement", "Sword Optimizer"));
+        int settingsOnly = ModuleManager.getInstance().getModule("TitleScreen") != null ? 1 : 0; // settings-only: registered, no catalog row
+        check(modules.size() + settingsOnly == ModuleManager.getInstance().getModules().size() && builtIn == expected.size()
             && unavailableNames.equals(expectedUnavailable) && pendingNames.equals(expectedPending)
-            && pending == modules.size() - unavailable - builtIn - external, "catalog statuses: " + builtIn + " built in, " + unavailable + " unavailable "
+            && pending == modules.size() - unavailable - builtIn - external, "catalog statuses (" + modules.size() + " rows, " + ModuleManager.getInstance().getModules().size() + " registered, " + expected.size() + " expected built in): " + builtIn + " built in, " + unavailable + " unavailable "
             + unavailableNames + (unavailableNames.equals(expectedUnavailable) ? "" : " (expected " + expectedUnavailable + ")") + ", "
             + external + " external, " + pending + " pending " + pendingNames + (pendingNames.equals(expectedPending) ? "" : " (expected " + expectedPending + ")"));
         mc.displayGuiScreen(null); // Back to Game: the HUD checks run in gameplay

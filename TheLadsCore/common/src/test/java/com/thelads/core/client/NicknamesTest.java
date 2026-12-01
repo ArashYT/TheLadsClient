@@ -26,6 +26,11 @@ class NicknamesTest {
         assertEquals("Alice Carol", Nicknames.rename("Bob Alice", Map.of("bob", "Alice", "alice", "Carol")));
     }
 
+    @Test void renamesWhenTheNickIsAPrefixOfTheName() {
+        assertEquals("<QaNick> hi QaNickTargets", Nicknames.rename("<QaNickTarget> hi QaNickTargets", Map.of("qanicktarget", "QaNick")));
+        assertEquals("<QaNick> hi", Nicknames.rename("<QaNick> hi", Map.of("qanicktarget", "QaNick")), "already renamed stays");
+    }
+
     @Test void keepsOneStringPerStyledSegment() {
         var names = Map.of("steve", "Bob");
         assertArrayEquals(new String[] {"<", "Bob", "> hi"}, Nicknames.rename(new String[] {"<", "Steve", "> hi"}, names));

@@ -77,6 +77,7 @@ public partial class MainWindow : Window
             if (RemoveAccountBtn != null)
             {
                 RemoveAccountBtn.Content = string.IsNullOrEmpty(value) ? "Remove Account" : $"Remove '{value.Replace("_", "__")}'";
+                RemoveAccountBtn.IsEnabled = !string.IsNullOrEmpty(value);
             }
             ExperiencesPage?.RefreshState();
         }
@@ -779,6 +780,8 @@ public partial class MainWindow : Window
     /// meanwhile, and the click arrives inside a layout pass (as a UI Automation invoke does).</summary>
     private async Task RunInstallingPreviewAsync(string output)
     {
+        // Like every other --preview-* mode it takes an output folder; a .png path is still accepted.
+        if (!output.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) output = Path.Combine(output, "installing.png");
         foreach (string message in new[] { "Checking for launcher updates…", "Downloading v9.9.9: 100%", "" })
         {
             ReportUpdate(message);
@@ -1023,6 +1026,8 @@ public partial class MainWindow : Window
         var tab = ModsSubTabControl.SelectedItem;
         DiscordPresence.Page(tab == ModsBrowseTab ? "BrowseMods" : tab == ModsSettingsTab ? "ModSettings" : tab == PacksBrowseTab ? "Packs"
             : tab == ShaderPacksTab ? "Shaders" : tab == DataPacksTab ? "DataPacks" : "Mods");
+        // The shader and data pack views have their own status; a resource pack update line does not belong there.
+        if (tab == ShaderPacksTab || tab == DataPacksTab) ModsStatus("");
 
         if (tab == ModsBrowseTab)
         {
@@ -1747,6 +1752,8 @@ public partial class MainWindow : Window
             if (u != null)
                 allAccountNames.Add(u);
         }
+        // Nothing to sign out of or remove: the buttons stay visible but disabled (design rule: no live destructive action without a target).
+        ClearCacheBtn.IsEnabled = allAccountNames.Count > 0;
         foreach (var off in settings.OfflineAccounts)
         {
             if (!allAccountNames.Contains(off))
@@ -1775,6 +1782,7 @@ public partial class MainWindow : Window
             }
             MiniAccountName.Text = _selectedAccount;
             RemoveAccountBtn.Content = $"Remove '{_selectedAccount.Replace("_", "__")}'";
+            RemoveAccountBtn.IsEnabled = true;
             _ = LoadPlayerSkin(_selectedAccount);
         }
         else
@@ -1782,6 +1790,7 @@ public partial class MainWindow : Window
             _selectedAccount = "";
             MiniAccountName.Text = "Offline User";
             RemoveAccountBtn.Content = "Remove Account";
+            RemoveAccountBtn.IsEnabled = false;
         }
 
         // Listing accounts is local. Only launch or explicit refresh authenticates.
@@ -4986,9 +4995,13 @@ public partial class MainWindow : Window
             var nested = inventory.Entries.SelectMany(parent => ModInventoryView.Flatten(parent).Skip(1).Select(child => (Parent: parent, Child: child)))
                 .FirstOrDefault(p => FabricModMetadata.ValidId(p.Child.Id) && !p.Parent.Id.Contains(p.Child.Id, StringComparison.OrdinalIgnoreCase)
                     && !p.Parent.DisplayName.Contains(p.Child.Id, StringComparison.OrdinalIgnoreCase));
-            if (nested.Child == null) throw new InvalidOperationException("This profile has no embedded library to search for.");
-            SetModFilters(0, nested.Child.Id);
-            await Capture("search-nested-library");
+            // A profile whose mods are not installed yet (all pending) has no embedded libraries: that step is skipped and said so.
+            if (nested.Child == null) result["nestedSearch"] = "skipped: this profile has no embedded library";
+            else
+            {
+                SetModFilters(0, nested.Child.Id);
+                await Capture("search-nested-library");
+            }
             ResetModFilters_Click(this, new RoutedEventArgs());
             await Capture("reset");
             result["views"] = views;
@@ -5617,6 +5630,7 @@ public partial class MainWindow : Window
                 try
                 {
                     process = await launcher.BuildProcessAsync(launchVersionId, launchOpt, token);
+                    LaunchService.EnsureClassPathPresent(process, installedMarker);
                 }
                 catch (Exception qEx) when (qEx is not OperationCanceledException)
                 {

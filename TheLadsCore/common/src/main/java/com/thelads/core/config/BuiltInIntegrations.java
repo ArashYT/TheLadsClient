@@ -103,20 +103,29 @@ public final class BuiltInIntegrations {
     private static Page betterStats() throws Exception {
         Object config = call(type("com.thecsdev.betterstats.BetterStats"), "getConfig");
         Builder builder = new Builder("Better Statistics", () -> call(config, "saveToFile"));
+        // Getter names: before 5.9 | 5.9+ (5.9 renamed them to get*). Optional rows are absent on older releases.
         for (String[] setting : new String[][] {
-            {"Mobs follow cursor", "getGuiMobsFollowCursor", "setGuiMobsFollowCursor"},
-            {"Show announcement messages", "allowsChatPsaMessages", "setAllowChatPsaMessages"},
-            {"Register commands (restart)", "canRegisterCommands", "setRegisterCommands"}
+            {"Mobs follow cursor", "getGuiMobsFollowCursor|getGuiMobsFollowCursor", "setGuiMobsFollowCursor", ""},
+            {"Show announcement messages", "allowsChatPsaMessages|getAllowsChatPsaMessages", "setAllowChatPsaMessages", ""},
+            {"Register commands (restart)", "canRegisterCommands|getCanRegisterCommands", "setRegisterCommands", ""},
+            {"Experimental features", "experimentsEnabled|getExperimentsEnabled", "setExperimentsEnabled", "optional"},
+            {"Reduced interface", "reducedGui|getReducedGui", "setReducedGui", "optional"}
         }) {
-            Method getter = config.getClass().getMethod(setting[1]);
-            Method setter = config.getClass().getMethod(setting[2], boolean.class);
-            builder.property(setting[0], boolean.class, () -> getter.invoke(config), value -> setter.invoke(config, value));
+            Method getter = null;
+            for (String name : setting[1].split("\\|")) {
+                try { getter = config.getClass().getMethod(name); break; } catch (NoSuchMethodException ignored) {}
+            }
+            Method setter;
+            try {
+                if (getter == null) throw new NoSuchMethodException(config.getClass().getName() + "." + setting[1]);
+                setter = config.getClass().getMethod(setting[2], boolean.class);
+            } catch (NoSuchMethodException e) {
+                if (setting[3].isEmpty()) throw e;
+                continue;
+            }
+            Method get = getter;
+            builder.property(setting[0], boolean.class, () -> get.invoke(config), value -> setter.invoke(config, value));
         }
-        try {
-            Method getter = config.getClass().getMethod("experimentsEnabled");
-            Method setter = config.getClass().getMethod("setExperimentsEnabled", boolean.class);
-            builder.property("Experimental features", boolean.class, () -> getter.invoke(config), value -> setter.invoke(config, value));
-        } catch (NoSuchMethodException absentOn12111) { /* Added in the pinned 26.2 release. */ }
         return builder.help("Viewer preferences apply when saved. Command registration takes effect after restarting Minecraft.").build();
     }
 }

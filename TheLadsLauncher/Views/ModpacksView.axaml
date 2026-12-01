@@ -454,14 +454,14 @@
               <ComboBoxItem Content="Modrinth" />
               <ComboBoxItem Content="CurseForge" />
             </ComboBox>
-            <ComboBox x:Name="AddContentSort" SelectedIndex="0" Grid.Column="4" Width="160" Height="34" Margin="8,0,0,0" SelectionChanged="AddContentFilter_Changed">
+            <ComboBox x:Name="AddContentSort" SelectedIndex="0" Grid.Column="4" MinWidth="160" Height="34" Margin="8,0,0,0" SelectionChanged="AddContentFilter_Changed">
               <ComboBoxItem Content="Most downloads" />
               <ComboBoxItem Content="Relevance" />
               <ComboBoxItem Content="Most follows" />
               <ComboBoxItem Content="Newest" />
               <ComboBoxItem Content="Recently updated" />
             </ComboBox>
-            <ComboBox x:Name="AddContentCategory" Grid.Column="5" Width="130" Height="34" Margin="8,0,0,0" SelectionChanged="AddContentFilter_Changed" />
+            <ComboBox x:Name="AddContentCategory" Grid.Column="5" MinWidth="130" Height="34" Margin="8,0,0,0" SelectionChanged="AddContentFilter_Changed" />
             <Button c:Ico.Name="search" Grid.Column="6" Classes="action" Content="Search" Height="34" Margin="8,0,0,0" Click="AddContentSearch_Click" />
           </Grid>
         </Grid>

@@ -48,6 +48,7 @@ public final class EmoteCapture1201 {
     private static final List<Float> stopWeights = new ArrayList<>();
     private static long walkAt;
     private static InputConstants.Key qaKey;
+    private static boolean chainAll;
 
     private EmoteCapture1201() {}
 
@@ -80,7 +81,9 @@ public final class EmoteCapture1201 {
             out = FabricLoader.getInstance().getGameDir().toAbsolutePath().getParent().resolve("emote1911").resolve("1.20.1");
             startedAt = System.currentTimeMillis();
             LOGGER.info("Lads emote capture BEGIN: {}", out);
-            plan(mc);
+            boolean all = "all".equalsIgnoreCase(System.getenv("LADS_QA_EMOTE"));
+            chainAll = !all && System.getenv("LADS_QA_EMOTE_ALL") != null; // LADS_QA_EMOTE=1 with LADS_QA_EMOTE_ALL=1: the full plan, then planAll
+            if (all) planAll(mc, 0); else plan(mc);
         }
         long now = System.currentTimeMillis() - startedAt;
         while (!STEPS.isEmpty() && STEPS.firstKey() <= now) for (Runnable step : STEPS.pollFirstEntry().getValue()) step.run();
@@ -247,6 +250,82 @@ public final class EmoteCapture1201 {
         });
         at(qaMore + 3700, () -> {
             mc.setScreen(null);
+            if (chainAll) { planAll(mc, qaMore + 3800); return; }
+            done = true;
+            LOGGER.info("Lads emote capture END: {} passed, {} failed; frames in {}", passed, failed, out);
+        });
+    }
+
+    /**
+     * LADS_QA_EMOTE=all (or LADS_QA_EMOTE=1 with LADS_QA_EMOTE_ALL=1, after the full plan), shots named all-*: each wearable equipped on the
+     * local player and photographed (capes from behind, hats and glasses from the front), then each emote started by its own key (a free
+     * key bound for the press), photographed twice in its loop with the pose logged, and stopped by the key again.
+     */
+    private static void planAll(Minecraft mc, long base) {
+        UUID self = mc.player.getUUID();
+        com.thelads.core.client.cosmetics.wearables.CosmeticsManager manager = com.thelads.core.client.cosmetics.wearables.CosmeticsManager.get();
+        boolean[] hudWas = new boolean[1];
+        at(base, () -> {
+            command("time set noon"); command("weather clear");
+            mc.player.setYRot(180); mc.player.setYHeadRot(180); mc.player.setYBodyRot(180); mc.player.setXRot(0);
+            hudWas[0] = mc.options.hideGui;
+            mc.options.hideGui = true;
+        });
+        long t = base + 800;
+        for (com.thelads.core.client.cosmetics.wearables.CosmeticItem item : com.thelads.core.client.cosmetics.wearables.CosmeticLibrary.allItems()) {
+            if (item.slot() == com.thelads.core.client.cosmetics.wearables.CosmeticSlot.EMOTE) continue;
+            String tag = item.id().replace(':', '-');
+            at(t, () -> {
+                mc.options.setCameraType(item.slot() == com.thelads.core.client.cosmetics.wearables.CosmeticSlot.CAPE ? CameraType.THIRD_PERSON_BACK : CameraType.THIRD_PERSON_FRONT);
+                manager.setLocalEquipped(item.slot(), item.id());
+            });
+            at(t + 700, () -> check(item.id().equals(manager.getEquipped(self, item.slot())) && manager.shouldRender(self, item.slot()), item.id() + " equipped and rendering on the local player"));
+            shot(t + 710, "all-wear-" + tag);
+            at(t + 1000, () -> manager.setLocalEquipped(item.slot(), null));
+            at(t + 1200, () -> check(manager.getEquipped(self, item.slot()) == null, item.id() + " unequipped"));
+            t += 1400;
+        }
+        for (String id : EmoteLibrary.ids()) {
+            Emote e = EmoteLibrary.get(id);
+            String tag = id.replace(':', '-');
+            float[][] snap = new float[2][];
+            long start = t;
+            at(start, () -> {
+                mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+                KeyMapping key = EmoteAnim1201.EMOTE_KEYS.get(id);
+                check(key != null, e.name + " has its own key mapping");
+                if (key != null) {
+                    InputConstants.Key temp = qaKey = freeKey(mc);
+                    mc.options.setKey(key, temp);
+                    KeyMapping.resetMapping();
+                    KeyMapping.click(temp);
+                } else Emotes.playLocal(self, id);
+            });
+            at(start + 400, () -> {
+                Emotes.Playing p = Emotes.get(self);
+                check(p != null && id.equals(p.id()) && !p.stopping(), e.name + " starts from its key");
+            });
+            long a = start + 700 + Math.round(e.periodMs * 0.25), b = start + 700 + Math.round(e.periodMs * (EmoteLibrary.CLAP.equals(id) || EmoteLibrary.CHEER.equals(id) ? 0.875 : 0.75)); // Clap and Cheer: 25% and 75% are both on a beat (near-identical pose), so b is a half-beat later
+            at(a, () -> { EmotePose pose = EmoteAnimator.pose(self, false, 0, 0, 0); snap[0] = com.thelads.core.client.cosmetics.anim.EmoteQaLog.snapshot(pose); LOGGER.info("Lads emote capture pose {} a: {}", id, com.thelads.core.client.cosmetics.anim.EmoteQaLog.line(pose)); });
+            shot(a + 5, "all-emote-" + tag + "-a");
+            at(b, () -> { EmotePose pose = EmoteAnimator.pose(self, false, 0, 0, 0); snap[1] = com.thelads.core.client.cosmetics.anim.EmoteQaLog.snapshot(pose); LOGGER.info("Lads emote capture pose {} b: {}", id, com.thelads.core.client.cosmetics.anim.EmoteQaLog.line(pose)); });
+            shot(b + 5, "all-emote-" + tag + "-b");
+            at(b + 100, () -> {
+                double moved = com.thelads.core.client.cosmetics.anim.EmoteQaLog.distance(snap[0], snap[1]);
+                check(snap[0] != null && snap[1] != null && moved > 0.05, e.name + " animates: the pose moved " + String.format(Locale.ROOT, "%.2f", moved) + " rad between 25% and 75% of its loop");
+                if (EmoteAnim1201.EMOTE_KEYS.get(id) != null) KeyMapping.click(qaKey); else Emotes.stopLocal(self);
+            });
+            at(b + 200, () -> { Emotes.Playing p = Emotes.get(self); check(p == null || p.stopping(), e.name + " its key again stops it"); });
+            at(b + 700, () -> {
+                check(Emotes.get(self) == null, e.name + " blended out and left Emotes");
+                KeyMapping key = EmoteAnim1201.EMOTE_KEYS.get(id);
+                if (key != null) { mc.options.setKey(key, InputConstants.UNKNOWN); KeyMapping.resetMapping(); }
+            });
+            t = b + 900;
+        }
+        at(t, () -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            mc.options.hideGui = hudWas[0];
             done = true;
             LOGGER.info("Lads emote capture END: {} passed, {} failed; frames in {}", passed, failed, out);
         });

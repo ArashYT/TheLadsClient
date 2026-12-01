@@ -305,7 +305,8 @@ public partial class MainWindow
         };
         if (entry.Ownership is ModOwnership.Core or ModOwnership.NativeModule)
         {
-            placeholder.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("LadsAccent"));
+            // Not this.GetResourceObservable: the window's ResourcesChanged event would keep every rebuilt row alive (wk1130 leak).
+            placeholder.Bind(TextBlock.ForegroundProperty, new Avalonia.Markup.Xaml.MarkupExtensions.DynamicResourceExtension("LadsAccent"));
             image.Source ??= LadsModIcon.Value; // Lads modules have no jar of their own: the Lads icon
         }
         var frame = new Grid();
@@ -492,6 +493,13 @@ public partial class MainWindow
             await Task.Delay(400);
             ScrollTop(ControlsSettings.FindControl<Border>("KeysCard")!);
             await Shot("settings-controls-shared", 300);
+            // A key only the game knows (a mod's setting) must survive the launcher's rewrite.
+            foreach (var version in new[] { "26.3", "1.8.9" })
+            {
+                var file = Path.Combine(_pathService.GetProfileDirectory(_profileService.GetProfiles().First(p => p.MinecraftVersion == version)), "options.txt");
+                Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+                File.AppendAllText(file, "\nlads_qa_unknown:1\n");
+            }
             ControlsSettings.FindControl<Slider>("FovSlider")!.Value = 90;
             // Jump onto W: the same key as Walk Forwards, which the list must show as a conflict.
             var rows = ControlsSettings.FindControl<UniformGrid>("KeyRows")!;
@@ -508,8 +516,8 @@ public partial class MainWindow
                 var text = File.ReadAllText(Path.Combine(_pathService.GetProfileDirectory(profile), "options.txt"));
                 string jumpKey = version == "1.8.9" ? "key_key.jump:17" : "key_key.jump:key.keyboard.w";
                 var lines = text.Split('\n').Select(l => l.TrimEnd('\r')).ToList();
-                Check($"controls-{tag}", lines.Contains("fov:0.5") && lines.Contains(jumpKey) && lines.Contains("lads-qa-unknown-line") && jump.Classes.Contains("conflict"),
-                    $"fov:0.5 {lines.Contains("fov:0.5")}, {jumpKey} {lines.Contains(jumpKey)}, unknown line kept {lines.Contains("lads-qa-unknown-line")}, Jump shown as conflict {jump.Classes.Contains("conflict")}");
+                Check($"controls-{tag}", lines.Contains("fov:0.5") && lines.Contains(jumpKey) && lines.Contains("lads_qa_unknown:1") && jump.Classes.Contains("conflict"),
+                    $"fov:0.5 {lines.Contains("fov:0.5")}, {jumpKey} {lines.Contains(jumpKey)}, unknown line kept {lines.Contains("lads_qa_unknown:1")}, Jump shown as conflict {jump.Classes.Contains("conflict")}");
             }
             ThemeSelector.SelectedItem = "Halloween";
             FlushSettingsSave();

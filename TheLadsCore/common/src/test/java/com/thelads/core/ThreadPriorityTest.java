@@ -38,4 +38,28 @@ class ThreadPriorityTest {
             if (globalThreads != null) globalThreads.setEnabled(wasGlobalEnabled);
         }
     }
+
+    // A slider change (option lock -> module lock) raced the monitor's apply (module lock -> option lock) and froze the game thread.
+    @Test void sliderChangesDoNotDeadlockAgainstApply() throws Exception {
+        var stop = new CountDownLatch(1);
+        // update() only reads a slider when a thread it controls exists; singleplayer's "Server thread" is the one that froze.
+        var serverThread = new Thread(() -> { try { stop.await(); } catch (InterruptedException ignored) {} }, "Server thread");
+        serverThread.setDaemon(true); serverThread.start();
+        var module = new ThreadPriorityModule();
+        var slider = (SliderOption)module.getOption("Server thread priority");
+        module.setEnabled(true);
+        var done = new CountDownLatch(2);
+        boolean finished = false;
+        try {
+            Thread setter = new Thread(() -> { for (int i = 0; i < 2000; i++) slider.setValue(1 + i % 8); done.countDown(); });
+            Thread applier = new Thread(() -> { for (int i = 0; i < 2000; i++) module.apply(); done.countDown(); });
+            setter.setDaemon(true); applier.setDaemon(true);
+            setter.start(); applier.start();
+            finished = done.await(30, TimeUnit.SECONDS);
+            assertTrue(finished, "slider changes and apply() deadlocked");
+        } finally {
+            stop.countDown();
+            if (finished) module.setEnabled(false); // a deadlocked module would hang onDisable too
+        }
+    }
 }

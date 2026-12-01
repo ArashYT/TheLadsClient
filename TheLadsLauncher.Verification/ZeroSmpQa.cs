@@ -188,6 +188,7 @@ internal static class ZeroSmpQa
             if (join != null && !System.Text.RegularExpressions.Regex.IsMatch(join, @"\A(127\.0\.0\.1|localhost)(:[0-9]{1,5})?\z")) throw new ArgumentException("LADS_VERIFY_JOIN takes only a local address (127.0.0.1:1), never a real server.");
             using (await QaShared.LockAsync(Path.Combine(QaShared.CacheRoot, ".mc.lock"), ct))
                 game = await ModpackLauncher.PrepareAsync(data, instance, session, settings, java, http, Progress, ct, join);
+            await QaShared.UnpinLadsNetworkAsync(Path.Combine(verification, "global-sandbox"));
             // ModpackLauncher gives the game THELADS_GLOBAL_DIR = this sandbox folder (never the owner's); a shared config left by an earlier run is dropped so the
             // Core re-seeds it from the copy's own thelads_config.json (the owner's layout, Discord RPC off).
             if (game.StartInfo.Environment.TryGetValue("THELADS_GLOBAL_DIR", out var globalDir) && SafeFileOps.IsSameOrInside(globalDir ?? "", verification))

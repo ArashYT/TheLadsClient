@@ -219,6 +219,7 @@ public class LaunchService : ILaunchService
             try
             {
                 process = await launcher.BuildProcessAsync(versionId, launchOption, cancellationToken);
+                EnsureClassPathPresent(process, installedMarker);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -265,6 +266,40 @@ public class LaunchService : ILaunchService
         statusCallback?.Invoke($"Minecraft started with PID {process.Id}");
 
         return process;
+    }
+
+    /// <summary>The -cp entries of a built game command line (CmlLib writes one Arguments string, -cp "a;b;c" or -cp a;b;c; an ArgumentList is handled too).</summary>
+    public static IReadOnlyList<string> ClassPathEntries(ProcessStartInfo start)
+    {
+        string? value = null;
+        var list = start.ArgumentList;
+        int cp = list.IndexOf("-cp");
+        if (cp >= 0 && cp + 1 < list.Count) value = list[cp + 1];
+        else if (list.Count == 0)
+        {
+            var match = Regex.Match(start.Arguments ?? "", @"(?<=(^|\s)-cp\s+)(""[^""]*""|\S+)");
+            if (match.Success) value = match.Value.Trim('"');
+        }
+        return value is null ? Array.Empty<string>() : value.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries);
+    }
+
+    /// <summary>The classpath entries that are not there (one File.Exists each, no hashing); wildcard entries are skipped.</summary>
+    public static List<string> MissingClassPathEntries(IEnumerable<string> entries) =>
+        entries.Where(e => !e.EndsWith('*') && !File.Exists(e) && !Directory.Exists(e)).ToList();
+
+    /// <summary>
+    /// Quick launch trusts the <c>.lads-verified</c> marker, so a library jar deleted after the verification (NoClassDefFoundError
+    /// org/lwjgl/util/freetype/FreeType on 26.3) was never fetched again. Right after BuildProcessAsync on the quick path: throws when a
+    /// classpath jar is missing, after dropping the marker and the process. The callers' quick-launch catch then runs the full install,
+    /// which downloads the jar and writes the marker again.
+    /// </summary>
+    public static void EnsureClassPathPresent(Process process, string verifiedMarker)
+    {
+        var missing = MissingClassPathEntries(ClassPathEntries(process.StartInfo));
+        if (missing.Count == 0) return;
+        process.Dispose();
+        try { File.Delete(verifiedMarker); } catch { }
+        throw new FileNotFoundException($"{missing.Count} library file(s) missing, e.g. {missing[0]}", missing[0]);
     }
 
     /// <summary>

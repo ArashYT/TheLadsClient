@@ -41,6 +41,8 @@ public final class QaProbe189 {
     private static String pendingShot;
     /** "hold tab": regaining focus reads every key from the keyboard again (KeyBinding.updateKeyBindState), so it is set each tick. */
     private static boolean holdTab;
+    /** The "sweep" script step is running (FeatureSweepQa, driven every tick). */
+    private static boolean sweep;
     private static net.minecraft.client.entity.EntityOtherPlayerMP qaFake;
     private static long nextStopCheck;
 
@@ -72,6 +74,7 @@ public final class QaProbe189 {
             }
         }
         if (failed) return;
+        com.thelads.core.client.qa.QaHeap.sample(Minecraft.getDebugFPS());
         if (holdTab) net.minecraft.client.settings.KeyBinding.setKeyBindState(mc.gameSettings.keyBindPlayerList.getKeyCode(), true);
         long now = System.nanoTime();
         if (now >= nextStopCheck) {
@@ -100,6 +103,7 @@ public final class QaProbe189 {
     }
 
     private static void title(Minecraft mc) {
+        if (Boolean.getBoolean("thelads.verify189Core") && !CoreProbe.scriptOnly() && !CoreProbe.finished()) return; // the core probe drives the same screens; run after it
         if (mc.theWorld != null && mc.thePlayer != null && mc.currentScreen == null && mc.thePlayer.ticksExisted >= 20) {
             LOGGER.info("Lads 1.8.9 QA READY: joined server/world alive and unpaused");
             phase = Phase.SCRIPT;
@@ -129,6 +133,17 @@ public final class QaProbe189 {
             LOGGER.info("Lads 1.8.9 qa script BEGIN: {} steps", steps.size());
             QaProgress.begin("1.8.9 script", steps.size());
             QaProgress.slowAfter(600_000);
+        }
+        if (sweep) {
+            try {
+                if (!com.thelads.core.client.qa.FeatureSweepQa.tick()) return;
+            } catch (RuntimeException e) {
+                stepFailed("sweep", e);
+            }
+            sweep = false;
+            if (com.thelads.core.client.qa.FeatureSweepQa.failed() > 0) stepFailed("sweep", new IllegalStateException(com.thelads.core.client.qa.FeatureSweepQa.failed() + " sweep rows failed (Lads qa sweep FAIL)"));
+            waitTicks = 10;
+            return;
         }
         if (waitTicks > 0) {
             waitTicks--;
@@ -229,6 +244,23 @@ public final class QaProbe189 {
                 pendingShot = arg(s, 1);
                 waitTicks = 3;
                 break;
+            case "heap": // heap <tag>: live-object class histogram after a full GC (soak)
+                com.thelads.core.client.qa.QaHeap.histogram(arg(s, 1), gameDir.resolve("lads-qa"));
+                break;
+            case "jfr": // jfr start|stop <tag>
+                com.thelads.core.client.qa.QaHeap.jfr(arg(s, 1), arg(s, 2), gameDir.resolve("lads-qa"));
+                break;
+            case "fps": // fps start|stop [tag]: average FPS in between
+                com.thelads.core.client.qa.QaHeap.fps(arg(s, 1), s.length > 2 ? s[2] : "fps");
+                break;
+            case "sweep": // every module and option toggled and read back, then the Anti-Ban gate; sweep [filter|gate]
+                // the button pass: which screen a button opened, closing it, the clipboard
+                com.thelads.core.client.qa.FeatureSweepQa.screenName = () -> Minecraft.getMinecraft().currentScreen == null ? null : Minecraft.getMinecraft().currentScreen.getClass().getName();
+                com.thelads.core.client.qa.FeatureSweepQa.closeScreen = () -> Minecraft.getMinecraft().displayGuiScreen(null);
+                com.thelads.core.client.qa.FeatureSweepQa.clipboard = net.minecraft.client.gui.GuiScreen::getClipboardString;
+                com.thelads.core.client.qa.FeatureSweepQa.start(rest(s, 1));
+                sweep = true;
+                break;
             case "ladsapi":
                 LadsApiQa.recordProbe(s.length > 1 ? rest(s, 1) : ("step-" + index));
                 break;
@@ -271,6 +303,13 @@ public final class QaProbe189 {
                 if (s.length > 1) screen.openModule(rest(s, 1));
                 break;
             }
+            case "modrow":
+            case "pseudo":
+            case "uidlg":
+            case "uirow":
+            case "screenrow": case "screenverify": case "hudrow": case "hudcheck": case "hudoff": case "keyrow": case "keyverify": case "chatlink": // weekly-maintenance area A rows
+                QaAreaA189.step(mc, s);
+                break;
             case "screen": {
                 String target = arg(s, 1).toLowerCase(Locale.ROOT);
                 if ("none".equals(target) || "close".equals(target)) {
@@ -433,13 +472,13 @@ public final class QaProbe189 {
                     mc.currentScreen instanceof com.thelads.core.v1_8_9.gui.AccountSwitcherScreen189 ? ((com.thelads.core.v1_8_9.gui.AccountSwitcherScreen189) mc.currentScreen).ui().getStatusMessage() : "");
                 break;
             case "spworld":
-                mc.launchIntegratedServer("qa_b1_sp", "QA Singleplayer",
+                mc.launchIntegratedServer("qa_b1_sp_189", "QA Singleplayer",
                     new net.minecraft.world.WorldSettings(135L, net.minecraft.world.WorldSettings.GameType.CREATIVE, false, false, net.minecraft.world.WorldType.FLAT));
                 break;
             case "world":
                 break;
             case "rmspworld": {
-                Path sp = gameDir.resolve("saves").resolve("qa_b1_sp");
+                Path sp = gameDir.resolve("saves").resolve("qa_b1_sp_189");
                 if (Files.exists(sp)) {
                     java.util.Comparator<Path> rev = java.util.Comparator.reverseOrder();
                     for (Path p : Files.walk(sp).sorted(rev).toArray(Path[]::new)) Files.deleteIfExists(p);

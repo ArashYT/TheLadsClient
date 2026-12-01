@@ -1,5 +1,8 @@
 param(
-  [string]$Jdk = "C:\Program Files\Eclipse Adoptium\jdk-21.0.12.8-hotspot"
+  [string]$Jdk = "C:\Program Files\Eclipse Adoptium\jdk-21.0.12.8-hotspot",
+  # QA PCs keep these elsewhere (Legion: C:\LadsQA\perf1912\jdk17, the RFB jar under its game libraries)
+  [string]$Jdk17 = "",
+  [string]$RfbJar = ""
 )
 $ErrorActionPreference = "Continue"
 $root = Split-Path $PSScriptRoot
@@ -8,7 +11,7 @@ function J($p) { (Get-ChildItem $g\$p -Recurse -Filter *.jar | Where-Object { $_
 $asm = J "org.ow2.asm\asm\9.9.1"; $tree = J "org.ow2.asm\asm-tree\9.9"; $ana = J "org.ow2.asm\asm-analysis\9.9"; $util = J "org.ow2.asm\asm-util\9.9"
 $fl = J "net.fabricmc\fabric-loader\0.19.5"
 $mixin = J "net.fabricmc\sponge-mixin\0.17.3+mixin.0.8.7"
-$rfbJar = (Get-ChildItem "$env:USERPROFILE\lads-ingame\main\libraries\com\gtnewhorizons\retrofuturabootstrap" -Recurse -Filter RetroFuturaBootstrap-1.1.2.jar | Select-Object -First 1).FullName
+$rfbJar = if ($RfbJar) { $RfbJar } else { (Get-ChildItem "$env:USERPROFILE\lads-ingame\main\libraries\com\gtnewhorizons\retrofuturabootstrap" -Recurse -Filter RetroFuturaBootstrap-1.1.2.jar | Select-Object -First 1).FullName }
 $log4j = (Get-ChildItem "$env:USERPROFILE\lads-ingame\main\libraries\org\apache\logging\log4j\log4j-api" -Recurse -Filter *.jar | Select-Object -First 1).FullName
 $agent = Join-Path $root "build\lads-boost.jar"
 $t = Join-Path $root "build\selftest"
@@ -125,11 +128,15 @@ Write-Host "--- run13 unusable boost dir"; $r13 | ForEach-Object { Write-Host " 
 Check "unusable dir: agent disables itself, game path runs, same bytes" (($r13 -join "") -match 'DISABLED' -and ($r13 -join "") -match "sha=$baseSha")
 
 # 1.20.1 runs on Java 17: the agent must load there (a class-version error would stop the game from starting)
-$jdk17 = Get-ChildItem "C:\Program Files\Eclipse Adoptium" -Directory -Filter "jdk-17*" -ea 0 | Select-Object -First 1
-if ($jdk17) {
-  $r17 = & "$($jdk17.FullName)\bin\java.exe" -javaagent:$agent "-Dlads.boost.dir=$t\boost17" -cp "$t\classes;$asm" -version 2>&1
+$jdk17Dir = if ($Jdk17) { Get-Item $Jdk17 } else { Get-ChildItem "C:\Program Files\Eclipse Adoptium" -Directory -Filter "jdk-17*" -ea 0 | Select-Object -First 1 }
+if ($jdk17Dir) {
+  $r17 = & "$($jdk17Dir.FullName)\bin\java.exe" -javaagent:$agent "-Dlads.boost.dir=$t\boost17" -cp "$t\classes;$asm" -version 2>&1
   Check "agent loads on Java 17" ($LASTEXITCODE -eq 0 -and ($r17 -join "") -notmatch 'UnsupportedClassVersion|ASSERTION' -and ($r17 -join "") -match 'LadsBoost\] init')
 } else { Write-Host "FAIL no JDK 17 to check the agent on"; $fail++ }
+
+# cache must not replay classes that name Mixin-generated classes (generated/, asm/synthetic/, $Anonymous$)
+& $java -cp "$t\classes;$agent" lads.boost.RefsCheck
+if ($LASTEXITCODE) { $fail++ ; Write-Host "FAIL RefsCheck" }
 
 # real class
 $rc = Join-Path $t "real"

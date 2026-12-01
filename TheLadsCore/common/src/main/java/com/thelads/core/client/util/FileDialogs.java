@@ -24,6 +24,8 @@ import org.slf4j.LoggerFactory;
 public final class FileDialogs {
     private static final Logger LOGGER = LoggerFactory.getLogger("TheLadsCore");
     private static final AtomicBoolean OPEN = new AtomicBoolean();
+    /** QA only (FeatureSweepQa's button pass): when set, no dialog opens; it answers at once with what this gives for (title, folder). */
+    public static volatile java.util.function.BiFunction<String, Boolean, Path> qaAnswer;
 
     private FileDialogs() {}
 
@@ -37,6 +39,8 @@ public final class FileDialogs {
     }
 
     private static CompletableFuture<Path> open(String title, boolean folder, String filterName, String... extensions) {
+        java.util.function.BiFunction<String, Boolean, Path> qa = qaAnswer;
+        if (qa != null) return CompletableFuture.completedFuture(qa.apply(title, folder));
         if (!System.getProperty("os.name", "").startsWith("Windows")) return LadsGameBridge.get().gameFileDialog(title, folder, filterName, extensions);
         if (!OPEN.compareAndSet(false, true)) return failed(new IllegalStateException("A file dialog is already open"));
         CompletableFuture<Path> result = new CompletableFuture<>();

@@ -89,6 +89,13 @@ public static class ClientModInstaller
         cancellationToken.ThrowIfCancellationRequested();
         var bundle = Path.GetFullPath(bundleRoot);
         var game = Path.GetFullPath(gameDir);
+        if (RunningGameMarker.ModsInUse(game))
+        {
+            // A jar swapped under a running game breaks its open zip (ZipException: invalid LOC header): the next launch installs.
+            status?.Invoke("Minecraft is running: the mod pack is installed at the next launch.");
+            System.Diagnostics.Trace.TraceWarning($"[Mods] Minecraft is running from '{game}': the mod pack is not installed now; the next launch installs it.");
+            return null;
+        }
         var manifestPath = SafeChild(bundle, Path.Combine(bundle, "game-mods", minecraftVersion, "client-mods.json"));
         // No Lads pack for this version: an empty pack, so saved choices still rename the jars in Mods and dependencies are
         // checked. Nothing is retired: without a manifest the receipt says nothing about what left the pack.

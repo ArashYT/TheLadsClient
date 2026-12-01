@@ -24,6 +24,8 @@ import org.slf4j.LoggerFactory;
  */
 final class NativeReconnectProbe {
     private static boolean done;
+    /** AutoReconnect is Anti-Ban gated off on servers with unknown rules and allowed on LAN; the connect only counts, nothing is contacted. */
+    private static final String LAN = "10.255.255.1:25599";
     private static int passed;
     private NativeReconnectProbe() {}
 
@@ -46,9 +48,12 @@ final class NativeReconnectProbe {
             lists.retryDelays = new java.util.ArrayList<>(List.of(5));
             NativeReconnect.useSettings(lists);
             var session = NativeReconnect.session();
-            session.begin("mock.invalid", () -> connects[0]++, mc.getUser().getProfileId());
+            session.begin(LAN, () -> connects[0]++, mc.getUser().getProfileId());
             check(dialog(title, Component.literal("QA lost")) && NativeReconnect.retryButton() == null, "a target never joined gets no retry (Retry Initial Failures off)");
             module.initial.set(true);
+            session.begin("mock.invalid", () -> connects[0]++, mc.getUser().getProfileId());
+            check(dialog(title, Component.literal("QA lost")) && NativeReconnect.retryButton() == null, "a server with unknown rules gets no retry (Anti-Ban gate)");
+            session.begin(LAN, () -> connects[0]++, mc.getUser().getProfileId());
             DisconnectedScreen screen = new DisconnectedScreen(title, Component.literal("Lads QA"), Component.literal("QA lost"));
             mc.gui.setScreen(screen);
             Button retry = NativeReconnect.retryButton(), cancel = NativeReconnect.cancelButton();
@@ -65,8 +70,14 @@ final class NativeReconnectProbe {
             NativeReconnect.retryButton().onPress(new KeyEvent(InputConstants.KEY_RETURN, 0, 0));
             check(connects[0] == 1, "Reconnect retries the target at once");
 
-            session.begin("mock.invalid", () -> connects[0]++, mc.getUser().getProfileId());
-            session.joined(null, lists, false, false, false, System.nanoTime());
+            session.begin(LAN, () -> connects[0]++, mc.getUser().getProfileId());
+            // joined() reads the rules target from the live connection; on the title screen that is "", an unknown server.
+            var bridge = com.thelads.core.client.bridge.LadsGameBridge.get();
+            com.thelads.core.client.bridge.LadsGameBridge.set(new com.thelads.core.client.bridge.DefaultGameBridge() {
+                @Override public String getServerAddress() { return LAN; }
+            });
+            try { session.joined(null, lists, false, false, false, System.nanoTime()); }
+            finally { com.thelads.core.client.bridge.LadsGameBridge.set(bridge); }
             for (String kick : List.of("multiplayer.disconnect.kicked", "multiplayer.disconnect.banned", "multiplayer.disconnect.not_whitelisted")) {
                 mc.gui.setScreen(new DisconnectedScreen(title, Component.literal("Lads QA"), Component.translatable(kick)));
                 check(NativeReconnect.retryButton() != null && !session.counting(), "no countdown after " + kick);

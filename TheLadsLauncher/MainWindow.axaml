@@ -181,9 +181,7 @@
                                 </Grid>
                                 <Button c:Ico.Name="document" Content="Release notes" Click="ReleaseNotes_Click" Background="Transparent" FontSize="11" Height="28" Padding="6,0" Margin="-6,0,0,-2" HorizontalAlignment="Left" />
                                 <TextBlock x:Name="VersionText" Foreground="#8F919C" FontSize="10" TextTrimming="CharacterEllipsis" />
-                                <Button Classes="credit" ToolTip.Tip="Uicons by Flaticon, https://www.flaticon.com/uicons" Click="IconCredit_Click">
-                                    <TextBlock Text="Icons by Flaticon (flaticon.com)" TextTrimming="CharacterEllipsis" />
-                                </Button>
+                                <Button Classes="credit" ToolTip.Tip="Uicons by Flaticon, https://www.flaticon.com/uicons" Click="IconCredit_Click" Content="Icons by Flaticon (flaticon.com)" />
                             </StackPanel>
                         </Border>
                     </Grid>
@@ -331,7 +329,7 @@
                                 </StackPanel>
                                 <StackPanel Grid.Row="1" Spacing="10" VerticalAlignment="Top">
                                     <Button x:Name="AddMicrosoftAccountBtn" Classes="launch" c:Ico.Name="user-add" Content="Add Microsoft account" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Height="40" Foreground="White" FontWeight="Bold" FontSize="13" Click="AddMicrosoftAccount_Click" />
-                                    <Button x:Name="AddOfflineAccountBtn" IsVisible="False" Classes="action" c:Ico.Name="user-gear" Content="Add local development account" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Height="36" FontSize="12" Click="AddOfflineAccount_Click" />
+                                    <Button x:Name="AddOfflineAccountBtn" IsVisible="False" Classes="action wrap" c:Ico.Name="user-gear" Content="Add local development account" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" MinHeight="36" FontSize="12" Click="AddOfflineAccount_Click" />
                                     <TextBlock x:Name="AddOfflineAccountHint" IsVisible="False" Text="Local accounts support offline development and singleplayer." Foreground="#9AA7B8" FontSize="11" TextWrapping="Wrap" Margin="2,4,2,8" />
                                     <Separator Background="#2A2B32" Height="1" Margin="0,4,0,4" />
                                     <Button x:Name="RemoveAccountBtn" Classes="action" c:Ico.Name="user-minus" Content="Remove Account" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Height="36" Click="RemoveAccount_Click" />
@@ -686,14 +684,14 @@
                                             <ComboBoxItem Content="NeoForge" />
                                             <ComboBoxItem Content="Quilt" />
                                         </ComboBox>
-                                        <ComboBox x:Name="ModSortBox" Grid.Column="4" Width="130" Height="36" SelectedIndex="0" Margin="0,0,8,0" SelectionChanged="BrowseFilter_Changed">
+                                        <ComboBox x:Name="ModSortBox" Grid.Column="4" MinWidth="150" Height="36" SelectedIndex="0" Margin="0,0,8,0" SelectionChanged="BrowseFilter_Changed">
                                             <ComboBoxItem Content="Most downloads" />
                                             <ComboBoxItem Content="Relevance" />
                                             <ComboBoxItem Content="Most follows" />
                                             <ComboBoxItem Content="Newest" />
                                             <ComboBoxItem Content="Recently updated" />
                                         </ComboBox>
-                                        <ComboBox x:Name="ModCategoryBox" Grid.Column="5" Width="130" Height="36" SelectedIndex="0" SelectionChanged="BrowseFilter_Changed" />
+                                        <ComboBox x:Name="ModCategoryBox" Grid.Column="5" MinWidth="130" Height="36" SelectedIndex="0" SelectionChanged="BrowseFilter_Changed" />
                                     </Grid>
                                     <ScrollViewer Grid.Row="1">
                                         <StackPanel x:Name="BrowseModsList" Spacing="6" />
@@ -714,14 +712,14 @@
                                             <ComboBoxItem Content="CurseForge" />
                                         </ComboBox>
                                         <ComboBox x:Name="SearchRpMcVersionDropdown" Grid.Column="2" Width="110" Height="36" Margin="0,0,8,0" SelectionChanged="BrowseFilter_Changed" />
-                                        <ComboBox x:Name="RpSortBox" Grid.Column="3" Width="130" Height="36" SelectedIndex="0" Margin="0,0,8,0" SelectionChanged="BrowseFilter_Changed">
+                                        <ComboBox x:Name="RpSortBox" Grid.Column="3" MinWidth="150" Height="36" SelectedIndex="0" Margin="0,0,8,0" SelectionChanged="BrowseFilter_Changed">
                                             <ComboBoxItem Content="Most downloads" />
                                             <ComboBoxItem Content="Relevance" />
                                             <ComboBoxItem Content="Most follows" />
                                             <ComboBoxItem Content="Newest" />
                                             <ComboBoxItem Content="Recently updated" />
                                         </ComboBox>
-                                        <ComboBox x:Name="RpCategoryBox" Grid.Column="4" Width="130" Height="36" SelectedIndex="0" SelectionChanged="BrowseFilter_Changed" />
+                                        <ComboBox x:Name="RpCategoryBox" Grid.Column="4" MinWidth="130" Height="36" SelectedIndex="0" SelectionChanged="BrowseFilter_Changed" />
                                     </Grid>
                                     <ScrollViewer Grid.Row="2">
                                         <StackPanel x:Name="BrowseRpList" Spacing="6" />
@@ -806,8 +804,8 @@
                             <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto" Margin="0,0,0,12">
                                 <TextBlock Text="Gallery" Foreground="White" FontSize="24" FontWeight="Bold" VerticalAlignment="Center" />
                                 <TextBox x:Name="GallerySearchBox" Grid.Column="1" Width="180" Height="34" Margin="16,0,8,0" PlaceholderText="Search screenshots…" TextChanged="GallerySearch_TextChanged" VerticalContentAlignment="Center" />
-                                <ComboBox x:Name="GallerySourceBox" Grid.Column="2" Width="140" Height="34" Margin="0,0,8,0" SelectionChanged="GallerySource_Changed" />
-                                <ComboBox x:Name="GallerySortBox" Grid.Column="3" Width="120" Height="34" SelectedIndex="0" Margin="0,0,8,0" SelectionChanged="GallerySort_Changed">
+                                <ComboBox x:Name="GallerySourceBox" Grid.Column="2" MinWidth="140" Height="34" Margin="0,0,8,0" SelectionChanged="GallerySource_Changed" />
+                                <ComboBox x:Name="GallerySortBox" Grid.Column="3" MinWidth="140" Height="34" SelectedIndex="0" Margin="0,0,8,0" SelectionChanged="GallerySort_Changed">
                                     <ComboBoxItem>Newest</ComboBoxItem>
                                     <ComboBoxItem>Oldest</ComboBoxItem>
                                     <ComboBoxItem>Name</ComboBoxItem>

@@ -98,18 +98,22 @@ public static class MinecraftText
     }
 
     /// <summary>
-    /// The colour lifted so it reads on the launcher's near-black cards: the game shows MOTDs on a mid-grey dirt texture, so
-    /// servers happily use black or dark blue there. Anything darker than about 12% luminance is mixed toward white (dark red
-    /// and purple already read well enough and keep the server's look).
+    /// The colour lifted so it reads on the launcher's near-black cards (#1E1F23): the game shows MOTDs on a mid-grey dirt
+    /// texture, so servers happily use black, dark blue or dark red there. A colour under WCAG AA contrast (4.5:1) against the
+    /// card is mixed toward white just far enough to reach it, so it keeps its hue.
     /// </summary>
     public static string Legible(string hex)
     {
         if (hex.Length != 7 || hex[0] != '#' || !int.TryParse(hex[1..], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var rgb)) return hex;
         double r = (rgb >> 16) & 255, g = (rgb >> 8) & 255, b = rgb & 255;
-        var luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-        if (luminance >= 0.12) return hex;
-        var mix = 0.12 - luminance + 0.35; // black ends up mid-grey (#787878), dark blue a readable blue (#6C6CCE)
-        int Lift(double channel) => (int)Math.Round(channel + (255 - channel) * mix);
+        const double card = 0.0137; // relative luminance of #1E1F23
+        static double Linear(double c) => (c /= 255) <= 0.03928 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
+        double Contrast(double mix) => (0.2126 * Linear(r + (255 - r) * mix) + 0.7152 * Linear(g + (255 - g) * mix)
+            + 0.0722 * Linear(b + (255 - b) * mix) + 0.05) / (card + 0.05);
+        if (Contrast(0) >= 4.5) return hex;
+        double m = 0;
+        while (m < 1 && Contrast(m) < 4.5) m += 0.01;
+        int Lift(double channel) => (int)Math.Round(channel + (255 - channel) * m);
         return $"#{Lift(r):X2}{Lift(g):X2}{Lift(b):X2}";
     }
 }

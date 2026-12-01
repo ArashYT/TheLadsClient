@@ -890,6 +890,7 @@ try
     if (perf189) LaunchService.EnsureSecurityJvmArguments(launchOptions, javaMajor, directory, version);
     using (await QaShared.LockAsync(Path.Combine(QaShared.CacheRoot, ".mc.lock"), ct))
         process = await launcher.InstallAndBuildProcessAsync(id, launchOptions, ct);
+    await QaShared.UnpinLadsNetworkAsync(sharedRoot, directory);
     if (Env("LADS_VERIFY_GC_PAUSE") is { } gcPause && int.TryParse(gcPause, out int pauseVal))
     {
         if (process.StartInfo.ArgumentList.Count > 0)

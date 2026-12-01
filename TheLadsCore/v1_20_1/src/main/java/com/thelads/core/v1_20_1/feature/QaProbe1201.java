@@ -154,6 +154,7 @@ public final class QaProbe1201 {
 
     private static void tick(Minecraft mc) {
         if (!active || failed) return;
+        com.thelads.core.client.qa.QaHeap.sample(mc.getFps());
         long now = System.nanoTime();
         if (now >= nextStopCheck) {
             nextStopCheck = now + 250_000_000L;
@@ -375,6 +376,22 @@ public final class QaProbe1201 {
             case "click" -> { InputConstants.Key k = InputConstants.Type.MOUSE.getOrCreate(mouse(arg(s, 1))); KeyMapping.click(k); }
             case "hotbar" -> { needWorld(mc); mc.player.getInventory().selected = Math.max(0, Math.min(8, Integer.parseInt(arg(s, 1)) - 1)); }
             case "look" -> { needWorld(mc); mc.player.setYRot(Float.parseFloat(arg(s, 1))); mc.player.setXRot(Float.parseFloat(arg(s, 2))); }
+            case "heap" -> com.thelads.core.client.qa.QaHeap.histogram(arg(s, 1), gameDir.resolve("lads-qa")); // heap <tag>: live-object class histogram after a full GC (soak)
+            case "jfr" -> com.thelads.core.client.qa.QaHeap.jfr(arg(s, 1), arg(s, 2), gameDir.resolve("lads-qa")); // jfr start|stop <tag>
+            case "fps" -> com.thelads.core.client.qa.QaHeap.fps(arg(s, 1), s.length > 2 ? s[2] : "fps"); // fps start|stop [tag]: average FPS in between
+            case "sweep" -> { // every module and option toggled and read back, then the Anti-Ban gate; sweep [filter|gate]; later steps wait for it
+                Minecraft game = Minecraft.getInstance(); // the button pass: which screen a button opened, closing it, the clipboard
+                com.thelads.core.client.qa.FeatureSweepQa.screenName = () -> game.screen == null ? null : game.screen.getClass().getName();
+                com.thelads.core.client.qa.FeatureSweepQa.closeScreen = () -> game.setScreen(null);
+                com.thelads.core.client.qa.FeatureSweepQa.clipboard = () -> game.keyboardHandler.getClipboard();
+                com.thelads.core.client.qa.FeatureSweepQa.start(rest(s, 1));
+                routineStep = s;
+                routine = stepArgs -> {
+                    if (!com.thelads.core.client.qa.FeatureSweepQa.tick()) return false;
+                    if (com.thelads.core.client.qa.FeatureSweepQa.failed() > 0) throw new IllegalStateException(com.thelads.core.client.qa.FeatureSweepQa.failed() + " sweep rows failed (Lads qa sweep FAIL)");
+                    return true;
+                };
+            }
             case "module" -> module(arg(s, 1), s.length > 2 ? s[2] : "toggle");
             case "lookat", "bind", "fakeplayer", "fakemove", "mapzero", "safety", "state" -> { needWorld(mc); QaTce1Ext1201.step(mc, s); }
             case "option" -> option(arg(s, 1), arg(s, 2), rest(s, 3));
@@ -414,6 +431,7 @@ public final class QaProbe1201 {
                 net.minecraft.client.multiplayer.ServerData data = new net.minecraft.client.multiplayer.ServerData("QA", address, false);
                 net.minecraft.client.gui.screens.ConnectScreen.startConnecting(new TitleScreen(), mc, net.minecraft.client.multiplayer.resolver.ServerAddress.parseString(address), data, false);
             }
+            case "modrow", "pseudo", "uidlg", "uirow", "screenrow", "screenverify", "hudrow", "hudcheck", "hudoff", "keyrow", "keyverify", "chatlink" -> QaAreaA1201.step(mc, s); // weekly-maintenance area A rows
             case "srv" -> ServerListQa1201.step(mc, s);
             case "friendso" -> friendso(mc);
             case "textui" -> { if ("tab".equals(arg(s, 1))) ((com.thelads.core.v1_20_1.social.FriendsScreen1201) mc.screen).ui().setTab(com.thelads.core.client.social.ui.FriendsScreenLogic.Tab.valueOf(arg(s, 2).toUpperCase(Locale.ROOT))); else if (!com.thelads.core.client.qa.SocialQa.step(s, 1)) throw new IllegalArgumentException("textui: " + arg(s, 1)); } // sidebar, best, pin, party
@@ -484,13 +502,13 @@ public final class QaProbe1201 {
                 KeyMapping mapping = java.util.Arrays.stream(mc.options.keyMappings).filter(m -> m.getName().equals(arg(s, 1))).findFirst().orElseThrow();
                 LOGGER.info("Lads qa keylog: {} = {}", mapping.getName(), mapping.getTranslatedKeyMessage().getString());
             }
-            case "spworld" -> {
-                save = "qa_b1_sp";
+            case "spworld" -> { // own world per version: the rig shares saves, and 26.3 writes qa_b1_sp in a format 1.20.1 cannot read
+                save = "qa_b1_sp_1201";
                 openOrCreate(mc);
             }
             case "world" -> routine = stepArgs -> mc.level != null && mc.player != null && mc.player.tickCount >= 20;
             case "rmspworld" -> {
-                Path sp = gameDir.resolve("saves").resolve("qa_b1_sp");
+                Path sp = gameDir.resolve("saves").resolve("qa_b1_sp_1201");
                 if (Files.exists(sp)) {
                     try (var stream = Files.walk(sp)) {
                         for (Path p : stream.sorted(java.util.Comparator.reverseOrder()).toList()) Files.deleteIfExists(p);
@@ -617,7 +635,8 @@ public final class QaProbe1201 {
     }
 
     /**
-     * Rule 5 of the QA brief: the Multiplayer screen pings every listed server, so it only opens on a list of local entries. An
+     * Rule 5 of the QA brief: the Multiplayer screen pings every listed server, so it only opens on a list of local entries (and our own
+     * network, which the game pins on every list load). An
      * empty QA list gets two local ones (nothing listens there) so the list has rows to photograph.
      */
     private static void localServersOnly(Minecraft mc) {
@@ -625,7 +644,7 @@ public final class QaProbe1201 {
         list.load();
         for (int i = 0; i < list.size(); i++) {
             String ip = list.get(i).ip.toLowerCase(Locale.ROOT);
-            if (!ip.startsWith("localhost") && !ip.startsWith("127.0.0.1")) throw new IllegalStateException("refusing to open Multiplayer: the QA server list has a non-local entry '" + ip + "'");
+            if (!com.thelads.core.client.HypixelSafetyManager.isOwnOrLocal(ip)) throw new IllegalStateException("refusing to open Multiplayer: the QA server list has a non-local, non-Lads entry '" + ip + "'");
         }
         if (list.size() == 0) {
             list.add(new ServerData("QA Local 1", "127.0.0.1:25599", false), false);

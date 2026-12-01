@@ -64,6 +64,14 @@ public static class RunningGameMarker
 
     public static bool IsRunning(string gameDirectory) => GetRunning(gameDirectory) != null;
 
+    /// <summary>Whether mod jars in <paramref name="gameDirectory"/> must stay as they are: a game runs from them (a replaced
+    /// jar breaks its open zip: "invalid LOC header") or the marker cannot be read. The mod installers then defer to the next launch.</summary>
+    public static bool ModsInUse(string gameDirectory)
+    {
+        try { return IsRunning(gameDirectory); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return true; }
+    }
+
     /// <summary>Removes <paramref name="pid"/>'s game from the marker (another game may have replaced it at the top). The marker
     /// is deleted when no other copy of the profile is still running.</summary>
     public static void Delete(string gameDirectory, int pid)

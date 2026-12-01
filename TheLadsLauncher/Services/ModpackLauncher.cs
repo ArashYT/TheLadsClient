@@ -322,6 +322,7 @@ public static class ModpackLauncher
             try
             {
                 process = await launcher.BuildProcessAsync(versionId, options, token);
+                LaunchService.EnsureClassPathPresent(process, verifiedMarker);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {

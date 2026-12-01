@@ -25,6 +25,18 @@ static class QaShared
     public static string Root => Path.GetFullPath(Env("LADS_QA_SHARED_ROOT") ?? (Directory.Exists(DevDirectory) ? DevDirectory : Path.Combine(Path.GetTempPath(), "lads-qa-shared")));
     public static string CacheRoot => Path.Combine(Root, ".qa-cache");
 
+    /// <summary>QA rule: the in-game server list pings every entry and the probes join the first one, so the sandbox list holds local
+    /// entries only. The launcher pins The Lads Network on every launch (ProfileService); this takes it out again before the game starts,
+    /// from the shared list and from the game folder's own copy (1.8.9 reads that one).</summary>
+    public static async Task UnpinLadsNetworkAsync(string sharedRoot, string? gameDirectory = null)
+    {
+        await TheLadsLauncher.Services.ServerListService.RemoveAsync(new TheLadsLauncher.Services.ServerListTarget("",
+            Path.Combine(sharedRoot, "servers.dat"), Path.Combine(sharedRoot, ".lads-servers.lock")), TheLadsLauncher.Services.ServerListService.PinnedAddress);
+        if (gameDirectory != null && File.Exists(Path.Combine(gameDirectory, "servers.dat")))
+            await TheLadsLauncher.Services.ServerListService.RemoveAsync(new TheLadsLauncher.Services.ServerListTarget("",
+                Path.Combine(gameDirectory, "servers.dat"), null), TheLadsLauncher.Services.ServerListService.PinnedAddress);
+    }
+
     /// <summary>Owner-playing mode (owner 2026-10-09: "do the QAs 1 instance at a time on the 3rd monitor that has antigravity open, do not tab me
     /// out of my game"): while &lt;shared root&gt;\.qa-owner-playing exists, every harness (Claude's and Antigravity's) runs ONE game machine-wide,
     /// on the monitor named in that file (e.g. \.\DISPLAY3), below-normal priority, 60 FPS, never activated. Delete the file to return to normal.</summary>

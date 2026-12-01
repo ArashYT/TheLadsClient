@@ -20,6 +20,16 @@ public final class MenuGraphics {
     public static void round(LadsGraphics g, int x, int y, int w, int h, int color) {
         if (w <= 0 || h <= 0 || (color >>> 24) == 0) return;
         int r = Math.min(4, Math.min(w, h) / 2);
+        if (r >= 2) {
+            // Same pixels as the column + corner pieces below (rows inset 2, 1, then full width), in 5 fills instead of 3 + 4r:
+            // on 26.3 every fill scans the GUI layer for overlaps.
+            g.fill(x + 2, y, x + w - 2, y + 1, color);
+            g.fill(x + 1, y + 1, x + w - 1, y + 2, color);
+            g.fill(x, y + 2, x + w, y + h - 2, color);
+            g.fill(x + 1, y + h - 2, x + w - 1, y + h - 1, color);
+            g.fill(x + 2, y + h - 1, x + w - 2, y + h, color);
+            return;
+        }
         g.fill(x + r, y, x + w - r, y + h, color);
         g.fill(x, y + r, x + r, y + h - r, color);
         g.fill(x + w - r, y + r, x + w, y + h - r, color);

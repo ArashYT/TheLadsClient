@@ -28,6 +28,11 @@ public static class BundledModInstaller
         var forge = GameVersionPolicy.UsesForge(minecraftVersion);
         var bundle = Path.GetFullPath(bundleRoot);
         var game = Path.GetFullPath(gameDir);
+        if (RunningGameMarker.ModsInUse(game))
+        {
+            System.Diagnostics.Trace.TraceWarning($"[Mods] Minecraft is running from '{game}': the Lads Core is not replaced now; the next launch installs it.");
+            return false;
+        }
         var source = SafeChild(bundle, Path.Combine(bundle, "game-mods", minecraftVersion, "theladscore.jar"));
         var mods = SafeChild(game, Path.Combine(game, "mods"));
         var destination = SafeChild(game, Path.Combine(mods, "theladscore.jar"));
