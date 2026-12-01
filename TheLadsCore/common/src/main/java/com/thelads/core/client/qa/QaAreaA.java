@@ -55,13 +55,12 @@ public final class QaAreaA {
             int cut = name.lastIndexOf('.');
             String dir = cut < 0 ? "" : name.substring(0, cut).replace('.', '/');
             String simple = name.substring(cut + 1);
-            java.io.File jarFile;
+            // 1.8.9's class loader gives either no code source or a jar:file:/x.jar!/ URL; both name the jar the same way
             var source = QaAreaA.class.getProtectionDomain().getCodeSource();
-            if (source != null) jarFile = new java.io.File(source.getLocation().toURI());
-            else { // 1.8.9's class loader gives no code source: the class resource's URL names the jar (jar:file:/x.jar!/pkg/Class.class)
-                String res = QaAreaA.class.getResource("QaAreaA.class").toString();
-                jarFile = new java.io.File(new java.net.URI(res.substring(res.startsWith("jar:") ? 4 : 0, res.indexOf("!/"))));
-            }
+            String res = source != null ? source.getLocation().toString() : QaAreaA.class.getResource("QaAreaA.class").toString();
+            if (res.startsWith("jar:")) res = res.substring(4);
+            if (res.contains("!/")) res = res.substring(0, res.indexOf("!/"));
+            java.io.File jarFile = new java.io.File(new java.net.URI(res));
             try (JarFile jar = new JarFile(jarFile)) {
                 for (Enumeration<JarEntry> e = jar.entries(); e.hasMoreElements();) {
                     String n = e.nextElement().getName();
