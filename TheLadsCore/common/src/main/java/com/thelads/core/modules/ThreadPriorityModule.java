@@ -30,12 +30,14 @@ public final class ThreadPriorityModule extends Module {
     private SliderOption priority(String name) {
         return new SliderOption(name, 5, 1, 8, 1) {
             @Override public synchronized double getValue() { return super.getValue(); }
-            @Override public synchronized void setValue(double value) {
-                super.setValue(value);
+            // update() runs outside this option's lock: it takes the module lock and then reads every option, as the monitor does,
+            // so holding this lock while waiting for the module's deadlocked the game thread against the monitor.
+            @Override public void setValue(double value) {
+                synchronized (this) { super.setValue(value); }
                 if (isEnabled()) update();
             }
-            @Override public synchronized void reset() {
-                super.reset();
+            @Override public void reset() {
+                synchronized (this) { super.reset(); }
                 if (isEnabled()) update();
             }
         };

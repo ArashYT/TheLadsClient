@@ -38,4 +38,21 @@ class ThreadPriorityTest {
             if (globalThreads != null) globalThreads.setEnabled(wasGlobalEnabled);
         }
     }
+
+    // A slider change (option lock -> module lock) raced the monitor's apply (module lock -> option lock) and froze the game thread.
+    @Test void sliderChangesDoNotDeadlockAgainstApply() throws Exception {
+        var module = new ThreadPriorityModule();
+        var slider = (SliderOption)module.getOption("Server thread priority");
+        module.setEnabled(true);
+        try {
+            var done = new CountDownLatch(2);
+            Thread setter = new Thread(() -> { for (int i = 0; i < 2000; i++) slider.setValue(1 + i % 8); done.countDown(); });
+            Thread applier = new Thread(() -> { for (int i = 0; i < 2000; i++) module.apply(); done.countDown(); });
+            setter.setDaemon(true); applier.setDaemon(true);
+            setter.start(); applier.start();
+            assertTrue(done.await(30, TimeUnit.SECONDS), "slider changes and apply() deadlocked");
+        } finally {
+            module.setEnabled(false);
+        }
+    }
 }
