@@ -4990,9 +4990,13 @@ public partial class MainWindow : Window
             var nested = inventory.Entries.SelectMany(parent => ModInventoryView.Flatten(parent).Skip(1).Select(child => (Parent: parent, Child: child)))
                 .FirstOrDefault(p => FabricModMetadata.ValidId(p.Child.Id) && !p.Parent.Id.Contains(p.Child.Id, StringComparison.OrdinalIgnoreCase)
                     && !p.Parent.DisplayName.Contains(p.Child.Id, StringComparison.OrdinalIgnoreCase));
-            if (nested.Child == null) throw new InvalidOperationException("This profile has no embedded library to search for.");
-            SetModFilters(0, nested.Child.Id);
-            await Capture("search-nested-library");
+            // A profile whose mods are not installed yet (all pending) has no embedded libraries: that step is skipped and said so.
+            if (nested.Child == null) result["nestedSearch"] = "skipped: this profile has no embedded library";
+            else
+            {
+                SetModFilters(0, nested.Child.Id);
+                await Capture("search-nested-library");
+            }
             ResetModFilters_Click(this, new RoutedEventArgs());
             await Capture("reset");
             result["views"] = views;
