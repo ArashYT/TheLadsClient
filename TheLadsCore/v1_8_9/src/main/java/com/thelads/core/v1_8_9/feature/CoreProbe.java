@@ -864,6 +864,12 @@ public final class CoreProbe {
         expected.addAll(Arrays.asList(com.thelads.core.modules.SurvivalGuardsModule.NAME, com.thelads.core.client.BreedingTimer.NAME,
             com.thelads.core.client.EnderChestPeek.NAME, com.thelads.core.client.ServerListDrag.NAME,
             com.thelads.core.modules.CustomItemTexturesModule.NAME));
+        // Registered by later lanes (the minigame API's Server HUD / Run Timer elements and the shared client features): built in on 1.8.9 too.
+        expected.addAll(Arrays.asList("Chunk Borders", "Container Sorting", "Crash Catcher", "Creative Fly Boost", "GUI Scale", "Input Optimizer",
+            "Keep Cursor Position", "Link Preview", "Low Latency", "MLG Cobweb", "Mumble Link", "Player LOD", "Quick Reconnect", "Run Timer",
+            "Schematic Visualizer", "Scrollable Tooltips", "Server HUD", "Server HUD 2", "Server HUD 3", "Server HUD 4",
+            "Server Notification Actions", "SkyBlock Suite", "Sound Filters", "Sound Volumes", "WorldEdit CUI"));
+        expected.remove("TitleScreen"); // settings-only (ModuleSupport.SETTINGS_ONLY): not a built-in row in the catalog
         java.util.Set<String> missing = new java.util.TreeSet<>(expected), extra = new java.util.TreeSet<>(builtInNames);
         missing.removeAll(builtInNames);
         extra.removeAll(expected);
