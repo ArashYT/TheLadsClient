@@ -156,7 +156,7 @@ public final class CoreProbe {
             STEPS.addAll(ProbeInput189.STEPS);
         } else if ("script".equals(only)) { // only the QA world, kept for the harness's QA script (its "quit" ends the run)
             STEPS.clear();
-            STEPS.addAll(Arrays.<Step>asList(CoreProbe::titleShown, CoreProbe::quickWorld, CoreProbe::worldReady, mc -> false));
+            STEPS.addAll(Arrays.<Step>asList(CoreProbe::titleShown, CoreProbe::quickWorld, CoreProbe::worldReady, mc -> { waited = 0; return false; })); // holds the world until the script quits; no 120 s limit
         } else if ("quick".equals(only)) {
             STEPS.clear();
             STEPS.addAll(Arrays.<Step>asList(CoreProbe::titleShown, CoreProbe::quickWorld, CoreProbe::worldReady));
@@ -284,6 +284,9 @@ public final class CoreProbe {
 
     /** True once the probe has ended (passed or failed); a QA script in the same run waits for it (both drive the pause menu). */
     static boolean finished() { return finished; }
+
+    /** LADS_VERIFY_189_ONLY=script: the QA script runs in the QA world at once; no probe runs before it. */
+    static boolean scriptOnly() { return "script".equals(System.getProperty("thelads.verify189Only", System.getenv("LADS_VERIFY_189_ONLY"))); }
 
     /** Every client tick (END); one step at a time, each after the previous one's screens had frames to render. */
     public static void tick() {
