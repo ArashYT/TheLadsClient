@@ -88,13 +88,10 @@ import java.util.concurrent.locks.LockSupport;
  * </ul>
  */
 public final class WorldGenHashTest26 {
-    private static final Logger LOGGER = LoggerFactory.getLogger("LadsWgHashTest");
     private static final String DEFAULT_SEEDS = "0,1234567890123456789,-4172144997902289642,8675309";
-    private static final List<ResourceKey<Level>> DIMENSIONS = List.of(
-            Level.OVERWORLD, Level.NETHER, Level.END);
-    private static final Heightmap.Types[] SORTED_FINAL_HEIGHTMAPS = ChunkStatus.FINAL_HEIGHTMAPS.stream()
-            .sorted(Comparator.comparing(Enum::name))
-            .toArray(Heightmap.Types[]::new);
+    private static Logger logger;
+    private static List<ResourceKey<Level>> dimensions;
+    private static Heightmap.Types[] sortedFinalHeightmaps;
 
     private enum State { IDLE, RUNNING_SEED, DISCONNECTING, DONE }
 
@@ -115,6 +112,35 @@ public final class WorldGenHashTest26 {
 
     private WorldGenHashTest26() {}
 
+    private static Logger log() {
+        Logger l = logger;
+        if (l == null) {
+            l = LoggerFactory.getLogger("LadsWgHashTest");
+            logger = l;
+        }
+        return l;
+    }
+
+    private static List<ResourceKey<Level>> dimensions() {
+        List<ResourceKey<Level>> d = dimensions;
+        if (d == null) {
+            d = List.of(Level.OVERWORLD, Level.NETHER, Level.END);
+            dimensions = d;
+        }
+        return d;
+    }
+
+    private static Heightmap.Types[] sortedFinalHeightmaps() {
+        Heightmap.Types[] h = sortedFinalHeightmaps;
+        if (h == null) {
+            h = ChunkStatus.FINAL_HEIGHTMAPS.stream()
+                    .sorted(Comparator.comparing(Enum::name))
+                    .toArray(Heightmap.Types[]::new);
+            sortedFinalHeightmaps = h;
+        }
+        return h;
+    }
+
     public static void register() {
         String outProp = System.getProperty("lads.wg.hashTest");
         if (outProp == null || outProp.isBlank() || registered) {
@@ -127,7 +153,7 @@ public final class WorldGenHashTest26 {
         seeds = parseSeeds(System.getProperty("lads.wg.hashSeeds", DEFAULT_SEEDS));
         gridSize = Math.max(2, Integer.getInteger("lads.wg.hashGrid", 16));
 
-        LOGGER.info("[LadsWgHashTest] Armed: flags=[{}], seeds={}, grid={}x{}, out={}, baseline={}",
+        log().info("[LadsWgHashTest] Armed: flags=[{}], seeds={}, grid={}x{}, out={}, baseline={}",
                 WorldGenPerfConfig.summary(), Arrays.toString(seeds), gridSize, gridSize, outputPath, baselinePath);
 
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
@@ -138,7 +164,7 @@ public final class WorldGenHashTest26 {
                 runSeedOnServer(server, seeds[currentSeedIndex]);
             } catch (Throwable t) {
                 seedFailure = t;
-                LOGGER.error("[LadsWgHashTest] Failed during seed {}", seeds[currentSeedIndex], t);
+                log().error("[LadsWgHashTest] Failed during seed {}", seeds[currentSeedIndex], t);
             } finally {
                 seedWorkCompleted = true;
             }
@@ -194,7 +220,7 @@ public final class WorldGenHashTest26 {
         seedWorkCompleted = false;
         seedFailure = null;
         state = State.RUNNING_SEED;
-        LOGGER.info("[LadsWgHashTest] Starting seed {}/{}: {} (folder={})",
+        log().info("[LadsWgHashTest] Starting seed {}/{}: {} (folder={})",
                 currentSeedIndex + 1, seeds.length, seed, currentWorldFolder);
 
         LevelSettings settings = new LevelSettings(
@@ -232,7 +258,7 @@ public final class WorldGenHashTest26 {
         int borderMax = maxC + 1;
         int borderSpan = borderMax - borderMin + 1;
 
-        for (ResourceKey<Level> dimKey : DIMENSIONS) {
+        for (ResourceKey<Level> dimKey : dimensions()) {
             ServerLevel level = server.getLevel(dimKey);
             if (level == null) {
                 throw new IllegalStateException("Missing dimension " + dimKey.identifier());
@@ -324,7 +350,7 @@ public final class WorldGenHashTest26 {
                     + " chunks=" + (gridSize * gridSize)
                     + " genMs=" + genMs + " hashMs=" + hashMs + " dimSha256=" + dimHex;
             timingSummaries.add(summary);
-            LOGGER.info("[LadsWgHashTest] {}", summary);
+            log().info("[LadsWgHashTest] {}", summary);
         }
     }
 
@@ -400,7 +426,7 @@ public final class WorldGenHashTest26 {
     private static String hashHeightmaps(ChunkAccess chunk) throws IOException {
         ByteArrayOutputStream baos = new ByteArrayOutputStream(2048);
         DataOutputStream out = new DataOutputStream(baos);
-        for (Heightmap.Types type : SORTED_FINAL_HEIGHTMAPS) {
+        for (Heightmap.Types type : sortedFinalHeightmaps()) {
             out.writeUTF(type.name());
             Heightmap hm = chunk.getOrCreateHeightmapUnprimed(type);
             for (int z = 0; z < 16; z++) {
@@ -637,10 +663,10 @@ public final class WorldGenHashTest26 {
             if (!failed && baselinePath != null && Files.isRegularFile(baselinePath)) {
                 mismatches = compareWithBaseline(baselinePath);
             }
-            LOGGER.info("WG_HASH_TEST_DONE failed={} flags=[{}] chunks={} totalGenMs={} mismatches={} out={}",
+            log().info("WG_HASH_TEST_DONE failed={} flags=[{}] chunks={} totalGenMs={} mismatches={} out={}",
                     failed, WorldGenPerfConfig.summary(), totalChunksHashed, totalGenMs, mismatches, outputPath);
         } catch (IOException e) {
-            LOGGER.error("[LadsWgHashTest] Failed to write/compare output", e);
+            log().error("[LadsWgHashTest] Failed to write/compare output", e);
         } finally {
             client.stop();
         }
@@ -669,7 +695,7 @@ public final class WorldGenHashTest26 {
             if (base == null) {
                 mismatches++;
                 if (mismatches <= 10) {
-                    LOGGER.error("[LadsWgHashTest] MISSING IN BASELINE: {}", key);
+                    log().error("[LadsWgHashTest] MISSING IN BASELINE: {}", key);
                 }
                 continue;
             }
@@ -684,7 +710,7 @@ public final class WorldGenHashTest26 {
                             diffCats.append(catNames[c]);
                         }
                     }
-                    LOGGER.error("[LadsWgHashTest] MISMATCH at seed={} dim={} cx={} cz={} categories=[{}] base={} cand={}",
+                    log().error("[LadsWgHashTest] MISMATCH at seed={} dim={} cx={} cz={} categories=[{}] base={} cand={}",
                             cand[0], cand[1], cand[2], cand[3], diffCats, base[4], cand[4]);
                 }
             }
@@ -692,9 +718,9 @@ public final class WorldGenHashTest26 {
         if (checked != baseMap.size()) {
             int extra = Math.abs(baseMap.size() - checked);
             mismatches += extra;
-            LOGGER.error("[LadsWgHashTest] Chunk count mismatch: baseline={}, candidate={}", baseMap.size(), checked);
+            log().error("[LadsWgHashTest] Chunk count mismatch: baseline={}, candidate={}", baseMap.size(), checked);
         }
-        LOGGER.info("[LadsWgHashTest] Baseline comparison complete: checked={} mismatches={}", checked, mismatches);
+        log().info("[LadsWgHashTest] Baseline comparison complete: checked={} mismatches={}", checked, mismatches);
         return mismatches;
     }
 
