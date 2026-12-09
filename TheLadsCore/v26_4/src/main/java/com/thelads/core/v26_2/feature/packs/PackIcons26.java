@@ -8,7 +8,8 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedQueue;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.repository.Pack;
@@ -59,7 +60,7 @@ public final class PackIcons26 {
                 continue;
             }
             pending.remove(r.id);
-            if (r.image != null) textures.register(r.location, new DynamicTexture(r.location::toString, r.image));
+            if (r.image != null) { TextureResources res = TextureResources.from2dImage(r.location::toString, r.image); r.image.close(); textures.registerProvider(r.location, new ExternalTextureProvider(res)); }
             cache.put(r.id, r.image != null ? r.location : fallback);
         }
     }

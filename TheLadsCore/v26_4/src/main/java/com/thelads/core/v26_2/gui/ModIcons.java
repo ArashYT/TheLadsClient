@@ -6,7 +6,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import com.mojang.blaze3d.platform.NativeImage;
 public final class ModIcons {
     private record Icon(Identifier id,int width,int height){}
@@ -58,7 +59,7 @@ public final class ModIcons {
                 NativeImage image=NativeImage.read(bytes);
                 Minecraft.getInstance().execute(()->{
                     var texture=Identifier.fromNamespaceAndPath("theladscore","mod_icons/"+id.toLowerCase(Locale.ROOT));
-                    Minecraft.getInstance().getTextureManager().register(texture,new DynamicTexture(()->"Icon for "+id,image));
+                    var res=TextureResources.from2dImage(()->"Icon for "+id,image);image.close();Minecraft.getInstance().getTextureManager().registerProvider(texture,new ExternalTextureProvider(res));
                     ICONS.put(id,new Icon(texture,w,h));
                 });
             }catch(Exception ignored){}

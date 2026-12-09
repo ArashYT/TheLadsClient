@@ -96,7 +96,7 @@ public final class EmoteCapture26 {
                 var image = new com.mojang.blaze3d.platform.NativeImage(64, 32, true);
                 for (int x = 0; x < 64; x++) for (int y = 0; y < 32; y++) image.setPixel(x, y, com.thelads.core.client.WavyCape.qaPixel(x, y));
                 var cape = net.minecraft.resources.Identifier.fromNamespaceAndPath("theladscore", "qa_emote_cape");
-                mc.getTextureManager().register(cape, new net.minecraft.client.renderer.texture.DynamicTexture(() -> "Lads QA cape", image));
+                var capeRes = net.minecraft.client.renderer.texture.TextureResources.from2dImage(() -> "Lads QA cape", image); image.close(); mc.getTextureManager().registerProvider(cape, new net.minecraft.client.renderer.texture.ExternalTextureProvider(capeRes));
                 var selected = com.thelads.core.v26_2.feature.LocalSkins.class.getDeclaredField("selected");
                 selected.setAccessible(true);
                 var skin = mc.player.getSkin();

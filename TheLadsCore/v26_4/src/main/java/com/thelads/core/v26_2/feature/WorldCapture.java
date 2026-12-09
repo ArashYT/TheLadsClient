@@ -20,7 +20,8 @@ import java.util.Locale;
 import java.util.Map;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
@@ -185,7 +186,7 @@ final class WorldCapture {
             timer().setEnabled(true);
             NativeImage image = new NativeImage(64, 32, true);
             for (int x = 0; x < 64; x++) for (int y = 0; y < 32; y++) image.setPixel(x, y, WavyCape.qaPixel(x, y));
-            mc.getTextureManager().register(CAPE, new DynamicTexture(() -> "Lads QA cape", image));
+            TextureResources capeRes = TextureResources.from2dImage(() -> "Lads QA cape", image); image.close(); mc.getTextureManager().registerProvider(CAPE, new ExternalTextureProvider(capeRes));
             Field selected = LocalSkins.class.getDeclaredField("selected");
             selected.setAccessible(true);
             skinBefore = selected.get(null);

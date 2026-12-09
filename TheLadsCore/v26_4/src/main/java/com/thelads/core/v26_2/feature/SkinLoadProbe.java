@@ -39,7 +39,7 @@ final class SkinLoadProbe {
             }).thenAccept(message->{
                 require(LocalSkins.current()!=null&&LocalSkins.current().model()==PlayerModelType.SLIM,"HTTP skin and slim model");
                 var texture=mc.getTextureManager().getTexture(LocalSkins.current().body().texturePath());
-                require(texture instanceof net.minecraft.client.renderer.texture.DynamicTexture,"skin uploaded to the real texture manager");
+                require(texture!=null&&texture.textureView()!=null&&LocalSkins.pixelsFor(LocalSkins.current().body().texturePath())!=null,"skin uploaded to the real texture manager");
                 org.slf4j.LoggerFactory.getLogger("TheLadsCore").info("Lads skin loader probe END: 5 passed, 0 failed; real file, HTTP, persistence, saved model and texture upload");
             }).thenCompose(unused->{
                 if(!Boolean.getBoolean("thelads.verifySkinNetwork"))return CompletableFuture.completedFuture(null);
@@ -60,8 +60,8 @@ final class SkinLoadProbe {
         result.join();return true;
     }
     private static int pixelHash(){
-        var texture=(net.minecraft.client.renderer.texture.DynamicTexture)Minecraft.getInstance().getTextureManager().getTexture(LocalSkins.current().body().texturePath());
-        return java.util.Arrays.hashCode(texture.getPixels().getPixels());
+        int[] pixels=LocalSkins.pixelsFor(LocalSkins.current().body().texturePath());
+        return java.util.Arrays.hashCode(pixels);
     }
     static void close(){if(fixture!=null){LocalSkins.reset();try{Files.deleteIfExists(fixture);}catch(Exception failure){throw new IllegalStateException(failure);}}}
     private static void require(boolean valid,String name){if(!valid)throw new IllegalStateException(name);}

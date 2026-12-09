@@ -2,7 +2,8 @@ package com.thelads.core.v26_2.feature;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.*;
@@ -16,6 +17,12 @@ import java.util.concurrent.*;
 public final class LocalSkins {
     private static final HttpClient HTTP=HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).followRedirects(HttpClient.Redirect.NORMAL).build();
     private static volatile PlayerSkin selected;
+    private static volatile Identifier selectedId;
+    private static volatile int[] selectedPixels;
+    private static volatile int selectedWidth, selectedHeight;
+    public static int[] pixelsFor(Identifier id){return id!=null&&id.equals(selectedId)?selectedPixels:null;}
+    public static int pixelWidth(){return selectedWidth;}
+    public static int pixelHeight(){return selectedHeight;}
     private static boolean initialized;
     private static volatile int revision;
     private static final Object STATE=new Object();
@@ -53,8 +60,11 @@ public final class LocalSkins {
                     if(request!=revision){image.close();result.complete("A newer skin was selected");return;}
                     try{
                         var mc=Minecraft.getInstance();Identifier id=Identifier.fromNamespaceAndPath("theladscore","local_skin/"+request);
-                        mc.getTextureManager().register(id,new DynamicTexture(()->"Lads custom skin",image));
+                        int[] pixels=image.getPixels();int w=image.getWidth(),h=image.getHeight();
+                        TextureResources res=TextureResources.from2dImage(()->"Lads custom skin",image);image.close();
+                        mc.getTextureManager().registerProvider(id,new ExternalTextureProvider(res));
                         PlayerSkin old=selected;
+                        selectedId=id;selectedPixels=pixels;selectedWidth=w;selectedHeight=h;
                         selected=new PlayerSkin(new ClientAsset.ResourceTexture(id,id),null,null,finalModel?PlayerModelType.SLIM:PlayerModelType.WIDE,false);
                         if(old!=null)mc.getTextureManager().release(old.body().texturePath());
                         result.complete("Skin applied locally");
@@ -95,7 +105,7 @@ public final class LocalSkins {
     }
     public static void reset(){
         PlayerSkin old=selected;
-        synchronized(STATE){selected=null;revision++;try{Files.deleteIfExists(folder().resolve("skin.png"));}catch(java.io.IOException e){org.slf4j.LoggerFactory.getLogger("TheLadsCore").warn("Could not reset saved local skin",e);}}
+        synchronized(STATE){selected=null;selectedId=null;selectedPixels=null;revision++;try{Files.deleteIfExists(folder().resolve("skin.png"));}catch(java.io.IOException e){org.slf4j.LoggerFactory.getLogger("TheLadsCore").warn("Could not reset saved local skin",e);}}
         if(old!=null)Minecraft.getInstance().getTextureManager().release(old.body().texturePath());
     }
 }

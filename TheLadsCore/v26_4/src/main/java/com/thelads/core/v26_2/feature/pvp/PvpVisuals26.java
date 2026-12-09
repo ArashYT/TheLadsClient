@@ -10,7 +10,6 @@ import com.thelads.core.modules.BlockOverlayModule;
 import com.thelads.core.modules.GlintColorizerModule;
 import com.thelads.core.modules.HitColorModule;
 import com.thelads.core.modules.HitboxesModule;
-import com.thelads.core.v26_2.feature.pvp.mixin.OverlayTextureAccessor26;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -26,7 +25,8 @@ import net.minecraft.client.renderer.rendertype.TextureTransform;
 import net.minecraft.client.renderer.state.level.BlockOutlineRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.util.ARGB;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -203,20 +203,20 @@ public final class PvpVisuals26 {
         int key = def ^ (fire << 1) ^ (fall << 2) ^ (drown << 3);
         if (key != lastHurtKey) {
             // Hit Color: the overlay texture's hurt rows (v 0 to 7) in the new colours.
-            DynamicTexture texture = ((OverlayTextureAccessor26) mc.gameRenderer.overlayTexture()).lads$texture();
-            NativeImage image = texture.getPixels();
-            if (image == null) return;
-            for (int x = 0; x < 16; x++) {
-                image.setPixel(x, 0, def);
-                image.setPixel(x, 1, fire);
-                image.setPixel(x, 2, fall);
-                image.setPixel(x, 3, def);
-                image.setPixel(x, 4, drown);
-                image.setPixel(x, 5, def);
-                image.setPixel(x, 6, def);
-                image.setPixel(x, 7, def);
+            try (NativeImage image = new NativeImage(16, 16, false)) {
+                for (int y = 0; y < 16; y++) {
+                    for (int x = 0; x < 16; x++) {
+                        if (y < 8) {
+                            int color = switch (y) { case 1 -> fire; case 2 -> fall; case 4 -> drown; default -> def; };
+                            image.setPixel(x, y, color);
+                        } else {
+                            int alpha = (int) ((1.0F - (float) x / 15.0F * 0.75F) * 255.0F);
+                            image.setPixel(x, y, ARGB.white(alpha));
+                        }
+                    }
+                }
+                image.writeToGpuTexture(RenderSystem.getDevice().createCommandEncoder(), mc.gameRenderer.overlayTexture().getTextureView().texture());
             }
-            texture.upload();
             lastHurtKey = key;
             hurtPixel = def;
         }

@@ -7,7 +7,6 @@ import com.thelads.core.v26_2.render.AnimationStateLink26;
 import com.thelads.core.v26_2.render.AtlasProbeLink26;
 import com.thelads.core.v26_2.render.RenderProbe26;
 import java.util.List;
-import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -56,7 +55,7 @@ public abstract class TextureAtlasAnimationMixin implements AtlasProbeLink26 {
     @Inject(method = "uploadAnimationFrames", at = @At("HEAD"), cancellable = true)
     private void lads$upload(CallbackInfo ci) {
         lads$sync();
-        var texture = ((AbstractTexture) (Object) this).getTexture();
+        var texture = ((TextureAtlas) (Object) this).getTexture().texture();
         if (AnimationCopy26.uploadFrames(animatedTexturesStates, lads$animatedSprites, texture, maxMipLevel, mipViews, () -> "Animate " + location)) {
             ci.cancel();
             return;

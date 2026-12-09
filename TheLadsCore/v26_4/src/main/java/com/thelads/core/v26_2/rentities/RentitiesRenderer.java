@@ -171,51 +171,15 @@ public final class RentitiesRenderer {
         LOG.warn("[Lads] Rentities disabled: {}", reason);
     }
 
-    /** First use: checks the device once. Returns false (and disables for the session) when Rentities must not run. */
+    /** First use: checks the device once. Disabled on Minecraft 26.4 pending RenderPearl entity pipeline port. */
     private static boolean gate() {
         if (gateDone) return !disabled;
         gateDone = true;
-        try {
-            var info = RenderSystem.getDevice().getDeviceInfo();
-            vendor = String.valueOf(info.vendorName());
-            driverInfo = String.valueOf(info.driverInfo());
-            String backend = String.valueOf(info.backendName());
-            glBackend = backend.toLowerCase(Locale.ROOT).contains("gl");
-            if (!glBackend) { disable("graphics backend is " + backend + ", not OpenGL"); return false; }
-            if (!ANY_GPU && !(vendor + " " + info.name()).toLowerCase(Locale.ROOT).contains("nvidia")) {
-                disable("GPU is " + vendor + ", Rentities is tested on NVIDIA only (override: -Dlads.rentities.anyGpu=true)");
-                return false;
-            }
-            for (int i = 0; i < PIPELINES.length; i++) PIPELINES[i] = build(i);
-            for (RenderPipeline p : PIPELINES) {
-                if (RenderSystem.getCompiledPipelineNullable(p) == null) { disable("the instanced shader " + p.getLocation() + " did not compile"); return false; }
-            }
-            return true;
-        } catch (Throwable t) {
-            disable("setup failed: " + t);
-            return false;
-        }
-    }
-
-    private static RenderPipeline build(int kind) {
-        var b = RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
-            .withLocation(Identifier.fromNamespaceAndPath("theladscore", "pipeline/rentities_" + KIND_NAMES[kind]))
-            .withVertexShader(Identifier.fromNamespaceAndPath("theladscore", "core/rentities"))
-            .withBindGroupLayout(BindGroupLayouts.SAMPLER1)
-            .withBindGroupLayout(BONES_LAYOUT)
-            .withVertexBinding(0, MESH_FORMAT)
-            .withVertexBinding(1, INSTANCE_FORMAT)
-            .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
-            .withColorTargetState(ColorTargetState.DEFAULT);
-        if (kind >= 1) b.withShaderDefine("ALPHA_CUTOUT", 0.1f);
-        if (kind == 2) b.withShaderDefine("PER_FACE_LIGHTING").withCull(false);
-        return b.build();
+        disable("not available on Minecraft 26.4 (RenderPearl entity pipeline rewrite)");
+        return false;
     }
 
     private static int kindOf(RenderPipeline p) {
-        if (p == RenderPipelines.ENTITY_SOLID) return 0;
-        if (p == RenderPipelines.ENTITY_CUTOUT_CULL) return 1;
-        if (p == RenderPipelines.ENTITY_CUTOUT) return 2;
         return -1;
     }
 
@@ -254,7 +218,7 @@ public final class RentitiesRenderer {
             if (!gate()) return false;
             S state = submit.state();
             RenderType type = submit.renderType();
-            int kind = type == null ? -1 : kindOf(type.pipeline());
+            int kind = -1;
             if (!(state instanceof LivingEntityRenderState living) || state instanceof AvatarRenderState || state instanceof ArmorStandRenderState
                 || kind < 0 || type.isOutline() || type.hasBlending() || submit.sheetedDecalPose() != null || submit.uvMapping() != null
                 || living.appearsGlowing() || living.isInvisible || living.isInvisibleToPlayer) {
@@ -283,7 +247,7 @@ public final class RentitiesRenderer {
                 batch.frame = frame;
                 batch.count = 0;
                 PreparedRenderType prepared = type.prepare();
-                batch.prepared = prepared.scissorState().enabled() || prepared.textures().isEmpty() ? null : prepared;
+                batch.prepared = prepared.textures().isEmpty() ? null : prepared;
                 if (batch.prepared != null) ACTIVE.add(batch);
             }
             if (batch.prepared == null) {
@@ -402,7 +366,7 @@ public final class RentitiesRenderer {
             int slot = 0;
             for (int b = 0; b < batches; b++) {
                 Batch batch = ACTIVE.get(b);
-                CompiledRenderPipeline compiled = RenderSystem.getCompiledPipelineNullable(PIPELINES[batch.kind]);
+                CompiledRenderPipeline compiled = RenderSystem.getCompiledPipelineNullable(PIPELINES[batch.kind], pass.activeSubpass());
                 if (compiled == null) throw new IllegalStateException("pipeline lost");
                 RentitiesMesh mesh = batch.mesh;
                 int perDraw = Math.max(1, MAX_BONES_PER_DRAW / mesh.boneCount);

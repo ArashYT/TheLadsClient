@@ -13,6 +13,7 @@ import java.util.stream.Stream;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BindGroupLayouts;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import com.thelads.core.client.RenderScalePolicy;
@@ -88,7 +89,7 @@ public final class NativeRenderScale {
     /** Shared by the world pass and the opt-in GPU pixel readback checks. */
     static void blit(RenderTarget source, RenderTarget destination, int method) {
         try (var pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
-            () -> "Lads world resolution composite", destination.getColorTextureView(), Optional.empty())) {
+            () -> "Lads world resolution composite", RenderPassLayouts.COLOR_ONLY, destination.getColorTextureView(), Optional.empty())) {
             // Vanilla's unblended fullscreen triangle. No vertex buffer, raw GL state,
             // or Sodium-specific render backend is needed.
             pass.setPipeline(compiled(method));
@@ -116,12 +117,12 @@ public final class NativeRenderScale {
     /** The method's compiled pass. Linear, Nearest and a shader that does not compile (logged once) use vanilla's blit. */
     static CompiledRenderPipeline compiled(int method) {
         RenderPipeline custom = method == RenderScalePolicy.SMOOTH ? SMOOTH : method == RenderScalePolicy.SHARP ? SHARP : null;
-        var pass = custom == null || upscaleFailed ? null : RenderSystem.getCompiledPipelineNullable(custom);
+        var pass = custom == null || upscaleFailed ? null : RenderSystem.getCompiledPipelineNullable(custom, RenderPassLayouts.COLOR_ONLY.subpass(0));
         if (custom != null && pass == null && !upscaleFailed) {
             upscaleFailed = true;
             org.slf4j.LoggerFactory.getLogger("TheLadsCore").error("Better Resolution: the {} shader did not compile; using Linear", custom.getLocation());
         }
-        return pass != null ? pass : RenderSystem.getCompiledPipeline(RenderPipelines.TRACY_BLIT);
+        return pass != null ? pass : RenderSystem.getCompiledPipeline(RenderPipelines.TRACY_BLIT, RenderPassLayouts.COLOR_ONLY.subpass(0));
     }
 
     /** QA: whether Smooth and Sharp compiled (blit falls back to Linear otherwise). */

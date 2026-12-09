@@ -14,7 +14,8 @@ import com.thelads.core.v26_2.embedded.capes.handler.data.MCMData;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.core.UUIDUtil;
 
@@ -211,8 +212,11 @@ public class PlayerHandler {
                         if (!animatedCapeFrames.isEmpty()) {
                             for (Int2ObjectMap.Entry<NativeImage> entry : animatedCapeFrames.int2ObjectEntrySet()) {
                                 int frame = entry.getIntKey();
-                                Minecraft.getInstance().getTextureManager().register(
-                                        Capes.identifier(uuid + "/" + frame), new DynamicTexture(() -> uuid + "/" + frame, entry.getValue())
+                                NativeImage frameImg = entry.getValue();
+                                TextureResources frameRes = TextureResources.from2dImage(() -> uuid + "/" + frame, frameImg);
+                                frameImg.close();
+                                Minecraft.getInstance().getTextureManager().registerProvider(
+                                        Capes.identifier(uuid + "/" + frame), new ExternalTextureProvider(frameRes)
                                 );
                             }
                             this.maxFrames = animatedCapeFrames.size();
@@ -223,8 +227,11 @@ public class PlayerHandler {
                         }
                     }
                     this.hasElytraTexture = Math.floorDiv(finalCape.getWidth(), finalCape.getHeight()) == 2;
-                    Minecraft.getInstance().getTextureManager().register(
-                            Capes.identifier(uuid.toString()), new DynamicTexture(() -> uuid.toString(), parseCape(finalCape))
+                    NativeImage parsedCape = parseCape(finalCape);
+                    TextureResources capeRes = TextureResources.from2dImage(() -> uuid.toString(), parsedCape);
+                    parsedCape.close();
+                    Minecraft.getInstance().getTextureManager().registerProvider(
+                            Capes.identifier(uuid.toString()), new ExternalTextureProvider(capeRes)
                     );
                     this.hasCape = true;
                 } catch (Throwable t) {

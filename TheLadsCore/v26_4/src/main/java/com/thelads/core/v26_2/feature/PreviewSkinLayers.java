@@ -32,10 +32,11 @@ public final class PreviewSkinLayers {
             if(!IMAGES.containsKey(key)){
                 if(IMAGES.size()>=12)IMAGES.remove(IMAGES.keySet().iterator().next());
                 // Dynamic textures already contain the normalized 64x64 local image.
-                var texture=Minecraft.getInstance().getTextureManager().getTexture(skin.body().texturePath());
-                if(texture instanceof net.minecraft.client.renderer.texture.DynamicTexture dynamic && dynamic.getPixels()!=null){
-                    var pixels=dynamic.getPixels();BufferedImage loaded=new BufferedImage(pixels.getWidth(),pixels.getHeight(),BufferedImage.TYPE_INT_ARGB);
-                    loaded.setRGB(0,0,pixels.getWidth(),pixels.getHeight(),pixels.getPixels(),0,pixels.getWidth());IMAGES.put(key,CompletableFuture.completedFuture(loaded));
+                int[] localPixels=LocalSkins.pixelsFor(skin.body().texturePath());
+                if(localPixels!=null){
+                    int pw=LocalSkins.pixelWidth(),ph=LocalSkins.pixelHeight();
+                    BufferedImage loaded=new BufferedImage(pw,ph,BufferedImage.TYPE_INT_ARGB);
+                    loaded.setRGB(0,0,pw,ph,localPixels,0,pw);IMAGES.put(key,CompletableFuture.completedFuture(loaded));
                 }else IMAGES.put(key,CompletableFuture.supplyAsync(()->{
                     try{
                         byte[] bytes;

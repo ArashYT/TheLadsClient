@@ -27,7 +27,8 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -391,7 +392,8 @@ final class ScreenshotWidget extends AbstractWidget implements AutoCloseable, Sc
          if (this.textureId != null) {
             ScreenshotWidget.this.client.getTextureManager().release(this.textureId);
             this.textureId = null;
-         } else if (this.image != null) {
+         }
+         if (this.image != null) {
             this.image.thenAcceptAsync(image -> {
                if (image != null) {
                   image.close();
@@ -433,7 +435,7 @@ final class ScreenshotWidget extends AbstractWidget implements AutoCloseable, Sc
                this.textureId = Identifier.fromNamespaceAndPath(
                   "lads_screenshots", "dynamic/" + this.imageType.toLowerCase() + "/" + hash
                );
-               ScreenshotWidget.this.client.getTextureManager().register(this.textureId, new DynamicTexture(this.textureId::toString, nativeImage));
+               TextureResources res = TextureResources.from2dImage(this.textureId::toString, nativeImage); ScreenshotWidget.this.client.getTextureManager().registerProvider(this.textureId, new ExternalTextureProvider(res));
                return this.textureId;
             } else {
                return null;

@@ -8,8 +8,6 @@
   },
   "client": [
     "SessionTokenMixin",
-    "RentitiesModelFeatureMixin",
-    "RentitiesLevelRendererMixin",
     "MinecraftSessionAccessor26",
     "RealmsClientAccessor26",
     "GuiMixin",

@@ -5,7 +5,8 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.thelads.core.client.title.LoadingScreenTheme;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 import org.slf4j.LoggerFactory;
 
@@ -23,9 +24,9 @@ public final class LoadingLogo {
         try (InputStream in = LoadingScreenTheme.class.getResourceAsStream(LoadingScreenTheme.LOGO)) {
             if (in == null) throw new IllegalStateException(LoadingScreenTheme.LOGO + " is missing");
             NativeImage image = NativeImage.read(in);
-            Minecraft.getInstance().getTextureManager().register(ID, new DynamicTexture(() -> "Lads loading logo", image) {
-                { sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR); }
-            });
+            TextureResources res = TextureResources.from2dImage(() -> "Lads loading logo", image, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+            image.close();
+            Minecraft.getInstance().getTextureManager().registerProvider(ID, new ExternalTextureProvider(res));
             ready = true;
         } catch (Exception failure) {
             LoggerFactory.getLogger("TheLadsCore").error("Lads loading screen logo unavailable", failure);

@@ -139,7 +139,7 @@ final class NativeRenderScaleProbe {
                 pixels.setPixel(0, y, 0xffff0000);
                 pixels.setPixel(1, y, 0xff0000ff);
             }
-            RenderSystem.getDevice().createCommandEncoder().writeToTexture(source.getColorTexture(), pixels);
+            pixels.writeToGpuTexture(RenderSystem.getDevice().createCommandEncoder(), source.getColorTexture());
         }
         pendingReadbacks = 4;
         for (int method = 0; method < 4; method++) {

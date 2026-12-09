@@ -328,7 +328,7 @@ public final class NativeKillBanner {
             lastLabelPreview = BANNER.preview();
             label = BANNER.preview() ? "PREVIEW" : BANNER.sequence() == 1 ? "KILL" : BANNER.sequence() + " KILLS";
         }
-        var image = minecraft.getTextureManager().getTexture(BASE).getTexture();
+        var image = minecraft.getTextureManager().getTexture(BASE).textureView().texture();
         int sourceWidth = image.getWidth(0), sourceHeight = image.getHeight(0);
         if (sourceWidth <= 0 || sourceHeight <= 0) return;
         int height = Math.round(74 * (float) module.size.getValue() / 100f), width = Math.round(height * (float) sourceWidth / sourceHeight);

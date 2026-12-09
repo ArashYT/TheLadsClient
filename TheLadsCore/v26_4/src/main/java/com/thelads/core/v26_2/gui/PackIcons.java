@@ -9,7 +9,8 @@ import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackMetadataResources;
 import net.minecraft.server.packs.repository.Pack;
@@ -60,8 +61,11 @@ public final class PackIcons {
         if (image == null) image = read(pack("vanilla"));
         if (image == null) return new Icon(UNKNOWN, pack, 64, 64, false);
         var texture = Identifier.fromNamespaceAndPath("theladscore", "pack_icons/" + Integer.toHexString(id.hashCode()) + "_" + id.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_.-]", "_"));
-        Minecraft.getInstance().getTextureManager().register(texture, new DynamicTexture(() -> "Pack icon " + id, image));
-        return new Icon(texture, pack, image.getWidth(), image.getHeight(), true);
+        int w = image.getWidth(), h = image.getHeight();
+        TextureResources res = TextureResources.from2dImage(() -> "Pack icon " + id, image);
+        image.close();
+        Minecraft.getInstance().getTextureManager().registerProvider(texture, new ExternalTextureProvider(res));
+        return new Icon(texture, pack, w, h, true);
     }
 
     /** The pack's pack.png, or null when it has none or cannot be opened (a mod-provided pack may not allow it). */

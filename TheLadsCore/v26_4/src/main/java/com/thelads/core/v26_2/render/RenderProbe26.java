@@ -153,7 +153,7 @@ public final class RenderProbe26 {
 
     // ---- block atlas parity (Kerria) ----
 
-    private static TextureAtlas blocks(Minecraft mc) { return (TextureAtlas) mc.getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS); }
+    private static TextureAtlas blocks(Minecraft mc) { return mc.getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS); }
 
     /** Every animated sprite rectangle on every mip level painted magenta, so a redraw that misses one shows. */
     private static void poison(TextureAtlas atlas) {
@@ -165,7 +165,7 @@ public final class RenderProbe26 {
                 if (w <= 0 || h <= 0) continue;
                 NativeImage image = new NativeImage(w, h, false);
                 image.fillRect(0, 0, w, h, MAGENTA);
-                encoder.writeToTexture(atlas.getTexture(), image, level, 0, sprite.getX() >> level, sprite.getY() >> level);
+                image.writeToGpuTexture(encoder, atlas.getTexture().texture(), level, 0, sprite.getX() >> level, sprite.getY() >> level);
                 POISON.add(image);
             }
     }
@@ -181,7 +181,7 @@ public final class RenderProbe26 {
         boolean visibleOnly = sodiumVisibleOnly(false);
         try { ((AtlasProbeLink26) atlas).lads$redrawAll(); }
         finally { BuiltInRender.animations = before; sodiumVisibleOnly(visibleOnly); }
-        TextureUtil.writeAsPNG(dir, "blocks", atlas.getTexture(), ((AtlasProbeLink26) atlas).lads$maxMipLevel(), argb -> argb);
+        TextureUtil.writeAsPNG(dir, "blocks", atlas.getTexture().texture(), ((AtlasProbeLink26) atlas).lads$maxMipLevel(), argb -> argb);
     }
 
     /** -1 until both dumps are written (26.3 reads textures back asynchronously); then compares them texel for texel. */

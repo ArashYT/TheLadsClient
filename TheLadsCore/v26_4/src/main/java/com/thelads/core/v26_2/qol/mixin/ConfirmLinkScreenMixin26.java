@@ -6,13 +6,13 @@ import java.awt.image.BufferedImage;
 import java.net.URI;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.ConfirmScreen;
-import net.minecraft.client.gui.GuiPipeline;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Final;
@@ -28,7 +28,7 @@ public abstract class ConfirmLinkScreenMixin26 extends ConfirmScreen {
     @Shadow @Final private URI url;
 
     @Unique private Identifier lads$previewLocation;
-    @Unique private DynamicTexture lads$dynamicTexture;
+    @Unique private String lads$previewRawUrl;
     @Unique private int lads$imgWidth;
     @Unique private int lads$imgHeight;
 
@@ -39,13 +39,13 @@ public abstract class ConfirmLinkScreenMixin26 extends ConfirmScreen {
     @Inject(method = "addButtons(Lnet/minecraft/client/gui/layouts/LinearLayout;)V", at = @At("TAIL"))
     private void lads$initPreview(LinearLayout layout, CallbackInfo ci) {
         lads$releaseTexture();
+        lads$previewRawUrl = null;
         if (!LinkPreview.isEnabled() || url == null) return;
         final String rawUrl = url.toString();
         if (rawUrl.isEmpty()) return;
+        lads$previewRawUrl = rawUrl;
 
-        int boxW = LinkPreview.THUMB_MAX_WIDTH + 8;
         int boxH = LinkPreview.THUMB_MAX_HEIGHT + 8;
-        int boxX = width / 2 - boxW / 2;
         int boxY = 20;
 
         LinkPreview.Entry entry = LinkPreview.getEntry(rawUrl);
@@ -63,37 +63,42 @@ public abstract class ConfirmLinkScreenMixin26 extends ConfirmScreen {
             }).bounds(width / 2 - 50, boxY + boxH / 2 - 10, 100, 20).build();
             this.addRenderableWidget(loadBtn);
         }
+    }
 
-        // Render preview frame and content via Renderable widget, which Screen.extractRenderState automatically renders
-        this.addRenderableOnly(new Renderable() {
-            @Override
-            public void extractRenderState(GuiGraphicsExtractor graphics) {
-                graphics.fill(boxX, boxY, boxX + boxW, boxY + boxH, 0xDD101018);
-                graphics.fill(boxX, boxY, boxX + boxW, boxY + 1, 0xFF404050);
-                graphics.fill(boxX, boxY + boxH - 1, boxX + boxW, boxY + boxH, 0xFF404050);
-                graphics.fill(boxX, boxY, boxX + 1, boxY + boxH, 0xFF404050);
-                graphics.fill(boxX + boxW - 1, boxY, boxX + boxW, boxY + boxH, 0xFF404050);
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        String rawUrl = lads$previewRawUrl;
+        if (rawUrl == null || !LinkPreview.isEnabled()) return;
+        int boxW = LinkPreview.THUMB_MAX_WIDTH + 8;
+        int boxH = LinkPreview.THUMB_MAX_HEIGHT + 8;
+        int boxX = width / 2 - boxW / 2;
+        int boxY = 20;
 
-                LinkPreview.Entry currentEntry = LinkPreview.getEntry(rawUrl);
-                if (currentEntry != null && currentEntry.getStatus() == LinkPreview.Status.LOADED && lads$previewLocation != null) {
-                    int imgX = width / 2 - lads$imgWidth / 2;
-                    int imgY = boxY + 4 + (LinkPreview.THUMB_MAX_HEIGHT - lads$imgHeight) / 2;
-                    graphics.blit(GuiPipeline.TEXTURED, lads$previewLocation, imgX, imgY, 0.0F, 0.0F, lads$imgWidth, lads$imgHeight, lads$imgWidth, lads$imgHeight);
-                } else if (currentEntry != null && currentEntry.getStatus() == LinkPreview.Status.PENDING) {
-                    String msg = "Loading image preview...";
-                    graphics.text(font, msg, (width - font.width(msg)) / 2, boxY + boxH / 2 - 4, 0xAAAAAA, false);
-                } else if (currentEntry != null && currentEntry.getStatus() == LinkPreview.Status.NOT_ALLOWED) {
-                    String msg = "Preview blocked (insecure/private)";
-                    graphics.text(font, msg, (width - font.width(msg)) / 2, boxY + boxH / 2 - 4, 0xFF5555, false);
-                } else if (currentEntry != null && currentEntry.getStatus() == LinkPreview.Status.NOT_IMAGE) {
-                    String msg = "Safe Web Link - No Image Preview";
-                    graphics.text(font, msg, (width - font.width(msg)) / 2, boxY + boxH / 2 - 4, 0x888888, false);
-                } else if (currentEntry != null && currentEntry.getStatus() == LinkPreview.Status.FAILED) {
-                    String msg = "Failed to load preview";
-                    graphics.text(font, msg, (width - font.width(msg)) / 2, boxY + boxH / 2 - 4, 0xFF8888, false);
-                }
-            }
-        });
+        graphics.fill(boxX, boxY, boxX + boxW, boxY + boxH, 0xDD101018);
+        graphics.fill(boxX, boxY, boxX + boxW, boxY + 1, 0xFF404050);
+        graphics.fill(boxX, boxY + boxH - 1, boxX + boxW, boxY + boxH, 0xFF404050);
+        graphics.fill(boxX, boxY, boxX + 1, boxY + boxH, 0xFF404050);
+        graphics.fill(boxX + boxW - 1, boxY, boxX + boxW, boxY + boxH, 0xFF404050);
+
+        LinkPreview.Entry currentEntry = LinkPreview.getEntry(rawUrl);
+        if (currentEntry != null && currentEntry.getStatus() == LinkPreview.Status.LOADED && lads$previewLocation != null) {
+            int imgX = width / 2 - lads$imgWidth / 2;
+            int imgY = boxY + 4 + (LinkPreview.THUMB_MAX_HEIGHT - lads$imgHeight) / 2;
+            graphics.blit(GuiPipeline.TEXTURED, lads$previewLocation, imgX, imgY, 0.0F, 0.0F, lads$imgWidth, lads$imgHeight, lads$imgWidth, lads$imgHeight);
+        } else if (currentEntry != null && currentEntry.getStatus() == LinkPreview.Status.PENDING) {
+            String msg = "Loading image preview...";
+            graphics.text(font, msg, (width - font.width(msg)) / 2, boxY + boxH / 2 - 4, 0xAAAAAA, false);
+        } else if (currentEntry != null && currentEntry.getStatus() == LinkPreview.Status.NOT_ALLOWED) {
+            String msg = "Preview blocked (insecure/private)";
+            graphics.text(font, msg, (width - font.width(msg)) / 2, boxY + boxH / 2 - 4, 0xFF5555, false);
+        } else if (currentEntry != null && currentEntry.getStatus() == LinkPreview.Status.NOT_IMAGE) {
+            String msg = "Safe Web Link - No Image Preview";
+            graphics.text(font, msg, (width - font.width(msg)) / 2, boxY + boxH / 2 - 4, 0x888888, false);
+        } else if (currentEntry != null && currentEntry.getStatus() == LinkPreview.Status.FAILED) {
+            String msg = "Failed to load preview";
+            graphics.text(font, msg, (width - font.width(msg)) / 2, boxY + boxH / 2 - 4, 0xFF8888, false);
+        }
     }
 
     @Unique
@@ -109,22 +114,16 @@ public abstract class ConfirmLinkScreenMixin26 extends ConfirmScreen {
                 ni.setPixel(x, y, img.getRGB(x, y));
             }
         }
-        DynamicTexture dt = new DynamicTexture(() -> "lads_link_preview", ni);
-        this.lads$dynamicTexture = dt;
+        TextureResources res = TextureResources.from2dImage(() -> "lads_link_preview", ni);
+        ni.close();
         Identifier id = com.thelads.core.v26_2.qol.link.LinkPreviewTextureHelper26.nextLocation();
-        Minecraft.getInstance().getTextureManager().register(id, dt);
+        Minecraft.getInstance().getTextureManager().registerProvider(id, new ExternalTextureProvider(res));
         this.lads$previewLocation = id;
-        com.thelads.core.v26_2.qol.link.LinkPreviewTextureHelper26.setActive(id, dt);
+        com.thelads.core.v26_2.qol.link.LinkPreviewTextureHelper26.setActive(id);
     }
 
     @Unique
     private void lads$releaseTexture() {
-        if (this.lads$dynamicTexture != null) {
-            try {
-                this.lads$dynamicTexture.close();
-            } catch (Throwable ignored) {}
-            this.lads$dynamicTexture = null;
-        }
         if (this.lads$previewLocation != null) {
             Minecraft mc = Minecraft.getInstance();
             if (mc != null && mc.getTextureManager() != null) {

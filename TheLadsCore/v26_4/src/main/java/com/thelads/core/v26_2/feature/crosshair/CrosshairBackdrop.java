@@ -7,7 +7,8 @@ import com.thelads.core.client.CrosshairBackground;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -65,9 +66,9 @@ public final class CrosshairBackdrop {
         if (p == null) return;
         NativeImage image = new NativeImage(p.width, p.height, false);
         for (int y = 0; y < p.height; y++) for (int x = 0; x < p.width; x++) image.setPixel(x, y, p.argb[y * p.width + x]);
-        Minecraft.getInstance().getTextureManager().register(IDS[slot], new DynamicTexture(() -> "Lads picture", image) {
-            { sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR); } // drawn scaled
-        });
+        TextureResources res = TextureResources.from2dImage(() -> "Lads picture", image, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+        image.close();
+        Minecraft.getInstance().getTextureManager().registerProvider(IDS[slot], new ExternalTextureProvider(res));
         widths[slot] = p.width;
         heights[slot] = p.height;
         ready[slot] = true;

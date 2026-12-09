@@ -7,7 +7,8 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.components.toasts.ToastManager;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
@@ -21,7 +22,6 @@ public class NativeScreenshotToast implements Toast {
     private final Component title;
     private final Component description;
     private Identifier textureId;
-    private DynamicTexture dynamicTexture;
     private long firstRender = 0;
     private Visibility visibility = Visibility.SHOW;
     private boolean finished;
@@ -47,10 +47,11 @@ public class NativeScreenshotToast implements Toast {
                     if (previous != null && previous != this && System.nanoTime() - previous.lastDrawn > 2_000_000_000L) previous.onFinishedRendering();
                     newest = this;
                     try {
-                        this.dynamicTexture = new DynamicTexture(() -> "Lads screenshot preview", image);
+                        TextureResources res = TextureResources.from2dImage(() -> "Lads screenshot preview", image);
+                        image.close();
                         String path = "screenshot_preview_" + Math.abs(file.getName().hashCode());
                         this.textureId = Identifier.fromNamespaceAndPath("theladscore", path);
-                        Minecraft.getInstance().getTextureManager().register(this.textureId, this.dynamicTexture);
+                        Minecraft.getInstance().getTextureManager().registerProvider(this.textureId, new ExternalTextureProvider(res));
                     } catch (Throwable ignored) {}
                 });
             } catch (Throwable ignored) {}
@@ -88,7 +89,6 @@ public class NativeScreenshotToast implements Toast {
         finished = true;
         if (textureId != null) Minecraft.getInstance().getTextureManager().release(textureId); // closes dynamicTexture
         textureId = null;
-        dynamicTexture = null;
     }
 
     @Override

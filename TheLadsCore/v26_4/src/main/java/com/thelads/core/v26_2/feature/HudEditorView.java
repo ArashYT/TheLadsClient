@@ -13,6 +13,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.BindGroupLayouts;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import net.minecraft.resources.Identifier;
@@ -32,7 +33,7 @@ public final class HudEditorView {
     private static final RenderPipeline COPY = RenderPipeline.builder().withBindGroupLayout(BindGroupLayouts.GLOBALS)
         .withLocation(Identifier.fromNamespaceAndPath("thelads", "pipeline/hud_editor_view"))
         .withVertexShader("core/screenquad").withFragmentShader("core/blit_screen").withBindGroupLayout(BindGroupLayouts.IN_SAMPLER)
-        .withColorTargetState(new ColorTargetState(Optional.empty(), GpuFormat.RGBA8_UNORM, ColorTargetState.WRITE_COLOR))
+        .withColorTargetState(new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_COLOR))
         .withPrimitiveTopology(PrimitiveTopology.TRIANGLES).build();
     private static RenderTarget copy;
     private static boolean wanted;
@@ -74,8 +75,8 @@ public final class HudEditorView {
         wanted = false;
         if (!NativeRenderScale.ready(copy) || !NativeRenderScale.ready(main)) return;
         try (var pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Lads HUD editor view",
-                copy.getColorTextureView(), Optional.of(new Vector4f(0, 0, 0, 1)))) {
-            pass.setPipeline(RenderSystem.getCompiledPipeline(COPY));
+                RenderPassLayouts.COLOR_ONLY, copy.getColorTextureView(), Optional.of(new Vector4f(0, 0, 0, 1)))) {
+            pass.setPipeline(RenderSystem.getCompiledPipeline(COPY, pass.activeSubpass()));
             RenderSystem.bindDefaultUniforms(pass);
             pass.setUniform("InSampler", main.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
             pass.draw(3, 1, 0, 0);

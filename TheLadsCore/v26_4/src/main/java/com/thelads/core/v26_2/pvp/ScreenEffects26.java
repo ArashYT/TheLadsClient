@@ -24,6 +24,7 @@ import java.util.Optional;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BindGroupLayouts;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.resources.Identifier;
 import org.slf4j.LoggerFactory;
 
@@ -93,9 +94,9 @@ public final class ScreenEffects26 {
             if (color) {
                 if (colorStale) uploadColor();
                 scene.copyColorFrom(main);
-                CompiledRenderPipeline compiled = RenderSystem.getCompiledPipelineNullable(COLOR);
+                CompiledRenderPipeline compiled = RenderSystem.getCompiledPipelineNullable(COLOR, RenderPassLayouts.COLOR_ONLY.subpass(0));
                 if (compiled == null) throw new IllegalStateException("theladscore:core/screen_color did not compile");
-                try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Lads color saturation", main.getColorTextureView(), Optional.empty())) {
+                try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Lads color saturation", RenderPassLayouts.COLOR_ONLY, main.getColorTextureView(), Optional.empty())) {
                     pass.setPipeline(compiled);
                     RenderSystem.bindDefaultUniforms(pass);
                     pass.setUniform("InSampler", scene.getColorTextureView(), sampler);
@@ -112,9 +113,9 @@ public final class ScreenEffects26 {
                 MOTION_DATA.putFloat(0, ScreenEffects.motionRetain(motionModule.strength.getValue(), frame));
                 RenderSystem.getDevice().createCommandEncoder().writeToBuffer(motionSlice, MOTION_DATA);
                 scene.copyColorFrom(main);
-                CompiledRenderPipeline compiled = RenderSystem.getCompiledPipelineNullable(MOTION);
+                CompiledRenderPipeline compiled = RenderSystem.getCompiledPipelineNullable(MOTION, RenderPassLayouts.COLOR_ONLY.subpass(0));
                 if (compiled == null) throw new IllegalStateException("theladscore:core/screen_motion did not compile");
-                try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Lads motion blur", main.getColorTextureView(), Optional.empty())) {
+                try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Lads motion blur", RenderPassLayouts.COLOR_ONLY, main.getColorTextureView(), Optional.empty())) {
                     pass.setPipeline(compiled);
                     RenderSystem.bindDefaultUniforms(pass);
                     pass.setUniform("InSampler", scene.getColorTextureView(), sampler);

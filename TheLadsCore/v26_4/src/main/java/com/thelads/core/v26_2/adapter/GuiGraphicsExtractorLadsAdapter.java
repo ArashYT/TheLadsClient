@@ -337,7 +337,7 @@ public class GuiGraphicsExtractorLadsAdapter implements LadsGraphics {
             if (loc != null) IDENTIFIER_CACHE.put(key, loc);
         }
         if (loc != null) {
-            var gpuTexture = Minecraft.getInstance().getTextureManager().getTexture(loc).getTexture();
+            var gpuTexture = Minecraft.getInstance().getTextureManager().getTexture(loc).textureView().texture();
             g.blit(GuiPipeline.TEXTURED, loc, x, y, u, v, width, height,
                 gpuTexture.getWidth(0), gpuTexture.getHeight(0));
         }

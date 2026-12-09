@@ -16,7 +16,6 @@
     "JeiStartGuardMixin26",
     "MinecraftQolMixin26",
     "MouseHandlerQolMixin26",
-    "RenderNullPipelineGuardMixin26",
     "SoundEngineQolMixin26",
     "AudioEngineMixin26",
     "InstantHotbarMixin26",

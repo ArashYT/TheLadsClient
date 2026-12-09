@@ -24,7 +24,8 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
@@ -394,7 +395,7 @@ public final class ShowcaseEmote26 {
                 String who = png.getFileName().toString().replace(".png", "").toLowerCase(Locale.ROOT);
                 NativeImage image = com.thelads.core.v26_2.mixin.SkinTextureAccessor.ladsNormalizeSkin(NativeImage.read(Files.readAllBytes(png)), "Lads showcase skin");
                 Identifier id = Identifier.fromNamespaceAndPath("theladscore", "showcase_skin/" + who);
-                mc.getTextureManager().register(id, new DynamicTexture(() -> "Lads showcase skin " + who, image));
+                var res = TextureResources.from2dImage(() -> "Lads showcase skin " + who, image); image.close(); mc.getTextureManager().registerProvider(id, new ExternalTextureProvider(res));
                 boolean slim = Files.exists(dir.resolve("skins").resolve(who + ".slim"));
                 SKINS.put(who, new PlayerSkin(new ClientAsset.ResourceTexture(id, id), null, null, slim ? PlayerModelType.SLIM : PlayerModelType.WIDE, false));
                 LOGGER.info("Lads showcase skin: {} ({})", who, slim ? "slim" : "wide");

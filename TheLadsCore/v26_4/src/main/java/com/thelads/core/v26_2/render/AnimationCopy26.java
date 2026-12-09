@@ -9,6 +9,7 @@ import com.thelads.core.perf.BuiltInRender;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import org.slf4j.Logger;
@@ -51,7 +52,7 @@ public final class AnimationCopy26 {
         }
         if (left > 0) {
             for (int level = 0; level <= maxMipLevel; level++) {
-                try (RenderPass pass = encoder.createRenderPass(label, mipViews[level], Optional.empty())) {
+                try (RenderPass pass = encoder.createRenderPass(label, RenderPassLayouts.COLOR_ONLY, mipViews[level], Optional.empty())) {
                     RenderSystem.bindDefaultUniforms(pass);
                     for (int i = 0; i < states.size(); i++) {
                         if (drawn[i]) continue;

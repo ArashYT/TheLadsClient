@@ -17,7 +17,8 @@ import java.util.function.Function;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -37,7 +38,8 @@ final class KillBannerArt {
         int height() { return height; }
     }
     private static final class Live {
-        DynamicTexture texture;
+        TextureResources resources;
+        NativeImage pixels;
         Identifier id;
         KillBannerStrip strip;
         int frame = -1, variant = -1;
@@ -379,6 +381,7 @@ final class KillBannerArt {
         LIVE.entrySet().removeIf(e -> {
             if (time - e.getValue().used < IDLE) return false;
             textures.release(e.getValue().id);
+            if (e.getValue().pixels != null) { e.getValue().pixels.close(); e.getValue().pixels = null; }
             BOUNDS.remove(e.getKey());
             e.getKey().release();
             return true;
@@ -490,19 +493,19 @@ final class KillBannerArt {
     private static Identifier frame(KillBannerStyle style, int variant, KillBannerStrip strip, int index) {
         Live live = LIVE.computeIfAbsent(style, s -> new Live());
         live.used = now;
-        if (live.texture == null) { // one cell size a style
+        if (live.resources == null) { // one cell size a style
             live.copy = new byte[strip.width * strip.height * 4];
-            NativeImage image = new NativeImage(strip.width, strip.height, true);
+            live.pixels = new NativeImage(strip.width, strip.height, true);
             live.id = Identifier.fromNamespaceAndPath("theladscore", "killbanner/frame_" + style.id);
-            live.texture = linear(image);
-            Minecraft.getInstance().getTextureManager().register(live.id, live.texture);
+            live.resources = linear(live.pixels);
+            Minecraft.getInstance().getTextureManager().registerProvider(live.id, new ExternalTextureProvider(live.resources));
             live.frame = -1;
         }
         if (live.strip != strip || live.frame != index || live.variant != variant) {
             System.arraycopy(strip.frame(index), 0, live.copy, 0, live.copy.length);
             style.recolor(live.copy, variant);
-            write(live.texture.getPixels(), live.copy, strip.width, strip.height);
-            live.texture.upload();
+            write(live.pixels, live.copy, strip.width, strip.height);
+            live.pixels.writeToGpuTexture(RenderSystem.getDevice().createCommandEncoder(), live.resources.texture());
             live.strip = strip;
             live.frame = index;
             live.variant = variant;
@@ -519,14 +522,15 @@ final class KillBannerArt {
 
     private static Sprite register(String path, NativeImage image) {
         Identifier id = Identifier.fromNamespaceAndPath("theladscore", path);
-        Minecraft.getInstance().getTextureManager().register(id, linear(image));
-        return new Sprite(id, image.getWidth(), image.getHeight());
+        int w = image.getWidth(), h = image.getHeight();
+        TextureResources res = linear(image);
+        image.close();
+        Minecraft.getInstance().getTextureManager().registerProvider(id, new ExternalTextureProvider(res));
+        return new Sprite(id, w, h);
     }
 
     /** Linearly sampled: the banner is drawn at fractional scales. */
-    private static DynamicTexture linear(NativeImage image) {
-        return new DynamicTexture(() -> "Lads kill banner", image) {
-            { sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR); }
-        };
+    private static TextureResources linear(NativeImage image) {
+        return TextureResources.from2dImage(() -> "Lads kill banner", image, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
     }
 }

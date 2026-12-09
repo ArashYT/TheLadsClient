@@ -46,9 +46,9 @@ final class SoundBreakProbe26 {
             BlockPos pos = mc.player.blockPosition().relative(mc.player.getDirection(), 2);
             RandomSource random = SoundInstance.createUnseededRandom();
             switch (tick) {
-                case 5 -> play(mc, new SimpleSoundInstance(net.minecraft.world.level.block.SoundType.STONE.getBreakSound(), SoundSource.BLOCKS, 1, 0.8f, random, pos));
+                case 5 -> play(mc, new SimpleSoundInstance(SoundEvents.STONE.breakSound().orElseThrow().value(), SoundSource.BLOCKS, 1, 0.8f, random, pos));
                 case 30 -> mc.level.levelEvent(mc.player, 2001, pos, Block.getId(Blocks.STONE.defaultBlockState()));
-                case 55 -> play(mc, new SimpleSoundInstance(net.minecraft.world.level.block.SoundType.STONE.getHitSound(), SoundSource.BLOCKS, 0.25f, 0.5f, random, pos));
+                case 55 -> play(mc, new SimpleSoundInstance(SoundEvents.STONE.hitSound().orElseThrow().value(), SoundSource.BLOCKS, 0.25f, 0.5f, random, pos));
                 case 150 -> mc.level.levelEvent(mc.player, 2001, pos, Block.getId(Blocks.OAK_LOG.defaultBlockState()));
                 case 6 -> play(mc, new SimpleSoundInstance(SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 1, 1, random, pos));
                 case 70 -> {

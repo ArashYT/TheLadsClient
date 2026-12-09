@@ -311,15 +311,16 @@ public abstract class TitleScreenMixin extends Screen {
     private static void ladsApplyPanorama() {
         var location = net.minecraft.resources.Identifier.withDefaultNamespace("textures/gui/title/background/panorama");
         try {
-            net.minecraft.client.Minecraft.getInstance().getTextureManager().registerAndLoad(location, new net.minecraft.client.renderer.texture.CubeMapTexture(location));
+            var tm = net.minecraft.client.Minecraft.getInstance().getTextureManager(); tm.release(location); tm.registerProvider(location, new net.minecraft.client.renderer.texture.CubemapTextureProvider());
         } catch (RuntimeException failure) {
             org.slf4j.LoggerFactory.getLogger("TheLadsCore").warn("The picked panorama could not load", failure);
         }
     }
 
-    @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V",
+    @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
         at = @At("HEAD"), cancellable = true, require = 1)
-    private void ladsRenderTitle(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+    private void ladsRenderTitle(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        int mouseX = graphics.mouseX(), mouseY = graphics.mouseY();
         if (!ladsCustomTitle) return;
         long now = System.nanoTime();
         ladsEnsureTitleLayout();
