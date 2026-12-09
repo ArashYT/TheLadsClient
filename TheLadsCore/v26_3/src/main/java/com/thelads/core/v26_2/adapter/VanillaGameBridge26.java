@@ -532,9 +532,13 @@ public class VanillaGameBridge26 implements LadsGameBridge {
     /** "Singleplayer" only for this game's own world (also opened to LAN): a connection without server data is "Unknown", whose rules block. */
     @Override public String getServerAddress() {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.getSingleplayerServer() != null) return "Singleplayer";
+        if (mc.getSingleplayerServer() != null) {
+            com.thelads.core.client.HypixelSafetyManager.clearTransferTarget();
+            return "Singleplayer";
+        }
         var server = mc.getCurrentServer();
-        return server == null ? "Unknown" : server.ip;
+        if (server == null) return "Unknown";
+        return com.thelads.core.client.HypixelSafetyManager.effectiveServerAddress(server.ip);
     }
     @Override public String getItemCountText(int selection) { return com.thelads.core.v26_2.feature.NativeClientTools.itemCount(selection); }
 

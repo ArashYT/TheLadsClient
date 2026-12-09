@@ -1,5 +1,6 @@
 package com.thelads.core.v26_2.mixin;
 
+import com.thelads.core.client.HypixelSafetyManager;
 import com.thelads.core.client.social.SocialState;
 import com.thelads.core.v26_2.feature.NativeReconnect;
 import net.minecraft.client.Minecraft;
@@ -26,5 +27,26 @@ abstract class ReconnectTargetMixin {
             return;
         }
         NativeReconnect.connecting(address, server, transfer);
+    }
+
+    /**
+     * Anti-ban: vanilla keeps the pre-transfer {@code ServerData.ip} across transfer packets. Track the real transfer
+     * target right before {@code connect(...)} launches the connector thread (and after {@code disconnectWithProgressScreen}).
+     */
+    @Inject(
+        method = "startConnecting",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/screens/ConnectScreen;connect(Lnet/minecraft/client/Minecraft;Lnet/minecraft/client/multiplayer/resolver/ServerAddress;Lnet/minecraft/client/multiplayer/ServerData;Lnet/minecraft/client/multiplayer/TransferState;)V"
+        ),
+        require = 1
+    )
+    private static void lads$trackTransferTarget(Screen parent, Minecraft minecraft, ServerAddress address, ServerData server, boolean quickPlay,
+                                                 TransferState transfer, CallbackInfo ci) {
+        if (transfer != null) {
+            HypixelSafetyManager.setTransferTarget(address != null ? address.getHost() : null, address != null ? address.getPort() : 0);
+        } else {
+            HypixelSafetyManager.clearTransferTarget();
+        }
     }
 }

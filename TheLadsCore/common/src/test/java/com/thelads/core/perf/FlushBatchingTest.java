@@ -29,6 +29,7 @@ class FlushBatchingTest {
         HypixelSafetyManager.qaOverride = false;
         HypixelSafetyManager.qaAddress = null;
         HypixelSafetyManager.setP2PSession(null, null);
+        HypixelSafetyManager.clearTransferTarget();
         HypixelSafetyManager.setBypassFile(new File(tempDir, "server_bypasses.json"));
         LadsGameBridge.set(new DefaultGameBridge() {
             @Override public boolean isIngame() { return true; }
@@ -42,6 +43,7 @@ class FlushBatchingTest {
         HypixelSafetyManager.qaOverride = false;
         HypixelSafetyManager.qaAddress = null;
         HypixelSafetyManager.setP2PSession(null, null);
+        HypixelSafetyManager.clearTransferTarget();
         HypixelSafetyManager.setBypassFile(null);
         LadsGameBridge.set(previousBridge);
     }

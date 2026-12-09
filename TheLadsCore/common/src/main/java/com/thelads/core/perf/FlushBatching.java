@@ -33,6 +33,11 @@ public final class FlushBatching {
         if (remote != null && HypixelSafetyManager.isP2PProxy(remote)) {
             return remote;
         }
+        String transfer = HypixelSafetyManager.getTransferTarget();
+        if (transfer != null) {
+            String trimmed = transfer.trim();
+            return (!trimmed.isEmpty() && !"unknown".equalsIgnoreCase(trimmed)) ? trimmed : "unknown";
+        }
         if (currentServerIp != null && !currentServerIp.isBlank() && !"Unknown".equalsIgnoreCase(currentServerIp.trim())) {
             return currentServerIp.trim();
         }

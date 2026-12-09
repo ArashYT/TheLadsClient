@@ -111,6 +111,8 @@ public final class HypixelSafetyManager {
     private static volatile String p2pSessionKey;
     private static volatile Server p2pServer;
     private static volatile String p2pProxyAddress;
+    /** Active server-transfer target ("host:port", or "unknown" fail-closed); null when not on a transferred connection. */
+    private static volatile String transferTarget;
 
     /** Snapshot of the live connection/QA inputs backing {@link #currentEpoch()}; any change advances the epoch immediately. */
     private record EpochState(
@@ -196,6 +198,52 @@ public final class HypixelSafetyManager {
 
     public static String getP2PSession() {
         return p2pSessionKey;
+    }
+
+    /**
+     * Records the target host/port of a Minecraft server-transfer packet so safety classification follows the real target
+     * instead of vanilla's stale {@code ServerData.ip}. Blank, null, or "Singleplayer" targets fail closed to {@code "unknown"}.
+     */
+    public static void setTransferTarget(String host, int port) {
+        String formatted;
+        if (host == null) {
+            formatted = "unknown";
+        } else {
+            String trimmed = host.trim();
+            if (trimmed.isEmpty() || "unknown".equalsIgnoreCase(trimmed) || "Singleplayer".equalsIgnoreCase(trimmed)) {
+                formatted = "unknown";
+            } else {
+                String base = (trimmed.indexOf(':') != -1 && !trimmed.startsWith("[")) ? "[" + trimmed + "]" : trimmed;
+                formatted = port > 0 ? base + ":" + port : base;
+            }
+        }
+        transferTarget = formatted;
+        bumpEpoch();
+    }
+
+    /** Clears any active transfer-target override (called on normal connect, non-transfer disconnect, or singleplayer entry). */
+    public static void clearTransferTarget() {
+        if (transferTarget != null) {
+            transferTarget = null;
+            bumpEpoch();
+        }
+    }
+
+    /** Current transfer target override, or {@code null} when not on a transferred connection. */
+    public static String getTransferTarget() {
+        return transferTarget;
+    }
+
+    /**
+     * Resolves the effective multiplayer server address for {@code LadsGameBridge.getServerAddress()}:
+     * prefers an active transfer target over vanilla's stale {@code ServerData.ip}, and fails closed to {@code "Unknown"}.
+     */
+    public static String effectiveServerAddress(String currentServerIp) {
+        String target = transferTarget;
+        if (target != null) {
+            return target;
+        }
+        return (currentServerIp == null || currentServerIp.isBlank()) ? "Unknown" : currentServerIp;
     }
 
     /** Tests: servers on this computer trusted as with LADS_QA_TRUST_LOCAL=1, or not; addresses classified so far are forgotten. */
