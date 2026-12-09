@@ -21,13 +21,16 @@ import java.util.zip.ZipFile;
  * can be skipped safely.
  */
 public final class PackAssetMask {
+    public static final String ENABLED_PROPERTY = "lads.packAssetMask";
+
     public static final int SOUNDS              = 1 << 0;
     public static final int LANG                = 1 << 1;
     public static final int FONTS               = 1 << 2;
     public static final int MODELS_BLOCKSTATES  = 1 << 3;
     public static final int SHADERS             = 1 << 4;
     public static final int CEM_RANDOM_ENTITIES = 1 << 5;
-    public static final int ALL                 = SOUNDS | LANG | FONTS | MODELS_BLOCKSTATES | SHADERS | CEM_RANDOM_ENTITIES;
+    public static final int TEXTURES            = 1 << 6;
+    public static final int ALL                 = SOUNDS | LANG | FONTS | MODELS_BLOCKSTATES | SHADERS | CEM_RANDOM_ENTITIES | TEXTURES;
 
     private static final int MAX_CACHE_ENTRIES = 4096;
     private static final ConcurrentHashMap<String, Integer> MASK_CACHE = new ConcurrentHashMap<>();
@@ -41,7 +44,15 @@ public final class PackAssetMask {
     private PackAssetMask() {}
 
     /**
-     * Marks that a resource-pack screen switch is about to trigger a resource reload
+     * Returns whether pack-asset-mask reload skipping is enabled.
+     * Kill switch: {@code -Dlads.packAssetMask=false}.
+     */
+    public static boolean isEnabled() {
+        return !"false".equalsIgnoreCase(System.getProperty(ENABLED_PROPERTY));
+    }
+
+    /**
+     * Marks that a resource-pack screen switch or server-pack reload is about to trigger a resource reload
      * with the given union of changed asset domains.
      */
     public static void beginPackSwitchReload(int diffMask) {
@@ -49,10 +60,14 @@ public final class PackAssetMask {
     }
 
     /**
-     * Marks that a resource-pack screen switch is about to trigger a resource reload
-     * with the given union of changed asset domains and union of newly selected file-pack domains.
+     * Marks that a resource-pack screen switch or server-pack reload is about to trigger a resource reload
+     * with the given union of changed asset domains and union of newly selected file/server-pack domains.
      */
     public static void beginPackSwitchReload(int diffMask, int newSelectedMask) {
+        if (!isEnabled()) {
+            endReload();
+            return;
+        }
         int masked = diffMask & ALL;
         int selectedMasked = newSelectedMask & ALL;
         pendingPackSwitchMask = masked;
@@ -64,11 +79,15 @@ public final class PackAssetMask {
 
     /**
      * Called at the start of {@code Minecraft.refreshResources()} (1.8.9) or
-     * {@code Minecraft.reloadResourcePacks()} (1.20.1 / 26.3).
-     * If a pack-switch diff mask is pending, activates it for this reload;
-     * otherwise (e.g. F3+T or startup) forces a full reload of all subsystems.
+     * {@code Minecraft.reloadResourcePacks()} (1.20.1 / 26.3 / 26.4).
+     * If a pack-switch diff mask is pending and the feature is enabled, activates it for this reload;
+     * otherwise (e.g. F3+T, startup, or kill switch) forces a full reload of all subsystems.
      */
     public static void onReloadStart() {
+        if (!isEnabled()) {
+            endReload();
+            return;
+        }
         int pending = pendingPackSwitchMask;
         if (pending != -1) {
             int pendingSel = pendingNewSelectedMask;
@@ -107,11 +126,11 @@ public final class PackAssetMask {
     }
 
     public static boolean isPackSwitchReload() {
-        return activeIsPackSwitch;
+        return isEnabled() && activeIsPackSwitch;
     }
 
     public static int getActiveReloadMask() {
-        return activeReloadMask;
+        return isEnabled() ? activeReloadMask : ALL;
     }
 
     public static boolean anySelectedPackHasSounds() {
@@ -119,27 +138,31 @@ public final class PackAssetMask {
     }
 
     public static boolean shouldSkipSounds() {
-        return activeIsPackSwitch && (activeReloadMask & SOUNDS) == 0;
+        return isEnabled() && activeIsPackSwitch && (activeReloadMask & SOUNDS) == 0;
     }
 
     public static boolean shouldSkipLang() {
-        return activeIsPackSwitch && (activeReloadMask & LANG) == 0;
+        return isEnabled() && activeIsPackSwitch && (activeReloadMask & LANG) == 0;
     }
 
     public static boolean shouldSkipFonts() {
-        return activeIsPackSwitch && (activeReloadMask & FONTS) == 0;
+        return isEnabled() && activeIsPackSwitch && (activeReloadMask & FONTS) == 0;
     }
 
     public static boolean shouldSkipModelsBlockstates() {
-        return activeIsPackSwitch && (activeReloadMask & MODELS_BLOCKSTATES) == 0;
+        return isEnabled() && activeIsPackSwitch && (activeReloadMask & MODELS_BLOCKSTATES) == 0;
     }
 
     public static boolean shouldSkipShaders() {
-        return activeIsPackSwitch && (activeReloadMask & SHADERS) == 0;
+        return isEnabled() && activeIsPackSwitch && (activeReloadMask & SHADERS) == 0;
     }
 
     public static boolean shouldSkipCemRandomEntities() {
-        return activeIsPackSwitch && (activeReloadMask & CEM_RANDOM_ENTITIES) == 0;
+        return isEnabled() && activeIsPackSwitch && (activeReloadMask & CEM_RANDOM_ENTITIES) == 0;
+    }
+
+    public static boolean shouldSkipTextures() {
+        return isEnabled() && activeIsPackSwitch && (activeReloadMask & TEXTURES) == 0;
     }
 
     /**
@@ -291,23 +314,33 @@ public final class PackAssetMask {
                 }
             }
             if ((mask & MODELS_BLOCKSTATES) == 0) {
-                if (hasAnyFile(new File(ns, "models")) || hasAnyFile(new File(ns, "blockstates"))) {
+                if (hasAnyFile(new File(ns, "models"))
+                        || hasAnyFile(new File(ns, "blockstates"))
+                        || hasAnyFile(new File(ns, "items"))) {
                     mask |= MODELS_BLOCKSTATES;
                 }
             }
             if ((mask & SHADERS) == 0) {
-                if (hasAnyFile(new File(ns, "shaders"))) {
+                if (hasAnyFile(new File(ns, "shaders")) || hasAnyFile(new File(ns, "post_effect"))) {
                     mask |= SHADERS;
                 }
             }
             if ((mask & CEM_RANDOM_ENTITIES) == 0) {
                 File optifine = new File(ns, "optifine");
                 File emf = new File(ns, "emf");
+                File etf = new File(ns, "etf");
                 if (hasAnyFile(new File(optifine, "cem"))
                         || hasAnyFile(new File(optifine, "random"))
                         || hasAnyFile(new File(optifine, "mob"))
-                        || hasAnyFile(new File(emf, "cem"))) {
+                        || hasAnyFile(new File(emf, "cem"))
+                        || hasAnyFile(new File(etf, "random"))
+                        || hasEtfEntityTrigger(new File(new File(ns, "textures"), "entity"))) {
                     mask |= CEM_RANDOM_ENTITIES;
+                }
+            }
+            if ((mask & TEXTURES) == 0) {
+                if (hasAnyFile(new File(ns, "atlases")) || hasNonFontTextureFile(new File(ns, "textures"))) {
+                    mask |= TEXTURES;
                 }
             }
             if ((mask & ALL) == ALL) {
@@ -315,6 +348,46 @@ public final class PackAssetMask {
             }
         }
         return mask;
+    }
+
+    private static boolean hasNonFontTextureFile(File texturesDir) {
+        if (!texturesDir.isDirectory()) {
+            return false;
+        }
+        File[] children = texturesDir.listFiles();
+        if (children == null || children.length == 0) {
+            return false;
+        }
+        for (File child : children) {
+            if (child.isFile()) {
+                return true;
+            }
+            if (child.isDirectory() && !"font".equalsIgnoreCase(child.getName()) && hasAnyFile(child)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean hasEtfEntityTrigger(File entityTexDir) {
+        if (!entityTexDir.isDirectory()) {
+            return false;
+        }
+        File[] children = entityTexDir.listFiles();
+        if (children == null || children.length == 0) {
+            return false;
+        }
+        for (File child : children) {
+            if (child.isFile()) {
+                String name = child.getName().toLowerCase(Locale.ROOT);
+                if (name.endsWith(".properties") || name.endsWith("_e.png")) {
+                    return true;
+                }
+            } else if (child.isDirectory() && hasEtfEntityTrigger(child)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean hasAnyFile(File dir) {
@@ -361,17 +434,28 @@ public final class PackAssetMask {
         if (rel.startsWith("font/") || rel.startsWith("textures/font/")) {
             return FONTS;
         }
-        if (rel.startsWith("models/") || rel.startsWith("blockstates/")) {
+        if (rel.startsWith("models/") || rel.startsWith("blockstates/") || rel.startsWith("items/")) {
             return MODELS_BLOCKSTATES;
         }
-        if (rel.startsWith("shaders/")) {
+        if (rel.startsWith("shaders/") || rel.startsWith("post_effect/")) {
             return SHADERS;
         }
         if (rel.startsWith("optifine/cem/")
                 || rel.startsWith("emf/cem/")
                 || rel.startsWith("optifine/random/")
-                || rel.startsWith("optifine/mob/")) {
+                || rel.startsWith("optifine/mob/")
+                || rel.startsWith("etf/random/")) {
             return CEM_RANDOM_ENTITIES;
+        }
+        if (rel.startsWith("atlases/")) {
+            return TEXTURES;
+        }
+        if (rel.startsWith("textures/")) {
+            int bits = TEXTURES;
+            if (rel.startsWith("textures/entity/") && (rel.endsWith(".properties") || rel.endsWith("_e.png"))) {
+                bits |= CEM_RANDOM_ENTITIES;
+            }
+            return bits;
         }
         return 0;
     }

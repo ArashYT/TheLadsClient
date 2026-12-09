@@ -1,9 +1,12 @@
 package com.thelads.core.v26_2.feature.packs.mixin;
 
+import com.thelads.core.client.pack.PackAssetMask;
 import com.thelads.core.perf.SameShaPackMatcher;
 import com.thelads.core.v26_2.feature.packs.SameShaPackBridge;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -61,9 +64,14 @@ public abstract class DownloadedPackSourceMixin {
     @Unique private SameShaPackMatcher.ActiveStack lads$activeStack;
     @Unique private List<String> lads$pendingSha1s;
     @Unique private SameShaPackMatcher.ActiveStack lads$pendingStack;
+    @Unique private List<Path> lads$activeServerPackPaths = List.of();
+    @Unique private List<Path> lads$pendingServerPackPaths;
 
     @Inject(method = "configureForServerControl", at = @At("HEAD"))
     private void lads$onConfigureServer(Connection connection, ServerPackManager.PackPromptStatus promptStatus, CallbackInfo ci) {
+        if (this.lads$activeServerPackPaths == null) {
+            this.lads$activeServerPackPaths = List.of();
+        }
         if (this.manager instanceof SameShaPackBridge.ManagerControl ctl) {
             ctl.lads$setConnected(true);
         }
@@ -96,6 +104,8 @@ public abstract class DownloadedPackSourceMixin {
         this.lads$activeStack = null;
         this.lads$pendingSha1s = null;
         this.lads$pendingStack = null;
+        this.lads$activeServerPackPaths = null;
+        this.lads$pendingServerPackPaths = null;
     }
 
     @Inject(method = "onRecoveryFailure", at = @At("HEAD"))
@@ -103,13 +113,21 @@ public abstract class DownloadedPackSourceMixin {
         this.lads$activeStack = null;
         this.lads$pendingSha1s = null;
         this.lads$pendingStack = null;
+        this.lads$activeServerPackPaths = null;
+        this.lads$pendingServerPackPaths = null;
     }
 
     @Inject(method = "onReloadSuccess", at = @At("HEAD"))
     private void lads$onReloadSuccess(CallbackInfo ci) {
-        if (this.pendingReload != null && this.lads$pendingStack != null) {
-            this.lads$activeStack = this.lads$pendingStack.sha1s().isEmpty() ? null : this.lads$pendingStack;
-            this.lads$pendingStack = null;
+        if (this.pendingReload != null) {
+            if (this.lads$pendingStack != null) {
+                this.lads$activeStack = this.lads$pendingStack.sha1s().isEmpty() ? null : this.lads$pendingStack;
+                this.lads$pendingStack = null;
+            }
+            if (this.lads$pendingServerPackPaths != null) {
+                this.lads$activeServerPackPaths = this.lads$pendingServerPackPaths;
+                this.lads$pendingServerPackPaths = null;
+            }
         }
     }
 
@@ -117,10 +135,13 @@ public abstract class DownloadedPackSourceMixin {
     private void lads$trySkipSameShaReload(PackReloadConfig.Callbacks callbacks, CallbackInfo ci) {
         this.lads$pendingSha1s = null;
         this.lads$pendingStack = null;
+        this.lads$pendingServerPackPaths = null;
 
         List<PackReloadConfig.IdAndPath> requested = callbacks.packsToLoad();
+        List<Path> requestedPaths = lads$extractRequestedPaths(requested);
         List<String> requestedSha1s = lads$resolveVerifiedSha1s(requested);
         if (requestedSha1s == null) {
+            this.lads$pendingServerPackPaths = requestedPaths;
             return;
         }
 
@@ -142,6 +163,9 @@ public abstract class DownloadedPackSourceMixin {
                     }
                     this.packSource = configureSource(loaded);
                     this.lads$activeStack = this.lads$activeStack.withConfiguredPackIds(newConfiguredIds);
+                    if (requestedPaths != null) {
+                        this.lads$activeServerPackPaths = requestedPaths;
+                    }
                     this.pendingReload = callbacks;
                     final PackReloadConfig.Callbacks expected = callbacks;
                     this.minecraft.execute(() -> {
@@ -160,8 +184,14 @@ public abstract class DownloadedPackSourceMixin {
             }
         }
 
-        // Real reload path: stash verified SHA-1s so configureSource observation captures the loaded pack IDs.
+        // Real reload path: stash verified SHA-1s and paths so configureSource observation captures them.
         this.lads$pendingSha1s = requestedSha1s;
+        this.lads$pendingServerPackPaths = requestedPaths;
+    }
+
+    @Inject(method = "startReload", at = @At("RETURN"))
+    private void lads$afterStartReload(PackReloadConfig.Callbacks callbacks, CallbackInfo ci) {
+        PackAssetMask.clearPendingIfNotStarted();
     }
 
     @ModifyArg(
@@ -186,7 +216,50 @@ public abstract class DownloadedPackSourceMixin {
         } else {
             this.lads$pendingStack = SameShaPackMatcher.ActiveStack.EMPTY;
         }
+
+        if (PackAssetMask.isEnabled() && this.lads$activeServerPackPaths != null && this.lads$pendingServerPackPaths != null) {
+            int loadedCount = loaded == null ? 0 : loaded.size();
+            if (loadedCount == this.lads$pendingServerPackPaths.size()) {
+                List<String> oldKeys = new ArrayList<>(this.lads$activeServerPackPaths.size());
+                for (Path p : this.lads$activeServerPackPaths) {
+                    oldKeys.add(p.toAbsolutePath().normalize().toString());
+                }
+                List<String> newKeys = new ArrayList<>(this.lads$pendingServerPackPaths.size());
+                int newSelectedMask = 0;
+                for (Path p : this.lads$pendingServerPackPaths) {
+                    newKeys.add(p.toAbsolutePath().normalize().toString());
+                    newSelectedMask |= PackAssetMask.getMask(p);
+                }
+                Path packDir = this.minecraft.getResourcePackDirectory();
+                Collection<Pack> selectedFilePacks = this.minecraft.getResourcePackRepository().getSelectedPacks();
+                if (packDir != null && selectedFilePacks != null) {
+                    for (Pack pack : selectedFilePacks) {
+                        String id = pack.getId();
+                        if (id != null && id.startsWith("file/")) {
+                            newSelectedMask |= PackAssetMask.getMask(packDir.resolve(id.substring(5)));
+                        }
+                    }
+                }
+                int diffMask = PackAssetMask.computeDiffMask(oldKeys, newKeys, key -> PackAssetMask.getMask(Path.of(key)));
+                PackAssetMask.beginPackSwitchReload(diffMask, newSelectedMask);
+            }
+        }
         return loaded;
+    }
+
+    @Unique
+    private static List<Path> lads$extractRequestedPaths(List<PackReloadConfig.IdAndPath> requested) {
+        if (requested == null || requested.isEmpty()) {
+            return List.of();
+        }
+        List<Path> paths = new ArrayList<>(requested.size());
+        for (PackReloadConfig.IdAndPath item : requested) {
+            if (item == null || item.path() == null || !Files.isRegularFile(item.path())) {
+                return null;
+            }
+            paths.add(item.path());
+        }
+        return List.copyOf(paths);
     }
 
     @Unique
