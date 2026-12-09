@@ -10,6 +10,9 @@ public class ArrayOcclusionCache implements OcclusionCache {
     private int positionKey;
     private int entry;
     private int offset;
+    // Lads: bounds of the entries written since the last reset; reset zeroes only those (every other entry is still 0).
+    private int dirtyLo = Integer.MAX_VALUE;
+    private int dirtyHi = -1;
 
     public ArrayOcclusionCache(int reach) {
         this.reachX2 = reach * 2;
@@ -18,7 +21,14 @@ public class ArrayOcclusionCache implements OcclusionCache {
 
     @Override
     public void resetCache() {
-        Arrays.fill(cache, (byte) 0);
+        if (dirtyHi >= dirtyLo) Arrays.fill(cache, dirtyLo, dirtyHi + 1, (byte) 0);
+        dirtyLo = Integer.MAX_VALUE;
+        dirtyHi = -1;
+    }
+
+    private void dirty() {
+        if (entry < dirtyLo) dirtyLo = entry;
+        if (entry > dirtyHi) dirtyHi = entry;
     }
 
     @Override
@@ -27,6 +37,7 @@ public class ArrayOcclusionCache implements OcclusionCache {
         entry = positionKey / 4;
         offset = (positionKey % 4) * 2;
         cache[entry] |= 1 << offset;
+        dirty();
     }
 
     @Override
@@ -35,6 +46,7 @@ public class ArrayOcclusionCache implements OcclusionCache {
         entry = positionKey / 4;
         offset = (positionKey % 4) * 2;
         cache[entry] |= 1 << offset + 1;
+        dirty();
     }
 
     @Override
@@ -48,11 +60,13 @@ public class ArrayOcclusionCache implements OcclusionCache {
     @Override
     public void setLastVisible() {
         cache[entry] |= 1 << offset;
+        dirty();
     }
 
     @Override
     public void setLastHidden() {
         cache[entry] |= 1 << offset + 1;
+        dirty();
     }
 
 }
