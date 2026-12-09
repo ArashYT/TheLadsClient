@@ -26,9 +26,9 @@ public final class VersionSwitch {
     public static final String VERSIONS_FILE = "lads_versions.json";
     public static final String REQUEST_FILE = "lads_next_version.json";
     /** What the launcher's Play screen offers, newest first (26.2 is dropped): the list when the launcher wrote none (a dev run). */
-    public static final List<String> SUPPORTED = Collections.unmodifiableList(Arrays.asList("26.3", "1.20.1", "1.8.9"));
+    public static final List<String> SUPPORTED = Collections.unmodifiableList(Arrays.asList("26.4", "26.3", "1.20.1", "1.8.9"));
 
-    /** The version the Lads Network wants its players on. */
+    /** The version the Lads Network wants its players on (the launcher's GameVersionPolicy.DefaultMinecraftVersion). */
     public static final String LATEST = SUPPORTED.get(0);
 
     private VersionSwitch() {}
