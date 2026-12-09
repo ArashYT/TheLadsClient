@@ -37,6 +37,19 @@ public final class QaHeap {
         }
     }
 
+    /** Full heap dump of live objects into dir/heap-tag.hprof, for paths to GC roots when a histogram shows a class that keeps growing. */
+    public static void heapDump(String tag, Path dir) {
+        try {
+            Files.createDirectories(dir);
+            Path file = dir.resolve("heap-" + tag + ".hprof");
+            Files.deleteIfExists(file);
+            ManagementFactory.getPlatformMXBean(com.sun.management.HotSpotDiagnosticMXBean.class).dumpHeap(file.toAbsolutePath().toString(), true);
+            LOGGER.info("Lads qa heapdump {}: {} ({} MB)", tag, file, Files.size(file) >> 20);
+        } catch (Throwable e) {
+            LOGGER.error("Lads qa heapdump {} FAILED", tag, e);
+        }
+    }
+
     private static long jfrId = -1;
 
     /** "start" begins a JFR recording with the profile settings (CPU samples, allocations, old objects); "stop" writes dir/tag.jfr. */
