@@ -25,6 +25,7 @@ public class StartupBoostTests
     }
 
     [Theory]
+    [InlineData("26.4", true)]
     [InlineData("26.3", true)]
     [InlineData("1.20.1", true)]
     [InlineData("1.8.9", true)]

@@ -360,7 +360,7 @@ public partial class ModpacksView : UserControl
         else if (e.Key == Key.Enter && CreateConfirm.IsEnabled) { CreateConfirm_Click(null, new RoutedEventArgs()); e.Handled = true; }
     }
 
-    private string CreateVersionText => (CreateVersion.SelectedItem as string ?? "26.3").Trim();
+    private string CreateVersionText => (CreateVersion.SelectedItem as string ?? GameVersionPolicy.DefaultMinecraftVersion).Trim();
 
     /// <summary>Keeps the preview art and the one-line summary (loader, version, Lads Core) in step with the fields.</summary>
     private void CreateInput_Changed(object? sender, RoutedEventArgs? e)

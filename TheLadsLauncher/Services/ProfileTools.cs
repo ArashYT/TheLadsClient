@@ -22,10 +22,12 @@ public static class ProfileTools
             .OrderByDescending(p => p.IsFavorite).ThenBy(p => p.Name, StringComparer.OrdinalIgnoreCase);
 
     /// <summary>The versions the Play screen offers; profiles for other versions are listed greyed out (1.21.11 and 26.2 are no longer supported, see GameVersionPolicy).</summary>
-    public static readonly string[] PlayableVersions = { "26.3", "1.20.1", "1.8.9" };
+    public static readonly string[] PlayableVersions = GameVersionPolicy.DefaultMinecraftVersion == "26.3"
+        ? new[] { "26.3", "26.4", "1.20.1", "1.8.9" }
+        : new[] { "26.4", "26.3", "1.20.1", "1.8.9" };
 
     /// <summary>The version filter choices on the Profiles page (26.2 and 1.21.11 are hidden).</summary>
-    public static readonly string[] FilterVersions = { "All versions", "26.3", "1.20.1", "1.8.9" };
+    public static readonly string[] FilterVersions = { "All versions", "26.4", "26.3", "1.20.1", "1.8.9" };
 
     /// <summary>Newest Minecraft version first (1.8.9 last); "Latest Release" ahead of the profile it matches.</summary>
     public static IEnumerable<LauncherProfile> NewestFirst(IEnumerable<LauncherProfile> profiles) =>
@@ -68,7 +70,7 @@ public static class ProfileTools
             || preset.Settings.Sum(p => (long)System.Text.Encoding.UTF8.GetByteCount(p.Value)) > MaximumBytes)
             throw new InvalidDataException("Invalid or unsupported settings preset.");
         if (GameVersionPolicy.IsDropped(preset.MinecraftVersion))
-            throw new InvalidDataException($"Minecraft {preset.MinecraftVersion} is no longer supported; The Lads Client offers 1.8.9, 1.20.1 and 26.3.");
+            throw new InvalidDataException($"Minecraft {preset.MinecraftVersion} is no longer supported; The Lads Client offers 1.8.9, 1.20.1, 26.3 and 26.4.");
         if (GameVersionPolicy.IsPaused(preset.MinecraftVersion))
             throw new InvalidOperationException(GameVersionPolicy.PausedMessage);
         if (GameVersionPolicy.IsComingNever(preset.MinecraftVersion))

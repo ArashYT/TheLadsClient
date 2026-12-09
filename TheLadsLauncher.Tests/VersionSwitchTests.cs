@@ -26,7 +26,7 @@ public class VersionSwitchTests
         using var dir = new TestDirectory();
         VersionSwitch.Prepare(dir.Path, running);
 
-        Assert.Equal(new[] { "26.3", "1.20.1", "1.8.9" }, Versions(dir.Path)); // exactly the Play screen's versions, 26.2 never
+        Assert.Equal(ProfileTools.PlayableVersions, Versions(dir.Path)); // exactly the Play screen's versions, 26.2 never
         Assert.Equal(running, JsonDocument.Parse(File.ReadAllText(Path.Combine(dir.Path, VersionSwitch.VersionsFile))).RootElement.GetProperty("current").GetString());
         Assert.Empty(Directory.GetFiles(dir.Path, "*.tmp"));
     }
@@ -92,6 +92,7 @@ public class VersionSwitchTests
     [InlineData("1.8.9", 25, false)]
     [InlineData("1.20.1", 17, true)]
     [InlineData("26.3", 25, true)]
+    [InlineData("26.4", 25, true)]
     public void ApplyMakesTheChosenVersionsProfileActive(string version, int java, bool fabric)
     {
         using var dir = new TestDirectory();
@@ -113,6 +114,7 @@ public class VersionSwitchTests
     [InlineData("1.8.9", 25, false)]
     [InlineData("1.20.1", 17, true)]
     [InlineData("26.3", 25, true)]
+    [InlineData("26.4", 25, true)]
     public void ADeletedStandardProfileIsMadeAgainWithCoresLoaderAndJava(string version, int java, bool fabric)
     {
         using var dir = new TestDirectory();
@@ -127,7 +129,7 @@ public class VersionSwitchTests
 
         Assert.Equal($"The Lads Client {version}", made.Name);
         Assert.Equal(java, made.JavaMajorVersion);
-        Assert.Equal(fabric ? "0.19.5" : null, made.FabricVersion);
+        Assert.Equal(fabric ? GameVersionPolicy.DefaultFabricLoader(version) : null, made.FabricVersion);
         GameVersionPolicy.ResolveVersionId(made); // launchable
     }
 

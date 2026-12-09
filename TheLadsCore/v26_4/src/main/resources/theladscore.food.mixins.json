@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "package": "com.thelads.core.v26_2.feature.food.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "FoodDataAccess"
+  ],
+  "client": [
+    "AppleSkinPayloadMixin",
+    "FoodHudMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

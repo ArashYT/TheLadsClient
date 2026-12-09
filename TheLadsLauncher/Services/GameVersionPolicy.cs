@@ -9,6 +9,12 @@ public static class GameVersionPolicy
     private static readonly Regex VersionComponent = new(@"\A[A-Za-z0-9][A-Za-z0-9._+-]*\z");
     private static readonly Regex LoaderVersion = new(@"\A[0-9]+(?:\.[0-9]+)+(?:[-+][A-Za-z0-9.-]+)?\z");
 
+    /// <summary>Default Minecraft version for new installs and when no version is chosen yet (single knob for release).</summary>
+    public const string DefaultMinecraftVersion = "26.3"; // 26.4 once mc.arashyt.ca accepts it (proxy says "Please use 1.7.2-26.3", 2026-12-09)
+
+    /// <summary>Default and minimum Fabric loader for a supported Fabric Minecraft version.</summary>
+    public static string DefaultFabricLoader(string minecraftVersion) => minecraftVersion == "26.4" ? "0.20.1" : "0.19.5";
+
     /// <summary>Minecraft 1.8.9 runs on this Forge build only (installed by LaunchService.InstallForgeAsync).</summary>
     public const string ForgeMinecraftVersion = "1.8.9", ForgeBuild = "11.15.1.2318";
     public const string ForgeVersionId = "1.8.9-forge1.8.9-11.15.1.2318-1.8.9";
@@ -51,7 +57,7 @@ public static class GameVersionPolicy
     /// <summary>All release versions supported for modpacks and searches on Modrinth, sorted newest/highest first.</summary>
     public static readonly string[] ModrinthGameVersions = new[]
     {
-        "26.3", "26.2", "26.1.2", "26.1.1", "26.1",
+        "26.4", "26.3", "26.2", "26.1.2", "26.1.1", "26.1",
         "1.21.11", "1.21.10", "1.21.9", "1.21.8", "1.21.7", "1.21.6", "1.21.5", "1.21.4", "1.21.3", "1.21.2", "1.21.1", "1.21",
         "1.20.6", "1.20.5", "1.20.4", "1.20.3", "1.20.2", "1.20.1", "1.20",
         "1.19.4", "1.19.3", "1.19.2", "1.19.1", "1.19",
@@ -70,7 +76,7 @@ public static class GameVersionPolicy
     };
 
     public static bool RequiresBundledCore(string minecraftVersion) =>
-        minecraftVersion is "1.20.1" or "26.3" or ForgeMinecraftVersion;
+        minecraftVersion is "1.20.1" or "26.3" or "26.4" or ForgeMinecraftVersion;
 
     /// <summary>A version The Lads Client no longer offers (1.21.1, dropped in 1.6.0). Saved profiles of it are kept in
     /// profiles.json, and their game folders untouched, but they are not listed or launched (see ProfileService).</summary>
@@ -133,7 +139,7 @@ public static class GameVersionPolicy
             throw new ArgumentOutOfRangeException(nameof(manifestJavaMajor));
         var minimum = minecraftVersion switch
         {
-            "26.2" or "26.3" => 25,
+            "26.2" or "26.3" or "26.4" => 25,
             "1.21.11" or "1.21.1" => 21,
             "1.20.1" => 17,
             ForgeMinecraftVersion => 25, // Forge on RetroFuturaBootstrap via 8to25 (LaunchService.With8to25)

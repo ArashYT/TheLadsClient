@@ -237,7 +237,7 @@ public sealed class GraphicsRendererTests : IDisposable
         Assert.False(File.Exists(Path.Combine(Game, GraphicsRenderer.ChoiceFile)));
     }
 
-    [Theory] [InlineData("26.3")] [InlineData("1.21.11")] [InlineData("1.8.9")]
+    [Theory] [InlineData("26.4")] [InlineData("26.3")] [InlineData("1.21.11")] [InlineData("1.8.9")]
     public async Task ShaderPackMigrationIsFor1201Only(string version)
     {
         Directory.CreateDirectory(Path.Combine(Game, "config"));
