@@ -53,15 +53,77 @@ Check "run3 bytes identical" ($r3.Sha -eq $baseSha)
 $r4 = Run "run4 cachedOnly + 2 threads" @("-Dlads.boost.preloadCachedOnly=true", "-Dlads.boost.preloadThreads=2")
 Check "run4 preload ran with 2 threads" ($r4.Out -match 'preload done' -and $r4.Out -notmatch 'DISABLED')
 
-# key change
+# key change: legacy mode (-Dlads.boost.perJar=false) invalidates on mtime touch;
+# default per-jar mode keeps identical-content mtime touch warm, invalidates only changed jars, and supports seedDir.
+$null = Run "run5a legacy warm build" @("-Dlads.boost.perJar=false")
 (Get-Item "$t\game\mods\a.jar").LastWriteTime = (Get-Date).AddMinutes(-7)
-$r5 = Run "run5 mods file touched (key change)" @()
-Check "key change -> mismatch, full miss, orig 2000" ($r5.Out -match 'key mismatch' -and $r5.Out -match 'final hits=0 ' -and $r5.Orig -eq 2000 -and $r5.Sha -eq $baseSha)
-$r6 = Run "run6 after rebuild" @()
-Check "rebuilt cache valid again" ($r6.Out -match 'key ok' -and $r6.Orig -eq 1)
+$r5 = Run "run5 mods file touched (legacy perJar=false)" @("-Dlads.boost.perJar=false")
+Check "legacy perJar=false: mtime touch -> key mismatch, full miss, orig 2000" ($r5.Out -match 'key mismatch' -and $r5.Out -match 'final hits=0 ' -and $r5.Orig -eq 2000 -and $r5.Sha -eq $baseSha)
+$r6 = Run "run6 after rebuild (perJar=true)" @()
+Check "rebuilt perJar cache valid" ($r6.Out -match 'stored=2000')
+$r6warm = Run "run6a warm perJar" @()
+Check "perJar warm cache valid" ($r6warm.Out -match 'key ok' -and $r6warm.Orig -eq 1)
 Set-Content "$t\game\config\foo.mixins.properties" "x=2"
 $r6b = Run "run6b mixin config changed" @()
-Check "mixin config change -> mismatch" ($r6b.Out -match 'key mismatch')
+Check "mixin config change -> env key mismatch" ($r6b.Out -match 'key mismatch')
+
+# per-jar partial invalidation + seedDir tests with real zip jars
+Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+function Write-Zip([string]$path, [hashtable]$entries) {
+  if (Test-Path $path) { Remove-Item -Force $path }
+  $fs = [IO.File]::Open($path, [IO.FileMode]::Create)
+  try {
+    $za = New-Object System.IO.Compression.ZipArchive($fs, [System.IO.Compression.ZipArchiveMode]::Create)
+    foreach ($k in $entries.Keys) {
+      $ze = $za.CreateEntry($k)
+      $sw = New-Object System.IO.StreamWriter($ze.Open(), [Text.UTF8Encoding]::new($false))
+      $sw.Write($entries[$k])
+      $sw.Dispose()
+    }
+    $za.Dispose()
+  } finally { $fs.Dispose() }
+}
+$pjGame = "$t\pj-game"
+$pjBoost = "$t\pj-boost"
+New-Item -ItemType Directory -Force "$pjGame\mods", "$pjGame\config" | Out-Null
+Write-Zip "$pjGame\mc.jar" @{ "net/minecraft/Dummy.txt" = "mc-26.4" }
+Write-Zip "$pjGame\mods\a.jar" @{ "fabric.mod.json" = '{"schemaVersion":1,"id":"moda","version":"1.0"}'; "data.txt" = "a-v1" }
+Write-Zip "$pjGame\mods\b.jar" @{ "fabric.mod.json" = '{"schemaVersion":1,"id":"modb","version":"1.0"}'; "data.txt" = "b-v1" }
+Write-Zip "$pjGame\mods\m.jar" @{
+  "fabric.mod.json" = '{"schemaVersion":1,"id":"modm","version":"1.0","accessWidener":"modm.accesswidener"}'
+  "modm.accesswidener" = "accessWidener v2 named`naccessible class net/minecraft/client/Minecraft`n"
+}
+function RunPj($label, $gdir, $bdir, $extra) {
+  $out = & $java -javaagent:$agent "-Dlads.boost.dir=$bdir" "-Dlads.boost.gameDir=$gdir" "-Dfabric.gameJarPath=$gdir\mc.jar" "-Dfake.perJar=true" "-Dlads.boost.flushAfterSec=600" "-Dlads.boost.preloadSafeSupers=false" @extra -cp "$t\classes;$asm" Main 0 0 2>&1
+  Write-Host "--- $label"; $out | ForEach-Object { Write-Host "  $_" }
+  $r = ($out | Where-Object { $_ -like "RESULT*" }) -join ""
+  return [pscustomobject]@{ Out = ($out -join "`n"); Orig = [int]([regex]::Match($r, 'orig=(\d+)').Groups[1].Value); Sha = [regex]::Match($r, 'sha=(\w+)').Groups[1].Value }
+}
+$pj1 = RunPj "pj1 cold" $pjGame $pjBoost @()
+Check "pj1 cold stored=2000" ($pj1.Orig -eq 2000 -and $pj1.Out -match 'stored=2000')
+# Touch a.jar mtime only (same bytes) -> 100% hit!
+(Get-Item "$pjGame\mods\a.jar").LastWriteTime = (Get-Date).AddMinutes(-15)
+$pj2 = RunPj "pj2 mtime-only touch" $pjGame $pjBoost @()
+Check "pj2 mtime-only touch stays warm (orig==1)" ($pj2.Orig -eq 1 -and $pj2.Sha -eq $pj1.Sha)
+# Modify non-mixin a.jar content -> only mod.a (400 classes) invalidated, mod.b + mod.m + net.minecraft stay warm!
+Write-Zip "$pjGame\mods\a.jar" @{ "fabric.mod.json" = '{"schemaVersion":1,"id":"moda","version":"1.1"}'; "data.txt" = "a-v2" }
+$pj3 = RunPj "pj3 non-mixin jar changed" $pjGame $pjBoost @()
+Check "pj3 non-mixin jar change keeps other jars + MC warm (orig=400, hits=1600)" ($pj3.Out -match 'partial\(1600/2000\)' -and $pj3.Orig -eq 400 -and $pj3.Out -match 'hits=1600 ' -and $pj3.Sha -eq $pj1.Sha)
+# Modify mixin jar m.jar (accessWidener targeting MC) -> mod.m (200) + net.minecraft (801) invalidated, mod.a (400) + mod.b (599) stay warm!
+Write-Zip "$pjGame\mods\m.jar" @{
+  "fabric.mod.json" = '{"schemaVersion":1,"id":"modm","version":"1.1","accessWidener":"modm.accesswidener"}'
+  "modm.accesswidener" = "accessWidener v2 named`naccessible class net/minecraft/client/Minecraft`naccessible class net/minecraft/world/level/Level`n"
+}
+$pj4 = RunPj "pj4 mixin jar changed" $pjGame $pjBoost @()
+Check "pj4 mixin jar change drops m+MC, keeps a+b warm (hits=998, orig=1002)" ($pj4.Out -match 'partial\(999/2000\)' -and $pj4.Orig -eq 1002 -and $pj4.Out -match 'hits=998 ' -and $pj4.Sha -eq $pj1.Sha)
+# Seed-dir reuse from a brand new profile path with different file mtimes -> full warm hit from seed!
+$pjGame2 = "$t\pj-game-seeded"
+$pjBoost2 = "$t\pj-boost-seeded"
+Copy-Item -Recurse -Force $pjGame $pjGame2
+Get-ChildItem $pjGame2 -Recurse -File | ForEach-Object { $_.LastWriteTime = (Get-Date).AddHours(-3) }
+$pj5 = RunPj "pj5 seeded fresh profile" $pjGame2 $pjBoost2 @("-Dlads.boost.seedDir=$pjBoost")
+Check "pj5 seedDir gives warm hit across different paths/mtimes (orig==1, hits==1999)" ($pj5.Out -match 'seeded\(2000\)' -and $pj5.Orig -eq 1 -and $pj5.Out -match 'hits=1999 ' -and $pj5.Sha -eq $pj1.Sha -and (Test-Path "$pjBoost2\cache.idx"))
 
 # mapped generation file, old generations swept
 $r6c = Run "run6c warm again" @()
