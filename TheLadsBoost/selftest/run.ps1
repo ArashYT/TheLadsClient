@@ -124,6 +124,23 @@ Copy-Item -Recurse -Force $pjGame $pjGame2
 Get-ChildItem $pjGame2 -Recurse -File | ForEach-Object { $_.LastWriteTime = (Get-Date).AddHours(-3) }
 $pj5 = RunPj "pj5 seeded fresh profile" $pjGame2 $pjBoost2 @("-Dlads.boost.seedDir=$pjBoost")
 Check "pj5 seedDir gives warm hit across different paths/mtimes (orig==1, hits==1999)" ($pj5.Out -match 'seeded\(2000\)' -and $pj5.Orig -eq 1 -and $pj5.Out -match 'hits=1999 ' -and $pj5.Sha -eq $pj1.Sha -and (Test-Path "$pjBoost2\cache.idx"))
+# Regression check: without fabric.gameJarPath set, MC classes use virtual MC id and stay warm on non-mixin jar change!
+$pjGameNoProp = "$t\pj-game-noprop"
+$pjBoostNoProp = "$t\pj-boost-noprop"
+New-Item -ItemType Directory -Force "$pjGameNoProp\mods", "$pjGameNoProp\config" | Out-Null
+Write-Zip "$pjGameNoProp\mods\a.jar" @{ "fabric.mod.json" = '{"schemaVersion":1,"id":"moda","version":"1.0"}'; "data.txt" = "a-v1" }
+Write-Zip "$pjGameNoProp\mods\b.jar" @{ "fabric.mod.json" = '{"schemaVersion":1,"id":"modb","version":"1.0"}'; "data.txt" = "b-v1" }
+Write-Zip "$pjGameNoProp\mods\m.jar" @{ "fabric.mod.json" = '{"schemaVersion":1,"id":"modm","version":"1.0","accessWidener":"modm.accesswidener"}'; "modm.accesswidener" = "accessWidener v2 named`naccessible class net/minecraft/client/Minecraft`n" }
+function RunPjNoGameProp($label, $gdir, $bdir) {
+  $out = & $java -javaagent:$agent "-Dlads.boost.dir=$bdir" "-Dlads.boost.gameDir=$gdir" "-Dfake.perJar=true" "-Dlads.boost.flushAfterSec=600" "-Dlads.boost.preloadSafeSupers=false" -cp "$t\classes;$asm" Main 0 0 2>&1
+  Write-Host "--- $label"; $out | ForEach-Object { Write-Host "  $_" }
+  $r = ($out | Where-Object { $_ -like "RESULT*" }) -join ""
+  return [pscustomobject]@{ Out = ($out -join "`n"); Orig = [int]([regex]::Match($r, 'orig=(\d+)').Groups[1].Value); Sha = [regex]::Match($r, 'sha=(\w+)').Groups[1].Value }
+}
+$pj6a = RunPjNoGameProp "pj6a cold without fabric.gameJarPath" $pjGameNoProp $pjBoostNoProp
+Write-Zip "$pjGameNoProp\mods\a.jar" @{ "fabric.mod.json" = '{"schemaVersion":1,"id":"moda","version":"1.1"}'; "data.txt" = "a-v2" }
+$pj6b = RunPjNoGameProp "pj6b non-mixin change keeps MC + mixin jars warm without fabric.gameJarPath" $pjGameNoProp $pjBoostNoProp
+Check "pj6 MC stays warm via virtual id when fabric.gameJarPath unset (partial 1600/2000, hits=1600)" ($pj6b.Out -match 'partial\(1600/2000\)' -and $pj6b.Orig -eq 400 -and $pj6b.Out -match 'hits=1600 ' -and $pj6b.Sha -eq $pj6a.Sha)
 
 # mapped generation file, old generations swept
 $r6c = Run "run6c warm again" @()

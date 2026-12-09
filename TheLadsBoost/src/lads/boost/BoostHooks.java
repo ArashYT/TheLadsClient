@@ -220,7 +220,7 @@ public final class BoostHooks {
         List<String> l = new ArrayList<>();
         l.add("jv=" + System.getProperty("java.version") + "|" + System.getProperty("java.vm.version"));
         l.add("salt=" + System.getProperty("lads.boost.salt", ""));
-        l.add("agent=6"); // bump when cache semantics change
+        l.add("agent=7"); // bump when cache semantics change
         Path cfg = game.resolve("config");
         if (Files.isDirectory(cfg)) {
             try (DirectoryStream<Path> ds = Files.newDirectoryStream(cfg)) {
@@ -408,13 +408,25 @@ public final class BoostHooks {
         }
 
         if (seed != null && seed.perJar && Arrays.equals(seed.envKey, envKey) && seed.manifest != null) {
+            boolean localHasMixinSession = false;
+            if (localKept > 0) {
+                for (Map.Entry<String, Entry> e : merged.entrySet()) {
+                    int jid = e.getValue().jarId;
+                    if (jid == JarManifest.JAR_ID_MC_VIRTUAL || JarManifest.isMcClass(e.getKey())
+                            || (jid >= 0 && jid < currentManifest.jars.size() && currentManifest.jars.get(jid).hasMixins())) {
+                        localHasMixinSession = true;
+                        break;
+                    }
+                }
+            }
             JarManifest.Diff sd = JarManifest.diff(seed.manifest, currentManifest);
             if (!sd.fullInvalidation) {
                 List<RawEntry> usable = new ArrayList<>();
                 for (RawEntry re : seed.entries) {
-                    if (!merged.containsKey(re.name) && !sd.shouldDrop(re.name, re.jarId)) {
-                        usable.add(re);
-                    }
+                    if (merged.containsKey(re.name) || sd.shouldDrop(re.name, re.jarId)) continue;
+                    // Never mix MC/mixin classes from two different JVM sessions (SpongeMixin _$md$ counters).
+                    if (localHasMixinSession && sd.isMixinSessionEntry(re.name, re.jarId)) continue;
+                    usable.add(re);
                 }
                 if (!usable.isEmpty()) {
                     try {

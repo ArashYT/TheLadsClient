@@ -19,7 +19,7 @@ namespace TheLadsLauncher.Services;
 public static class StartupBoost
 {
     /// <summary>SHA-256 of boost/lads-boost.jar. Update together with the jar (StartupBoostTests checks they match).</summary>
-    public const string JarSha256 = "6DF082DDAE2D2F519B85DF88E1A903E5B62C3FDA196F6384D24CE3E980B1B4BF";
+    public const string JarSha256 = "4A8E2D07A756CB8799E976961E35EA69E2BA50767E7B77C08D091544469064D4";
 
     /// <summary>LBC4 index header magic written by BoostHooks.</summary>
     public const int CacheMagic = 0x4C424334;

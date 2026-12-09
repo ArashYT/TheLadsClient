@@ -27,6 +27,7 @@ public class Main {
                     if (name.startsWith("mod/a/")) jar = gameDir.resolve("mods").resolve("a.jar");
                     else if (name.startsWith("mod/b/")) jar = gameDir.resolve("mods").resolve("b.jar");
                     else if (name.startsWith("mod/m/")) jar = gameDir.resolve("mods").resolve("m.jar");
+                    else if (name.startsWith("mod/m2/")) jar = gameDir.resolve("mods").resolve("m2.jar");
                     else if (name.startsWith("net/minecraft/")) jar = gameDir.resolve("mc.jar");
                     if (jar != null && Files.exists(jar)) {
                         return new URL("jar:" + jar.toUri().toURL() + "!/" + name);

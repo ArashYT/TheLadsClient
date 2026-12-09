@@ -14,6 +14,7 @@ import java.nio.file.*;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.security.MessageDigest;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
@@ -33,10 +34,14 @@ final class JarManifest {
     static final int FLAG_TOUCHES_MC = 4;
     static final int FLAG_WILDCARD = 8;
 
+    static final int JAR_ID_UNKNOWN = -1;
+    static final int JAR_ID_MC_VIRTUAL = -2;
+
     private static final byte[] ZERO_HASH = new byte[32];
     private static final Pattern MOD_ID_PAT = Pattern.compile("\"id\"\\s*:\\s*\"([^\"]+)\"");
     private static final Pattern PACKAGE_PAT = Pattern.compile("\"package\"\\s*:\\s*\"([^\"]+)\"");
     private static final Pattern MIXIN_DESC_PAT = Pattern.compile("Lorg/spongepowered/asm/mixin/Mixin;");
+    private static final Pattern PROCESSED_MOD_HASH_PAT = Pattern.compile("-[0-9a-f]{16}\\.jar$");
 
     static final class JarInfo {
         final int id;
@@ -81,18 +86,23 @@ final class JarManifest {
         final boolean anyChanged;
         final boolean mtimeMemoRefreshed;
         final int[] oldToNewId;
+        final boolean[] oldHasMixins;
+        final int currentGameJarId;
         final boolean dropMc;
         final Set<String> dropPrefixes;
         final int changedCount;
         final int keptJarCount;
 
         Diff(boolean fullInvalidation, boolean anyChanged, boolean mtimeMemoRefreshed,
-             int[] oldToNewId, boolean dropMc, Set<String> dropPrefixes,
+             int[] oldToNewId, boolean[] oldHasMixins, int currentGameJarId,
+             boolean dropMc, Set<String> dropPrefixes,
              int changedCount, int keptJarCount) {
             this.fullInvalidation = fullInvalidation;
             this.anyChanged = anyChanged;
             this.mtimeMemoRefreshed = mtimeMemoRefreshed;
             this.oldToNewId = oldToNewId;
+            this.oldHasMixins = oldHasMixins;
+            this.currentGameJarId = currentGameJarId;
             this.dropMc = dropMc;
             this.dropPrefixes = dropPrefixes;
             this.changedCount = changedCount;
@@ -101,17 +111,31 @@ final class JarManifest {
 
         boolean shouldDrop(String className, int oldJarId) {
             if (fullInvalidation) return true;
+            if (oldJarId == JAR_ID_MC_VIRTUAL) return dropMc;
             if (oldJarId < 0) return anyChanged;
             if (oldJarId >= oldToNewId.length || oldToNewId[oldJarId] < 0) return true;
-            if (dropMc && isMcClass(className)) return true;
+            if (dropMc) {
+                // SpongeMixin decorates @Accessor/@Invoker/@Unique methods with session-order counters
+                // (_$md$<hash>$<n>); when MC targets are invalidated, drop mixin-bearing jars together
+                // so targets and mixin interfaces never come from different JVM sessions.
+                if (isMcClass(className) || oldHasMixins[oldJarId]) return true;
+            }
             for (String p : dropPrefixes) {
                 if (className.equals(p) || className.startsWith(p + ".") || className.startsWith(p + "$")) return true;
             }
             return false;
         }
 
+        boolean isMixinSessionEntry(String className, int oldJarId) {
+            if (oldJarId == JAR_ID_MC_VIRTUAL || isMcClass(className)) return true;
+            return oldJarId >= 0 && oldJarId < oldHasMixins.length && oldHasMixins[oldJarId];
+        }
+
         int remapJarId(int oldJarId) {
-            if (oldJarId < 0 || oldJarId >= oldToNewId.length) return -1;
+            if (oldJarId == JAR_ID_MC_VIRTUAL) {
+                return currentGameJarId >= 0 ? currentGameJarId : JAR_ID_MC_VIRTUAL;
+            }
+            if (oldJarId < 0 || oldJarId >= oldToNewId.length) return JAR_ID_UNKNOWN;
             return oldToNewId[oldJarId];
         }
     }
@@ -119,14 +143,26 @@ final class JarManifest {
     final List<JarInfo> jars;
     final Map<String, Integer> pathToId;
     final int gameJarId;
+    private final ConcurrentHashMap<String, Integer> dynamicPathToId = new ConcurrentHashMap<>();
+    private volatile boolean nestedIndexBuilt;
+    private Map<String, Integer> nestedStemToParentId;
+    private Map<String, Integer> nestedModIdToParentId;
 
     JarManifest(List<JarInfo> jars) {
         this.jars = jars;
-        this.pathToId = new HashMap<>(jars.size() * 2 + 1);
+        this.pathToId = new HashMap<>(jars.size() * 4 + 1);
         int gId = -1;
         for (JarInfo j : jars) {
             if (j.absPath != null && !j.absPath.isEmpty()) {
-                pathToId.put(normPathKey(j.absPath), j.id);
+                String nk = normPathKey(j.absPath);
+                pathToId.put(nk, j.id);
+                try {
+                    Path p = Paths.get(j.absPath);
+                    if (Files.exists(p)) {
+                        String rk = normPathKey(p.toRealPath().toString());
+                        if (!rk.equals(nk)) pathToId.putIfAbsent(rk, j.id);
+                    }
+                } catch (Throwable ignored) { }
             }
             if (gId < 0 && j.logicalName.startsWith("GAME:")) gId = j.id;
         }
@@ -153,8 +189,10 @@ final class JarManifest {
                 }
             } catch (Throwable ignored) { }
         }
-        if (gameJarId >= 0 && className != null && isMcClass(className)) return gameJarId;
-        return -1;
+        if (className != null && isMcClass(className)) {
+            return gameJarId >= 0 ? gameJarId : JAR_ID_MC_VIRTUAL;
+        }
+        return JAR_ID_UNKNOWN;
     }
 
     private Integer matchUrl(URL u) {
@@ -167,7 +205,7 @@ final class JarManifest {
                     String outer = spec.substring(0, bang);
                     if (outer.startsWith("file:")) {
                         Path p = Paths.get(new URI(outer)).toAbsolutePath().normalize();
-                        return pathToId.get(normPathKey(p.toString()));
+                        return lookupJarPath(p);
                     }
                 }
             } else if ("file".equals(proto)) {
@@ -181,6 +219,110 @@ final class JarManifest {
                         if (!dk.endsWith("/")) dk += "/";
                         if (key.startsWith(dk)) return j.id;
                     }
+                }
+            }
+        } catch (Throwable ignored) { }
+        return null;
+    }
+
+    private Integer lookupJarPath(Path p) {
+        String key = normPathKey(p.toString());
+        Integer id = pathToId.get(key);
+        if (id != null) return id;
+        Integer cached = dynamicPathToId.get(key);
+        if (cached != null) return cached >= 0 ? cached : null;
+
+        int resolved = -1;
+        try {
+            if (Files.exists(p)) {
+                String realKey = normPathKey(p.toRealPath().toString());
+                Integer rid = pathToId.get(realKey);
+                if (rid != null) resolved = rid;
+            }
+        } catch (Throwable ignored) { }
+
+        if (resolved < 0 && key.contains("/.fabric/processedmods/")) {
+            resolved = resolveProcessedModJar(p);
+        }
+        dynamicPathToId.put(key, resolved);
+        return resolved >= 0 ? resolved : null;
+    }
+
+    private int resolveProcessedModJar(Path processedJar) {
+        ensureNestedIndex();
+        String fname = processedJar.getFileName() == null ? "" : processedJar.getFileName().toString().toLowerCase(Locale.ROOT);
+        String stem = PROCESSED_MOD_HASH_PAT.matcher(fname).replaceFirst("");
+        if (stem.endsWith(".jar")) stem = stem.substring(0, stem.length() - 4);
+        Integer byStem = nestedStemToParentId.get(stem);
+        if (byStem != null) return byStem;
+        // Fallback: read fabric.mod.json / quilt.mod.json modId from the extracted JiJ jar
+        String modId = readModIdFromZip(processedJar);
+        if (modId != null) {
+            Integer byId = nestedModIdToParentId.get(modId.toLowerCase(Locale.ROOT));
+            if (byId != null) return byId;
+        }
+        return -1;
+    }
+
+    private void ensureNestedIndex() {
+        if (nestedIndexBuilt) return;
+        synchronized (this) {
+            if (nestedIndexBuilt) return;
+            Map<String, Integer> byStem = new HashMap<>();
+            Map<String, Integer> byModId = new HashMap<>();
+            for (JarInfo j : jars) {
+                if (!j.logicalName.startsWith("MOD:") || j.absPath == null || j.absPath.isEmpty()) continue;
+                Path p = Paths.get(j.absPath);
+                if (!Files.isRegularFile(p)) continue;
+                try (ZipFile zf = new ZipFile(p.toFile(), StandardCharsets.UTF_8)) {
+                    Enumeration<? extends ZipEntry> en = zf.entries();
+                    while (en.hasMoreElements()) {
+                        ZipEntry ze = en.nextElement();
+                        if (ze.isDirectory()) continue;
+                        String n = ze.getName();
+                        String l = n.toLowerCase(Locale.ROOT);
+                        if (!l.startsWith("meta-inf/jars/") || !l.endsWith(".jar")) continue;
+                        String base = l.substring("meta-inf/jars/".length(), l.length() - 4);
+                        int slash = base.lastIndexOf('/');
+                        if (slash >= 0) base = base.substring(slash + 1);
+                        byStem.putIfAbsent(base, j.id);
+                        // Fabric Loader truncates long processedMod stems to 32-char prefix + 11-char suffix
+                        if (base.length() > 43) {
+                            String trunc = base.substring(0, 32) + base.substring(base.length() - 11);
+                            byStem.putIfAbsent(trunc, j.id);
+                        }
+                        String nModId = readNestedModId(zf, ze);
+                        if (nModId != null) byModId.putIfAbsent(nModId.toLowerCase(Locale.ROOT), j.id);
+                    }
+                } catch (Throwable ignored) { }
+            }
+            this.nestedStemToParentId = byStem;
+            this.nestedModIdToParentId = byModId;
+            this.nestedIndexBuilt = true;
+        }
+    }
+
+    private static String readModIdFromZip(Path zipPath) {
+        try (ZipFile zf = new ZipFile(zipPath.toFile(), StandardCharsets.UTF_8)) {
+            ZipEntry ze = zf.getEntry("fabric.mod.json");
+            if (ze == null) ze = zf.getEntry("quilt.mod.json");
+            if (ze == null) return null;
+            Matcher m = MOD_ID_PAT.matcher(new String(readAll(zf, ze), StandardCharsets.UTF_8));
+            return m.find() ? m.group(1) : null;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private static String readNestedModId(ZipFile outer, ZipEntry nestedEntry) {
+        try (ZipInputStream zis = new ZipInputStream(outer.getInputStream(nestedEntry))) {
+            ZipEntry ze;
+            while ((ze = zis.getNextEntry()) != null) {
+                if (ze.isDirectory()) continue;
+                String l = ze.getName().toLowerCase(Locale.ROOT);
+                if (l.equals("fabric.mod.json") || l.equals("quilt.mod.json")) {
+                    Matcher m = MOD_ID_PAT.matcher(new String(readStream(zis), StandardCharsets.UTF_8));
+                    return m.find() ? m.group(1) : null;
                 }
             }
         } catch (Throwable ignored) { }
@@ -243,13 +385,24 @@ final class JarManifest {
             if (e.isEmpty()) continue;
             Path p = Paths.get(e).toAbsolutePath().normalize();
             if (!Files.exists(p)) continue;
+            String effKind = ("CP".equals(kind) && isVersionGameJar(p)) ? "GAME" : kind;
             String k = normPathKey(p.toString());
             // GAME takes priority over CP if the same jar appears on both
             Object[] prev = out.get(k);
-            if (prev == null || ("CP".equals(prev[0]) && !"CP".equals(kind))) {
-                out.put(k, new Object[] {kind, p});
+            if (prev == null || ("CP".equals(prev[0]) && !"CP".equals(effKind))) {
+                out.put(k, new Object[] {effKind, p});
             }
         }
+    }
+
+    private static boolean isVersionGameJar(Path p) {
+        String fname = p.getFileName() == null ? "" : p.getFileName().toString().toLowerCase(Locale.ROOT);
+        if (!fname.endsWith(".jar")) return false;
+        Path parent = p.getParent();
+        if (parent == null) return false;
+        Path grand = parent.getParent();
+        if (grand == null || grand.getFileName() == null) return false;
+        return "versions".equalsIgnoreCase(grand.getFileName().toString());
     }
 
     private static void collectRoot(Map<String, Object[]> out, Path r, String kind) throws IOException {
@@ -305,7 +458,7 @@ final class JarManifest {
         byte[] sha = sha256File(p);
         String fname = p.getFileName() == null ? abs : p.getFileName().toString();
         String lower = fname.toLowerCase(Locale.ROOT);
-        boolean global = "CP".equals(kind) && isGlobalTransformerJar(lower);
+        boolean global = "GAME".equals(kind) || ("CP".equals(kind) && isGlobalTransformerJar(lower));
         int flags = global ? FLAG_GLOBAL : 0;
         String logicalName = kind + ":" + fname;
         byte[] mixinSig = ZERO_HASH;
@@ -620,7 +773,11 @@ final class JarManifest {
     static Diff diff(JarManifest cached, JarManifest current) {
         int oldN = cached.jars.size();
         int[] oldToNew = new int[oldN];
+        boolean[] oldHasMixins = new boolean[oldN];
         Arrays.fill(oldToNew, -1);
+        for (int oi = 0; oi < oldN; oi++) {
+            oldHasMixins[oi] = cached.jars.get(oi).hasMixins();
+        }
         boolean[] newMatched = new boolean[current.jars.size()];
 
         // 1. Exact content match by (logicalName, size, sha256)
@@ -668,7 +825,11 @@ final class JarManifest {
             if (cur != null) {
                 pairedNames.add(o.logicalName);
                 if (cur.isGlobal()) { fullInvalidation = true; break; }
-                // Same logical jar updated: check if mixin metadata changed
+                // Same logical jar updated: check if mixin metadata changed or if jar carries mixins
+                // (re-transforming any mixin-bearing jar can shift SpongeMixin _$md$ counters vs cached MC targets).
+                if (o.hasMixins() || cur.hasMixins()) {
+                    dropMc = true;
+                }
                 if (!o.mixinMetadataEquals(cur)) {
                     if (o.isWildcard() || cur.isWildcard()) { fullInvalidation = true; break; }
                     if (o.touchesMc() || cur.touchesMc()) dropMc = true;
@@ -708,7 +869,8 @@ final class JarManifest {
         }
 
         boolean anyChanged = changedCount > 0;
-        return new Diff(fullInvalidation, anyChanged, mtimeMemoRefreshed, oldToNew, dropMc, dropPrefixes, changedCount, keptJars);
+        return new Diff(fullInvalidation, anyChanged, mtimeMemoRefreshed, oldToNew, oldHasMixins,
+                current.gameJarId, dropMc, dropPrefixes, changedCount, keptJars);
     }
 
     void writeTo(DataOutputStream o) throws IOException {
