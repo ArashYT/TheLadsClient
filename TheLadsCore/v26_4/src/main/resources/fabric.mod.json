@@ -83,7 +83,7 @@
   ],
   "jars": [
     {
-      "file": "META-INF/jars/catconfig-mc-26.2-0.2.1.jar"
+      "file": "META-INF/jars/catconfig-mc-26.4-0.2.1.jar"
     },
     {
       "file": "META-INF/jars/lads-jade-api-identity.jar"

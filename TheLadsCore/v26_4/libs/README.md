@@ -16,13 +16,12 @@ that exact CatConfig-MC Minecraft26.2 coordinate is not in Maven Central.
 The gallery implementation is rebuilt from native Lads source; these libraries
 provide configuration serialization and editor controls only.
 
-## CatConfig-MC for Minecraft 26.3 (this folder)
+## CatConfig-MC for Minecraft 26.4 (this folder)
 
-`catconfig-mc-26.2-0.2.1.jar` here is the original jar (from the Screenshot Viewer release above) with one class reference renamed,
-because 26.3 moved `com/mojang/blaze3d/pipeline/RenderPipeline` to `com/mojang/renderpearl/api/pipeline/RenderPipeline`.
-Unpatched, `OldEditBox.extractWidgetRenderState` (the Screenshot Viewer settings' text and color fields) throws
-NoClassDefFoundError on 26.3 the moment it renders. Nothing else in the jar changes (nested catconfig-0.3.0.jar included).
+`catconfig-mc-26.4-0.2.1.jar` here is rebuilt from the MIT upstream `LGatodu47/CatConfigMC` (`26.1x` branch) against Minecraft 26.4 (`javac --release 25`), preserving the original `assets/catconfigmc`, `pack.mcmeta`, `icon.png`, and nested `META-INF/jars/catconfig-0.3.0.jar` (with `fabric.mod.json` updated to `26.4`).
 
-Regenerate:
-
-    python tools/patch-jar-classrefs.py <original catconfig-mc-26.2-0.2.1.jar> TheLadsCore/v26_3/libs/catconfig-mc-26.2-0.2.1.jar com/mojang/blaze3d/pipeline/RenderPipeline=com/mojang/renderpearl/api/pipeline/RenderPipeline
+Changes applied to compile cleanly against Minecraft 26.4:
+- `BuiltinWidgets.java`, `OldEditBox.java`: `Mth.clamp(...)` -> `Math.clamp(...)`.
+- `OldEditBox.java`: `RenderPipelines.GUI_TEXTURED` -> `GuiPipeline.TEXTURED`; `extractWidgetRenderState(GuiGraphicsExtractor)`.
+- `ModConfigScreen.java`, `ConfigSideSelectionScreen.java`: `extractRenderState(GuiGraphicsExtractor)`, `this.minecraft.setScreen(...)` -> `this.minecraft.gui.setScreen(...)`, opaque ARGB `0xFFFFFFFF` title color.
+- `ConfigOptionListWidget.java`: `extractContent(GuiGraphicsExtractor, boolean)` reading `context.mouseX()` / `context.mouseY()`, and 1-arg `widget.extractRenderState(context)`.
