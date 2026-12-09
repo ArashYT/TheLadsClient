@@ -2,6 +2,8 @@ package com.thelads.core.client.pack;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Enumeration;
@@ -278,6 +280,10 @@ public final class PackAssetMask {
                 if (entry.isDirectory()) {
                     continue;
                 }
+                if ("pack.mcmeta".equals(entry.getName())
+                        && hasFilterBlock(new String(zip.getInputStream(entry).readAllBytes(), StandardCharsets.UTF_8))) {
+                    return ALL;
+                }
                 mask |= classifyEntryPath(entry.getName());
                 if ((mask & ALL) == ALL) {
                     return ALL;
@@ -287,7 +293,36 @@ public final class PackAssetMask {
         return mask;
     }
 
-    private static int inspectDirectoryPack(File dir) {
+    private static int inspectDirectoryPack(File dir) throws IOException {
+        File mcmeta = new File(dir, "pack.mcmeta");
+        if (mcmeta.isFile() && hasFilterBlock(Files.readString(mcmeta.toPath(), StandardCharsets.UTF_8))) {
+            return ALL;
+        }
+        int mask = inspectAssetsRoot(dir);
+        // Overlay directories ("<overlay>/assets/...") replace base resources just like the root does.
+        File[] children = dir.listFiles(File::isDirectory);
+        if (children != null) {
+            for (File child : children) {
+                if ((mask & ALL) == ALL) {
+                    return ALL;
+                }
+                if (!"assets".equals(child.getName())) {
+                    mask |= inspectAssetsRoot(child);
+                }
+            }
+        }
+        return mask;
+    }
+
+    /**
+     * A {@code filter} block in pack.mcmeta hides resources of lower packs in any domain,
+     * so the entries a pack contains no longer bound what it changes.
+     */
+    static boolean hasFilterBlock(String mcmeta) {
+        return mcmeta != null && mcmeta.contains("\"filter\"");
+    }
+
+    private static int inspectAssetsRoot(File dir) {
         File assetsDir = new File(dir, "assets");
         if (!assetsDir.isDirectory()) {
             return 0;
@@ -418,7 +453,12 @@ public final class PackAssetMask {
             path = path.substring(1);
         }
         if (!path.regionMatches(true, 0, "assets/", 0, 7)) {
-            return 0;
+            // Overlay directory: "<overlay>/assets/<ns>/..." counts like the root.
+            int overlayEnd = path.indexOf('/');
+            if (overlayEnd <= 0 || !path.regionMatches(true, overlayEnd + 1, "assets/", 0, 7)) {
+                return 0;
+            }
+            path = path.substring(overlayEnd + 1);
         }
         int nsEnd = path.indexOf('/', 7);
         if (nsEnd < 0 || nsEnd + 1 >= path.length()) {

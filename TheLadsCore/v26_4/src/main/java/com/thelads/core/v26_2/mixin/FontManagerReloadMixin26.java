@@ -22,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /**
  * Skips redundant font-provider loading and glyph baking in {@link FontManager} during a
  * pack-switch or server-pack reload when no {@code font/} or {@code textures/font/} assets
- * changed, while still refreshing {@code atlasProviders} against {@link AtlasManager}.
+ * and no other textures changed (bitmap providers may reference any texture path), while still refreshing {@code atlasProviders} against {@link AtlasManager}.
  *
  * <p>Kill switch: {@code -Dlads.packAssetMask=false}.
  */
@@ -46,7 +46,7 @@ public abstract class FontManagerReloadMixin26 {
             PreparableReloadListener.PreparationBarrier barrier,
             Executor applyExecutor,
             CallbackInfoReturnable<CompletableFuture<Void>> cir) {
-        if (this.lads$initialized && PackAssetMask.shouldSkipFonts()) {
+        if (this.lads$initialized && PackAssetMask.shouldSkipFonts() && PackAssetMask.shouldSkipTextures()) {
             cir.setReturnValue(barrier.wait(null).thenRunAsync(() -> {
                 this.atlasProviders.clear();
                 this.atlasManager.forEach((id, atlas) -> this.atlasProviders.put(id, new AtlasGlyphProvider(atlas)));

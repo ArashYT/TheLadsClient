@@ -100,6 +100,38 @@ public class PackAssetMaskTest {
     }
 
     @Test
+    public void testOverlayEntriesCountLikeRoot(@TempDir Path tempDir) throws IOException {
+        assertEquals(PackAssetMask.MODELS_BLOCKSTATES, PackAssetMask.classifyEntryPath("overlay_1_21/assets/minecraft/models/item/a.json"));
+        assertEquals(0, PackAssetMask.classifyEntryPath("a/b/assets/minecraft/models/item/a.json"));
+
+        Path zip = tempDir.resolve("overlay.zip");
+        writeZip(zip, Map.of(
+                "pack.mcmeta", "{\"pack\":{}}",
+                "assets/minecraft/lang/en_us.json", "{}",
+                "ov/assets/minecraft/textures/block/stone.png", "x"));
+        assertEquals(PackAssetMask.LANG | PackAssetMask.TEXTURES, PackAssetMask.getMask(zip));
+
+        Path dir = tempDir.resolve("overlayDir");
+        Files.createDirectories(dir.resolve("ov/assets/minecraft/sounds"));
+        Files.writeString(dir.resolve("ov/assets/minecraft/sounds/a.ogg"), "x");
+        assertEquals(PackAssetMask.SOUNDS, PackAssetMask.getMask(dir));
+    }
+
+    @Test
+    public void testFilterBlockMeansEverythingMayChange(@TempDir Path tempDir) throws IOException {
+        String meta = "{\"pack\":{},\"filter\":{\"block\":[{\"namespace\":\"minecraft\",\"path\":\"models/.*\"}]}}";
+        Path zip = tempDir.resolve("filter.zip");
+        writeZip(zip, Map.of("pack.mcmeta", meta, "assets/minecraft/lang/en_us.json", "{}"));
+        assertEquals(PackAssetMask.ALL, PackAssetMask.getMask(zip));
+
+        Path dir = tempDir.resolve("filterDir");
+        Files.createDirectories(dir.resolve("assets/minecraft/lang"));
+        Files.writeString(dir.resolve("assets/minecraft/lang/en_us.json"), "{}");
+        Files.writeString(dir.resolve("pack.mcmeta"), meta, StandardCharsets.UTF_8);
+        assertEquals(PackAssetMask.ALL, PackAssetMask.getMask(dir));
+    }
+
+    @Test
     public void testKillSwitchDisablesSkipping() {
         System.setProperty(PackAssetMask.ENABLED_PROPERTY, "false");
         assertFalse(PackAssetMask.isEnabled());
