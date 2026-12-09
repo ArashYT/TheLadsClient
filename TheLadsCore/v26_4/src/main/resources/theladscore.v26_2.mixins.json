@@ -247,6 +247,8 @@
     "FogCustomizerMixin",
     "ServerConnectionListenerMixin",
     "PlayerListMixin",
-    "ChunkMapGuestViewMixin"
+    "ChunkMapGuestViewMixin",
+    "PathPackResourcesMixin26",
+    "MultiPackResourceManagerMixin26"
   ]
 }

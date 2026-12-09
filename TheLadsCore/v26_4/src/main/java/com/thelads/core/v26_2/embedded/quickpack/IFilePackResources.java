@@ -1,10 +1,8 @@
 // Derived from quick-pack 1.4.0 by Drex (commit b80dac1, MIT); see META-INF/lads-sources/quickpack/LICENSE.
 package com.thelads.core.v26_2.embedded.quickpack;
 
-import java.util.Map;
-import java.util.Set;
-import java.util.TreeSet;
+import com.thelads.core.perf.ZipCentralDirIndex;
 
 public interface IFilePackResources {
-    void quick_pack$initializeFileTree(TreeSet<String> fileTree, Map<String, Set<String>> namespaces);
+    void quick_pack$initializeIndex(ZipCentralDirIndex index, String prefix);
 }
