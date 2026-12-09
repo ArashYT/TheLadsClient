@@ -204,7 +204,7 @@ class ScreenshotPropertiesMenu extends AbstractContainerEventHandler implements 
          }
       }
 
-      public boolean (isHovered() || isFocused()) {
+      public boolean isHoveredOrFocused() {
          return this.isHovered();
       }
 

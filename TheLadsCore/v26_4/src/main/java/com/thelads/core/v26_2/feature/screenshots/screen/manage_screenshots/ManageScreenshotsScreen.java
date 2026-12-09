@@ -509,7 +509,7 @@ public class ManageScreenshotsScreen extends Screen implements ConfigListener, O
          }
       }
 
-      public boolean (isHovered() || isFocused()) {
+      public boolean isHoveredOrFocused() {
          return this.isHovered();
       }
 
@@ -565,7 +565,7 @@ public class ManageScreenshotsScreen extends Screen implements ConfigListener, O
             : positioner;
       }
 
-      public boolean (isHovered() || isFocused()) {
+      public boolean isHoveredOrFocused() {
          return this.isHovered();
       }
 
