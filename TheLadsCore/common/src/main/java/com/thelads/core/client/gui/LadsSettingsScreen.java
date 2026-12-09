@@ -658,6 +658,33 @@ public final class LadsSettingsScreen {
         onNarrate.accept("Warning: use at your own risk. " + why);
     }
 
+    /** The big red at-your-own-risk warning for a server-gated option inside a module (e.g. Packet Flush Batching). */
+    private void openOptionBypassWarning(String gate, String label, BoolOption option) {
+        String host = com.thelads.core.client.HypixelSafetyManager.currentHost();
+        boolean unknown = com.thelads.core.client.HypixelSafetyManager.blockOf(gate) == com.thelads.core.client.HypixelSafetyManager.Block.UNKNOWN;
+        String why = unknown
+            ? "We don't know the rules of " + host + ", so " + label + " is off here to keep you safe."
+            : host + " bans " + label + " in its rules.";
+        confirm.openDanger("USE AT YOUR OWN RISK", why + " Turning it on can get your account BANNED by the server's anticheat or staff,"
+            + " and The Lads Client cannot undo a ban. It stays on for " + host + " only, until you undo the bypass. Reconnect for it to apply.",
+            "Enable anyway", () -> {
+                com.thelads.core.client.HypixelSafetyManager.bypass(gate);
+                if (!option.get()) option.set(true);
+                changed(detail);
+                notice = label + " bypassed on " + host + " (at your own risk)";
+                onNarrate.accept(notice);
+            });
+        onNarrate.accept("Warning: use at your own risk. " + why);
+    }
+
+    private String optionSafetyGate(Option option) {
+        if (detail != null && "Performance".equalsIgnoreCase(detail.getName())
+                && option != null && "Packet Flush Batching".equalsIgnoreCase(option.getName())) {
+            return com.thelads.core.perf.FlushBatching.GATE;
+        }
+        return null;
+    }
+
     private void renderDetails(LadsGraphics g, int x, int w, int mx, int my) {
         boolean wide = w >= 360;
         boolean preview = hasPreview(detail);
@@ -1632,7 +1659,29 @@ public final class LadsSettingsScreen {
                 if (action.getConfirm() == null) leave(action::run); else confirm.open(action.getConfirm(), () -> leave(action::run));
             }, action.isAvailable(), mx, my, false);
         } else if (option instanceof BoolOption b) {
-            button(g, id, b.get() ? "ON" : "OFF", r, () -> { if (!serverLocked) { b.toggle(); changed(detail); } }, !serverLocked, mx, my, b.get());
+            String safetyGate = optionSafetyGate(option);
+            if (safetyGate != null && com.thelads.core.client.HypixelSafetyManager.isDisallowed(safetyGate)) {
+                boolean policyBlocked = com.thelads.core.client.HypixelSafetyManager.blockOf(safetyGate)
+                    == com.thelads.core.client.HypixelSafetyManager.Block.SERVER;
+                if (policyBlocked) {
+                    button(g, id, "OFF", r, () -> {}, false, mx, my, false);
+                } else {
+                    button(g, id, "Bypass...", r, () -> openOptionBypassWarning(safetyGate, option.getName(), b), true, mx, my, false);
+                }
+            } else if (safetyGate != null && com.thelads.core.client.HypixelSafetyManager.blockOf(safetyGate)
+                    != com.thelads.core.client.HypixelSafetyManager.Block.NONE
+                    && com.thelads.core.client.HypixelSafetyManager.isBypassed(safetyGate)) {
+                button(g, id + ":undo", "Undo bypass", new Rect(r.x, r.y, r.width - 54, r.height), () -> {
+                    com.thelads.core.client.HypixelSafetyManager.removeBypass(safetyGate);
+                    changed(detail);
+                    notice = option.getName() + " follows this server's rules again";
+                    onNarrate.accept(notice);
+                }, true, mx, my, false);
+                button(g, id, b.get() ? "ON" : "OFF", new Rect(r.x + r.width - 50, r.y, 50, r.height),
+                    () -> { if (!serverLocked) { b.toggle(); changed(detail); } }, !serverLocked, mx, my, b.get());
+            } else {
+                button(g, id, b.get() ? "ON" : "OFF", r, () -> { if (!serverLocked) { b.toggle(); changed(detail); } }, !serverLocked, mx, my, b.get());
+            }
         } else if (option instanceof DropdownOption d) {
             button(g, id, "< " + d.getValue() + " >", r, () -> { if (!serverLocked) { d.cycle(); changed(detail); } }, !serverLocked, mx, my, false);
         } else if (option instanceof SliderOption || option instanceof DoubleOption) {

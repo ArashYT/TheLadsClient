@@ -5,6 +5,7 @@ import com.thelads.core.modules.AsyncModule;
 import com.thelads.core.v26_2.embedded.EmbeddedMixinPlugin;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.loader.api.FabricLoader;
+import org.slf4j.LoggerFactory;
 
 /**
  * None of the Async mixins apply on a dedicated server, next to the external Async mod, next to C2ME (it rewrites the chunk,
@@ -27,6 +28,13 @@ public final class AsyncMixinPlugin extends EmbeddedMixinPlugin {
     public void onLoad(String mixinPackage) {
         super.onLoad(mixinPackage);
         apply = supported() && ConfigManager.savedEnabled(AsyncModule.NAME, true);
+        if (!apply) {
+            String reason = FabricLoader.getInstance().isModLoaded("c2me") ? "c2me loaded"
+                : FabricLoader.getInstance().isModLoaded("async") ? "external async mod loaded"
+                : FabricLoader.getInstance().getEnvironmentType() != EnvType.CLIENT ? "dedicated server"
+                : "Async module saved off";
+            LoggerFactory.getLogger("TheLadsCore").info("[Lads] skipped inert mixin config theladscore.async.mixins.json ({})", reason);
+        }
     }
 
     @Override

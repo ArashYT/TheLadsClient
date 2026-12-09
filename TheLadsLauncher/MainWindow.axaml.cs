@@ -5618,7 +5618,8 @@ public partial class MainWindow : Window
             if (!LaunchService.IsValidLoadingScreenColor(launchSettings.LoadingScreenGlowColor)) launchSettings.LoadingScreenGlowColor = "";
             LaunchService.EnsureLoadingScreenColors(launchOpt, launchSettings);
             LaunchService.EnsureSecurityJvmArguments(launchOpt, requiredJava, gameDirectory, activeProfile.MinecraftVersion);
-            StartupBoost.Apply(launchOpt, settings, gameDirectory, activeProfile.MinecraftVersion, Log);
+            StartupBoost.SeedCache(AppContext.BaseDirectory, _pathService.BaseDirectory, gameDirectory, activeProfile.MinecraftVersion, settings, Log);
+            StartupBoost.Apply(launchOpt, settings, gameDirectory, activeProfile.MinecraftVersion, Log, AppContext.BaseDirectory, _pathService.BaseDirectory);
             AddSocialLaunchArgument(launchOpt);
             AddCrashHookArgument(launchOpt);
             if (!(settings.QuickLaunch && File.Exists(installedMarker)))
@@ -5893,6 +5894,14 @@ public partial class MainWindow : Window
             var error = await Task.Run(() => SyncScreenshotsToGlobal(gameDirectory));
             if (error != null) notes.Add(error);
         }
+        try
+        {
+            if (process.HasExited && process.ExitCode == 0)
+            {
+                await Task.Run(() => StartupBoost.PromoteToSharedSeed(_pathService.BaseDirectory, gameDirectory, profile.MinecraftVersion, settings, Log));
+            }
+        }
+        catch { }
         await Dispatcher.UIThread.InvokeAsync(() =>
         {
             _runningProcesses.Remove(process); UpdateAnimationTimers();

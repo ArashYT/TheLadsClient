@@ -6,8 +6,17 @@
   "injectors": {
     "defaultRequire": 1
   },
+  "mixins": [
+    "ChunkGeneratorFeatureCacheMixin",
+    "HeightmapFastPrimeMixin",
+    "LevelChunkSectionCountsAccessor",
+    "MaterialRuleContextPoolMixin",
+    "NoiseBasedChunkGeneratorPoolMixin",
+    "PrefillableDensityGetterPoolMixin"
+  ],
   "client": [
     "CapeLayerWavyMixin",
+    "ClientLevelLightPollMixin",
     "MinecartTntTimerMixin",
     "TntTimerMixin"
   ]

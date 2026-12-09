@@ -1,5 +1,6 @@
 package com.thelads.core.perf;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -13,6 +14,14 @@ class FontWidthCacheTest {
 
     @BeforeEach
     void setUp() {
+        System.clearProperty(FontWidthCache.ENABLED_PROPERTY);
+        FontWidthCache.enabled = true;
+        FontWidthCache.clear();
+    }
+
+    @AfterEach
+    void tearDown() {
+        System.clearProperty(FontWidthCache.ENABLED_PROPERTY);
         FontWidthCache.enabled = true;
         FontWidthCache.clear();
     }
@@ -25,14 +34,31 @@ class FontWidthCacheTest {
     }
 
     @Test
-    void boundedCapacityEnforcedAtMaxEntries() {
+    void styledKeySeparatesBoldAndFont() {
+        var plain = new FontWidthCache.StyledTextKey("Score", false, "minecraft:default");
+        var bold = new FontWidthCache.StyledTextKey("Score", true, "minecraft:default");
+        var altFont = new FontWidthCache.StyledTextKey("Score", false, "minecraft:uniform");
+
+        FontWidthCache.putKey(plain, 30);
+        FontWidthCache.putKey(bold, 35);
+        FontWidthCache.putKey(altFont, 28);
+
+        assertEquals(30, FontWidthCache.getKey(plain));
+        assertEquals(35, FontWidthCache.getKey(bold));
+        assertEquals(28, FontWidthCache.getKey(altFont));
+    }
+
+    @Test
+    void boundedCapacityEvictsWithoutFullClearCliff() {
         assertEquals(0, FontWidthCache.size());
-        for (int i = 0; i < FontWidthCache.MAX_ENTRIES; i++) {
+        for (int i = 0; i < FontWidthCache.MAX_ENTRIES + 500; i++) {
             FontWidthCache.put("key_" + i, i);
         }
-        assertEquals(FontWidthCache.MAX_ENTRIES, FontWidthCache.size());
+        int sz = FontWidthCache.size();
+        assertTrue(sz <= FontWidthCache.MAX_ENTRIES, "size must stay bounded");
+        assertTrue(sz > FontWidthCache.MAX_ENTRIES / 2,
+            "2-way eviction must not wipe the cache like a full-clear cliff, got size=" + sz);
 
-        // Adding one more triggers bound enforcement (flush)
         FontWidthCache.put("overflow_key", 9999);
         assertTrue(FontWidthCache.size() <= FontWidthCache.MAX_ENTRIES);
         assertEquals(9999, FontWidthCache.get("overflow_key"));
@@ -51,7 +77,7 @@ class FontWidthCacheTest {
     }
 
     @Test
-    void disabledCacheBypassesLookups() {
+    void disabledCacheAndKillSwitchBypassLookups() {
         FontWidthCache.put("test", 42);
         assertEquals(42, FontWidthCache.get("test"));
 
@@ -61,6 +87,10 @@ class FontWidthCacheTest {
         FontWidthCache.put("new_key", 100);
         FontWidthCache.enabled = true;
         assertNull(FontWidthCache.get("new_key"), "writes while disabled must be dropped");
+
+        System.setProperty(FontWidthCache.ENABLED_PROPERTY, "false");
+        assertFalse(FontWidthCache.isEnabled());
+        assertNull(FontWidthCache.get("test"), "kill switch must bypass lookups");
     }
 
     @Test
@@ -90,7 +120,7 @@ class FontWidthCacheTest {
         assertTrue(executor.awaitTermination(10, TimeUnit.SECONDS));
 
         for (Future<Void> future : futures) {
-            future.get(); // Throws if any exception occurred in worker thread
+            future.get();
         }
         assertTrue(FontWidthCache.size() <= FontWidthCache.MAX_ENTRIES);
     }

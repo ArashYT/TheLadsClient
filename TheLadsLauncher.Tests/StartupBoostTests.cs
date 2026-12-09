@@ -1,4 +1,6 @@
+using System.Buffers.Binary;
 using System.Security.Cryptography;
+using System.Text;
 using CmlLib.Core.ProcessBuilder;
 using TheLadsLauncher.Services;
 using Xunit;
@@ -15,6 +17,34 @@ public class StartupBoostTests
             if (File.Exists(p)) return p;
         }
         throw new FileNotFoundException("TheLadsLauncher/boost/lads-boost.jar");
+    }
+
+    private static void WriteValidLbc4Cache(string dir, string dataFile = "cache-1000.dat", int dataSize = 128, bool writeOrder = true)
+    {
+        Directory.CreateDirectory(dir);
+        File.WriteAllBytes(Path.Combine(dir, dataFile), new byte[dataSize]);
+        using var ms = new MemoryStream();
+        Span<byte> buf4 = stackalloc byte[4];
+        Span<byte> buf8 = stackalloc byte[8];
+        Span<byte> buf2 = stackalloc byte[2];
+        BinaryPrimitives.WriteInt32BigEndian(buf4, StartupBoost.CacheMagic);
+        ms.Write(buf4);
+        ms.Write(new byte[32]); // envKey
+        ms.WriteByte(1);        // perJarFlag = 1
+        ms.Write(new byte[32]); // legacyKey
+        byte[] nameBytes = Encoding.UTF8.GetBytes(dataFile);
+        BinaryPrimitives.WriteUInt16BigEndian(buf2, (ushort)nameBytes.Length);
+        ms.Write(buf2);
+        ms.Write(nameBytes);
+        BinaryPrimitives.WriteInt64BigEndian(buf8, dataSize);
+        ms.Write(buf8);
+        BinaryPrimitives.WriteInt32BigEndian(buf4, 0); // jarCount = 0
+        ms.Write(buf4);
+        BinaryPrimitives.WriteInt32BigEndian(buf4, 0); // entryCount = 0
+        ms.Write(buf4);
+        File.WriteAllBytes(Path.Combine(dir, "cache.idx"), ms.ToArray());
+        if (writeOrder)
+            File.WriteAllText(Path.Combine(dir, "order.txt"), "KEY 0000\n#TRIGGER\n");
     }
 
     [Fact]
@@ -64,6 +94,118 @@ public class StartupBoostTests
             Assert.NotEmpty(StartupBoost.Arguments(new LauncherSettings { StartupBoost = true }, @"C:\game", "26.3", ShippedJar(), out _));
         }
         finally { Environment.SetEnvironmentVariable("LADS_BOOST", old); }
+    }
+
+    [Fact]
+    public void Arguments_PerJarKillSwitch_EmitsFlagAndSuppressesSeedDir()
+    {
+        var temp = Path.Combine(Path.GetTempPath(), "lads-boost-pj-" + Guid.NewGuid().ToString("N"));
+        var seed = Path.Combine(temp, "seed");
+        WriteValidLbc4Cache(seed);
+        string? oldPerJar = Environment.GetEnvironmentVariable("LADS_BOOST_PER_JAR");
+        string? oldSeed = Environment.GetEnvironmentVariable("LADS_BOOST_SEED");
+        try
+        {
+            Environment.SetEnvironmentVariable("LADS_BOOST_PER_JAR", null);
+            Environment.SetEnvironmentVariable("LADS_BOOST_SEED", null);
+            var withSeed = StartupBoost.Arguments(new LauncherSettings(), @"C:\game", "26.4", ShippedJar(), seed, out _);
+            Assert.Contains("-Dlads.boost.seedDir=" + seed, withSeed);
+            Assert.DoesNotContain("-Dlads.boost.perJar=false", withSeed);
+
+            Environment.SetEnvironmentVariable("LADS_BOOST_SEED", "0");
+            var noSeed = StartupBoost.Arguments(new LauncherSettings(), @"C:\game", "26.4", ShippedJar(), seed, out _);
+            Assert.DoesNotContain(noSeed, a => a.StartsWith("-Dlads.boost.seedDir=", StringComparison.Ordinal));
+            Assert.DoesNotContain("-Dlads.boost.perJar=false", noSeed);
+
+            Environment.SetEnvironmentVariable("LADS_BOOST_SEED", null);
+            Environment.SetEnvironmentVariable("LADS_BOOST_PER_JAR", "0");
+            var legacy = StartupBoost.Arguments(new LauncherSettings(), @"C:\game", "26.4", ShippedJar(), seed, out _);
+            Assert.Contains("-Dlads.boost.perJar=false", legacy);
+            Assert.DoesNotContain(legacy, a => a.StartsWith("-Dlads.boost.seedDir=", StringComparison.Ordinal));
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("LADS_BOOST_PER_JAR", oldPerJar);
+            Environment.SetEnvironmentVariable("LADS_BOOST_SEED", oldSeed);
+            if (Directory.Exists(temp)) Directory.Delete(temp, true);
+        }
+    }
+
+    [Fact]
+    public void SeedCache_CopiesBundledOrSharedSeed_AndRespectsExistingOrCorruptCache()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "lads-boost-seed-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var bundleRoot = Path.Combine(root, "bundle");
+            var baseDir = Path.Combine(root, "base");
+            var gameDir = Path.Combine(root, "game");
+            Directory.CreateDirectory(gameDir);
+
+            // 1. Shared seed used when no bundled seed exists
+            var sharedSeed = StartupBoost.SharedSeedDirectory(baseDir, "26.4")!;
+            WriteValidLbc4Cache(sharedSeed, "cache-shared.dat", 256);
+            Assert.True(StartupBoost.SeedCache(bundleRoot, baseDir, gameDir, "26.4", new LauncherSettings()));
+            var targetBoost = Path.Combine(gameDir, ".lads-boost");
+            Assert.True(StartupBoost.IsValidCacheDir(targetBoost, out var copiedFile, out var copiedLen));
+            Assert.Equal("cache-shared.dat", copiedFile);
+            Assert.Equal(256, copiedLen);
+            Assert.True(File.Exists(Path.Combine(targetBoost, "order.txt")));
+            Assert.False(File.Exists(Path.Combine(targetBoost, "pending")));
+
+            // 2. Does not overwrite an already-valid local cache
+            var bundledSeed = StartupBoost.BundledSeedDirectory(bundleRoot, "26.4")!;
+            WriteValidLbc4Cache(bundledSeed, "cache-bundled.dat", 512);
+            Assert.False(StartupBoost.SeedCache(bundleRoot, baseDir, gameDir, "26.4", new LauncherSettings()));
+            Assert.True(StartupBoost.IsValidCacheDir(targetBoost, out copiedFile, out _));
+            Assert.Equal("cache-shared.dat", copiedFile);
+
+            // 3. Fresh profile prefers bundled seed over shared seed
+            var gameDir2 = Path.Combine(root, "game2");
+            Directory.CreateDirectory(gameDir2);
+            Assert.True(StartupBoost.SeedCache(bundleRoot, baseDir, gameDir2, "26.4", new LauncherSettings()));
+            Assert.True(StartupBoost.IsValidCacheDir(Path.Combine(gameDir2, ".lads-boost"), out copiedFile, out _));
+            Assert.Equal("cache-bundled.dat", copiedFile);
+
+            // 4. Rejects seed with pending crash guard or truncated data file
+            var gameDir3 = Path.Combine(root, "game3");
+            File.WriteAllText(Path.Combine(bundledSeed, "pending"), "");
+            File.WriteAllBytes(Path.Combine(sharedSeed, "cache-shared.dat"), new byte[10]); // wrong length
+            Assert.False(StartupBoost.IsValidCacheDir(bundledSeed, out _, out _));
+            Assert.False(StartupBoost.IsValidCacheDir(sharedSeed, out _, out _));
+            Assert.False(StartupBoost.SeedCache(bundleRoot, baseDir, gameDir3, "26.4", new LauncherSettings()));
+        }
+        finally
+        {
+            if (Directory.Exists(root)) Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    public void PromoteToSharedSeed_CopiesHealthyLocalCacheAndSweepsOldDataFiles()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "lads-boost-promote-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var baseDir = Path.Combine(root, "base");
+            var gameDir = Path.Combine(root, "game");
+            var localBoost = Path.Combine(gameDir, ".lads-boost");
+            WriteValidLbc4Cache(localBoost, "cache-2000.dat", 300);
+
+            Assert.True(StartupBoost.PromoteToSharedSeed(baseDir, gameDir, "26.4", new LauncherSettings()));
+            var shared = StartupBoost.SharedSeedDirectory(baseDir, "26.4")!;
+            Assert.True(StartupBoost.IsValidCacheDir(shared, out var df, out var dl));
+            Assert.Equal("cache-2000.dat", df);
+            Assert.Equal(300, dl);
+
+            // Pending local cache is never promoted
+            File.WriteAllText(Path.Combine(localBoost, "pending"), "");
+            Assert.False(StartupBoost.PromoteToSharedSeed(baseDir, gameDir, "26.4", new LauncherSettings()));
+        }
+        finally
+        {
+            if (Directory.Exists(root)) Directory.Delete(root, true);
+        }
     }
 
     [Fact]

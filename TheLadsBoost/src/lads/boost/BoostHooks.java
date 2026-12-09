@@ -23,26 +23,80 @@ import java.util.zip.CRC32;
  *  Every entry point is exception-safe. */
 public final class BoostHooks {
     static final String P = "[LadsBoost] ";
-    static final int MAGIC = 0x4C424333; // LBC3: index names a data file, per-entry CRC32
+    static final int MAGIC = 0x4C424334; // LBC4: per-jar manifest + portable content hashes + per-entry jarId + CRC32
     static final String MARK = "#TRIGGER";
 
     static volatile boolean disabled;
-    static boolean cacheOn, preloadOn, eager, cachedOnly, safeSupers, debug;
+    static boolean cacheOn, perJar, preloadOn, eager, cachedOnly, safeSupers, debug;
     static int preloadThreads;
     static String trigger;
     static Path dir;
-    static byte[] key;
+    static Path seedDir;
+    static byte[] envKey;
+    static byte[] legacyKey;
     static String keyHex = "";
+    static JarManifest currentManifest;
+    static volatile boolean needsRewrite;
+
+    /** One cached class entry referencing a mapped data buffer and its source jar id. */
+    static final class Entry {
+        final int src;   // index into Cache.bufs
+        final long off;
+        final int len;
+        final long crc;
+        final int jarId; // index into currentManifest.jars, or -1 if unknown
+        Entry(int src, long off, int len, long crc, int jarId) {
+            this.src = src; this.off = off; this.len = len; this.crc = crc; this.jarId = jarId;
+        }
+    }
 
     /** One mapped cache generation. Replaced as a whole after a flush; readers take one reference. */
     static final class Cache {
-        final MappedByteBuffer buf; final Map<String, long[]> idx; final String file; // name -> {offset, len, crc}
-        Cache(MappedByteBuffer b, Map<String, long[]> i, String f) { buf = b; idx = i; file = f; }
+        final MappedByteBuffer[] bufs;
+        final Map<String, Entry> idx;
+        final String file; // local data file name in dir (null if backed purely by seedDir)
+        final long mappedBytes;
+        Cache(MappedByteBuffer[] bufs, Map<String, Entry> idx, String file) {
+            this.bufs = bufs;
+            this.idx = idx;
+            this.file = file;
+            long m = 0;
+            for (MappedByteBuffer b : bufs) if (b != null) m += b.capacity();
+            this.mappedBytes = m;
+        }
     }
+
+    static final class RawIndex {
+        final byte[] envKey;
+        final boolean perJar;
+        final byte[] legacyKey;
+        final String file;
+        final long dlen;
+        final JarManifest manifest;
+        final List<RawEntry> entries;
+        RawIndex(byte[] envKey, boolean perJar, byte[] legacyKey, String file, long dlen,
+                 JarManifest manifest, List<RawEntry> entries) {
+            this.envKey = envKey; this.perJar = perJar; this.legacyKey = legacyKey;
+            this.file = file; this.dlen = dlen; this.manifest = manifest; this.entries = entries;
+        }
+    }
+
+    static final class RawEntry {
+        final String name;
+        final int jarId;
+        final long off;
+        final int len;
+        final long crc;
+        RawEntry(String name, int jarId, long off, int len, long crc) {
+            this.name = name; this.jarId = jarId; this.off = off; this.len = len; this.crc = crc;
+        }
+    }
+
     static volatile Cache cache;
     static boolean keyOk;
     // this run
     static final ConcurrentHashMap<String, byte[]> fresh = new ConcurrentHashMap<>();
+    static final ConcurrentHashMap<String, Integer> freshJarIds = new ConcurrentHashMap<>();
     static final ConcurrentLinkedQueue<String> order = new ConcurrentLinkedQueue<>();
     static final Set<String> seen = ConcurrentHashMap.newKeySet();
     static final Set<String> repair = ConcurrentHashMap.newKeySet(); // cached entries that failed their CRC this run
@@ -92,6 +146,7 @@ public final class BoostHooks {
     static void init() {
         try {
             cacheOn = bool("lads.boost.cache", true);
+            perJar = bool("lads.boost.perJar", true);
             preloadOn = bool("lads.boost.preload", true);
             eager = !"lazy".equalsIgnoreCase(System.getProperty("lads.boost.prepare", "eager"));
             cachedOnly = bool("lads.boost.preloadCachedOnly", true);
@@ -101,31 +156,39 @@ public final class BoostHooks {
                     Math.min(4, Math.max(1, Runtime.getRuntime().availableProcessors() / 2))));
             trigger = System.getProperty("lads.boost.preloadTrigger", "net.minecraft.client.main.Main");
             Path game = gameDir();
-            dir = dataDir();
+            dir = dataDir().toAbsolutePath().normalize();
             Files.createDirectories(dir);
+            String sd = System.getProperty("lads.boost.seedDir");
+            if (perJar && sd != null && !sd.isBlank()) {
+                Path candidate = Paths.get(sd).toAbsolutePath().normalize();
+                if (!candidate.equals(dir) && Files.isDirectory(candidate)) seedDir = candidate;
+            }
             // Crash guard: the marker lives from start to the first flush. Still there = the last run died before it
             // (crash, hang killed by the player): start from nothing once rather than replay what that run left.
             Path pend = dir.resolve("pending");
             String guard = "";
+            boolean crashedLastRun = false;
             if (Files.exists(pend)) {
+                crashedLastRun = true;
                 guard = " (last run ended before its flush: cache reset)";
                 for (String f : new String[] {"cache.idx", "order.txt"}) Files.deleteIfExists(dir.resolve(f));
             }
             Files.write(pend, new byte[0]);
-            key = computeKey(game);
-            keyHex = hex(key);
+            envKey = computeEnvKey(game);
+            legacyKey = perJar ? new byte[32] : computeLegacyKey(game);
+            keyHex = hex(perJar ? envKey : legacyKey);
             String load = "none";
-            if (cacheOn) load = loadCache();
+            if (cacheOn) load = loadCache(game, crashedLastRun);
             sweepDataFiles();
-            if (preloadOn) loadOrder();
+            if (preloadOn) loadOrder(crashedLastRun);
             if (debug) dbg = Files.newBufferedWriter(dir.resolve("debug.log"), StandardCharsets.UTF_8,
                     StandardOpenOption.CREATE, StandardOpenOption.APPEND);
             Cache c = cache;
-            log("init cache=" + cacheOn + " (" + load + ", key " + (keyOk ? "ok" : "mismatch/none") + ", entries="
-                    + (c == null ? 0 : c.idx.size()) + ", mapped=" + (c == null ? 0 : c.buf.capacity()) + ") prepare="
+            log("init cache=" + cacheOn + " perJar=" + perJar + " (" + load + ", key " + (keyOk ? "ok" : "mismatch/none") + ", entries="
+                    + (c == null ? 0 : c.idx.size()) + ", mapped=" + (c == null ? 0 : c.mappedBytes) + ") prepare="
                     + (eager ? "eager" : "lazy") + " preload=" + preloadOn + " threads=" + preloadThreads
                     + " cachedOnly=" + cachedOnly + " safeSupers=" + safeSupers + " order=" + (loadedOrder == null ? 0 : loadedOrder.size())
-                    + " trigger=" + trigger + " dir=" + dir + guard);
+                    + " trigger=" + trigger + " dir=" + dir + (seedDir != null ? " seedDir=" + seedDir : "") + guard);
             Runtime.getRuntime().addShutdownHook(new Thread(BoostHooks::finish, "lads-boost-flush"));
             int sec = Integer.getInteger("lads.boost.flushAfterSec", 90);
             Thread tm = new Thread(() -> {
@@ -152,12 +215,34 @@ public final class BoostHooks {
     }
 
     // ---------------------------------------------------------------- key
-    static byte[] computeKey(Path game) throws Exception {
+    /** Portable environment key: JVM version, salt, agent revision, and mixin config file contents (by basename). */
+    static byte[] computeEnvKey(Path game) throws Exception {
         List<String> l = new ArrayList<>();
         l.add("jv=" + System.getProperty("java.version") + "|" + System.getProperty("java.vm.version"));
         l.add("salt=" + System.getProperty("lads.boost.salt", ""));
-        l.add("agent=5"); // bump when cache semantics change
-        // the fabric-loader / RFB jar is on java.class.path, so it is covered here
+        l.add("agent=7"); // bump when cache semantics change
+        Path cfg = game.resolve("config");
+        if (Files.isDirectory(cfg)) {
+            try (DirectoryStream<Path> ds = Files.newDirectoryStream(cfg)) {
+                for (Path f : ds) {
+                    String n = f.getFileName().toString().toLowerCase(Locale.ROOT);
+                    if (Files.isRegularFile(f) && (n.endsWith("mixins.properties") || n.contains("mixin"))) {
+                        l.add("cfg=" + n + "|" + hex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(f))));
+                    }
+                }
+            }
+        }
+        Collections.sort(l);
+        if (debug && perJar) writeDebugKey(l);
+        MessageDigest md = MessageDigest.getInstance("SHA-256");
+        for (String s : l) { md.update(s.getBytes(StandardCharsets.UTF_8)); md.update((byte) '\n'); }
+        return md.digest();
+    }
+
+    /** Legacy monolithic key used only when -Dlads.boost.perJar=false. */
+    static byte[] computeLegacyKey(Path game) throws Exception {
+        List<String> l = new ArrayList<>();
+        l.add("env=" + hex(envKey));
         for (String e : System.getProperty("java.class.path", "").split(File.pathSeparator)) if (!e.isEmpty()) l.add("cp=" + fp(Paths.get(e)));
         for (String p : new String[] {"fabric.gameJarPath", "fabric.gameJarPath.client"}) {
             String v = System.getProperty(p);
@@ -171,20 +256,19 @@ public final class BoostHooks {
         String am = System.getProperty("fabric.addMods");
         if (am != null) for (String e : am.split(File.pathSeparator)) if (!e.isEmpty()) roots.add(Paths.get(e));
         for (Path r : roots) walk(r, l, "mods=");
-        Path cfg = game.resolve("config");
-        if (Files.isDirectory(cfg)) {
-            try (DirectoryStream<Path> ds = Files.newDirectoryStream(cfg)) {
-                for (Path f : ds) {
-                    String n = f.getFileName().toString().toLowerCase(Locale.ROOT);
-                    if (Files.isRegularFile(f) && (n.endsWith("mixins.properties") || n.contains("mixin"))) l.add("cfg=" + f.toAbsolutePath().normalize() + "|" + hex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(f)))); // content, not mtime: mods rewrite these on every launch
-                }
-            }
-        }
         Collections.sort(l);
-        if (debug) { Path kp = dir.resolve("key.txt"); if (Files.exists(kp)) Files.move(kp, dir.resolve("key.prev.txt"), StandardCopyOption.REPLACE_EXISTING); Files.write(kp, l, StandardCharsets.UTF_8); }
+        if (debug && !perJar) writeDebugKey(l);
         MessageDigest md = MessageDigest.getInstance("SHA-256");
         for (String s : l) { md.update(s.getBytes(StandardCharsets.UTF_8)); md.update((byte) '\n'); }
         return md.digest();
+    }
+
+    private static void writeDebugKey(List<String> l) {
+        try {
+            Path kp = dir.resolve("key.txt");
+            if (Files.exists(kp)) Files.move(kp, dir.resolve("key.prev.txt"), StandardCopyOption.REPLACE_EXISTING);
+            Files.write(kp, l, StandardCharsets.UTF_8);
+        } catch (Throwable ignored) { }
     }
 
     static void walk(Path r, List<String> out, String pre) throws IOException {
@@ -208,35 +292,172 @@ public final class BoostHooks {
     static String hex(byte[] b) { StringBuilder s = new StringBuilder(); for (byte x : b) s.append(String.format("%02x", x)); return s.toString(); }
 
     // ---------------------------------------------------------------- load
-    /** Index check only (magic, key, data file name and length); the data file is mapped, not read. Each entry carries
-     *  its own CRC32, checked when that entry is served. */
-    static String loadCache() {
-        Path ip = dir.resolve("cache.idx");
-        if (!Files.exists(ip)) return "empty";
+    static RawIndex readRawIndex(Path baseDir) throws IOException {
+        Path ip = baseDir.resolve("cache.idx");
+        if (!Files.exists(ip)) return null;
+        DataInputStream in = new DataInputStream(new ByteArrayInputStream(Files.readAllBytes(ip)));
+        if (in.readInt() != MAGIC) throw new IOException("bad magic");
+        byte[] ek = new byte[32]; in.readFully(ek);
+        boolean pj = in.readByte() != 0;
+        byte[] lk = new byte[32]; in.readFully(lk);
+        String file = in.readUTF();
+        long dlen = in.readLong();
+        if (file.contains("/") || file.contains("\\") || !file.startsWith("cache-")) throw new IOException("bad data file name " + file);
+        Path dp = baseDir.resolve(file);
+        if (!Files.exists(dp) || Files.size(dp) != dlen) throw new IOException("data length mismatch for " + file);
+        JarManifest manifest = JarManifest.readFrom(in);
+        int n = in.readInt();
+        if (n < 0 || n > 2_000_000) throw new IOException("bad entry count " + n);
+        List<RawEntry> entries = new ArrayList<>(n);
+        for (int i = 0; i < n; i++) {
+            String nm = in.readUTF();
+            int jarId = in.readInt();
+            long off = in.readInt() & 0xFFFFFFFFL;
+            int len = in.readInt();
+            long crc = in.readInt() & 0xFFFFFFFFL;
+            if (len < 0 || off + len > dlen) throw new IOException("bad entry " + nm);
+            entries.add(new RawEntry(nm, jarId, off, len, crc));
+        }
+        return new RawIndex(ek, pj, lk, file, dlen, manifest, entries);
+    }
+
+    /** Index check only (magic, key/manifest, data file name and length); data files are mapped, not read. */
+    static String loadCache(Path game, boolean crashedLastRun) {
+        RawIndex local = null;
+        boolean localCorrupt = false;
         try {
-            DataInputStream in = new DataInputStream(new ByteArrayInputStream(Files.readAllBytes(ip)));
-            if (in.readInt() != MAGIC) throw new IOException("bad magic");
-            byte[] k = new byte[32]; in.readFully(k);
-            String file = in.readUTF();
-            long dlen = in.readLong();
-            int n = in.readInt();
-            if (!Arrays.equals(k, key)) return "stale";
-            if (file.contains("/") || file.contains("\\") || !file.startsWith("cache-")) throw new IOException("bad data file name " + file);
-            Path dp = dir.resolve(file);
-            if (Files.size(dp) != dlen) throw new IOException("data length " + Files.size(dp) + " != " + dlen);
-            HashMap<String, long[]> m = new HashMap<>(n * 2);
-            for (int i = 0; i < n; i++) {
-                String nm = in.readUTF(); long off = in.readInt() & 0xFFFFFFFFL; int len = in.readInt(); long crc = in.readInt() & 0xFFFFFFFFL;
-                if (len < 0 || off + len > dlen) throw new IOException("bad entry " + nm);
-                m.put(nm, new long[] {off, len, crc});
+            local = readRawIndex(dir);
+        } catch (Throwable t) {
+            localCorrupt = true;
+            log("cache file unusable, rebuilding: " + t);
+        }
+
+        if (!perJar) {
+            if (local == null) return localCorrupt ? "corrupt" : "empty";
+            if (local.perJar || !Arrays.equals(local.envKey, envKey) || !Arrays.equals(local.legacyKey, legacyKey)) {
+                return "stale";
             }
-            cache = new Cache(map(dp, dlen), m, file); keyOk = true;
-            return "mapped";
+            try {
+                HashMap<String, Entry> m = new HashMap<>(local.entries.size() * 2 + 1);
+                for (RawEntry re : local.entries) {
+                    m.put(re.name, new Entry(0, re.off, re.len, re.crc, -1));
+                }
+                MappedByteBuffer buf = map(dir.resolve(local.file), local.dlen);
+                cache = new Cache(new MappedByteBuffer[] {buf}, m, local.file);
+                keyOk = true;
+                return "mapped";
+            } catch (Throwable t) {
+                cache = null; keyOk = false;
+                log("cache file unusable, rebuilding: " + t);
+                return "corrupt";
+            }
+        }
+
+        // Per-jar mode: optionally inspect seedDir as well (unless last run crashed — reset once cleanly)
+        RawIndex seed = null;
+        if (!crashedLastRun && seedDir != null && !Files.exists(seedDir.resolve("pending"))) {
+            try {
+                seed = readRawIndex(seedDir);
+            } catch (Throwable t) {
+                log("seed cache unusable, ignoring: " + t);
+            }
+        }
+
+        try {
+            List<JarManifest> memos = new ArrayList<>(2);
+            if (local != null && local.manifest != null) memos.add(local.manifest);
+            if (seed != null && seed.manifest != null) memos.add(seed.manifest);
+            currentManifest = JarManifest.scan(game, memos);
         } catch (Throwable t) {
             cache = null; keyOk = false;
-            log("cache file unusable, rebuilding: " + t);
+            log("jar manifest scan failed, rebuilding: " + t);
             return "corrupt";
         }
+
+        List<MappedByteBuffer> bufs = new ArrayList<>(2);
+        HashMap<String, Entry> merged = new HashMap<>();
+        String localFile = null;
+        int localKept = 0, localTotal = 0;
+        int seedKept = 0;
+        boolean localPartial = false;
+
+        if (local != null && local.perJar && Arrays.equals(local.envKey, envKey) && local.manifest != null) {
+            localTotal = local.entries.size();
+            JarManifest.Diff d = JarManifest.diff(local.manifest, currentManifest);
+            if (!d.fullInvalidation) {
+                try {
+                    int srcIdx = bufs.size();
+                    MappedByteBuffer lb = map(dir.resolve(local.file), local.dlen);
+                    for (RawEntry re : local.entries) {
+                        if (!d.shouldDrop(re.name, re.jarId)) {
+                            merged.put(re.name, new Entry(srcIdx, re.off, re.len, re.crc, d.remapJarId(re.jarId)));
+                            localKept++;
+                        }
+                    }
+                    if (localKept > 0) {
+                        bufs.add(lb);
+                        localFile = local.file;
+                        if (d.anyChanged || d.mtimeMemoRefreshed) needsRewrite = true;
+                        if (localKept < localTotal || d.anyChanged) localPartial = true;
+                    }
+                } catch (Throwable t) {
+                    log("cache file unusable, rebuilding: " + t);
+                    localCorrupt = true;
+                }
+            }
+        }
+
+        if (seed != null && seed.perJar && Arrays.equals(seed.envKey, envKey) && seed.manifest != null) {
+            boolean localHasMixinSession = false;
+            if (localKept > 0) {
+                for (Map.Entry<String, Entry> e : merged.entrySet()) {
+                    int jid = e.getValue().jarId;
+                    if (jid == JarManifest.JAR_ID_MC_VIRTUAL || JarManifest.isMcClass(e.getKey())
+                            || (jid >= 0 && jid < currentManifest.jars.size() && currentManifest.jars.get(jid).hasMixins())) {
+                        localHasMixinSession = true;
+                        break;
+                    }
+                }
+            }
+            JarManifest.Diff sd = JarManifest.diff(seed.manifest, currentManifest);
+            if (!sd.fullInvalidation) {
+                List<RawEntry> usable = new ArrayList<>();
+                for (RawEntry re : seed.entries) {
+                    if (merged.containsKey(re.name) || sd.shouldDrop(re.name, re.jarId)) continue;
+                    // Never mix MC/mixin classes from two different JVM sessions (SpongeMixin _$md$ counters).
+                    if (localHasMixinSession && sd.isMixinSessionEntry(re.name, re.jarId)) continue;
+                    usable.add(re);
+                }
+                if (!usable.isEmpty()) {
+                    try {
+                        int srcIdx = bufs.size();
+                        MappedByteBuffer sb = map(seedDir.resolve(seed.file), seed.dlen);
+                        bufs.add(sb);
+                        for (RawEntry re : usable) {
+                            merged.put(re.name, new Entry(srcIdx, re.off, re.len, re.crc, sd.remapJarId(re.jarId)));
+                            seedKept++;
+                        }
+                        needsRewrite = true;
+                    } catch (Throwable t) {
+                        log("seed data file unusable, ignoring: " + t);
+                    }
+                }
+            }
+        }
+
+        if (merged.isEmpty()) {
+            cache = null;
+            keyOk = false;
+            if (localCorrupt) return "corrupt";
+            return local == null ? "empty" : "stale";
+        }
+
+        cache = new Cache(bufs.toArray(new MappedByteBuffer[0]), merged, localFile);
+        keyOk = true;
+        if (seedKept > 0 && localKept == 0) return "seeded(" + seedKept + ")";
+        if (seedKept > 0) return "partial+seed(local=" + localKept + "/" + localTotal + ",seed=" + seedKept + ")";
+        if (localPartial) return "partial(" + localKept + "/" + localTotal + ")";
+        return "mapped";
     }
 
     static MappedByteBuffer map(Path p, long len) throws IOException {
@@ -246,31 +467,39 @@ public final class BoostHooks {
     /** Data files of older generations: a mapped file cannot be deleted on Windows, so they go at the next start. */
     static void sweepDataFiles() {
         Cache c = cache;
+        String active = c == null ? null : c.file;
         try (DirectoryStream<Path> ds = Files.newDirectoryStream(dir, "cache*.dat*")) {
-            for (Path f : ds) if (c == null || !f.getFileName().toString().equals(c.file)) try { Files.deleteIfExists(f); } catch (IOException ignored) { }
+            for (Path f : ds) if (active == null || !f.getFileName().toString().equals(active)) try { Files.deleteIfExists(f); } catch (IOException ignored) { }
         } catch (Throwable ignored) { }
     }
 
-    static void loadOrder() {
-        Path p = dir.resolve("order.txt");
+    static void loadOrder(boolean crashedLastRun) {
+        if (tryLoadOrder(dir.resolve("order.txt"))) return;
+        if (!crashedLastRun && perJar && seedDir != null && !Files.exists(seedDir.resolve("pending"))) {
+            tryLoadOrder(seedDir.resolve("order.txt"));
+        }
+    }
+
+    static boolean tryLoadOrder(Path p) {
         try {
-            if (!Files.exists(p)) return;
+            if (!Files.exists(p)) return false;
             List<String> ls = Files.readAllLines(p, StandardCharsets.UTF_8);
-            if (ls.isEmpty() || !ls.get(0).equals("KEY " + keyHex)) return;
+            if (ls.isEmpty() || !ls.get(0).equals("KEY " + keyHex)) return false;
             int from = 1;
             if (ls.size() > 1 && ls.get(1).startsWith("MIXINCFG ")) { mxExpect = Integer.parseInt(ls.get(1).substring(9).trim()); from = 2; }
             loadedOrder = new ArrayList<>(ls.subList(from, ls.size()));
-        } catch (Throwable t) { loadedOrder = null; log("order file unusable: " + t); }
+            return true;
+        } catch (Throwable t) { loadedOrder = null; log("order file unusable: " + t); return false; }
     }
 
     /** The cached bytes of one class, CRC-checked; null on a miss or a bad entry (then the original path runs and stores fresh bytes). */
     static byte[] read(Cache c, String name) {
-        long[] e = c.idx.get(name);
+        Entry e = c.idx.get(name);
         if (e == null) return null;
-        byte[] b = new byte[(int) e[1]];
-        c.buf.get((int) e[0], b, 0, b.length);
+        byte[] b = new byte[e.len];
+        c.bufs[e.src].get((int) e.off, b, 0, b.length);
         CRC32 x = new CRC32(); x.update(b);
-        if (x.getValue() != e[2]) {
+        if (x.getValue() != e.crc) {
             bad.increment();
             repair.add(name);
             if (badLogged.compareAndSet(false, true)) log("bad cache entry " + name + ", served by the original path");
@@ -329,7 +558,10 @@ public final class BoostHooks {
             Cache c = cache;
             if (c != null && c.idx.containsKey(name) && !repair.contains(name)) return; // already cached (eager call): no rewrite
             if (refsGenerated(bytes)) { skipped.increment(); dbg("SKIP-GENERATED " + name); return; }
-            fresh.putIfAbsent(name, bytes);
+            if (fresh.putIfAbsent(name, bytes) == null && perJar && currentManifest != null) {
+                int jid = currentManifest.resolveJarId(knotLoader(delegate), name);
+                freshJarIds.putIfAbsent(name, jid);
+            }
         } catch (Throwable t) { fail("store", t); }
     }
 
@@ -527,8 +759,8 @@ public final class BoostHooks {
         if (disabled || dir == null) return;
         long s = System.nanoTime();
         try {
-            if (cacheOn && !fresh.isEmpty()) writeCache();
-            if (preloadOn && loadedOrder == null && triggered.get()) {
+            if (cacheOn && (!fresh.isEmpty() || needsRewrite)) writeCache();
+            if (preloadOn && (loadedOrder == null || !Files.exists(dir.resolve("order.txt"))) && triggered.get()) {
                 int osz = order.size();
                 if (osz > lastWrittenOrder) { writeOrder(); lastWrittenOrder = osz; }
             }
@@ -544,21 +776,23 @@ public final class BoostHooks {
      *  and drops the fresh bytes from the heap. */
     static void writeCache() throws Exception {
         Cache old = keyOk ? cache : null;
+        if (old == null && fresh.isEmpty()) { needsRewrite = false; return; }
         String file = "cache-" + System.currentTimeMillis() + ".dat";
         Path dt = dir.resolve(file + ".tmp"), it = dir.resolve("cache.idx.tmp");
-        LinkedHashMap<String, long[]> ent = new LinkedHashMap<>();
+        LinkedHashMap<String, Entry> ent = new LinkedHashMap<>();
         Map<String, byte[]> wrote = new HashMap<>(fresh);
         long pos = 0;
         try (OutputStream out = new BufferedOutputStream(Files.newOutputStream(dt), 1 << 20)) {
             if (old != null) {
                 byte[] buf = new byte[1 << 16];
-                for (Map.Entry<String, long[]> e : old.idx.entrySet()) {
+                for (Map.Entry<String, Entry> e : old.idx.entrySet()) {
                     if (wrote.containsKey(e.getKey())) continue;
-                    long[] v = e.getValue(); int len = (int) v[1];
-                    if (buf.length < len) buf = new byte[len];
-                    old.buf.get((int) v[0], buf, 0, len);
-                    out.write(buf, 0, len);
-                    ent.put(e.getKey(), new long[] {pos, len, v[2]}); pos += len;
+                    Entry v = e.getValue();
+                    if (buf.length < v.len) buf = new byte[v.len];
+                    old.bufs[v.src].get((int) v.off, buf, 0, v.len);
+                    out.write(buf, 0, v.len);
+                    ent.put(e.getKey(), new Entry(0, pos, v.len, v.crc, v.jarId));
+                    pos += v.len;
                 }
             }
             CRC32 crc = new CRC32();
@@ -566,20 +800,42 @@ public final class BoostHooks {
                 byte[] b = e.getValue();
                 crc.reset(); crc.update(b);
                 out.write(b);
-                ent.put(e.getKey(), new long[] {pos, b.length, crc.getValue()}); pos += b.length;
+                int jid = perJar ? freshJarIds.getOrDefault(e.getKey(), -1) : -1;
+                ent.put(e.getKey(), new Entry(0, pos, b.length, crc.getValue(), jid));
+                pos += b.length;
             }
         }
         if (pos > 0xFFFFFFFFL) throw new IOException("cache too large");
+        JarManifest mfToWrite = (perJar && currentManifest != null) ? currentManifest : new JarManifest(Collections.emptyList());
         try (DataOutputStream o = new DataOutputStream(new BufferedOutputStream(Files.newOutputStream(it)))) {
-            o.writeInt(MAGIC); o.write(key); o.writeUTF(file); o.writeLong(pos); o.writeInt(ent.size());
-            for (Map.Entry<String, long[]> e : ent.entrySet()) { long[] v = e.getValue(); o.writeUTF(e.getKey()); o.writeInt((int) v[0]); o.writeInt((int) v[1]); o.writeInt((int) v[2]); }
+            o.writeInt(MAGIC);
+            o.write(envKey, 0, 32);
+            o.writeByte(perJar ? 1 : 0);
+            o.write(legacyKey, 0, 32);
+            o.writeUTF(file);
+            o.writeLong(pos);
+            mfToWrite.writeTo(o);
+            o.writeInt(ent.size());
+            for (Map.Entry<String, Entry> e : ent.entrySet()) {
+                Entry v = e.getValue();
+                o.writeUTF(e.getKey());
+                o.writeInt(v.jarId);
+                o.writeInt((int) v.off);
+                o.writeInt(v.len);
+                o.writeInt((int) v.crc);
+            }
         }
         Path dp = dir.resolve(file);
         Files.move(dt, dp, StandardCopyOption.ATOMIC_MOVE);
         Files.move(it, dir.resolve("cache.idx"), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-        cache = new Cache(map(dp, pos), ent, file); keyOk = true;
-        for (Map.Entry<String, byte[]> e : wrote.entrySet()) fresh.remove(e.getKey(), e.getValue());
-        if (old != null) try { Files.deleteIfExists(dir.resolve(old.file)); } catch (IOException ignored) { } // Windows: still mapped, swept next start
+        cache = new Cache(new MappedByteBuffer[] {map(dp, pos)}, ent, file);
+        keyOk = true;
+        needsRewrite = false;
+        for (Map.Entry<String, byte[]> e : wrote.entrySet()) {
+            fresh.remove(e.getKey(), e.getValue());
+            freshJarIds.remove(e.getKey());
+        }
+        if (old != null && old.file != null) try { Files.deleteIfExists(dir.resolve(old.file)); } catch (IOException ignored) { } // Windows: still mapped, swept next start
         writtenBytes = pos;
     }
 

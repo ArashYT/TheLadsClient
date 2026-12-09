@@ -20,6 +20,7 @@ public interface LadsGameBridge {
     static void set(LadsGameBridge bridge) {
         if (bridge != null) {
             Holder.instance = bridge;
+            com.thelads.core.client.HypixelSafetyManager.bumpEpoch();
         }
     }
 
