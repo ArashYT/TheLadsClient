@@ -10,7 +10,7 @@ public static class GameVersionPolicy
     private static readonly Regex LoaderVersion = new(@"\A[0-9]+(?:\.[0-9]+)+(?:[-+][A-Za-z0-9.-]+)?\z");
 
     /// <summary>Default Minecraft version for new installs and when no version is chosen yet (single knob for release).</summary>
-    public const string DefaultMinecraftVersion = "26.3"; // 26.4 once mc.arashyt.ca accepts it (proxy says "Please use 1.7.2-26.3", 2026-12-09)
+    public const string DefaultMinecraftVersion = "26.4"; // owner 2026-12-09: client and Lads Network are native 26.4 (Core: VersionSwitch.LATEST)
 
     /// <summary>Default and minimum Fabric loader for a supported Fabric Minecraft version.</summary>
     public static string DefaultFabricLoader(string minecraftVersion) => minecraftVersion == "26.4" ? "0.20.1" : "0.19.5";
@@ -91,7 +91,7 @@ public static class GameVersionPolicy
     /// <summary>26.2 support is dropped: its profile stays and is listed greyed out, but it is never launched, made
     /// active at startup or created anew. Its game folder and settings are left alone. 1.21.11 (also dropped) has no Core either
     /// and is simply not offered on the Play screen, like any other Minecraft version.</summary>
-    public const string PausedMessage = "26.2 is no longer supported — use 26.3";
+    public const string PausedMessage = "26.2 is no longer supported — use " + DefaultMinecraftVersion;
     public static bool IsPaused(string minecraftVersion) => minecraftVersion == "26.2";
 
     /// <summary>1.7.10 is never coming: listed greyed out in the version selector ("COMING NEVER!"), never launched or created.</summary>
