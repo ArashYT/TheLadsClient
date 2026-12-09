@@ -108,4 +108,104 @@ public final class SameShaPackMatcher {
             && currentResourceManagerPackIds.containsAll(active.configuredPackIds());
         return livePresent || configuredPresent;
     }
+
+    /**
+     * Thread-safe state machine coordinating brief unload-only coalescing across proxy switches.
+     * Mutated on the Minecraft client thread; delayed timers marshal back onto the client thread
+     * via {@code Minecraft.getInstance().execute(...)} and re-validate with
+     * {@link #shouldFlushOnTimer(int)} before invoking {@code ServerPackManager.registerForUpdate()}.
+     */
+    public static final class UnloadDeferral {
+        private volatile boolean connected;
+        private volatile boolean active;
+        private volatile boolean timerExpired;
+        private volatile long deadlineNanos;
+        private volatile int generation;
+
+        public boolean isConnected() {
+            return this.connected;
+        }
+
+        public boolean isActive() {
+            return this.active;
+        }
+
+        public void setConnected(boolean connected) {
+            this.connected = connected;
+            if (!connected) {
+                this.active = false;
+                this.timerExpired = false;
+                this.deadlineNanos = 0L;
+                this.generation++;
+            }
+        }
+
+        /**
+         * Cancels any active deferral and invalidates pending timers.
+         *
+         * @return {@code true} if a deferral was active before clearing.
+         */
+        public boolean clearActive() {
+            boolean wasActive = this.active;
+            this.active = false;
+            this.timerExpired = false;
+            this.deadlineNanos = 0L;
+            this.generation++;
+            return wasActive;
+        }
+
+        /**
+         * Evaluates whether an unload-only transition should be deferred at {@code nowNanos}.
+         *
+         * @return {@code > 0} newly scheduled generation token (caller must schedule timer);
+         *         {@code 0} still within an already-scheduled window (cancel reload, no new timer);
+         *         {@code -1} do not defer (proceed with vanilla unload).
+         */
+        public int tryDefer(long nowNanos, long windowNanos) {
+            if (!this.connected || windowNanos <= 0L) {
+                this.active = false;
+                this.timerExpired = false;
+                this.deadlineNanos = 0L;
+                return -1;
+            }
+            if (this.timerExpired) {
+                this.active = false;
+                this.timerExpired = false;
+                this.deadlineNanos = 0L;
+                this.generation++;
+                return -1;
+            }
+            if (!this.active) {
+                this.active = true;
+                this.deadlineNanos = nowNanos + windowNanos;
+                int next = this.generation + 1;
+                if (next <= 0) {
+                    next = 1;
+                }
+                this.generation = next;
+                return next;
+            }
+            if ((nowNanos - this.deadlineNanos) < 0L) {
+                return 0;
+            }
+            this.active = false;
+            this.deadlineNanos = 0L;
+            this.generation++;
+            return -1;
+        }
+
+        /**
+         * Client-thread guard invoked when a delayed timer fires for {@code scheduledGen}.
+         * Returns {@code true} only if still connected, a deferral is still active, and
+         * {@code scheduledGen} matches the current generation; marks the deferral expired
+         * so the subsequent {@code triggerReloadIfNeeded()} proceeds with vanilla unload.
+         */
+        public boolean shouldFlushOnTimer(int scheduledGen) {
+            if (!this.connected || !this.active || scheduledGen <= 0 || this.generation != scheduledGen) {
+                return false;
+            }
+            this.timerExpired = true;
+            return true;
+        }
+    }
 }

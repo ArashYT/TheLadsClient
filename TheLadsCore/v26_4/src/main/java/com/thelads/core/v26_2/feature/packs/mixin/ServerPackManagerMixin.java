@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.server.ServerPackManager;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -38,9 +39,7 @@ public abstract class ServerPackManagerMixin implements SameShaPackBridge.Manage
     @Shadow @Final private List<?> packs;
     @Shadow private void registerForUpdate() { throw new AssertionError(); }
 
-    @Unique private boolean lads$connected;
-    @Unique private long lads$deferDeadlineNanos;
-    @Unique private int lads$deferGen;
+    @Unique private final SameShaPackMatcher.UnloadDeferral lads$deferral = new SameShaPackMatcher.UnloadDeferral();
 
     @Override
     public String lads$getVerifiedSha1(UUID id, Path path) {
@@ -62,18 +61,12 @@ public abstract class ServerPackManagerMixin implements SameShaPackBridge.Manage
 
     @Override
     public void lads$setConnected(boolean connected) {
-        this.lads$connected = connected;
-        if (!connected) {
-            this.lads$deferDeadlineNanos = 0L;
-            this.lads$deferGen++;
-        }
+        this.lads$deferral.setConnected(connected);
     }
 
     @Override
     public void lads$flushDeferredUnload() {
-        if (this.lads$deferDeadlineNanos != 0L) {
-            this.lads$deferDeadlineNanos = 0L;
-            this.lads$deferGen++;
+        if (this.lads$deferral.clearActive()) {
             this.registerForUpdate();
         }
     }
@@ -129,13 +122,13 @@ public abstract class ServerPackManagerMixin implements SameShaPackBridge.Manage
 
     @Inject(method = "triggerReloadIfNeeded", at = @At("HEAD"), cancellable = true)
     private void lads$coalesceBriefUnload(CallbackInfo ci) {
-        if (!SameShaPackMatcher.isEnabled() || !this.lads$connected) {
-            this.lads$deferDeadlineNanos = 0L;
+        if (!SameShaPackMatcher.isEnabled() || !this.lads$deferral.isConnected()) {
+            this.lads$deferral.clearActive();
             return;
         }
         long windowNanos = SameShaPackMatcher.coalesceWindowNanos();
         if (windowNanos <= 0L) {
-            this.lads$deferDeadlineNanos = 0L;
+            this.lads$deferral.clearActive();
             return;
         }
 
@@ -159,32 +152,30 @@ public abstract class ServerPackManagerMixin implements SameShaPackBridge.Manage
 
         if (toLoadCount > 0 || toUnloadCount == 0) {
             // Either a new pack is ready to load (possibly replacing the unloading pack!) or nothing changed.
-            this.lads$deferDeadlineNanos = 0L;
-            this.lads$deferGen++;
+            this.lads$deferral.clearActive();
             return;
         }
 
-        long now = System.nanoTime();
-        if (this.lads$deferDeadlineNanos == 0L) {
-            this.lads$deferDeadlineNanos = now + windowNanos;
-            final int gen = ++this.lads$deferGen;
+        int decision = this.lads$deferral.tryDefer(System.nanoTime(), windowNanos);
+        if (decision > 0) {
+            final int gen = decision;
             long delayMs = Math.max(1L, TimeUnit.NANOSECONDS.toMillis(windowNanos) + 5L);
             CompletableFuture.delayedExecutor(delayMs, TimeUnit.MILLISECONDS).execute(() -> {
-                if (this.lads$deferGen == gen) {
-                    this.registerForUpdate();
-                }
+                Minecraft mc = Minecraft.getInstance();
+                if (mc == null) return;
+                mc.execute(() -> {
+                    if (this.lads$deferral.shouldFlushOnTimer(gen)) {
+                        this.registerForUpdate();
+                    }
+                });
             });
             ci.cancel();
             return;
         }
 
-        if (now < this.lads$deferDeadlineNanos) {
+        if (decision == 0) {
             ci.cancel();
-            return;
         }
-
-        // Window elapsed without a matching pushPack: proceed with vanilla unload.
-        this.lads$deferDeadlineNanos = 0L;
-        this.lads$deferGen++;
+        // decision < 0: window elapsed without a matching pushPack -> proceed with vanilla unload.
     }
 }

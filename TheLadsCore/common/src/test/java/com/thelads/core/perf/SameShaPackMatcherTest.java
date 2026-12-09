@@ -72,4 +72,53 @@ final class SameShaPackMatcherTest {
         System.setProperty(SameShaPackMatcher.COALESCE_MS_PROP, "-5");
         assertEquals(0L, SameShaPackMatcher.coalesceWindowNanos());
     }
+
+    @Test
+    void unloadDeferralTimerFlushesOnlyMatchingGenerationWhileConnected() {
+        var deferral = new SameShaPackMatcher.UnloadDeferral();
+        assertEquals(-1, deferral.tryDefer(1_000L, 200_000_000L), "disconnected must never defer");
+
+        deferral.setConnected(true);
+        int gen1 = deferral.tryDefer(1_000L, 200_000_000L);
+        assertTrue(gen1 > 0);
+        assertTrue(deferral.isActive());
+        assertEquals(0, deferral.tryDefer(50_000_000L, 200_000_000L), "still inside window");
+
+        assertFalse(deferral.shouldFlushOnTimer(gen1 - 1), "stale generation must not flush");
+        assertFalse(deferral.shouldFlushOnTimer(gen1 + 1), "future generation must not flush");
+        assertTrue(deferral.shouldFlushOnTimer(gen1), "matching generation while connected must flush");
+
+        // Subsequent triggerReloadIfNeeded must proceed with vanilla unload (not re-defer)
+        assertEquals(-1, deferral.tryDefer(100_000_000L, 200_000_000L));
+        assertFalse(deferral.isActive());
+        assertFalse(deferral.shouldFlushOnTimer(gen1), "already-consumed generation must not flush again");
+    }
+
+    @Test
+    void unloadDeferralInvalidatesPendingTimerOnNewPushOrDisconnect() {
+        var deferral = new SameShaPackMatcher.UnloadDeferral();
+        deferral.setConnected(true);
+
+        int gen1 = deferral.tryDefer(1_000L, 200_000_000L);
+        assertTrue(gen1 > 0);
+        assertTrue(deferral.clearActive(), "simulating incoming pushPack cancels active deferral");
+        assertFalse(deferral.shouldFlushOnTimer(gen1), "timer from cancelled deferral must be ignored");
+
+        int gen2 = deferral.tryDefer(2_000L, 200_000_000L);
+        assertTrue(gen2 > gen1);
+        deferral.setConnected(false);
+        assertFalse(deferral.isActive());
+        assertFalse(deferral.shouldFlushOnTimer(gen2), "timer after disconnect must be ignored");
+    }
+
+    @Test
+    void unloadDeferralProceedsWhenDeadlineElapsesBeforeTimer() {
+        var deferral = new SameShaPackMatcher.UnloadDeferral();
+        deferral.setConnected(true);
+
+        int gen = deferral.tryDefer(10_000L, 200_000_000L);
+        assertTrue(gen > 0);
+        assertEquals(-1, deferral.tryDefer(10_000L + 200_000_000L, 200_000_000L));
+        assertFalse(deferral.shouldFlushOnTimer(gen), "late timer after deadline elapsed must be ignored");
+    }
 }
