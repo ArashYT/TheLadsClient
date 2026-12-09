@@ -57,7 +57,8 @@ public abstract class ChatScreenTweaksMixin26 extends Screen {
 
     /** Drawn first, so a command's suggestion list (drawn last, over this row) stays on top. */
     @Inject(method = "extractRenderState", at = @At("HEAD"), require = 1)
-    private void lads$tabs(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    private void lads$tabs(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        int mouseX = graphics.mouseX(), mouseY = graphics.mouseY();
         int y = height - ChatTweaks.BAR_BOTTOM - ChatTweaks.BAR_HEIGHT, x = 2;
         for (int i = 0; i < ChatTweaks.tabCount(); i++) {
             String name = ChatTweaks.tabName(i);

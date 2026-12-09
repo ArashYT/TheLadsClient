@@ -22,7 +22,7 @@ public abstract class MenuBlurScreenMixin26 {
     @Shadow public abstract boolean isInGameUi();
 
     @Inject(method = "extractBackground", at = @At("HEAD"))
-    private void lads$inGameBlur(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partial, CallbackInfo ci) {
+    private void lads$inGameBlur(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (isInGameUi()) PvpVisuals26.inGameBlur(minecraft, (Screen) (Object) this, graphics);
     }
 

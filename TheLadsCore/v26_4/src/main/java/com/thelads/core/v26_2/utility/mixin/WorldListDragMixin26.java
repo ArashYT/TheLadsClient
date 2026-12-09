@@ -175,23 +175,13 @@ abstract class WorldListDragMixin26 extends ObjectSelectionList<WorldSelectionLi
     }
 
     @Inject(method = "extractWidgetRenderState", at = @At("HEAD"))
-    private void lads$beforeRender(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+    private void lads$beforeRender(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (lads$from >= 0) lads$dragFrame();
     }
 
-    @ModifyVariable(method = "extractWidgetRenderState", at = @At("HEAD"), argsOnly = true, ordinal = 0)
-    private int lads$dragMouseX(int mouseX) {
-        return lads$from < 0 ? mouseX : -1;
-    }
-
-    @ModifyVariable(method = "extractWidgetRenderState", at = @At("HEAD"), argsOnly = true, ordinal = 1)
-    private int lads$dragMouseY(int mouseY) {
-        return lads$from < 0 ? mouseY : -1;
-    }
-
     @Inject(method = "extractWidgetRenderState", at = @At("RETURN"))
-    private void lads$afterRender(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
-        lads$drawPins(graphics, mouseX, mouseY);
+    private void lads$afterRender(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        lads$drawPins(graphics, graphics.mouseX(), graphics.mouseY());
         if (lads$from < 0 || lads$from >= children().size()) return;
         WorldSelectionList.Entry row = children().get(lads$from);
         enableScissor(graphics);
