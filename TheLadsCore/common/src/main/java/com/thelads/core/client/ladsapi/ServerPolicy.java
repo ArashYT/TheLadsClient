@@ -15,7 +15,9 @@ import java.util.Map;
  * Lane CORE builds snapshots from policy messages (and implements the bodies marked below).
  */
 public final class ServerPolicy {
-    private static volatile ServerPolicy active;
+    private static final java.util.concurrent.atomic.AtomicLong EPOCH_GEN = new java.util.concurrent.atomic.AtomicLong(1L);
+    private record State(long epoch, ServerPolicy policy) {}
+    private static volatile State state = new State(1L, null);
 
     private final String serverName;
     private final ModuleState unlisted;
@@ -44,12 +46,24 @@ public final class ServerPolicy {
 
     /** The rules in force, or null (no LadsClientAPI server, or not yet received). One volatile read: the fast path for every getter. */
     public static ServerPolicy active() {
-        return active;
+        return state.policy;
+    }
+
+    /** Monotonic epoch bumped whenever the active policy or "Let servers change my Lads settings" changes. */
+    public static long epoch() {
+        return state.epoch;
+    }
+
+    /** Invalidates cached option/module policy evaluations (e.g. when "Let servers change my Lads settings" flips). */
+    public static synchronized void bumpEpoch() {
+        state = new State(EPOCH_GEN.incrementAndGet(), state.policy);
+        com.thelads.core.client.HypixelSafetyManager.bumpEpoch();
     }
 
     /** Lane CORE: installs a validated snapshot (null clears). */
-    static void set(ServerPolicy policy) {
-        active = policy;
+    static synchronized void set(ServerPolicy policy) {
+        state = new State(EPOCH_GEN.incrementAndGet(), policy);
+        com.thelads.core.client.HypixelSafetyManager.bumpEpoch();
     }
 
     /** The server's display name from its hello ("Lads SMP"). */
@@ -120,7 +134,7 @@ public final class ServerPolicy {
     // ---- helpers for the option getters (lane HOOKS calls these; lane CORE implements). Each returns `own` when no rule applies. ----
 
     public static boolean applyBool(String module, String option, boolean own) {
-        ServerPolicy policy = active;
+        ServerPolicy policy = state.policy;
         if (policy == null) return own;
         OptionRule rule = policy.option(module, option);
         if (rule == null || rule.bool == null) return own;
@@ -130,7 +144,7 @@ public final class ServerPolicy {
 
     /** Clamps into the option's own [min, max] and step after applying the rule. */
     public static double applySlider(String module, String option, double own, double min, double max, double step) {
-        ServerPolicy policy = active;
+        ServerPolicy policy = state.policy;
         if (policy == null) return own;
         OptionRule rule = policy.option(module, option);
         if (rule == null) return own;
@@ -156,7 +170,7 @@ public final class ServerPolicy {
 
     /** Returns an index into {@code choices}. */
     public static int applyDropdown(String module, String option, int ownIndex, String[] choices) {
-        ServerPolicy policy = active;
+        ServerPolicy policy = state.policy;
         if (policy == null || choices == null || choices.length == 0) return ownIndex;
         OptionRule rule = policy.option(module, option);
         if (rule == null) return ownIndex;
@@ -183,7 +197,7 @@ public final class ServerPolicy {
     }
 
     public static int applyColor(String module, String option, int ownArgb) {
-        ServerPolicy policy = active;
+        ServerPolicy policy = state.policy;
         if (policy == null) return ownArgb;
         OptionRule rule = policy.option(module, option);
         if (rule == null || rule.color == null) return ownArgb;

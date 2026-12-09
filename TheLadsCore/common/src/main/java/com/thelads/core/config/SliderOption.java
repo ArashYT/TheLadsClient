@@ -4,10 +4,13 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
 
 public class SliderOption extends Option {
+    private record CachedValue(long epoch, double own, double resolved) {}
+
     private final double min;
     private final double max;
     private final double step;
-    private double value;
+    private volatile double value;
+    private volatile CachedValue cached;
     private final double defaultValue;
     private String suffix = "";
     private boolean editable;
@@ -23,8 +26,14 @@ public class SliderOption extends Option {
     }
 
     @Override
+    void invalidateCache() {
+        this.cached = null;
+    }
+
+    @Override
     public void reset() {
         this.value = defaultValue;
+        invalidateCache();
     }
 
     /** Text after the value ("%"); the screen shows it in the value field. */
@@ -62,17 +71,29 @@ public class SliderOption extends Option {
     }
 
     public double getValue() {
-        return com.thelads.core.client.ladsapi.ServerPolicy.applySlider(getModuleName(), getName(), value, min, max, step);
+        long epoch = com.thelads.core.client.ladsapi.ServerPolicy.epoch();
+        double own = this.value;
+        CachedValue c = this.cached;
+        if (c != null && c.epoch == epoch && Double.doubleToRawLongBits(c.own) == Double.doubleToRawLongBits(own)) {
+            return c.resolved;
+        }
+        double resolved = com.thelads.core.client.ladsapi.ServerPolicy.applySlider(getModuleName(), getName(), own, min, max, step);
+        if (Double.doubleToRawLongBits(this.value) == Double.doubleToRawLongBits(own)
+                && com.thelads.core.client.ladsapi.ServerPolicy.epoch() == epoch) {
+            this.cached = new CachedValue(epoch, own, resolved);
+        }
+        return resolved;
     }
-    
+
     public int getIntValue() {
         return (int) Math.round(getValue());
     }
 
     public void setValue(double v) {
         this.value = clamp(v);
+        invalidateCache();
     }
-    
+
     public double getMin() {
         return min;
     }
@@ -80,7 +101,7 @@ public class SliderOption extends Option {
     public double getMax() {
         return max;
     }
-    
+
     public double getStep() {
         return step;
     }

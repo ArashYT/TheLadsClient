@@ -8,7 +8,11 @@ public class Module {
     
     private final String name;
     private final String description;
-    private boolean enabled;
+    private volatile boolean enabled;
+    /** Packed (epoch << 1) | bit; epoch == 0 means invalidated. */
+    private volatile long enabledCache;
+    /** Packed (epoch << 1) | bit; epoch == 0 means invalidated. */
+    private volatile long blockedCache;
     private boolean favorite;
     private long lastModified;
     private long lastOpenedTime;
@@ -30,6 +34,7 @@ public class Module {
     /** Adds a customizable option and returns it (for keeping a reference). */
     public <T extends Option> T addOption(T option) {
         option.moduleName = name;
+        option.invalidateCache();
         options.add(option);
         return option;
     }
@@ -58,10 +63,33 @@ public class Module {
     }
 
     public boolean isBlockedByServer() {
-        return com.thelads.core.client.HypixelSafetyManager.isDisallowed(this.name);
+        long epoch = com.thelads.core.client.HypixelSafetyManager.currentEpoch();
+        long c = blockedCache;
+        if ((c >>> 1) == epoch) {
+            return (c & 1L) != 0;
+        }
+        boolean result = com.thelads.core.client.HypixelSafetyManager.isDisallowed(this.name);
+        if (com.thelads.core.client.HypixelSafetyManager.currentEpoch() == epoch) {
+            blockedCache = (epoch << 1) | (result ? 1L : 0L);
+        }
+        return result;
     }
 
     public boolean isEnabled() {
+        long epoch = com.thelads.core.client.HypixelSafetyManager.currentEpoch();
+        long c = enabledCache;
+        if ((c >>> 1) == epoch) {
+            return (c & 1L) != 0;
+        }
+        boolean own = this.enabled;
+        boolean result = computeEnabled(own);
+        if (this.enabled == own && com.thelads.core.client.HypixelSafetyManager.currentEpoch() == epoch) {
+            enabledCache = (epoch << 1) | (result ? 1L : 0L);
+        }
+        return result;
+    }
+
+    private boolean computeEnabled(boolean own) {
         if (isBlockedByServer()) {
             return false;
         }
@@ -72,7 +100,7 @@ public class Module {
                 return true;
             }
         }
-        return enabled;
+        return own;
     }
 
     /** The player's own on/off, whatever the server rules say right now: what configs save. */
@@ -83,6 +111,7 @@ public class Module {
     public void setEnabled(boolean enabled) {
         if (this.enabled != enabled) {
             this.enabled = enabled;
+            this.enabledCache = 0L;
             this.lastModified = System.currentTimeMillis();
             if (enabled) {
                 onEnable();
