@@ -82,7 +82,7 @@ public static class VersionSwitch
         if (TakeRequest(gameDirectory, log, out server) is not { } version) return null;
         var profile = profiles.GetProfiles().FirstOrDefault(p => p.MinecraftVersion == version && Launchable(p))
             ?? profiles.CreateProfile($"The Lads Client {version}", version, GameVersionPolicy.GetRequiredJavaMajor(version), false,
-                GameVersionPolicy.UsesForge(version) ? null : "0.19.5");
+                GameVersionPolicy.UsesForge(version) ? null : GameVersionPolicy.DefaultFabricLoader(version));
         profiles.SetActiveProfile(profile.Id);
         return profile;
     }

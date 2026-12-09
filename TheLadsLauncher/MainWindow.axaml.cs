@@ -178,9 +178,9 @@ public partial class MainWindow : Window
         {
             settings.LauncherVersion = Program.Version;
             
-            // Migrate to 26.3 and new Packwiz URLs if the user has legacy settings
+            // Migrate to the default version and new Packwiz URLs if the user has legacy settings
             if (settings.FabricVersion.Contains("26.1.2") || settings.FabricVersion == "fabric-loader-0.19.2-26.1.2")
-                settings.FabricVersion = "fabric-loader-0.19.5-26.3";
+                settings.FabricVersion = $"fabric-loader-{GameVersionPolicy.DefaultFabricLoader(GameVersionPolicy.DefaultMinecraftVersion)}-{GameVersionPolicy.DefaultMinecraftVersion}";
             
             if (settings.PackwizPath.Contains("The Lads Client Packwiz") || settings.PackwizPath.Contains("Arash"))
                 settings.PackwizPath = Path.Combine(TheLadsLauncher.Services.PathService.Instance.BaseDirectory, "packwiz");
@@ -3574,7 +3574,7 @@ public partial class MainWindow : Window
             FontWeight = FontWeight.Bold
         });
 
-        var nameBox = new TextBox { PlaceholderText = "Profile Name (e.g. My 26.3)", Text = "New Profile", Height = 36 };
+        var nameBox = new TextBox { PlaceholderText = $"Profile Name (e.g. My {GameVersionPolicy.DefaultMinecraftVersion})", Text = "New Profile", Height = 36 };
         panel.Children.Add(nameBox);
 
         var versionBox = new ComboBox
@@ -3609,7 +3609,7 @@ public partial class MainWindow : Window
         createBtn.Click += (s, ev) =>
         {
             string name = nameBox.Text?.Trim() ?? "";
-            string version = versionBox.SelectedItem?.ToString() ?? "26.3";
+            string version = versionBox.SelectedItem?.ToString() ?? GameVersionPolicy.DefaultMinecraftVersion;
             if (string.IsNullOrEmpty(name)) name = $"Profile {version}";
 
             bool forge = GameVersionPolicy.UsesForge(version); // 1.8.9: Forge (Java 25 through 8to25), never Fabric
@@ -3618,7 +3618,7 @@ public partial class MainWindow : Window
             {
                 Name = name,
                 MinecraftVersion = version,
-                FabricVersion = forge ? null : "0.19.5",
+                FabricVersion = forge ? null : GameVersionPolicy.DefaultFabricLoader(version),
                 JavaMajorVersion = javaVer,
                 IsIsolated = isolateCheck.IsChecked ?? false
             };

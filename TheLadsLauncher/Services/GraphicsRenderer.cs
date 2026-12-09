@@ -29,7 +29,7 @@ public static class GraphicsRenderer
     /// <summary>Written by the game right before it quits to switch renderer; taken by <see cref="TakeRelaunch"/> once it has exited.</summary>
     public const string RelaunchFile = "lads-relaunch.json";
     private const string Key = "preferredGraphicsBackend:", Disabled = ".disabled";
-    public static bool SupportsVulkan(string version) => version is "26.2" or "26.3";
+    public static bool SupportsVulkan(string version) => version is "26.2" or "26.3" or "26.4";
     /// <summary>Iris is only loaded while shaders are on. 26.x: shaders on = OpenGL, off = Vulkan. 1.20.1 has no Vulkan (OpenGL always),
     /// so there the same choice only decides whether Iris is suspended.</summary>
     public static bool SupportsShaderToggle(string version) => SupportsVulkan(version) || version == "1.20.1";

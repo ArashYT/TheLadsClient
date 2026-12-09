@@ -62,6 +62,7 @@ public sealed class GameControlsTests
     [InlineData("1.21.11", "key.debug.overlay", "key.friends")]
     [InlineData("26.2", "key.friends", "key.debug.improvedTransparency")]
     [InlineData("26.3", "key.debug.improvedTransparency", "key.streamStartStop")]
+    [InlineData("26.4", "key.debug.improvedTransparency", "key.streamStartStop")]
     public void VanillaKeysFollowTheVersion(string version, string present, string absent)
     {
         var ids = GameControls.VanillaKeys(version).Select(k => k.Id).ToList();
@@ -77,6 +78,7 @@ public sealed class GameControlsTests
     [InlineData("1.21.11")]
     [InlineData("26.2")]
     [InlineData("26.3")]
+    [InlineData("26.4")]
     public void DefaultsAreStorableAndNeverConflict(string version)
     {
         bool legacy = version == "1.8.9";
