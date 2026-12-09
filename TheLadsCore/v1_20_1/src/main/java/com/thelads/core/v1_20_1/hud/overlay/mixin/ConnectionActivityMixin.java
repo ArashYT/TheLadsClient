@@ -45,7 +45,10 @@ public class ConnectionActivityMixin implements PacketActivity1201 {
     private void lads$flushBatching(ChannelHandlerContext context, CallbackInfo callback) {
         io.netty.channel.Channel channel = context.channel();
         if (receiving != PacketFlow.CLIENTBOUND || channel instanceof io.netty.channel.local.LocalChannel) return;
-        if (!com.thelads.core.perf.FlushBatching.shouldInstall(net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("krypton"))) return;
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        net.minecraft.client.multiplayer.ServerData server = mc != null ? mc.getCurrentServer() : null;
+        String addr = com.thelads.core.perf.FlushBatching.resolveAddress(server != null ? server.ip : null, channel.remoteAddress());
+        if (!com.thelads.core.perf.FlushBatching.shouldInstall(net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("krypton"), addr)) return;
         if (channel.pipeline().get("lads_flush_batch") != null) return;
         channel.pipeline().addFirst("lads_flush_batch",
             new io.netty.handler.flush.FlushConsolidationHandler(com.thelads.core.perf.FlushBatching.EXPLICIT_FLUSH_AFTER, true));

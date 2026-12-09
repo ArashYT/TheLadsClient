@@ -401,6 +401,7 @@ public final class HypixelSafetyManager {
             || "Schematic".equalsIgnoreCase(moduleName) || "Schematic Visualizer".equalsIgnoreCase(moduleName) || "Schematica".equalsIgnoreCase(moduleName)
             || "Opened Chest Highlight".equalsIgnoreCase(moduleName)
             || "SkyBlock Suite".equalsIgnoreCase(moduleName) || "Server Notification Actions".equalsIgnoreCase(moduleName)
+            || com.thelads.core.perf.FlushBatching.GATE.equalsIgnoreCase(moduleName)
             || isGatedHud(moduleName);
     }
 
@@ -624,7 +625,10 @@ public final class HypixelSafetyManager {
             String server = (p != null && !p.serverName().isEmpty()) ? p.serverName() : "this server";
             return moduleName + " is blocked by " + server + ".";
         }
-        String name = isMinimapModule(moduleName) ? "The minimap" : isTntThroughBlocks(moduleName) ? "TNT Through Blocks" : moduleName;
+        String name = isMinimapModule(moduleName) ? "The minimap"
+            : isTntThroughBlocks(moduleName) ? "TNT Through Blocks"
+            : com.thelads.core.perf.FlushBatching.GATE.equalsIgnoreCase(moduleName) ? "Packet Flush Batching"
+            : moduleName;
         return block == Block.UNKNOWN
             ? name + " is off on this server: we don't know its rules and its anticheat could ban you."
             : name + " is off on this server: its rules ban it.";
