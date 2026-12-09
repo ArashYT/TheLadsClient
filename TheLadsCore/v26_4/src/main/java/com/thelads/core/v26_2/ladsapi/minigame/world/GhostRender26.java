@@ -4,7 +4,7 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.thelads.core.client.ladsapi.minigame.GhostState;
 import com.thelads.core.client.ladsapi.minigame.Minigame;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.RemotePlayer;
@@ -39,7 +39,7 @@ public final class GhostRender26 {
 
     private GhostRender26() {}
 
-    static void submit(LevelRenderContext context, long now) {
+    static void submit(LevelSubmitContext context, long now) {
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
         if (level == null || Minigame.ghosts.armedCount() == 0) {

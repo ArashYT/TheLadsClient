@@ -200,7 +200,7 @@ public class AudioEngineMixin26 {
             List<Sound> seen = new ArrayList<>();
             for (int i = 0; i < 4; i++) {
                 Sound s = ev.getSound(rnd);
-                if (s == null || s == SoundManager.EMPTY_SOUND || s == SoundManager.INTENTIONALLY_EMPTY_SOUND || s.shouldStream() || seen.contains(s)) continue;
+                if (s == null || s.shouldStream() || seen.contains(s)) continue;
                 seen.add(s);
                 requestPreload(s);
             }

@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.thelads.core.client.mlg.MlgClutchHelper;
 import com.thelads.core.modules.MlgCobwebModule;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
@@ -66,7 +66,7 @@ public final class MlgClutch26 {
         }
     }
 
-    public static void renderWorld(LevelRenderContext context) {
+    public static void renderWorld(LevelSubmitContext context) {
         update();
         if (currentTarget == null) return;
         MlgCobwebModule mod = MlgCobwebModule.get();

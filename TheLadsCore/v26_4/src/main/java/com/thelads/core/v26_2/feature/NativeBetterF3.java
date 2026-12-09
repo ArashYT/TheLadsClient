@@ -87,7 +87,7 @@ public final class NativeBetterF3 {
         info.fps = mc.getFps();
         info.fpsLimit = mc.getFramerateLimitTracker().getFramerateLimit();
         info.particles = mc.particleEngine.countParticles();
-        info.entities = mc.levelExtractor.entityStatistics();
+        info.entities = "E: " + mc.levelExtractor.getRenderedEntityCount() + "/" + mc.levelExtractor.getTotalEntityCount();
         info.cpu = DebugEntrySystemSpecs.getCpuInfo();
         var device = RenderSystem.tryGetDevice();
         if (device != null) {

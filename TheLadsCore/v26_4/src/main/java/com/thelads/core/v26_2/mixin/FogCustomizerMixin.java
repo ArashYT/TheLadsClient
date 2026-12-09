@@ -30,7 +30,7 @@ public abstract class FogCustomizerMixin {
             ClientLevel level, CallbackInfoReturnable<FogData> cir, @Local FogData data) {
         FogCustomizerModule fog = FogCustomizerModule.get();
         if (fog == null || !fog.isEnabled()) return;
-        FogType type = camera.getFluidInCamera(); // NONE: the atmospheric fog, as FogRenderer.getFogType reads it
+        FogType type = camera.getFogType(); // NONE: the atmospheric fog, as FogRenderer.getFogType reads it
         boolean effect = camera.entity() instanceof LivingEntity living && (living.hasEffect(MobEffects.BLINDNESS) || living.hasEffect(MobEffects.DARKNESS));
         int medium = FogCustomizerModule.medium(type == FogType.LAVA || type == FogType.POWDER_SNOW, effect, type == FogType.WATER);
         if (fog.clears(medium)) {

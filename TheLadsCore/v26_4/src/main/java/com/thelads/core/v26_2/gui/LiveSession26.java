@@ -46,7 +46,7 @@ final class LiveSession26 implements LiveSession {
     @Override
     public Runnable prepare(LadsAccount target, String accessToken) throws Exception {
         boolean offline = target.isOffline();
-        MinecraftServicesDiscoveryService services = MinecraftServicesDiscoveryService.create(mc.getProxy(), !offline);
+        MinecraftServicesDiscoveryService services = MinecraftServicesDiscoveryService.create(mc.getProxy(), !offline, net.minecraft.SharedConstants.getCurrentVersion().name());
         UserApiService api = offline ? UserApiService.OFFLINE : services.createUserApiService(accessToken);
         // Asks Mojang: a token it refuses throws here, before anything changed.
         UserApiService.UserProperties properties = offline ? UserApiService.OFFLINE_PROPERTIES : api.fetchProperties();

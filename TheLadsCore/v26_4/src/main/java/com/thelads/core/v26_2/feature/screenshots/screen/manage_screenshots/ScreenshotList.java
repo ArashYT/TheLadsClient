@@ -435,7 +435,7 @@ final class ScreenshotList
    public void updateNarration(NarrationElementOutput builder) {
    }
 
-   public NarrationPriority narrationPriority() {
+   public NarrationPriority narrationPriority(net.minecraft.client.gui.narration.NarrationTrigger trigger) {
       return NarrationPriority.NONE;
    }
 

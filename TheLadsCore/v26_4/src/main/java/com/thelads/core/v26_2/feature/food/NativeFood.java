@@ -63,16 +63,23 @@ public final class NativeFood {
     private static int[] heartX = new int[0], heartY = new int[0];
     private NativeFood() {}
 
+    public static final net.minecraft.resources.ResourceKey<net.minecraft.client.gui.components.debug.DebugScreenEntry> FOOD_DEBUG_KEY =
+        net.minecraft.resources.ResourceKey.create(net.minecraft.client.core.registries.ClientRegistries.DEBUG_SCREEN_ENTRY, Identifier.fromNamespaceAndPath("theladscore", "food"));
+
+    public static net.minecraft.client.gui.components.debug.DebugScreenEntry debugEntry() {
+        return (lines, level, client, server) -> {
+            var player = Minecraft.getInstance().player;
+            if (!on() || player == null) return;
+            ServerPlayer own = serverPlayer(player);
+            lines.addToGroup(net.minecraft.client.gui.components.debug.DebugGroups.MISC, FoodPreview.debugLine(foodData(player, own).getFoodLevel(), saturation(player, own), exhaustion(own), exhaustionKnown(own)));
+        };
+    }
+
     public static void initialize() {
         if (active || FabricLoader.getInstance().isModLoaded("appleskin")) return;
         active = true;
         ModuleSupport.registerBuiltIn(MODULE);
-        DebugScreenEntries.register(Identifier.fromNamespaceAndPath("theladscore", "food"), (lines, level, client, server) -> {
-            var player = Minecraft.getInstance().player;
-            if (!on() || player == null) return;
-            ServerPlayer own = serverPlayer(player);
-            lines.addLine(FoodPreview.debugLine(foodData(player, own).getFoodLevel(), saturation(player, own), exhaustion(own), exhaustionKnown(own)));
-        });
+        // Debug screen entry registered via InputLatencyMixins26.DebugEntries.bootstrap (26.4 client registry)
         // Types only, no receivers: the payloads decode as AppleSkinPayload and reach vanilla's unknown-payload path, where
         // AppleSkinPayloadMixin reads them. Unregistered channels are never announced (AppleSkinSync).
         for (String channel : new String[] {AppleSkinSync.SATURATION, AppleSkinSync.EXHAUSTION, AppleSkinSync.NATURAL_REGENERATION}) {

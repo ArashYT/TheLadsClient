@@ -107,7 +107,7 @@ public final class HudTexture {
     /** GuiRenderStateCaptureMixin: an element of the build that has to be drawn live (true: it is kept, not added to the HUD state). */
     public static boolean keepLive(GuiRenderState state, GuiElementRenderState element) {
         if (!building || state != STATE) return false;
-        var blend = element.pipeline().getColorTargetStates().getFirst().blendFunction().orElse(null);
+        var blend = element.pipeline().pipeline().getColorTargetStates().getFirst().blendFunction().orElse(null);
         if (BlendFunction.TRANSLUCENT.equals(blend) || BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA.equals(blend)) return false;
         LIVE.add(element);
         return true;

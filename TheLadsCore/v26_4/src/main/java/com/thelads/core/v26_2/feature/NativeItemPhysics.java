@@ -63,7 +63,7 @@ public final class NativeItemPhysics {
     public static void initialize() {
         ModuleSupport.registerBuiltIn(ItemPhysicsModule.NAME);
         ClientTickEvents.START_CLIENT_TICK.register(NativeItemPhysics::throwTick);
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("theladscore", "item_physics_throw"), (graphics, delta) -> chargeBar(graphics));
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("theladscore", "item_physics_throw"), (graphics) -> chargeBar(graphics));
         ClientPlayConnectionEvents.JOIN.register((handler, sender, mc) -> {
             if (module() != null && module().isEnabled())
                 LoggerFactory.getLogger("TheLadsCore").info("Lads Item Physics: {}", mc.hasSingleplayerServer()

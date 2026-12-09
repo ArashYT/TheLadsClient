@@ -174,7 +174,13 @@ final class KillBanner191Capture implements KillBanner191Qa.Driver {
         LoggerFactory.getLogger("TheLadsCore").info("Lads kb191 sound state for {}: paused {}, master {} (final players {}, ui {}), Dynamic FPS {} , channels {}, listener {} / eyes {}",
             what, mc.isPaused(), options.getSoundSourceVolume(SoundSource.MASTER), options.getFinalSoundSourceVolume(SoundSource.PLAYERS),
             options.getFinalSoundSourceVolume(SoundSource.UI), com.thelads.core.v26_2.feature.dynamicfps.DynamicFPSMod.powerState(),
-            mc.getSoundManager().getChannelDebugString(), mc.getSoundManager().getListenerTransform().position(), mc.player.getEyePosition());
+            channelDebug(mc), mc.getSoundManager().getListenerTransform().position(), mc.player.getEyePosition());
+    }
+
+    private static String channelDebug(Minecraft mc) {
+        var f = new net.minecraft.client.gui.components.debug.DebugFact();
+        mc.getSoundManager().fillChannelDebug(f);
+        return f.result().getString();
     }
 
     @Override public void banner(KillBannerModule.Pick pick) {

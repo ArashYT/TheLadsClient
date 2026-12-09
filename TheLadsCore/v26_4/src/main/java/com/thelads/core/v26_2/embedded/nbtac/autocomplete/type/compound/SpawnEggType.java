@@ -30,7 +30,9 @@ public class SpawnEggType extends ComplexCompoundType
 		{
 			if (item instanceof SpawnEggItem)
 			{
-				String key = RegistryUtils.ENTITY_TYPE.getKey(((SpawnEggItem)item).getType(new ItemStack(item))).toString();
+				var data = new ItemStack(item).get(net.minecraft.core.component.DataComponents.ENTITY_DATA);
+				if (data == null) { return; }
+				String key = RegistryUtils.ENTITY_TYPE.getKey(data.type()).toString();
 				NbtTagMap spawnEggTags = NbtTagManager.get("entity/" + key);
 				map.addAll(spawnEggTags);
 			}

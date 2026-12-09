@@ -272,10 +272,10 @@ final class Anim172Capture {
             platform = new double[]{base.getX() + 0.5, base.getY() + 1, base.getZ() + 0.5};
             server.teleportTo(platform[0], platform[1], platform[2]);
             try { // noon, so the frames show the hand
-                var commands = server.level().getServer().getCommands().getDispatcher();
+                var commands = server.level().getServer().getCommands();
                 var source = server.level().getServer().createCommandSourceStack().withSuppressedOutput();
-                timeBefore = commands.execute("time query time", source);
-                commands.execute("time set noon", source);
+                timeBefore = (int) server.level().getServer().overworld().getOverworldClockTime();
+                commands.performPrefixedCommand(source, "time set noon");
             } catch (Exception failure) { LOGGER.warn("Lads anim 1.7.2 capture: the clock stays as it is", failure); }
         });
         Connection connection = mc.getConnection().getConnection();
@@ -501,8 +501,8 @@ final class Anim172Capture {
                 server.setHealth(server.getMaxHealth());
                 server.teleportTo(at[0], at[1], at[2]);
                 if (time != Integer.MIN_VALUE) try {
-                    server.level().getServer().getCommands().getDispatcher().execute("time set " + time,
-                        server.level().getServer().createCommandSourceStack().withSuppressedOutput());
+                    server.level().getServer().getCommands().performPrefixedCommand(
+                        server.level().getServer().createCommandSourceStack().withSuppressedOutput(), "time set " + time);
                 } catch (Exception failure) { LOGGER.warn("Lads anim 1.7.2 capture: the clock could not be put back to {}", time, failure); }
             });
             mc.player.getInventory().setSelectedSlot(slotBefore);

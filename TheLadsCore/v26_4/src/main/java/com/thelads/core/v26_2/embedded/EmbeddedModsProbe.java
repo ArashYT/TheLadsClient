@@ -134,7 +134,7 @@ public final class EmbeddedModsProbe {
         var lines = new ArrayList<String>();
         for (Component line : stack.getTooltipLines(context, mc.player, flag)) {
             var colors = new java.util.LinkedHashSet<String>();
-            line.visit((style, text) -> {
+            line.visitUnbounded((style, text) -> {
                 if (!text.isEmpty()) colors.add((style.getColor() == null ? "-" : style.getColor().serialize()) + (style.isItalic() ? " italic" : ""));
                 return java.util.Optional.empty();
             }, net.minecraft.network.chat.Style.EMPTY);

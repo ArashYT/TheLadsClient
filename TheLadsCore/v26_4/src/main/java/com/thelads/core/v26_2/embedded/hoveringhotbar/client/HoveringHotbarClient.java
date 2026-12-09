@@ -29,7 +29,7 @@ public class HoveringHotbarClient {
     private static final List<Identifier> HOTBAR_GUI_LAYER_LOCATIONS = ImmutableList.of(VanillaHudElements.HOTBAR,
             VanillaHudElements.INFO_BAR,
             VanillaHudElements.EXPERIENCE_LEVEL);
-    private static final HudElement EMPTY_LAYER = (guiGraphics, deltaTracker) -> {
+    private static final HudElement EMPTY_LAYER = (guiGraphics) -> {
         // NO-OP
     };
 
@@ -68,14 +68,14 @@ public class HoveringHotbarClient {
         HudStatusBarHeightRegistry.addRight(RIGHT_HOTBAR_OFFSET_LOCATION, player -> HoveringHotbar.CONFIG.getHotbarOffset());
         // push the experience bar level text above the bar, similar to the legacy console edition
         HudElementRegistry.replaceElement(VanillaHudElements.EXPERIENCE_LEVEL, (HudElement layer) -> {
-            return (guiGraphics, deltaTracker) -> {
+            return (guiGraphics) -> {
                 if (HoveringHotbar.CONFIG.moveExperienceAboveBar) {
                     guiGraphics.pose().pushMatrix();
                     guiGraphics.pose().translate(0.0F, -3.0F);
-                    layer.extractRenderState(guiGraphics, deltaTracker);
+                    layer.extractRenderState(guiGraphics);
                     guiGraphics.pose().popMatrix();
                 } else {
-                    layer.extractRenderState(guiGraphics, deltaTracker);
+                    layer.extractRenderState(guiGraphics);
                 }
             };
         });
@@ -96,10 +96,10 @@ public class HoveringHotbarClient {
     }
 
     public static HudElement getLayerWithTranslation(HudElement layer) {
-        return (guiGraphics, deltaTracker) -> {
+        return (guiGraphics) -> {
             guiGraphics.pose().pushMatrix();
             guiGraphics.pose().translate(0.0F, -HoveringHotbar.CONFIG.getHotbarOffset());
-            layer.extractRenderState(guiGraphics, deltaTracker);
+            layer.extractRenderState(guiGraphics);
             guiGraphics.pose().popMatrix();
         };
     }

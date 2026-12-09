@@ -99,7 +99,7 @@ public final class PauseMultiplayer {
     }
     public static boolean serverHas(String command) {
         var connection=Minecraft.getInstance().getConnection();
-        return connection!=null&&connection.getCommands().getRoot().getChild(command)!=null;
+        return connection!=null&&connection.commandSuggestions().parse(command,connection.getSuggestionsProvider()).parseResults().getContext().getRootNode().getChild(command)!=null;
     }
     public static void leaveAndOpen(Screen pause,String destination,Runnable next) {
         Minecraft mc=Minecraft.getInstance();

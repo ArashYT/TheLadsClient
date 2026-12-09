@@ -339,7 +339,7 @@ public abstract class TitleScreenMixin extends Screen {
                 if (reducedMotion) minecraft.gameRenderer.panorama().holdSpin();
                 else minecraft.gameRenderer.panorama().startSpin();
             }
-            extractPanorama(graphics, partialTick);
+            extractPanorama(graphics);
         }
         graphics.pose().pushMatrix();
         try {

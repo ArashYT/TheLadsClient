@@ -92,7 +92,7 @@ public class ShaderToggleScreen26 extends Screen {
             String label = "Shader packs...";
             Button b = Button.builder(Component.literal(label), press -> client.setScreenAndShow(new ShaderToggleScreen26(screen, true)))
                 .bounds(6, screen.height - 26, client.font.width(label) + 20, 20).build();
-            ScreenEvents.afterExtract(screen).register((s, graphics, mouseX, mouseY, delta) -> b.extractRenderState(graphics));
+            ScreenEvents.afterExtract(screen).register((s, graphics) -> b.extractRenderState(graphics));
             ScreenMouseEvents.allowMouseClick(screen).register((s, click) -> !b.mouseClicked(click, false));
         });
     }

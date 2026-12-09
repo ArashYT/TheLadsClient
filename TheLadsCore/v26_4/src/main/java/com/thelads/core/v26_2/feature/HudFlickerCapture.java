@@ -289,7 +289,7 @@ final class HudFlickerCapture {
             }
             var sound = new SimpleSoundInstance(SoundEvents.ITEM_PICKUP, SoundSource.NEUTRAL, 1, 1, RandomSource.create(),
                 mc.player.getX(), mc.player.getY(), mc.player.getZ());
-            overlay.onPlaySound(sound, mc.getSoundManager().getSoundEvent(SoundEvents.ITEM_PICKUP.location()), 16);
+            overlay.onPlaySound(sound, mc.getSoundManager().getSoundEvent(SoundEvents.ITEM_PICKUP.location()), 16, false);
         } catch (ReflectiveOperationException | RuntimeException failure) { LOGGER.warn("Lads HUD flicker capture: no subtitle", failure); }
     }
 

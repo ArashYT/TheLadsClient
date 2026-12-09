@@ -332,7 +332,7 @@ final class DynamicLightsCapture {
         server.execute(() -> {
             try {
                 var source = server.createCommandSourceStack().withSuppressedOutput();
-                var commands = server.getCommands().getDispatcher();
+                var commands = server.getCommands();
                 ServerLevel level = server.getPlayerList().getPlayer(id).level();
                 for (int dx = -7; dx <= 7; dx++) for (int dz = -7; dz <= 7; dz++) {
                     BlockPos pos = floor.offset(dx, 0, dz);
@@ -341,8 +341,8 @@ final class DynamicLightsCapture {
                     BLOCKS.putIfAbsent(pos.immutable(), before);
                     level.setBlock(pos, Blocks.SMOOTH_STONE.defaultBlockState(), 2);
                 }
-                timeBefore = commands.execute("time query time", source);
-                commands.execute("time set midnight", source);
+                timeBefore = (int) server.overworld().getOverworldClockTime();
+                commands.performPrefixedCommand(source, "time set midnight");
             } catch (Exception failure) { fail("scene: " + failure); }
         });
     }
@@ -351,7 +351,7 @@ final class DynamicLightsCapture {
         var server = mc.getSingleplayerServer();
         if (server == null) return;
         server.execute(() -> {
-            try { server.getCommands().getDispatcher().execute(command, server.createCommandSourceStack().withSuppressedOutput()); }
+            try { server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), command); }
             catch (Exception failure) { fail("scene: " + command + ": " + failure); }
         });
     }
@@ -369,11 +369,11 @@ final class DynamicLightsCapture {
         server.execute(() -> {
             try {
                 var source = server.createCommandSourceStack().withSuppressedOutput();
-                var commands = server.getCommands().getDispatcher();
-                if (pos != null) commands.execute(String.format(Locale.ROOT, "tp %s %.3f %.3f %.3f %.1f %.1f", id, pos.x, pos.y, pos.z, yaw, pitch), source);
+                var commands = server.getCommands();
+                if (pos != null) commands.performPrefixedCommand(source, String.format(Locale.ROOT, "tp %s %.3f %.3f %.3f %.1f %.1f", id, pos.x, pos.y, pos.z, yaw, pitch));
                 ServerLevel level = server.getPlayerList().getPlayer(id).level();
                 for (int i = blocks.size() - 1; i >= 0; i--) level.setBlock(blocks.get(i).getKey(), blocks.get(i).getValue(), 2);
-                if (time != Integer.MIN_VALUE) commands.execute("time set " + time, source);
+                if (time != Integer.MIN_VALUE) commands.performPrefixedCommand(source, "time set " + time);
             } catch (Exception failure) { LOGGER.error("Lads dynamic lights capture: the scene could not be undone (time {}, position {})", time, pos, failure); }
         });
     }

@@ -106,7 +106,7 @@ public final class ChatAsync26 {
             return known;
         });
         ComponentCollector collector = new ComponentCollector();
-        text.visit((style, string) -> {
+        text.visitUnbounded((style, string) -> {
             collector.append(FormattedText.of(colors ? string : ChatFormatting.stripFormatting(string), style));
             return Optional.empty();
         }, Style.EMPTY);

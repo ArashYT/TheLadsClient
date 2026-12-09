@@ -23,6 +23,6 @@ abstract class GuiQolMixin26 {
         }
         if (!(screen instanceof AbstractContainerScreen<?>) || next == screen) return;
         Minecraft mc = Minecraft.getInstance();
-        KeepCursor.closed(mc.mouseHandler.xpos(), mc.mouseHandler.ypos(), System.nanoTime());
+        KeepCursor.closed(mc.mouseHandler.getScaledXPos(mc.getWindow()) * mc.getWindow().getGuiScale(), mc.mouseHandler.getScaledYPos(mc.getWindow()) * mc.getWindow().getGuiScale(), System.nanoTime());
     }
 }

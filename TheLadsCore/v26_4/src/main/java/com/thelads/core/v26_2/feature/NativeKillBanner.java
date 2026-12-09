@@ -255,7 +255,7 @@ public final class NativeKillBanner {
     private static void play(KillBannerModule module, String sound) {
         if (sound == null) return;
         SoundEvent event = sound.isEmpty() ? SoundEvents.EXPERIENCE_ORB_PICKUP : SoundEvent.createVariableRangeEvent(Identifier.parse(sound));
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(event, 1, KillBanners.volume(sound, module.volume.getValue())));
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(event), 1, KillBanners.volume(sound, module.volume.getValue())));
     }
 
     /** Kill Banner picker art (LadsGraphics.drawKillBanner). */
@@ -283,7 +283,7 @@ public final class NativeKillBanner {
     public static void previewSound(String skin, float volume) {
         KillBannerStyle style = KillBannerStyle.fromId(skin);
         SoundEvent event = SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath("theladscore", style.id + "_kill_1"));
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(event, 1, volume));
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(event), 1, volume));
     }
 
     static KillBannerTimeline timeline() { return BANNER; }

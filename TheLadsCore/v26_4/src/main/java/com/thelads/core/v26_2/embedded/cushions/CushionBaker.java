@@ -107,7 +107,7 @@ public final class CushionBaker {
                 template.face(),
                 materialInfo
             );
-            buffer.putBlockBakedQuad(offsetX, offsetY, offsetZ, quad, instance);
+            var pose = new com.mojang.blaze3d.vertex.PoseStack(); pose.translate(offsetX, offsetY, offsetZ); buffer.putBakedQuad(pose.last(), quad, instance);
         }
     }
 

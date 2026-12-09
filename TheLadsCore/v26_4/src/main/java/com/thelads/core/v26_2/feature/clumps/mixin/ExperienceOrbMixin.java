@@ -35,7 +35,7 @@ public abstract class ExperienceOrbMixin extends Entity implements ClumpedOrb {
     private void eligible(ExperienceOrb other, CallbackInfoReturnable<Boolean> cir) {
         if (!NativeClumps.owns(level())) return;
         if (NativeClumps.enabled(level()))
-            cir.setReturnValue(other.isAlive() && !is(other) && other.level() == level()
+            cir.setReturnValue(other.isAlive() && ((Object) this) != other && other.level() == level()
                     && ladsClumps$total(this) + ladsClumps$total(other) <= Integer.MAX_VALUE);
         else if (ladsClumps$managed() || ((ClumpedOrb) other).ladsClumps$managed()) cir.setReturnValue(false);
     }
@@ -53,7 +53,7 @@ public abstract class ExperienceOrbMixin extends Entity implements ClumpedOrb {
             return;
         }
         ci.cancel();
-        if (!other.isAlive() || is(other) || ladsClumps$total(this) + ladsClumps$total(other) > Integer.MAX_VALUE) return;
+        if (!other.isAlive() || ((Object) this) == other || ladsClumps$total(this) + ladsClumps$total(other) > Integer.MAX_VALUE) return;
         var merged = new HashMap<>(ladsClumps$values());
         ((ClumpedOrb) other).ladsClumps$values().forEach((value, amount) -> merged.merge(value, amount, Math::addExact));
         ladsClumps$values(merged);

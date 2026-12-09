@@ -46,13 +46,13 @@ abstract class LadsApiPacketListenerMixin {
 
     @Inject(method = "handleLogin", at = @At("TAIL"), require = 1)
     private void lads$onLogin(ClientboundLoginPacket packet, CallbackInfo ci) {
-        LadsApiClient.joinGame(packet.commonPlayerSpawnInfo().seed());
+        LadsApiClient.joinGame(packet.commonPlayerSpawnInfo().dimension().identifier().toString().hashCode());
         NativeWorldEditCui.onJoin();
     }
 
     @Inject(method = "handleRespawn", at = @At("TAIL"), require = 1)
     private void lads$onRespawn(ClientboundRespawnPacket packet, CallbackInfo ci) {
-        LadsApiClient.respawn(packet.commonPlayerSpawnInfo().seed());
+        LadsApiClient.respawn(packet.commonPlayerSpawnInfo().dimension().identifier().toString().hashCode());
         WorldEditCUI.clear();
     }
 

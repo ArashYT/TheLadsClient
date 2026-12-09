@@ -71,7 +71,7 @@ final class NativeImprovementsProbe {
             chat.addClientSystemMessage(Component.literal("Lads chat animation QA"));
             var graphics = new net.minecraft.client.gui.GuiGraphicsExtractor(mc, new net.minecraft.client.renderer.state.gui.GuiRenderState(), 0, 0);
             var pose = new org.joml.Matrix3x2f(graphics.pose());
-            chat.extractRenderState(graphics, mc.font, mc.gui.hud.getGuiTicks(), 0, 0, net.minecraft.client.gui.components.ChatComponent.DisplayMode.BACKGROUND, false);
+            chat.extractRenderState(graphics, mc.font, mc.gui.hud.getGuiTicks(), net.minecraft.client.gui.components.ChatComponent.DisplayMode.BACKGROUND, false);
             require(graphics.pose().equals(pose), "animating chat leaves the HUD pose unchanged for everything drawn after it");
             org.slf4j.LoggerFactory.getLogger("TheLadsCore").info("Lads chat QA: pose after animated chat {} == before {}", graphics.pose(), pose);
             var bridge = LadsGameBridge.get();

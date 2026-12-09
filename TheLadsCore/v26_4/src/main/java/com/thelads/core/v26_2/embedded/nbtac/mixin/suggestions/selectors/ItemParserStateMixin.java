@@ -67,7 +67,7 @@ public abstract class ItemParserStateMixin
 	@Inject(method = "readComponents", at = @At(value = "INVOKE", target = "Lnet/minecraft/commands/arguments/item/ItemParser$State;readComponent(Lnet/minecraft/nbt/TagParser;Lnet/minecraft/resources/RegistryOps;Lnet/minecraft/core/component/DataComponentType;)V"))
 	private void atReadComponents(CallbackInfo ci)
 	{
-		visitor.visitSuggestions((builder) -> suggestComponentData(builder, false));
+		visitor.visitSuggestions((ctx, builder) -> suggestComponentData(builder, false));
 		cursorBeforeComponent = reader.getCursor();
 	}
 

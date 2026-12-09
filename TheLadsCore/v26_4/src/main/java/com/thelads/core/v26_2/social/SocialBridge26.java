@@ -496,8 +496,8 @@ public class SocialBridge26 implements SocialBridge {
     /** The social toasts over every screen (menus too) and clickable there; with no screen open the HUD draws them (GuiMixin). */
     public static void registerToasts() {
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
-            ScreenEvents.afterExtract(screen).register((s, g, mx, my, delta) -> {
-                if (!SocialToasts.isEmpty()) SocialToasts.render(new GuiGraphicsExtractorLadsAdapter(g, client.font), s.width, s.height, mx, my);
+            ScreenEvents.afterExtract(screen).register((s, g) -> {
+                if (!SocialToasts.isEmpty()) SocialToasts.render(new GuiGraphicsExtractorLadsAdapter(g, client.font), s.width, s.height, g.mouseX(), g.mouseY());
             });
             ScreenMouseEvents.allowMouseClick(screen).register((s, click) ->
                 !SocialToasts.mouseClicked(click.x(), click.y(), CommonInput.button(click.button()), s.width, s.height));

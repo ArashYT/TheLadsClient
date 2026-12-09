@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
-import oshi.SystemInfo;
+import oshi.ffm.SystemInfo;
 import oshi.hardware.PowerSource;
 /** Local OS battery data through Minecraft's existing OSHI/JNA; no network or downloaded native code. */
 public final class BatteryTracker {

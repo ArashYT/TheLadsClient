@@ -11,11 +11,12 @@ import net.minecraft.world.level.chunk.LevelChunk;
 /** The Low Latency module's debug overlay: a section of the F3 screen (cpu, gpu and wait times), empty while the module's overlay is off. */
 public class LowLatencyDebugEntry26 implements DebugScreenEntry {
     public static final Identifier ENTRY_ID = Identifier.fromNamespaceAndPath("theladscore", "low_latency");
+    public static final net.minecraft.resources.ResourceKey<DebugScreenEntry> ENTRY_KEY = net.minecraft.resources.ResourceKey.create(net.minecraft.client.core.registries.ClientRegistries.DEBUG_SCREEN_ENTRY, ENTRY_ID);
 
     @Override
     public void display(final DebugScreenDisplayer displayer, final Level level, final LevelChunk clientChunk, final LevelChunk serverChunk) {
         List<String> lines = ExtraModules.LOW_LATENCY.overlayLines();
-        if (!lines.isEmpty()) displayer.addToGroup(ENTRY_ID, lines);
+        if (!lines.isEmpty()) displayer.addToGroup(net.minecraft.client.gui.components.debug.DebugGroups.MISC, lines);
     }
 
     @Override

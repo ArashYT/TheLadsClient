@@ -204,7 +204,7 @@ public final class NativeCrosshair {
             }
         }finally{graphics.pose().popMatrix();}
     }
-    private static void fill(GuiGraphicsExtractor graphics,RenderPipeline pipeline,List<CrosshairDesign.Rect> rectangles,int color){if((color>>>24)==0)return;for(var r:rectangles)graphics.fill(pipeline,r.left(),r.top(),r.right(),r.bottom(),color);}
+    private static void fill(GuiGraphicsExtractor graphics,GuiPipeline pipeline,List<CrosshairDesign.Rect> rectangles,int color){if((color>>>24)==0)return;for(var r:rectangles)graphics.fill(pipeline,r.left(),r.top(),r.right(),r.bottom(),color);}
     /** Union prevents duplicate alpha blending at joined corners; outline is a one-pixel dilation. */
     private static List<CrosshairDesign.Rect> merge(List<CrosshairDesign.Rect> rectangles,int border){
         if(rectangles.isEmpty())return List.of();int minX=1000,minY=1000,maxX=-1000,maxY=-1000;

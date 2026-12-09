@@ -125,7 +125,7 @@ public final class ChatTweaks26 {
     public static Component incoming(Component content, String plain, int repeat) {
         int[][] marks = ChatTweaks.marks(plain, LadsGameBridge.get().getPlayerName());
         if (ChatTweaks.ping(marks, System.currentTimeMillis()))
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0F));
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(SoundEvents.EXPERIENCE_ORB_PICKUP), 1.0F, 0.25F));
         Component message = ChatTweaks.rewrites(marks) ? rewrite(content, marks) : content;
         if (repeat <= 1) return message;
         return Component.empty().append(message).append(Component.literal(ChatTweaks.repeatSuffix(repeat)).withStyle(ChatFormatting.GRAY));
@@ -134,7 +134,7 @@ public final class ChatTweaks26 {
     static Component rewrite(Component content, int[][] marks) {
         List<String> texts = new ArrayList<>();
         List<Style> styles = new ArrayList<>();
-        content.visit((style, text) -> {
+        content.visitUnbounded((style, text) -> {
             if (!text.isEmpty()) {
                 texts.add(text);
                 styles.add(style);
@@ -167,7 +167,7 @@ public final class ChatTweaks26 {
     public static String toFormatted(Component component) {
         if (component == null) return "";
         StringBuilder sb = new StringBuilder();
-        component.visit((style, text) -> {
+        component.visitUnbounded((style, text) -> {
             if (text.isEmpty()) return Optional.empty();
             sb.append("§r");
             if (style != null) {

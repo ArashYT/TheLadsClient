@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.thelads.core.client.ladsapi.minigame.Minigame;
 import com.thelads.core.client.ladsapi.minigame.TelegraphState;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
@@ -25,7 +25,7 @@ public final class TelegraphRender26 {
 
     private TelegraphRender26() {}
 
-    static void submit(LevelRenderContext context, long time) {
+    static void submit(LevelSubmitContext context, long time) {
         list = Minigame.telegraphs.active(time);
         if (list.isEmpty()) return;
         now = time;

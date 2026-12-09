@@ -244,12 +244,12 @@ public class ScreenshotViewerUtils {
 
       public <T> Optional<T> visit(ContentConsumer<T> visitor) {
          Component r = this.s.get();
-         return r == null ? Optional.empty() : r.visit(visitor);
+         return r == null ? Optional.empty() : r.visitUnbounded(visitor);
       }
 
       public <T> Optional<T> visit(StyledContentConsumer<T> visitor, Style style) {
          Component r = this.s.get();
-         return r == null ? Optional.empty() : r.visit(visitor, style);
+         return r == null ? Optional.empty() : r.visitUnbounded(visitor, style);
       }
 
       @Override

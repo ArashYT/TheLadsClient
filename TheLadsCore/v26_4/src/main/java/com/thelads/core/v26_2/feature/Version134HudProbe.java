@@ -64,13 +64,13 @@ final class Version134HudProbe {
             // 1.4.0: Xaero's minimap fades and hides with the HUD; its HUD element runs in the Autohide scope and its picture blits at that opacity.
             if(MinimapIntegration.available()){
                 // Fabric resolves HUD element replacements while the HUD renders; this probe can run before the first in-world HUD frame.
-                if(MinimapIntegration.faded==null){mc.gui.hud.extractRenderState(graphics,mc.getDeltaTracker());state.reset();}
+                if(MinimapIntegration.faded==null){mc.gui.hud.extractRenderState(graphics);state.reset();}
                 check(MinimapIntegration.faded!=null,"Xaero's HUD element runs inside the Autohide scope");
                 state.reset();set("activity",System.nanoTime()-60_000_000_000L);opacity.setFloat(null,0);set("frame",System.nanoTime());
-                MinimapIntegration.faded.extractRenderState(graphics,mc.getDeltaTracker());
+                MinimapIntegration.faded.extractRenderState(graphics);
                 check(count(state)==0,"a hidden HUD hides Xaero's minimap");
                 opacity.setFloat(null,.5f);set("frame",System.nanoTime());NativeAutohide.PICTURES.clear();
-                MinimapIntegration.faded.extractRenderState(graphics,mc.getDeltaTracker());
+                MinimapIntegration.faded.extractRenderState(graphics);
                 net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState[] map={null};
                 state.forEachPictureInPicture(picture->{if(picture.getClass().getName().startsWith("xaero."))map[0]=picture;});
                 check(map[0]!=null,"Xaero submits its minimap picture");

@@ -29,7 +29,7 @@ public final class NativeNicknames {
         if (cached != null) return cached;
         List<String> parts = new ArrayList<>();
         List<Style> styles = new ArrayList<>();
-        text.visit((style, part) -> { parts.add(part); styles.add(style); return Optional.empty(); }, Style.EMPTY);
+        text.visitUnbounded((style, part) -> { parts.add(part); styles.add(style); return Optional.empty(); }, Style.EMPTY);
         String[] renamed = Nicknames.rename(parts.toArray(new String[0]), names);
         if (renamed == null) {
             RENAME_CACHE.put(text, text);

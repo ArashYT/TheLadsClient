@@ -61,7 +61,7 @@ public final class HudEditorView {
         try {
             g.pose().translate(x, y);
             g.pose().scale(width / (float) g.guiWidth(), height / (float) g.guiHeight());
-            mc.gui.hud.extractRenderState(g, mc.getDeltaTracker()); // the Lads HUD skips itself while the editor is open
+            mc.gui.hud.extractRenderState(g); // the Lads HUD skips itself while the editor is open
         } finally {
             g.pose().popMatrix();
         }

@@ -39,7 +39,7 @@ public final class NativeCrosshairProbe {
         // A world once played with GoodMC keeps its attack_speed base (32767) in the player data; check vanilla combat, restore after.
         var attackSpeed=mc.player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED);double attackSpeedBase=attackSpeed.getBaseValue();
         var statusesField=mc.debugEntries.getClass().getDeclaredField("allStatuses");statusesField.setAccessible(true);
-        @SuppressWarnings("unchecked") var statuses=(java.util.Map<net.minecraft.resources.Identifier,net.minecraft.client.gui.components.debug.DebugScreenEntryStatus>)statusesField.get(mc.debugEntries);
+        @SuppressWarnings("unchecked") var statuses=(java.util.Map<net.minecraft.resources.ResourceKey<net.minecraft.client.gui.components.debug.DebugScreenEntry>,net.minecraft.client.gui.components.debug.DebugScreenEntryStatus>)statusesField.get(mc.debugEntries);
         var debugId=net.minecraft.client.gui.components.debug.DebugScreenEntries.THREE_DIMENSIONAL_CROSSHAIR;var debugStatus=statuses.get(debugId);boolean hadStatus=statuses.containsKey(debugId);
         var rebuildDebug=mc.debugEntries.getClass().getDeclaredMethod("rebuildCurrentList");rebuildDebug.setAccessible(true);
         var cooldowns=mc.player.getCooldowns();var cooldownMapField=net.minecraft.world.item.ItemCooldowns.class.getDeclaredField("cooldowns");cooldownMapField.setAccessible(true);
@@ -99,10 +99,10 @@ public final class NativeCrosshairProbe {
         }
         LoggerFactory.getLogger("TheLadsCore").info("Lads native crosshair probe END: {} passed, 0 failed (transformed extraction/editor handlers; preferences and inventory restored)",passed);
     }
-    private static GuiRenderState extractHook()throws Exception{var mc=Minecraft.getInstance();var state=new GuiRenderState();var graphics=new GuiGraphicsExtractor(mc,state,0,0);var method=Hud.class.getDeclaredMethod("extractCrosshair",GuiGraphicsExtractor.class,DeltaTracker.class);method.setAccessible(true);long previous=NativeCrosshair.verificationExtractions;method.invoke(mc.gui.hud,graphics,DeltaTracker.ZERO);if(NativeCrosshair.verificationExtractions!=previous+1)throw new IllegalStateException("Crosshair mixin did not invoke the native renderer exactly once");return state;}
+    private static GuiRenderState extractHook()throws Exception{var mc=Minecraft.getInstance();var state=new GuiRenderState();var graphics=new GuiGraphicsExtractor(mc,state,0,0);var method=Hud.class.getDeclaredMethod("extractCrosshair",GuiGraphicsExtractor.class);method.setAccessible(true);long previous=NativeCrosshair.verificationExtractions;method.invoke(mc.gui.hud,graphics);if(NativeCrosshair.verificationExtractions!=previous+1)throw new IllegalStateException("Crosshair mixin did not invoke the native renderer exactly once");return state;}
     private static int elements(GuiRenderState state){int[] count={0};state.forEachElement(element->count[0]++,GuiRenderState.TraverseRange.ALL);return count[0];}
     private static int texts(GuiRenderState state){int[] count={0};state.forEachText(text->{if(text.ensurePrepared()!=null)count[0]++;});return count[0];}
-    private static int pipelineCount(GuiRenderState state,com.mojang.renderpearl.api.pipeline.RenderPipeline pipeline){int[] count={0};state.forEachElement(element->{if(element.pipeline()==pipeline)count[0]++;},GuiRenderState.TraverseRange.ALL);return count[0];}
+    private static int pipelineCount(GuiRenderState state,GuiPipeline pipeline){int[] count={0};state.forEachElement(element->{if(element.pipeline()==pipeline)count[0]++;},GuiRenderState.TraverseRange.ALL);return count[0];}
     private static void flag(String name,boolean value){((BoolOption)NativeCrosshair.module().getOption(name)).set(value);}
     private static void slider(String name,double value){((SliderOption)NativeCrosshair.module().getOption(name)).setValue(value);}
     private static void check(boolean condition,String message){if(!condition)throw new IllegalStateException(message);passed++;}

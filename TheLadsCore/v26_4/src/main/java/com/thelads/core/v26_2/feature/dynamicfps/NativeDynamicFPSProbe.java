@@ -146,7 +146,7 @@ public final class NativeDynamicFPSProbe {
             require(mc.options.getSoundSourceVolume(SoundSource.MUSIC) == 0, "muted master silences every category");
             SoundEngine soundEngine = ((SoundManagerAccessor) mc.getSoundManager()).lads$backgroundSoundEngine();
             require(soundEngine instanceof DuckSoundEngine, "live sound engine has update hook");
-            require(soundEngine.play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1)) == SoundEngine.PlayResult.NOT_STARTED, "live engine rejects new muted sound");
+            require(soundEngine.play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1, 0.25F)) == SoundEngine.PlayResult.NOT_STARTED, "live engine rejects new muted sound");
             window(observer, true, false, false); fade();
             require(close(mc.options.getSoundSourceVolume(SoundSource.MASTER), rawMaster), "foreground restores volume");
             config.get(PowerState.UNFOCUSED).setGraphicsState(GraphicsState.MINIMAL); window(observer, false, false, false);

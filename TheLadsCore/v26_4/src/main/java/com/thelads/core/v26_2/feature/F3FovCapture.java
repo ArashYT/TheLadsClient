@@ -198,7 +198,7 @@ final class F3FovCapture {
      */
     private static void world(String state, String share, double modifier) {
         Minecraft mc = Minecraft.getInstance();
-        FogType fluid = mc.gameRenderer.mainCamera().getFluidInCamera();
+        FogType fluid = mc.gameRenderer.mainCamera().getFogType();
         boolean wet = fluid == FogType.WATER || fluid == FogType.LAVA;
         double effects = mc.options.fovEffectScale().get(), water = wet ? NativeCustomFov.scaled(0.85714287F, CustomFovModule.UNDERWATER) : 1;
         double expected = mc.options.fov().get() * (1 + (modifier - 1) * effects) * (1 + (water - 1) * effects), world = NativeFeatures.lastWorldFov;

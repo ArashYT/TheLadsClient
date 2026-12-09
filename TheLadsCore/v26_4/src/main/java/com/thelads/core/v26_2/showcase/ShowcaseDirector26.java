@@ -385,7 +385,7 @@ public final class ShowcaseDirector26 {
         g.nextStratum();
         var pose = g.pose();
         pose.pushMatrix();
-        pose.translate((float) (mc.mouseHandler.xpos() / scale), (float) (mc.mouseHandler.ypos() / scale));
+        pose.translate((float) mc.mouseHandler.getScaledXPos(win), (float) mc.mouseHandler.getScaledYPos(win));
         pose.scale((float) (px / scale));
         long since = System.currentTimeMillis() - clickPulseAt;
         if (since < 350) {
@@ -446,7 +446,7 @@ public final class ShowcaseDirector26 {
         if (!windowApplied) applyWindow(mc);
         if (mc.options != null && mc.options.pauseOnLostFocus) mc.options.pauseOnLostFocus = false;
         if (mc.gui.screen() != null && mc.getWindow() != null) { // a new screen put the mouse at the real (off-window) spot: keep the drawn cursor in view
-            double mx = mc.mouseHandler.xpos(), my = mc.mouseHandler.ypos();
+            double mx = mc.mouseHandler.getScaledXPos(mc.getWindow()) * mc.getWindow().getGuiScale(), my = mc.mouseHandler.getScaledYPos(mc.getWindow()) * mc.getWindow().getGuiScale();
             int w = mc.getWindow().getWidth(), h = mc.getWindow().getHeight();
             if (!(mx >= 0 && mx <= w && my >= 0 && my <= h)) {
                 double tx = lastCursorX >= 0 ? lastCursorX : w / 2.0, ty = lastCursorY >= 0 ? lastCursorY : h / 2.0;
@@ -1373,7 +1373,7 @@ public final class ShowcaseDirector26 {
                 int btn = "right".equals(btnStr) ? InputConstants.MOUSE_BUTTON_RIGHT : InputConstants.MOUSE_BUTTON_LEFT; // 26.x (SDL): left 1, right 3
                 var win = mc.getWindow(); // the editor zooms on each click (AGY-SHOW-V2 "Click zoom")
                 marks.add((System.currentTimeMillis() - scriptStart) + String.format(Locale.ROOT, " click %.4f %.4f",
-                    mc.mouseHandler.xpos() / win.getWidth(), mc.mouseHandler.ypos() / win.getHeight()));
+                    mc.mouseHandler.getScaledXPos(win) / win.getGuiScaledWidth(), mc.mouseHandler.getScaledYPos(win) / win.getGuiScaledHeight()));
                 clickPulseAt = System.currentTimeMillis();
                 mc.execute(() -> {
                     long handle = mc.getWindow().handle();
@@ -1807,9 +1807,8 @@ public final class ShowcaseDirector26 {
     /** Why a command does not parse (unknown command, old item/NBT syntax...), or null when it parses. Server thread. */
     private static String syntaxError(MinecraftServer server, String command) {
         String c = command.startsWith("/") ? command.substring(1) : command;
-        var parse = server.getCommands().getDispatcher().parse(c, server.createCommandSourceStack());
-        if (!parse.getExceptions().isEmpty()) return parse.getExceptions().values().iterator().next().getMessage();
-        return parse.getReader().canRead() ? "stops at: " + parse.getReader().getRemaining() : null;
+        var res = server.getCommands().parseBox().parse(c, net.minecraft.commands.ParseContext.of(server.createCommandSourceStack()));
+        try { res.unpack(); return null; } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) { return e.getMessage(); }
     }
 
     private static void commandAsPlayer(Minecraft mc, MinecraftServer server, String command) {

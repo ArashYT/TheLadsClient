@@ -48,20 +48,20 @@ public final class InputLatencyMixins26 {
     /** Registers the Low Latency debug section and shows it in every F3 profile (the entry itself is empty while the overlay option is off). */
     @Mixin(DebugScreenEntries.class)
     public abstract static class DebugEntries {
-        @Shadow @Final @Mutable public static Map<DebugScreenProfile, Map<Identifier, DebugScreenEntryStatus>> PROFILES;
+        @Shadow @Final @Mutable public static Map<DebugScreenProfile, Map<net.minecraft.resources.ResourceKey<DebugScreenEntry>, DebugScreenEntryStatus>> PROFILES;
 
-        @Shadow
-        private static Identifier register(final Identifier identifier, final DebugScreenEntry entry) {
-            return null;
+        @Inject(method = "bootstrap", at = @At("TAIL"), require = 1)
+        private static void lads$registerEntries(final net.minecraft.core.WritableRegistry<DebugScreenEntry> registry, final CallbackInfo ci) {
+            net.minecraft.core.Registry.register(registry, LowLatencyDebugEntry26.ENTRY_KEY, new LowLatencyDebugEntry26());
+            net.minecraft.core.Registry.register(registry, com.thelads.core.v26_2.feature.food.NativeFood.FOOD_DEBUG_KEY, com.thelads.core.v26_2.feature.food.NativeFood.debugEntry());
         }
 
         @Inject(method = "<clinit>", at = @At("RETURN"), require = 0)
         private static void lads$lowLatencyEntry(final CallbackInfo ci) {
-            final Identifier id = register(LowLatencyDebugEntry26.ENTRY_ID, new LowLatencyDebugEntry26());
-            final Map<DebugScreenProfile, Map<Identifier, DebugScreenEntryStatus>> profiles = new HashMap<>();
-            for (Map.Entry<DebugScreenProfile, Map<Identifier, DebugScreenEntryStatus>> entry : PROFILES.entrySet()) {
-                final Map<Identifier, DebugScreenEntryStatus> entries = new HashMap<>(entry.getValue());
-                entries.put(id, DebugScreenEntryStatus.IN_OVERLAY);
+            final Map<DebugScreenProfile, Map<net.minecraft.resources.ResourceKey<DebugScreenEntry>, DebugScreenEntryStatus>> profiles = new HashMap<>();
+            for (Map.Entry<DebugScreenProfile, Map<net.minecraft.resources.ResourceKey<DebugScreenEntry>, DebugScreenEntryStatus>> entry : PROFILES.entrySet()) {
+                final Map<net.minecraft.resources.ResourceKey<DebugScreenEntry>, DebugScreenEntryStatus> entries = new HashMap<>(entry.getValue());
+                entries.put(LowLatencyDebugEntry26.ENTRY_KEY, DebugScreenEntryStatus.IN_OVERLAY);
                 profiles.put(entry.getKey(), entries);
             }
             PROFILES = profiles;

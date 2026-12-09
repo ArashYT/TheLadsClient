@@ -81,7 +81,7 @@ public class VanillaGameBridge26 implements LadsGameBridge {
     /** The text with its colours and styles as section-sign codes, which the Lads HUD draws (getString() dropped them before 1.7.0). */
     private static String legacy(net.minecraft.network.chat.Component text) {
         StringBuilder out = new StringBuilder();
-        text.visit((style, part) -> {
+        text.visitUnbounded((style, part) -> {
             if (part.isEmpty()) return java.util.Optional.empty();
             out.append("\u00a7r");
             if (style.getColor() != null) out.append('\u00a7').append(com.thelads.core.client.LegacyText.code(style.getColor().getValue()));
@@ -620,12 +620,12 @@ public class VanillaGameBridge26 implements LadsGameBridge {
     @Override public java.util.concurrent.CompletableFuture<java.nio.file.Path> gameFileDialog(String title, boolean folder, String filterName, String... extensions) { return com.thelads.core.v26_2.gui.NativeFileDialogs.choose(folder, title, filterName, extensions); }
     @Override public void playComboSound(float pitch, float volume) {
         net.minecraft.client.Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
-            net.minecraft.sounds.SoundEvents.NOTE_BLOCK_PLING.value(), pitch, volume));
+            net.minecraft.sounds.SoundEvents.NOTE_BLOCK_PLING, pitch, volume));
     }
     @Override public void playBowSound(boolean headshot, float volume) {
         net.minecraft.client.Minecraft.getInstance().getSoundManager().play(headshot
-            ? net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.ANVIL_LAND, 1.8f, volume * .5f)
-            : net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP, 1f, volume));
+            ? net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(net.minecraft.sounds.SoundEvents.ANVIL_LAND), 1.8f, volume * .5f)
+            : net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP), 1f, volume));
     }
 
     @Override

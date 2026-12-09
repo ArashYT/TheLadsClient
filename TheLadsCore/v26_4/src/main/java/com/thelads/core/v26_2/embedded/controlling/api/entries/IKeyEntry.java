@@ -28,6 +28,6 @@ public interface IKeyEntry {
     
     boolean mouseReleased(MouseButtonEvent event);
     
-    void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTicks);
+    void extractContent(GuiGraphicsExtractor graphics, boolean hovered);
     
 }

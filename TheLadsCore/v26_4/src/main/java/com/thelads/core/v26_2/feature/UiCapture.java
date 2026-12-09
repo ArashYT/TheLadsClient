@@ -345,12 +345,12 @@ final class UiCapture {
             server.execute(() -> {
                 try {
                     var source = server.createCommandSourceStack().withSuppressedOutput();
-                    var commands = server.getCommands().getDispatcher();
-                    timeBefore = commands.execute("time query time", source);
-                    commands.execute("time set midnight", source);
-                    commands.execute("weather clear 24000", source); // rain darkens the world: a run in rain measured +15.2, a clear one +14.2
+                    var commands = server.getCommands();
+                    timeBefore = (int) server.overworld().getOverworldClockTime();
+                    commands.performPrefixedCommand(source, "time set midnight");
+                    commands.performPrefixedCommand(source, "weather clear 24000"); // rain darkens the world: a run in rain measured +15.2, a clear one +14.2
                     // The QA world is Normal (other probes need hostile mobs): midnight's zombies killed the QA player mid-capture.
-                    commands.execute("effect give @a minecraft:resistance 600 4 true", source);
+                    commands.performPrefixedCommand(source, "effect give @a minecraft:resistance 600 4 true");
                 } catch (Exception failure) { fail("clock: " + failure); }
             });
             pause(90);
@@ -615,7 +615,7 @@ final class UiCapture {
         var server = mc.getSingleplayerServer();
         int time = timeBefore;
         if (server != null && time != Integer.MIN_VALUE) server.execute(() -> {
-            try { server.getCommands().getDispatcher().execute("time set " + time, server.createCommandSourceStack().withSuppressedOutput()); }
+            try { server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set " + time); }
             catch (Exception failure) { LOGGER.error("Lads UI capture: the clock could not be put back (time {})", time, failure); }
         });
         ConfigManager.save(); // the sandbox's config goes back to what it was

@@ -55,7 +55,7 @@ import com.thelads.core.modules.MobOverlayModule;
 import com.thelads.core.modules.MobSizeModule;
 import com.thelads.core.modules.OofModule;
 import com.thelads.core.modules.UhcOverlayModule;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.blockentity.BeaconRenderer;
@@ -406,7 +406,7 @@ public final class PvpVisuals26 {
         beams++;
     }
 
-    private static void submit(LevelRenderContext context) {
+    private static void submit(LevelSubmitContext context) {
         Vec3 camera = context.levelState().cameraRenderState.pos;
         camX = camera.x; camY = camera.y; camZ = camera.z;
         if (LightOverlay.active()) context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.lines(), PvpVisuals26::drawLightOverlay);

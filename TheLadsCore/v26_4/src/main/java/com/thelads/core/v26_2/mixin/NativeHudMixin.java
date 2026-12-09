@@ -1,6 +1,6 @@
 package com.thelads.core.v26_2.mixin;
 
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import net.minecraft.client.gui.GuiPipeline;
 import com.thelads.core.client.FrameAnimation;
 import com.thelads.core.v26_2.feature.NativeQualityOfLife;
 import net.minecraft.client.DeltaTracker;
@@ -23,8 +23,8 @@ public class NativeHudMixin {
     @Unique private final FrameAnimation lads$selection = new FrameAnimation();
 
     @Redirect(method = "extractItemHotbar", at = @At(value = "INVOKE", ordinal = 1,
-        target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V"), require = 1)
-    private void lads$selection(GuiGraphicsExtractor graphics, RenderPipeline pipeline, Identifier sprite,
+        target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V"), require = 1)
+    private void lads$selection(GuiGraphicsExtractor graphics, GuiPipeline pipeline, Identifier sprite,
                                int x, int y, int width, int height) {
         double speed = switch (NativeQualityOfLife.choice("SmoothHotbar", "Speed", 1)) {
             case 0 -> 10;
@@ -48,27 +48,27 @@ public class NativeHudMixin {
     }
 
     @Inject(method = "extractHotbarAndDecorations", at = @At("HEAD"), require = 1)
-    private void lads$raise(GuiGraphicsExtractor graphics, DeltaTracker delta, CallbackInfo callback) {
+    private void lads$raise(GuiGraphicsExtractor graphics, CallbackInfo callback) {
         com.thelads.core.v26_2.feature.NativeAutohide.scopeOpacity=com.thelads.core.v26_2.feature.NativeAutohide.vanillaOpacity();
         graphics.pose().pushMatrix();
         graphics.pose().translate(0, -com.thelads.core.v26_2.feature.Raised26.hotbar());
     }
 
     @Inject(method = "extractHotbarAndDecorations", at = @At("RETURN"), require = 1)
-    private void lads$restore(GuiGraphicsExtractor graphics, DeltaTracker delta, CallbackInfo callback) {
+    private void lads$restore(GuiGraphicsExtractor graphics, CallbackInfo callback) {
         com.thelads.core.v26_2.feature.NativeAutohide.scopeOpacity=1;
         graphics.pose().popMatrix();
     }
 
     // Raised: the action bar sits above the hotbar, so it moves with it.
     @Inject(method = "extractOverlayMessage", at = @At("HEAD"), require = 1)
-    private void lads$raiseOverlay(GuiGraphicsExtractor graphics, DeltaTracker delta, CallbackInfo callback) {
+    private void lads$raiseOverlay(GuiGraphicsExtractor graphics, CallbackInfo callback) {
         graphics.pose().pushMatrix();
         graphics.pose().translate(0, -com.thelads.core.v26_2.feature.Raised26.hotbar());
     }
 
     @Inject(method = "extractOverlayMessage", at = @At("RETURN"), require = 1)
-    private void lads$restoreOverlay(GuiGraphicsExtractor graphics, DeltaTracker delta, CallbackInfo callback) {
+    private void lads$restoreOverlay(GuiGraphicsExtractor graphics, CallbackInfo callback) {
         graphics.pose().popMatrix();
     }
 

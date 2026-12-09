@@ -5,7 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.thelads.core.client.ladsapi.minigame.Hooks;
 import com.thelads.core.client.ladsapi.minigame.Minigame;
 import com.thelads.core.client.ladsapi.minigame.WaypointState;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -123,7 +123,7 @@ public final class WaypointRender26 {
         }
     }
 
-    static void submitBeams(LevelRenderContext context, long now) {
+    static void submitBeams(LevelSubmitContext context, long now) {
         List<WaypointState.Waypoint> all = Minigame.waypoints.all();
         if (all.isEmpty()) return;
         boolean any = false;

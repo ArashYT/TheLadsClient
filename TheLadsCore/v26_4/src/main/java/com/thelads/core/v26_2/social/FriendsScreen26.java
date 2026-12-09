@@ -107,7 +107,7 @@ public final class FriendsScreen26 extends Screen {
         int top = 36;
         addRenderableWidget(Button.builder(Component.literal("Lads friends"), b -> showMojang(false)).bounds(cx - 165, top, 100, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Manage Mojang friends"), b ->
-            minecraft.setScreenAndShow(new FriendsOverlayScreen(this))).bounds(cx + 25, top, 140, 20).build());
+            minecraft.setScreenAndShow(new FriendsOverlayScreen(minecraft, this))).bounds(cx + 25, top, 140, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose()).bounds(cx - 50, height - 28, 100, 20).build());
 
         int y = top + 32;
@@ -125,7 +125,7 @@ public final class FriendsScreen26 extends Screen {
     public void extractBackground(GuiGraphicsExtractor g) {
         float delta = g.partialTicks();
         if (mojangView) g.fill(0, 0, width, height, 0xCC100B10);
-        else if (minecraft.level == null) extractPanorama(g, delta); // the Lads view has no background: the panorama (no blur, no dim) or the world shows
+        else if (minecraft.level == null) extractPanorama(g); // the Lads view has no background: the panorama (no blur, no dim) or the world shows
     }
 
     @Override

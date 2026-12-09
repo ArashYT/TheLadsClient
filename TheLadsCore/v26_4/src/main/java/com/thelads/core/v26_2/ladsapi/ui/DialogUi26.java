@@ -13,8 +13,8 @@ public final class DialogUi26 {
     public static void register() {
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (screen instanceof DialogScreen26 || screen instanceof net.minecraft.client.gui.screens.PauseScreen) return; // the pause menu is never covered
-            ScreenEvents.afterExtract(screen).register((s, graphics, mouseX, mouseY, delta) ->
-                DialogOverlay.render(new GuiGraphicsExtractorLadsAdapter(graphics, client.font), mouseX, mouseY));
+            ScreenEvents.afterExtract(screen).register((s, graphics) ->
+                DialogOverlay.render(new GuiGraphicsExtractorLadsAdapter(graphics, client.font), graphics.mouseX(), graphics.mouseY()));
         });
     }
 

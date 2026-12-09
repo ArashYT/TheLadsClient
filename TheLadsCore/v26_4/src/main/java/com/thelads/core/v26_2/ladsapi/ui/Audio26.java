@@ -135,9 +135,15 @@ public final class Audio26 implements Hooks.SoundPlayer {
                 .append(" cueVol=").append(c.getVolume()).append(" source=").append(c.getSource()).append(" engineVol=").append(engine)
                 .append(" slider=").append(mc.options.getFinalSoundSourceVolume(c.getSource())).append("} ");
         }
-        return "cues=" + cues.size() + " [" + sb.toString().trim() + "] f3=\"" + mc.getSoundManager().getChannelDebugString() + "\" master="
+        return "cues=" + cues.size() + " [" + sb.toString().trim() + "] f3=\"" + channelDebug(mc) + "\" master="
             + mc.options.getSoundSourceVolume(SoundSource.MASTER) + " music=" + mc.options.getSoundSourceVolume(SoundSource.MUSIC)
             + " ambient=" + mc.options.getSoundSourceVolume(SoundSource.AMBIENT);
+    }
+
+    private static String channelDebug(Minecraft mc) {
+        var f = new net.minecraft.client.gui.components.debug.DebugFact();
+        mc.getSoundManager().fillChannelDebug(f);
+        return f.result().getString();
     }
 
     /** Client tick: vanilla background music stays stopped while a cue asked for it. */

@@ -15,7 +15,7 @@ import java.net.UnknownHostException;
 import java.nio.file.Path;
 import java.util.List;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
@@ -207,7 +207,7 @@ public final class Qol26 {
             if (due != null) ping(mc, due);
             PINGER.tick();
         });
-        ScreenEvents.afterExtract(screen).register((shown, graphics, mouseX, mouseY, delta) -> drawPing(shown, graphics, address));
+        ScreenEvents.afterExtract(screen).register((shown, graphics) -> drawPing(shown, graphics, address));
         ScreenEvents.remove(screen).register(shown -> {
             PINGER.removeAll();
             QuickReconnect.reset();
@@ -247,7 +247,7 @@ public final class Qol26 {
         graphics.centeredText(font, status, center, y, 0xFFAAAAAA);
     }
 
-    private static void chunkBorders(LevelRenderContext context) {
+    private static void chunkBorders(LevelSubmitContext context) {
         Minecraft mc = Minecraft.getInstance();
         if ((!ChunkBorders.on && !com.thelads.core.client.worldedit.WorldEditCUI.on) || mc.level == null || mc.getCameraEntity() == null) return;
         Vec3 camera = context.levelState().cameraRenderState.pos;
@@ -268,7 +268,7 @@ public final class Qol26 {
         lines = null;
     }
 
-    private static void schematicOverlay(LevelRenderContext context) {
+    private static void schematicOverlay(LevelSubmitContext context) {
         if (!com.thelads.core.client.schematic.SchematicManager.isEnabled() || !com.thelads.core.client.schematic.SchematicManager.isLoaded()) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.getCameraEntity() == null) return;

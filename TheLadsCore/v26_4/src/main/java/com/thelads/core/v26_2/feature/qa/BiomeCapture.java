@@ -495,11 +495,11 @@ public final class BiomeCapture {
 
     private static int surfaceHeight(ServerLevel level, int x, int z) {
         var source = level.getChunkSource();
-        return source.getGenerator().getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, source.randomState());
+        return source.getGenerator().getFirstFreeHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, source.randomState());
     }
 
     private static String biome(ServerLevel level, int x, int y, int z) {
-        return level.getUncachedNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z)).unwrapKey()
+        return level.getUncachedBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z)).unwrapKey()
             .map(key -> key.identifier().getPath()).orElse("?");
     }
 

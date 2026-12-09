@@ -58,7 +58,7 @@ public record WidgetPositionOption(String name, @Nullable WidgetPositionOption.W
       BooleanSupplier canEdit
    ) {
       Minecraft client = Minecraft.getInstance();
-      Button btn = new Builder(
+      Button btn = Button.builder(
             ScreenshotViewerTexts.EDIT_WIDGET_PLACEMENT,
             button -> client.gui.setScreen(new ConfigureButtonPlacementScreen(client.gui.screen(), access, option, configuringScreenFactory, remover))
          )
