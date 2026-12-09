@@ -536,7 +536,12 @@ public class LaunchService : ILaunchService
             var resolvedVersion = minecraftVersion ?? options.StartVersion?.InheritsFrom ?? options.StartVersion?.Id;
             foreach (var flag in BuildOptimizedJvmArguments(javaMajorVersion.Value, gameDirectory, resolvedVersion))
             {
-                bool alreadyPresent = list.Any(a => a.Values.Any(v => string.Equals(v, flag, StringComparison.OrdinalIgnoreCase)));
+                string? propPrefix = flag.StartsWith("-D", StringComparison.Ordinal) && flag.IndexOf('=') is int eq && eq > 2
+                    ? flag[..(eq + 1)]
+                    : null;
+                bool alreadyPresent = list.Any(a => a.Values.Any(v =>
+                    string.Equals(v, flag, StringComparison.OrdinalIgnoreCase)
+                    || (propPrefix != null && v.StartsWith(propPrefix, StringComparison.OrdinalIgnoreCase))));
                 if (!alreadyPresent)
                 {
                     list.Add(MArgument.FromCommandLine(flag));
@@ -614,6 +619,14 @@ public class LaunchService : ILaunchService
         else if (javaMajorVersion < 17)
         {
             flags.Add("-Xshare:auto");
+        }
+
+        // OSHI (MC 1.17+ / Java 17+) reads the Windows System Event Log backwards during CrashReport.preload()
+        // just to query boot time. Clearing oshi.os.windows.eventlog skips ReadEventLogW and falls back to
+        // GetTickCount64 immediately.
+        if (OperatingSystem.IsWindows() && javaMajorVersion >= 17 && !isForge189)
+        {
+            flags.Add("-Doshi.os.windows.eventlog=");
         }
 
         if (!string.IsNullOrWhiteSpace(gameDirectory) && Directory.Exists(gameDirectory))
