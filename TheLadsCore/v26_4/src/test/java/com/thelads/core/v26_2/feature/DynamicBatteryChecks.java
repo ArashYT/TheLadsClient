@@ -26,7 +26,7 @@ public final class DynamicBatteryChecks {
         check(multi.charge() == 50 && multi.state() == BatteryState.DISCHARGING, "multiple device percentages combined");
         System.out.println("Dynamic battery checks: " + passed + " passed");
         if (args.length > 0 && args[0].equals("--read-local")) {
-            var live = BatteryReading.from(new oshi.SystemInfo().getHardware().getPowerSources());
+            var live = BatteryReading.from(new oshi.ffm.SystemInfo().getHardware().getPowerSources());
             System.out.println("Local OSHI reading: " + live);
         }
     }

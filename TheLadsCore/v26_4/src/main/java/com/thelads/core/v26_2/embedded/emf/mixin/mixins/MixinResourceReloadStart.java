@@ -19,7 +19,10 @@ public abstract class MixinResourceReloadStart {
             method = "reloadResourcePacks(ZLnet/minecraft/client/GameLoadCookie;)Ljava/util/concurrent/CompletableFuture;",
             at = @At("HEAD"))
     private void emf$reloadStart(CallbackInfoReturnable<Float> cir) {
-        if (lads$emfInitialized && PackAssetMask.shouldSkipCemRandomEntities()) {
+        boolean skip = lads$emfInitialized && PackAssetMask.shouldSkipCemRandomEntities();
+        EMF.ladsSkippedReload = skip;
+        EMF.isLoadingPhase = true;
+        if (skip) {
             EMFManager manager = EMFManager.getInstanceOrNull();
             if (manager != null) {
                 EMFModelHandler handler = manager.getModelHandler();
@@ -29,7 +32,6 @@ public abstract class MixinResourceReloadStart {
             }
             return;
         }
-        EMF.isLoadingPhase = true;
         if (EMF.testForForgeLoadingError()) return;
         EMFManager.resetInstance();
         lads$emfInitialized = true;
