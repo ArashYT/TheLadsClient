@@ -2,6 +2,7 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.thelads.core.v26_2.mixin",
+  "plugin": "com.thelads.core.v26_2.mixin.MainMixinPlugin26",
   "compatibilityLevel": "JAVA_25",
   "injectors": {
     "defaultRequire": 0
