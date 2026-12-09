@@ -20,7 +20,14 @@ import com.thelads.core.v26_2.embedded.etf.features.texture_handlers.ETFTexture;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.io.InputStream;
+import java.io.StringReader;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CodingErrorAction;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.*;
 
@@ -30,8 +37,21 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.ItemEntityRenderer;
-import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.commands.CommandEncoder;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.device.GpuDevice;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
+import net.minecraft.client.renderer.RenderPassLayouts;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
+import java.util.concurrent.CompletableFuture;
 import net.minecraft.network.chat.MutableComponent;
 
 import net.minecraft.util.ARGB;
@@ -61,6 +81,10 @@ public abstract class ETFUtils2 {
 
     public static final int FULL_BRIGHT = 15728880;
 
+    public static int clamp(int value, int min, int max) {
+        return Math.max(min, Math.min(max, value));
+    }
+
     public static int packLight(int sky, int block) {
         return sky << 4 | block << 20;
     }
@@ -89,7 +113,6 @@ public abstract class ETFUtils2 {
 
     public static void submitEnchantedModelPart(final PoseStack matrixStack, final SubmitNodeCollector submit, final int light, final ModelPart modelPart, final @NotNull Identifier enchanted) {
         submit.submitModelPart(modelPart, matrixStack,
-                //TODO enchanted models REALLY needs refactoring
                 net.minecraft.client.renderer.rendertype.RenderTypes.armorCutoutNoCullGlint(enchanted), light, OverlayTexture.NO_OVERLAY, null);
     }
 
@@ -124,7 +147,9 @@ public abstract class ETFUtils2 {
             return identifier;
 
         // get etf modified texture
-        ETFTexture etfTexture = ETFManager.getInstance().getETFTextureVariant(identifier, ETFState.state());
+        ETFTexture etfTexture = ETFManager.getInstance().parseETFTexture(identifier, ETFState.state());
+        if (etfTexture == null) return identifier;
+
         if (ETFState.allowTexturePatching) {
             etfTexture.assertPatchedTextures();
         }
@@ -146,6 +171,8 @@ public abstract class ETFUtils2 {
 
                             net.minecraft.client.renderer.rendertype.RenderTypes
                                     .beaconBeam(emissive, true) :
+                                ETFState.shouldEmissiveUseCullingLayer() ?
+                                    net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucentCull(emissive) :
 
                             net.minecraft.client.renderer.rendertype.RenderTypes
                                     .entityTranslucent(emissive));
@@ -153,30 +180,37 @@ public abstract class ETFUtils2 {
             ETFState.popRenderLayerModifyState();
 
             ETFState.startSpecialRenderOverlayPhase();
-            renderer.render(emissiveConsumer, ETF.EMISSIVE_FEATURE_LIGHT_VALUE);
-            ETFState.endSpecialRenderOverlayPhase();
+            try {
+                renderer.render(emissiveConsumer, ETF.EMISSIVE_FEATURE_LIGHT_VALUE);
+            } finally {
+                ETFState.endSpecialRenderOverlayPhase();
+            }
             return true;
         }
         return false;
     }
 
-    //todo actual impl
     public static VertexConsumer getFoilBuffer(URenderTypeToVertexConsumer multiBufferSource, Identifier location) {
         return multiBufferSource.getBuffer(RenderTypes.armorCutoutNoCullGlint(location));
     }
 
     public static boolean renderEnchanted(ETFTexture texture, URenderTypeToVertexConsumer provider, int light, RenderMethodForOverlay renderer) {
-        // attempt enchanted render
+        // Attempt enchanted render
         Identifier enchanted = texture.getEnchantIdentifierOfCurrentState();
         if (enchanted != null) {
+
+
             ETFState.pushRenderLayerModifyState(false);
             VertexConsumer enchantedVertex =
                     getFoilBuffer(provider, enchanted);
             ETFState.popRenderLayerModifyState();
 
             ETFState.startSpecialRenderOverlayPhase();
-            renderer.render(enchantedVertex, light);
-            ETFState.endSpecialRenderOverlayPhase();
+            try {
+                renderer.render(enchantedVertex, light);
+            } finally {
+                ETFState.endSpecialRenderOverlayPhase();
+            }
             return true;
         }
         return false;
@@ -232,11 +266,26 @@ public abstract class ETFUtils2 {
         return ETFManager.getInstance().KNOWN_RESOURCEPACK_ORDER.indexOf(pack1) >= ETFManager.getInstance().KNOWN_RESOURCEPACK_ORDER.indexOf(pack2) ? pack1 : pack2;
     }
 
+    public static void loadProperties(Properties properties, InputStream in) throws IOException {
+        byte[] bytes = in.readAllBytes();
+        String text;
+        try {
+            text = StandardCharsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(bytes)).toString();
+        } catch (CharacterCodingException e) {
+            // not valid UTF-8, legacy ISO-8859-1 file
+            properties.load(new ByteArrayInputStream(bytes));
+            return;
+        }
+        // strip a UTF-8 byte order mark, otherwise it becomes part of the first key
+        if (!text.isEmpty() && text.charAt(0) == 0xFEFF) text = text.substring(1);
+        properties.load(new StringReader(text));
+    }
+
     @Nullable
     public static Properties readAndReturnPropertiesElseNull(Identifier path) {
         Properties props = new Properties();
         try (InputStream in = Minecraft.getInstance().getResourceManager().getResource(path).get().open()) {
-            props.load(in);
+            loadProperties(props, in);
             return props;
         } catch (Exception e) {
             return null;
@@ -252,7 +301,7 @@ public abstract class ETFUtils2 {
                 if (resource == null) continue;
                 try (InputStream in = resource.open()) {
                     Properties prop = new Properties();
-                    prop.load(in);
+                    loadProperties(prop, in);
                     if (!prop.isEmpty()) {
                         props.add(prop);
                     }
@@ -276,15 +325,7 @@ public abstract class ETFUtils2 {
                     return null;
                 }
             } else {
-                AbstractTexture texture = Minecraft.getInstance().getTextureManager().getTexture(identifier);
-                if (texture instanceof DynamicTexture nativeImageBackedTexture) {
-                    var image2 = nativeImageBackedTexture.getPixels();
-                    if (image2 == null) return null;
-                    NativeImage image3 = new NativeImage(image2.getWidth(), image2.getHeight(), false);
-                    image3.copyFrom(image2);
-                    return image3;
-                }
-                return null;
+                return getRegisteredNativeImageCopyElseNull(identifier);
             }
         } catch (Exception e) {
             return null;
@@ -357,6 +398,121 @@ public abstract class ETFUtils2 {
         return empty;
     }
 
+    private static final Map<Identifier, TextureResources> REGISTERED_TEXTURES = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<Identifier, NativeImage> REGISTERED_IMAGES = new java.util.concurrent.ConcurrentHashMap<>();
+    
+    // used to keep pixels of textures vanilla registers itself, such as downloaded player skins
+    public static void keepNativeImageCopy(Identifier identifier, NativeImage image) {
+        NativeImage copy = new NativeImage(image.getWidth(), image.getHeight(), false);
+        copy.copyFrom(image);
+        NativeImage old = REGISTERED_IMAGES.put(identifier, copy);
+        if (old != null) old.close();
+    }
+    
+    public static boolean hasRegisteredNativeImage(@Nullable Identifier identifier) {
+        return identifier != null && REGISTERED_IMAGES.containsKey(identifier);
+    }
+    
+    public static @Nullable NativeImage getRegisteredNativeImageCopyElseNull(@Nullable Identifier identifier) {
+        NativeImage image = REGISTERED_IMAGES.get(identifier);
+        if (image == null) return null;
+        NativeImage copy = new NativeImage(image.getWidth(), image.getHeight(), false);
+        copy.copyFrom(image);
+        return copy;
+    }
+    
+    /**
+     * Reads a registered texture's pixels back off the GPU, for textures ETF has no CPU copy of
+     * (e.g. skins registered by other mods without going through vanilla's skin downloader).
+     * <p>
+     * Copying a texture into a buffer needs {@link GpuTexture#USAGE_COPY_SRC}, which vanilla's
+     * {@link TextureResources#from2dImage} does not set. Such textures are first blitted into a temporary
+     * copyable texture of the same size, sampling them like any other bound texture, then read back from that.
+     * <p>
+     * The read back image holds the texture exactly as it was uploaded, so any processing the registering code did
+     * (e.g. vanilla's legacy skin conversion and alpha stripping) has already been applied.
+     * <p>
+     * Must be called on the render thread. The future completes on the render thread once the GPU has finished the
+     * copy, usually within a frame or two, and the caller owns the returned image.
+     */
+    public static CompletableFuture<NativeImage> readTextureFromGpu(Identifier identifier) {
+        RenderSystem.assertOnRenderThread();
+        GpuTexture blitTexture = null;
+        GpuTextureView blitTextureView = null;
+        GpuBuffer buffer = null;
+        try {
+            GpuTextureView sourceView = Minecraft.getInstance().getTextureManager().getTexture(identifier).textureView();
+            GpuTexture source = sourceView.texture();
+            int sourceMip = sourceView.baseMipLevel();
+            int width = source.getWidth(sourceMip);
+            int height = source.getHeight(sourceMip);
+    
+            GpuDevice device = RenderSystem.getDevice();
+            CommandEncoder encoder = device.createCommandEncoder();
+    
+            GpuTexture readTexture;
+            int readMip;
+            if ((source.usage() & GpuTexture.USAGE_COPY_SRC) != 0
+                    && source.getFormat() == GpuFormat.RGBA8_UNORM
+                    && source.getDepthOrLayers() == 1) {
+                readTexture = source;
+                readMip = sourceMip;
+            } else {
+                blitTexture = device.createTexture(() -> "ETF read back " + identifier,
+                        GpuTexture.USAGE_RENDER_ATTACHMENT | GpuTexture.USAGE_COPY_SRC,
+                        GpuFormat.RGBA8_UNORM, width, height, 1, 1);
+                blitTextureView = device.createTextureView(blitTexture);
+                // a plain full screen copy, unblended and writing alpha, with matching sizes and nearest sampling each
+                // output pixel takes exactly its source texel
+                try (RenderPass pass = encoder.createRenderPass(() -> "ETF read back " + identifier, RenderPassLayouts.COLOR_ONLY, blitTextureView)) {
+                    pass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.TRACY_BLIT, pass.activeSubpass()));
+                    RenderSystem.bindDefaultUniforms(pass);
+                    pass.setUniform("InSampler", sourceView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+                    pass.draw(3, 1, 0, 0);
+                }
+                readTexture = blitTexture;
+                readMip = 0;
+            }
+    
+            int blockSize = readTexture.getFormat().blockSize();
+            buffer = device.createBuffer(() -> "ETF read back " + identifier,
+                    GpuBuffer.USAGE_MAP_READ | GpuBuffer.USAGE_COPY_DST, (long) width * height * blockSize);
+            encoder.copyTextureToBuffer(readTexture, buffer, 0L, readMip);
+    
+            CompletableFuture<NativeImage> result = new CompletableFuture<>();
+            final GpuBuffer finalBuffer = buffer;
+            final GpuTexture finalBlitTexture = blitTexture;
+            final GpuTextureView finalBlitTextureView = blitTextureView;
+            RenderSystem.queueFencedTask(() -> {
+                NativeImage image = null;
+                try (GpuBufferSlice.MappedView read = finalBuffer.map(true, false)) {
+                    image = new NativeImage(width, height, false);
+                    for (int y = 0; y < height; y++) {
+                        for (int x = 0; x < width; x++) {
+                            image.setPixelABGR(x, y, read.data().getInt((x + y * width) * blockSize));
+                        }
+                    }
+                    result.complete(image);
+                } catch (Throwable e) {
+                    if (image != null) image.close();
+                    result.completeExceptionally(e);
+                } finally {
+                    closeReadBackResources(finalBuffer, finalBlitTextureView, finalBlitTexture);
+                }
+            });
+            return result;
+        } catch (Throwable e) {
+            closeReadBackResources(buffer, blitTextureView, blitTexture);
+            return CompletableFuture.failedFuture(e);
+        }
+    }
+    
+    private static void closeReadBackResources(@Nullable GpuBuffer buffer, @Nullable GpuTextureView view, @Nullable GpuTexture texture) {
+        if (buffer != null) buffer.close();
+        if (view != null) view.close();
+        if (texture != null) texture.close();
+    }
+
     public static boolean registerNativeImageToIdentifier(NativeImage image, Identifier identifier) {
         if (image == null || identifier == null) {
             logError("registering native image failed: " + image + ", " + identifier);
@@ -368,12 +524,14 @@ public abstract class ETFUtils2 {
                     NativeImage closableImage = new NativeImage(image.getWidth(), image.getHeight(), true);
                     closableImage.copyFrom(image);
 
-                    Minecraft.getInstance().getTextureManager().release(identifier);
-
-                    DynamicTexture closableBackedTexture = new DynamicTexture(
-                            null,
-                            closableImage);
-                    Minecraft.getInstance().getTextureManager().register(identifier, closableBackedTexture);
+                    // 26.4+ textures no longer keep their pixels on the CPU, so ETF keeps its own copy for read back
+                    // and owns the GPU resources it registers, closing them when replaced
+                    TextureResources gpuTexture = TextureResources.from2dImage(identifier::toString, closableImage);
+                    Minecraft.getInstance().getTextureManager().registerProvider(identifier, new ExternalTextureProvider(gpuTexture));
+                    TextureResources oldGpuTexture = REGISTERED_TEXTURES.put(identifier, gpuTexture);
+                    if (oldGpuTexture != null) oldGpuTexture.close();
+                    NativeImage oldImage = REGISTERED_IMAGES.put(identifier, closableImage);
+                    if (oldImage != null) oldImage.close();
                 } catch (Exception e) {
                     logError("registering native image failed (inner): " + e);
                 }

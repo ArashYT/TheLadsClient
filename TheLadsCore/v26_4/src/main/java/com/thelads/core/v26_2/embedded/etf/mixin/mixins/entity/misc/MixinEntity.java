@@ -21,6 +21,7 @@ import org.spongepowered.asm.mixin.Unique;
 import com.thelads.core.v26_2.embedded.etf.features.state.ETFEntityRenderState;
 import com.thelads.core.v26_2.embedded.etf.features.state.ETFState;
 import com.thelads.core.v26_2.embedded.etf.utils.ETFEntity;
+import com.thelads.core.v26_2.embedded.etf.utils.ETFUtils2;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -132,20 +133,50 @@ public abstract class MixinEntity implements ETFEntity {
     public CompoundTag etf$getNbt() {
         var state = ETFState.state();
         if (state == null) return INTENTIONAL_FAILURE;
-        return state.cacheEntityNBTForState(etf$getUuid(),
-                () -> {
-                    var tag =
-                            net.minecraft.advancements.predicates.NbtPredicate
-                                .getEntityTagToCompare(((Entity) ((Object) this)));
+        return state.cacheEntityNBTForState(etf$getUuid(), this::etf$getNbtThisTick);
+    }
 
-                    if (!tag.contains("id")) {
-                        try {
-                            tag.putString("id", EntityType.getKey(getType()).toString());
-                        } catch (Exception ignore) { }
-                    }
+    @Unique
+    private CompoundTag etf$cachedNbt = null;
+    @Unique
+    private long etf$cachedNbtTime = Long.MIN_VALUE;
+    @Unique
+    private long etf$cachedNbtExpiry = Long.MIN_VALUE;
+    @Unique
+    private static final java.util.Set<EntityType<?>> NBT_FAILURE_LOGGED = new java.util.HashSet<>();
 
-                    return tag;
-                });
+    @Unique
+    private CompoundTag etf$getNbtThisTick() {
+        long time = level().getGameTime();
+        if (etf$cachedNbt == null || time < etf$cachedNbtTime || time >= etf$cachedNbtExpiry) {
+            etf$cachedNbtTime = time;
+            try {
+                etf$cachedNbt = etf$computeNbt();
+                etf$cachedNbtExpiry = time + 1;
+            } catch (Exception e) {
+                etf$cachedNbt = INTENTIONAL_FAILURE;
+                etf$cachedNbtExpiry = time + 100;
+                if (NBT_FAILURE_LOGGED.add(getType())) {
+                    ETFUtils2.logError("nbt property could not read the entity NBT of ["+EntityType.getKey(getType()) +"], nbt rules will fail for it. Further errors for this entity type will not be logged: " + e);
+                }
+            }
+        }
+        return etf$cachedNbt;
+    }
+
+    @Unique
+    private CompoundTag etf$computeNbt() {
+        var tag =
+                net.minecraft.advancements.predicates.NbtPredicate
+                    .getEntityTagToCompare(((Entity) ((Object) this)));
+
+        if (!tag.contains("id")) {
+            try {
+                tag.putString("id", EntityType.getKey(getType()).toString());
+            } catch (Exception ignore) { }
+        }
+
+        return tag;
     }
 
     @Override

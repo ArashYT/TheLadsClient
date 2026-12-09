@@ -23,8 +23,11 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import com.thelads.core.v26_2.embedded.emf.EMF;
 import com.thelads.core.v26_2.embedded.emf.models.IEMFModel;
 import com.thelads.core.v26_2.embedded.emf.models.animation.state.EMFState;
+import com.thelads.core.v26_2.embedded.emf.models.parts.EMFModelPartRoot;
+import com.thelads.core.v26_2.embedded.emf.models.parts.EMFModelPartVanilla;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -59,7 +62,8 @@ public abstract class MixinStuckArrowsFeatureRenderer
             final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final int packedLight, final AvatarRenderState playerRenderState, final float f2, final float g2, final CallbackInfo ci
     ) {
         EMFState.isInGroundOverride = true;
-        if(((IEMFModel)this.getParentModel()).emf$isEMFModel()){
+        //noinspection deprecation
+        if(((IEMFModel)this.getParentModel()).emf$isEMFModel() && EMF.enableStuckArrowMixin){
             ci.cancel();
 
             var root = ((IEMFModel) this.getParentModel()).emf$getEMFRootModel();
@@ -74,7 +78,19 @@ public abstract class MixinStuckArrowsFeatureRenderer
                 for(int j = 0; j < i; ++j) {
                     Random partRand = new Random(j);
                     poseStack.pushPose();
-                    Pair<ModelPart,Runnable> modelPart = emf$bestFromListMutable(new ArrayList<>(root.getAllVanillaPartsEMF()), partRand, poseStack, true);
+
+                    List<ModelPart> list = new ArrayList<>(List.of(root));
+
+                    // For the ISMAH mod
+                    if (EMFState.isInHand) {
+                        for (EMFModelPartVanilla part : root.getAllVanillaPartsEMF()) {
+                            if (part.isPlayerArm) {
+                                list = new ArrayList<>(List.of(part));
+                            }
+                        }
+                    }
+
+                    Pair<ModelPart,Runnable> modelPart = emf$bestFromListMutable(list, partRand, poseStack, true);
                     if (modelPart == null) {
                         EMFState.isInGroundOverride = false;
                         poseStack.popPose();

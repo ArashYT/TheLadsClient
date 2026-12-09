@@ -1,5 +1,6 @@
 package com.thelads.core.v26_2.embedded.emf.models.animation.math;
 
+import it.unimi.dsi.fastutil.objects.Object2FloatMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.core.BlockPos;
@@ -38,6 +39,7 @@ import com.thelads.core.v26_2.embedded.emf.mixin.mixins.accessor.MinecraftClient
 import com.thelads.core.v26_2.embedded.emf.models.animation.state.EMFEntityRenderState;
 import com.thelads.core.v26_2.embedded.emf.models.animation.state.EMFState;
 import com.thelads.core.v26_2.embedded.emf.utils.EMFEntity;
+import com.thelads.core.v26_2.embedded.etf.utils.UScreen;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -88,13 +90,15 @@ public abstract class EMFMath {
     public static void setEntityVariable(String variable, float value) {
         var state = emfState();
         if (state != null) {
-            state.variableMap().put(variable, value);
+            if (state.variableMap() instanceof Object2FloatMap<String> map) map.put(variable, value);
+            else state.variableMap().put(variable, value);
         }
     }
 
     public static float getEntityVariable(String variable, float defaultValue) {
         var state = emfState();
         if (state == null) return defaultValue;
+        if (state.variableMap() instanceof Object2FloatMap<String> map) return map.getOrDefault(variable, defaultValue);
         return state.variableMap().getOrDefault(variable, defaultValue);
     }
 
@@ -173,7 +177,7 @@ public abstract class EMFMath {
     //region move methods
     public static float getMoveForward() {
         var state = emfState();
-        if (state == null || isInGui()) return 0;
+        if (state == null || isInGuiAndScreen()) return 0;
         double lookDir = Math.toRadians(90 - state.yaw());
         //float speed = entity.horizontalSpeed;
         Vec3 velocity = state.emfVelocity();
@@ -192,7 +196,7 @@ public abstract class EMFMath {
 
     public static float getMoveStrafe() {
         var state = emfState();
-        if (state == null || isInGui()) return 0;
+        if (state == null || isInGuiAndScreen()) return 0;
         double lookDir = Math.toRadians(90 - state.yaw());
         //float speed = entity.horizontalSpeed;
         Vec3 velocity = state.emfVelocity();
@@ -220,7 +224,7 @@ public abstract class EMFMath {
         var state = emfState();
         if (state == null) return 0;
         if (Float.isNaN(state.headYaw())) {
-            if (isInGui()) return 0;
+            if (isInGuiAndScreen()) return 0;
             doHeadValues();
         }
         return state.headYaw();
@@ -231,7 +235,7 @@ public abstract class EMFMath {
         var state = emfState();
         if (state == null) return 0;
         if (Float.isNaN(state.headPitch())) {
-            if (isInGui()) return 0;
+            if (isInGuiAndScreen()) return 0;
             doHeadValues();
         }
         return state.headPitch();
@@ -633,7 +637,7 @@ public abstract class EMFMath {
 
         //clear anger info if anger is over
         if (angerTime <= 0) {
-            knownHighestAngerTimeByUUID.put(state.uuid(), 0);
+            knownHighestAngerTimeByUUID.remove(state.uuid());
             return 0;
         }
 
@@ -728,7 +732,7 @@ public abstract class EMFMath {
     }
 
     public static float getSwingProgress() {
-        if (isInGui()) return 0;
+        if (isInGuiAndScreen()) return 0;
         return emfEntity() instanceof LivingEntity alive ? alive.
                 getSwingAnimation
                         (getTickDelta()) : 0;
@@ -771,6 +775,11 @@ public abstract class EMFMath {
     }
     public static boolean isInGui() {
         return EMFState.isInGui;
+    }
+    public static boolean isInGuiAndScreen() {
+        // Imperfect solution as should instead wrap the screen extract and pass that state through properly,
+        // but thats a lot of effort for a minor behaviour change for gui entities in screen backgrounds e.g. hud models when inventory open
+        return EMFState.isInGui && UScreen.currentScreen() != null;
     }
     public static boolean isInHand() {
         return EMFState.isInHand;

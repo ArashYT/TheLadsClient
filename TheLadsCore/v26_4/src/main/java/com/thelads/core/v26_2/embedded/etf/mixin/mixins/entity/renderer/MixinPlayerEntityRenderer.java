@@ -64,11 +64,11 @@ public abstract class MixinPlayerEntityRenderer<AvatarlikeEntity extends Avatar 
         this.addLayer(new ETFPlayerFeatureRenderer<>(this));
     }
 
-    @Inject(method = "renderHand",
+    @Inject(method = "submitHand",
             at = @At(value = "TAIL"))
     private void etf$renderHandFeatures(final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final int i, final Identifier resourceLocation, final ModelPart modelPart, final boolean bl, final CallbackInfo ci) {
         for (var skin : ETFManager.getInstance().PLAYER_TEXTURE_MAP.values()) { // todo streamline this: player texture rework
-            if (skin.getOriginal().equals(resourceLocation)) {
+            if (skin != null && resourceLocation.equals(skin.getOriginal())) {
                 var emissive = skin.getBaseTextureEmissiveIdentifierOrNullForNone();
                 if (emissive != null) {
                     ETFUtils2.submitEmissiveModelPart(poseStack, submitNodeCollector, modelPart, emissive);
@@ -93,8 +93,8 @@ public abstract class MixinPlayerEntityRenderer<AvatarlikeEntity extends Avatar 
     @Inject(method = "getTextureLocation(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;)Lnet/minecraft/resources/Identifier;", at = @At(value = "RETURN"), cancellable = true)
     private void etf$getTexture(final AvatarRenderState playerRenderState, final CallbackInfoReturnable<Identifier> cir) {
         var state = ((HoldsETFRenderState) playerRenderState).etf$getState();
-        if (ETF.config().getConfig().skinFeaturesEnabled) {
-            if (state == null || !state.isPlayer()) return;
+        etf$ETFPlayerTexture = null;
+        if (ETF.config().getConfig().skinFeaturesEnabled && state != null && state.isPlayer()) {
             var player = (ETFPlayerEntity) state.entity();
             etf$ETFPlayerTexture = ETFManager.getInstance().getPlayerTexture(player, cir.getReturnValue());
             if (etf$ETFPlayerTexture != null && etf$ETFPlayerTexture.hasFeatures) {
@@ -103,9 +103,8 @@ public abstract class MixinPlayerEntityRenderer<AvatarlikeEntity extends Avatar 
                     cir.setReturnValue(texture);
                 }
             }
-        } else {
-            etf$ETFPlayerTexture = null;
         }
+        ((ETFPlayerSkinHolder) playerRenderState).etf$setETFPlayerTexture(etf$ETFPlayerTexture);
     }
 
     @Override

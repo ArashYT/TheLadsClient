@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import com.thelads.core.v26_2.embedded.emf.EMF;
-import com.thelads.core.v26_2.embedded.emf.EMFManager;
+import com.thelads.core.v26_2.embedded.emf.models.EMFModelHandler;
 
 
 @Mixin(EntityModelSet.class)
@@ -18,7 +18,7 @@ public class MixinEntityModelLoader {
     private void emf$injectModelLoad(ModelLayerLocation layer, CallbackInfoReturnable<ModelPart> cir) {
         if (EMF.testForForgeLoadingError()) return;
 
-        cir.setReturnValue(EMFManager.getInstance().injectIntoModelRootGetter(layer, cir.getReturnValue()));
+        cir.setReturnValue(EMFModelHandler.getInstance().injectIntoModelRootGetter(layer, cir.getReturnValue()));
 
     }
 }

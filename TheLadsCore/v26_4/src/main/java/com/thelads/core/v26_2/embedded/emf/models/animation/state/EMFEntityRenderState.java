@@ -26,6 +26,7 @@ import java.util.Set;
 import java.util.function.Function;
 
 import com.thelads.core.v26_2.embedded.etf.utils.ETFEntity;
+import com.thelads.core.v26_2.embedded.etf.utils.UScreen;
 
 public interface EMFEntityRenderState extends ETFEntityRenderState {
 
@@ -42,7 +43,7 @@ public interface EMFEntityRenderState extends ETFEntityRenderState {
 
         // Attempt to capture the full render state
         EMFEntityRenderState state = null;
-        try {
+        if (EMFManager.getInstance().anyJemLoaded) try {
             EntityRenderer<LocalPlayer, net.minecraft.client.renderer.entity.state.EntityRenderState> renderer =
                     (EntityRenderer<LocalPlayer, net.minecraft.client.renderer.entity.state.EntityRenderState>)
                             Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(Minecraft.getInstance().player);
@@ -154,6 +155,14 @@ public interface EMFEntityRenderState extends ETFEntityRenderState {
     boolean skipModelVariate();
     void setSkipModelVariate(boolean value);
 
+    // A block entity being rendered without a level, i.e. as an item in the inventory.
+    default boolean isLevellessBlockEntity() {
+        return isBlockEntity()
+                && emfEntity() instanceof net.minecraft.world.level.block.entity.BlockEntity blockEntity
+                && !blockEntity.hasLevel()
+                && !EMFState.isInItemFrame && !EMFState.isInHand && !EMFState.isOnHead;
+    }
+
     boolean isSubmit();
     void setSubmit(boolean set);
 
@@ -191,10 +200,6 @@ public interface EMFEntityRenderState extends ETFEntityRenderState {
         //noinspection unchecked
         setLayerFactory(vanillaSubmit.model().renderType);
 
-        if (vanillaSubmit.state() instanceof net.minecraft.client.renderer.entity.state.ItemFrameRenderState) {
-            EMFState.isInItemFrame = true;
-        }
-
         EMFState.isLayerPhase = false;
         if (submitData != null) {
 
@@ -214,6 +219,9 @@ public interface EMFEntityRenderState extends ETFEntityRenderState {
             }
         }
 
+        if (vanillaSubmit.state() instanceof net.minecraft.client.renderer.entity.state.ItemFrameRenderState) {
+            EMFState.isInItemFrame = true;
+        }
 
     }
 
@@ -230,7 +238,7 @@ public interface EMFEntityRenderState extends ETFEntityRenderState {
         if (inMount && (!EMFState.isLayerPhase || EMFState.isInShoulderMethod)) {
 
             if (vanillaState() instanceof net.minecraft.client.renderer.entity.state.LivingEntityRenderState livingEntityRenderState) {
-                if (EMFState.isInGui) {
+                if (EMFState.isInGui && UScreen.currentScreen() != null) {
                     // entity isn't actually walking in the gui, zero these out so animations don't jitter
                     setLimbAngle(0);
                     setLimbDistance(0);
@@ -269,16 +277,20 @@ public interface EMFEntityRenderState extends ETFEntityRenderState {
             if (!skipModelVariate() || playerNeedsReset) {
                 Set<EMFModelPartRoot> roots = EMFManager.getInstance().rootPartsPerEntityTypeForVariation.get(typeString());
                 if (roots != null) {
-                    if (!skipModelVariate()) {
-                        if (EMFState.isEntityForcedToVanillaModel(this)) {
-                            roots.forEach(root -> root.setVariantStateTo(0));
-                        } else {
-                            roots.forEach(root -> root.doVariantCheck(this));
+                    if (isLevellessBlockEntity()) {
+                        roots.forEach(root -> root.setVariantStateTo(1));
+                    } else {
+                        if (!skipModelVariate()) {
+                            if (EMFState.isEntityForcedToVanillaModel(this)) {
+                                roots.forEach(root -> root.setVariantStateTo(0));
+                            } else {
+                                roots.forEach(root -> root.doVariantCheck(this));
+                            }
                         }
-                    }
 
-                    if (playerNeedsReset) {
-                        roots.forEach(EMFModelPartRoot::resetVanillaPartsToDefaults);
+                        if (playerNeedsReset) {
+                            roots.forEach(EMFModelPartRoot::resetVanillaPartsToDefaults);
+                        }
                     }
                 }
             }

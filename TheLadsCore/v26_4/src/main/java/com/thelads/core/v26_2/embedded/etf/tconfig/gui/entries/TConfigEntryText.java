@@ -40,11 +40,12 @@ public class TConfigEntryText extends TConfigEntry {
         String lastLine = null;
 
         for (FormattedText line : lines) {
+            String lineString = line.getString(Integer.MAX_VALUE);
             if (lastLine != null) {
-                list.add(new TwoLines(lastLine, line.getString(), alignment));
+                list.add(new TwoLines(lastLine, lineString, alignment));
                 lastLine = null;
             } else {
-                lastLine = line.getString();
+                lastLine = lineString;
             }
 
         }
@@ -115,14 +116,10 @@ public class TConfigEntryText extends TConfigEntry {
 
 
         @Override
-        public void extractContent(final GuiGraphicsExtractor context, final int mouseX, final int mouseY, final boolean hovered, final float tickDelta) {
+        public void extractContent(final GuiGraphicsExtractor context, final boolean hovered) {
             lastWidgetRendered = getWidget(getContentX(), getContentY(), getContentWidth(), getContentHeight());
-            widget.
-                    extractRenderState
-                            (context, mouseX, mouseY, tickDelta);
-            widget2.
-                    extractRenderState
-                            (context, mouseX, mouseY, tickDelta);
+            widget.extractRenderState(context);
+            widget2.extractRenderState(context);
         }
     }
 }

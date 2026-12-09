@@ -6,10 +6,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import com.thelads.core.v26_2.embedded.emf.EMF;
 
-import net.minecraft.client.model.BabyModelTransform;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 
-@Mixin(value = BabyModelTransform.class, priority = 1001)
+// 26.4 removed BabyModelTransform, the small armor stand layers that used it now use ArmorStandModelTransformer
+@Mixin(value = net.minecraft.client.model.ArmorStandModelTransformer.class, priority = 1001)
 public class MixinBabyModelTransform {
 
     @Inject(method = "apply",

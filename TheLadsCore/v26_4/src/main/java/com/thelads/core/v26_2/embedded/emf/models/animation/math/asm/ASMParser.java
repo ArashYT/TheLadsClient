@@ -3,6 +3,7 @@ package com.thelads.core.v26_2.embedded.emf.models.animation.math.asm;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.objectweb.asm.*;
+import org.objectweb.asm.tree.MethodNode;
 import com.thelads.core.v26_2.embedded.emf.EMF;
 import com.thelads.core.v26_2.embedded.emf.EMFException;
 import com.thelads.core.v26_2.embedded.emf.models.animation.AnimSetupContext;
@@ -13,8 +14,6 @@ import com.thelads.core.v26_2.embedded.emf.utils.EMFUtils;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.MethodType;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -27,6 +26,8 @@ import static org.objectweb.asm.Opcodes.*;
 public class ASMParser {
 
     private static final AtomicLong id = new AtomicLong();
+
+    private static final int CHUNK_INSNS = 2500;
 
     public interface ASMExecutor {
         void execute(float[] floats, boolean[] bools) throws Throwable;
@@ -105,14 +106,14 @@ public class ASMParser {
         }
     }
 
-    private static ASMExecutor compileOrNull(LinkedHashMap<EMFAnimationHandler.AnimLineData, MathComponent> lines, ASMVariableHandler varNames) throws NeedToSplitAnimationsException {
+    static ASMExecutor compileOrNull(LinkedHashMap<EMFAnimationHandler.AnimLineData, MathComponent> lines, ASMVariableHandler varNames) throws NeedToSplitAnimationsException {
         try {
             var className = "com.thelads.core.v26_2.embedded.emf.asm_generated.EMF_ASM_Parsed_" + id.incrementAndGet();
             var cw = setupClass(className);
 
             var mv = cw.visitMethod(
-                    ACC_PUBLIC | ACC_STATIC,
-                    "eval",
+                    ACC_PUBLIC,
+                    "execute",
                     "([F[Z)V",
                     null,
                     null
@@ -120,19 +121,45 @@ public class ASMParser {
 
             mv.visitCode();
 
+            var internalName = className.replace('.', '/');
+            varNames.startClass(internalName);
+            var chunks = new ArrayList<MethodNode>();
+            MethodNode chunk = null;
             for (var entry : lines.entrySet()) {
                 var line = entry.getKey();
                 var oldAnim = entry.getValue();
                 assert oldAnim != null;
 
+                if (chunk == null || chunk.instructions.size() > CHUNK_INSNS) {
+                    chunk = new MethodNode(ACC_PRIVATE | ACC_STATIC, "eval" + chunks.size(), "([F[Z)V", null, null);
+                    chunks.add(chunk);
+                }
                 varNames.scope(line.isBoolean);
-                oldAnim.asmVisit(mv, varNames); // Leaves result on stack
-                line.asmIndex = varNames.asmStoreVar(mv, line.animKey); // Store result and empty stack
+                line.asmIndex = varNames.asmPrepareStore(chunk, line.animKey); // Push array and index
+                oldAnim.asmVisit(chunk, varNames); // Leaves result on stack
+                varNames.asmCompleteStore(chunk); // Store result and empty stack
                 varNames.scopePop();
                 varNames.verifyEndOfParse();
             }
 
+            for (var c : chunks) {
+                // `this` is now ALOAD 0
+                mv.visitVarInsn(ALOAD, 1);
+                mv.visitVarInsn(ALOAD, 2);
+                mv.visitMethodInsn(INVOKESTATIC, internalName, c.name, c.desc, false);
+                c.visitInsn(RETURN);
+                c.visitMaxs(0, 0);
+                c.visitEnd();
+                c.accept(cw);
+            }
+
             mv.visitInsn(RETURN);
+
+            for (var helper : varNames.getHelperMethods()) {
+                helper.visitMaxs(0, 0);
+                helper.visitEnd();
+                helper.accept(cw);
+            }
 
             mv.visitMaxs(0, 0);
             mv.visitEnd();
@@ -149,17 +176,11 @@ public class ASMParser {
 
             var clazz = loader.define();
 
-            var lookup = MethodHandles.lookup();
-
-            var mh = lookup.findStatic(
-                    clazz,
-                    "eval",
-                    MethodType.methodType(void.class, float[].class, boolean[].class)
-            );
+            var executor = (ASMExecutor) clazz.getConstructor().newInstance();
 
             return (f, b) -> {
                 try {
-                    mh.invokeExact(f, b);
+                    executor.execute(f, b);
                 } catch (Throwable e) {
                     EMFUtils.logError(" Math error: " + e.getMessage());
                     e.printStackTrace();
@@ -178,7 +199,8 @@ public class ASMParser {
 
         var cw = new ClassWriter(ClassWriter.COMPUTE_FRAMES | ClassWriter.COMPUTE_MAXS);
 
-        cw.visit(V17, ACC_PUBLIC | ACC_SUPER, internal, null, "java/lang/Object", null);
+        cw.visit(V17, ACC_PUBLIC | ACC_SUPER | ACC_FINAL, internal, null, "java/lang/Object",
+                new String[]{Type.getInternalName(ASMExecutor.class)});
 
         // constructor
         var mv0 = cw.visitMethod(ACC_PUBLIC, "<init>", "()V", null, null);

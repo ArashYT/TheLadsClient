@@ -14,12 +14,13 @@ import com.thelads.core.v26_2.embedded.etf.features.state.ETFState;
 import com.thelads.core.v26_2.embedded.etf.features.texture_handlers.ETFDirectory;
 import com.thelads.core.v26_2.embedded.etf.features.texture_handlers.ETFTexture;
 import com.thelads.core.v26_2.embedded.etf.features.texture_handlers.ETFTextureVariator;
-import com.thelads.core.v26_2.embedded.etf.utils.ETFEntity;
 import com.thelads.core.v26_2.embedded.etf.utils.ETFLruCache;
 import com.thelads.core.v26_2.embedded.etf.utils.ETFUtils2;
 
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 
+import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Vec3i;
 import net.minecraft.resources.Identifier;
@@ -37,7 +38,8 @@ public class ETFManager {
     private static final ETFTexture ETF_ERROR_TEXTURE = getErrorETFTexture();
     private static ETFManager instance;
     public final Set<String> EMISSIVE_SUFFIX_LIST = new HashSet<>();
-    public final ETFLruCache<UUID, ETFPlayerTexture> PLAYER_TEXTURE_MAP = new ETFLruCache<>();
+    public final ETFLruCache<ETFPlayerTexture.Key, @Nullable ETFPlayerTexture> PLAYER_TEXTURE_MAP = new ETFLruCache<>();
+    private final Set<ETFPlayerTexture.Key> PENDING_PLAYER_TEXTURES = new HashSet<>();
     public final ArrayList<String> KNOWN_RESOURCEPACK_ORDER = new ArrayList<>();
     public final Set<EntityType<?>> ENTITY_TYPE_IGNORE_PARTICLES = new HashSet<>();
     // this is a cache of all known ETFTexture versions of any existing resource-pack texture, used to prevent remaking objects
@@ -107,41 +109,34 @@ public class ETFManager {
      * -Dthelads.etfPackGate=false keeps the full path always.
      */
     public static volatile boolean packData = true;
-
     /**
      * The Lads 1.9.12 perf round 2: an entity's render without pack data and without an ETF state of its own (every non-player then)
      * has nothing for ETF/EMF to act on, so their per-submit state stack pushes and pops are skipped too (5-8 % of the render thread
      * with 200 mobs). Decided from the render state alone, so a skipped push is always a skipped pop. -Dlads.etfIdle=false = old path.
      */
     private static final boolean IDLE = Boolean.parseBoolean(System.getProperty("lads.etfIdle", "true"));
-
     public static boolean idle(Object renderState) {
         return IDLE && !packData && !(renderState instanceof com.thelads.core.v26_2.embedded.etf.features.state.HoldsETFRenderState holds && holds.etf$getState() != null);
     }
-
     /** OptiFine "true random" variants (cow2.png): an entity texture whose name ends in digits, from a pack other than vanilla. */
     private static final java.util.regex.Pattern NUMBERED = java.util.regex.Pattern.compile(".*[^/]\\d+\\.png");
-
     private static boolean scanPackData() {
         if (!Boolean.parseBoolean(System.getProperty("thelads.etfPackGate", "true"))) return true;
         String why = null;
         try {
             if (!ETF.config().getConfig().entityRenderLayerOverrides.isEmpty()) why = "render layer overrides in the ETF config";
             var manager = Minecraft.getInstance().getResourceManager();
-            // OptiFine-format folders ETF/EMF read (not optifine/ctm or cit: Continuity's built-in packs ship those)
             for (String root : new String[]{"optifine/random", "optifine/mob", "optifine/cem", "etf", "emf"})
                 if (why == null && !manager.listResources(root, id -> true).isEmpty()) why = root;
             if (why == null && !manager.listResources("optifine", id -> id.getPath().equals("optifine/emissive.properties")).isEmpty()) why = "optifine/emissive.properties";
             if (why == null && !manager.listResources("textures", id -> id.getPath().equals("textures/emissive.properties")).isEmpty())
                 why = "textures/emissive.properties";
-            // emissive/blink/enchant textures where ETF looks for them (entities incl. armor, trims, paintings; not e.g. vanilla's
-            // particle/sga_e.png), and random .properties next to entity textures
             for (String root : new String[]{"textures/entity", "textures/models/armor", "textures/trims", "textures/painting"}) {
                 if (why != null) break;
                 var hit = manager.listResources(root, id -> {
                     String path = id.getPath();
                     return path.endsWith("_e.png") || path.endsWith("_blink.png") || path.endsWith("_blink2.png") || path.endsWith("_enchant.png")
-                        || path.endsWith(".properties");
+                            || path.endsWith(".properties");
                 });
                 if (!hit.isEmpty()) why = hit.keySet().iterator().next().toString();
             }
@@ -299,6 +294,22 @@ public class ETFManager {
         }
     }
 
+    @Nullable
+    public ETFTexture parseETFTexture(@NotNull Identifier vanillaIdentifier) {
+        return parseETFTexture(vanillaIdentifier, null);
+    }
+
+    @Nullable
+    public ETFTexture parseETFTexture(@NotNull Identifier vanillaIdentifier, @Nullable ETFEntityRenderState entity) {
+        if (!vanillaIdentifier.getPath().endsWith(".png")) {
+            return null;
+        }
+        if (entity == null) {
+            return getETFTextureNoVariation(vanillaIdentifier);
+        }
+        return getETFTextureVariant(vanillaIdentifier, entity);
+    }
+
     @NotNull
     public ETFTexture getETFTextureNoVariation(Identifier vanillaIdentifier) {
         return getOrCreateETFTexture(vanillaIdentifier);
@@ -306,23 +317,31 @@ public class ETFManager {
 
     @NotNull
     public ETFTexture getETFTextureVariant(@NotNull Identifier vanillaIdentifier, @Nullable ETFEntityRenderState entity) {
+        var variator = VARIATOR_MAP.get(vanillaIdentifier);
+        if (ENTITY_DEBUG == null && variator instanceof ETFTextureVariator.ETFTextureSingleton singleton) {
+            return singleton.texture();
+        }
         if (entity == null
                 || entity.uuid() == ETFApi.ETF_GENERIC_UUID
                 || (entity.blockPos().equals(Vec3i.ZERO) && entity.uuid().getLeastSignificantBits() != ETFApi.ETF_SPAWNER_MARKER)) {
             return getETFTextureNoVariation(vanillaIdentifier);
         }
-        if (!VARIATOR_MAP.containsKey(vanillaIdentifier)) {
+        if (variator == null) {
             if (SKIN_NAMESPACE.equals(vanillaIdentifier.getNamespace())) {
                 return getETFTextureNoVariation(vanillaIdentifier);
             } else {
-                VARIATOR_MAP.put(vanillaIdentifier, ETFTextureVariator.of(vanillaIdentifier));
+                variator = ETFTextureVariator.of(vanillaIdentifier);
+                VARIATOR_MAP.put(vanillaIdentifier, variator);
                 if (ETF.config().getConfig().logTextureDataInitialization) {
-                    ETFUtils2.logMessage("Amount of 'base' textures: " + VARIATOR_MAP.size());
-                    ETFUtils2.logMessage("Total textures including variants: " + ETF_TEXTURE_CACHE.size());
+                    ETFUtils2.logMessage(
+                            "Processed texture: " + vanillaIdentifier +
+                            "\n - Amount of 'base' textures: " + VARIATOR_MAP.size() +
+                            "\n - Total textures including variants: " + ETF_TEXTURE_CACHE.size()
+                    );
                 }
             }
         }
-        return VARIATOR_MAP.get(vanillaIdentifier).getVariantOf(entity);
+        return variator.getVariantOf(entity);
     }
 
 
@@ -342,6 +361,11 @@ public class ETFManager {
         }
     }
 
+    public void removePlayerTextures(UUID uuid) {
+        PLAYER_TEXTURE_MAP.keySet().removeIf(key -> key.uuid().equals(uuid));
+        PENDING_PLAYER_TEXTURES.removeIf(key -> key.uuid().equals(uuid));
+    }
+
     @Nullable
     public ETFPlayerTexture getPlayerTexture(Player player, Identifier rendererGivenSkin) {
         return getPlayerTexture((ETFPlayerEntity) player, rendererGivenSkin);
@@ -350,31 +374,73 @@ public class ETFManager {
     @Nullable
     public ETFPlayerTexture getPlayerTexture(ETFPlayerEntity player, Identifier rendererGivenSkin) {
         try {
-            UUID id = player.etf$getUuid();
-            if (PLAYER_TEXTURE_MAP.containsKey(id)) {
-                ETFPlayerTexture possibleSkin = PLAYER_TEXTURE_MAP.get(id);
-                if (possibleSkin == null ||
-                        (possibleSkin.player == null && possibleSkin.isCorrectObjectForThisSkin(rendererGivenSkin))) {
-                    return null;
-                } else if (possibleSkin.isCorrectObjectForThisSkin(rendererGivenSkin)
-                        || UScreen.currentScreen() instanceof ETFConfigScreenSkinTool) {
-                    return possibleSkin;
-                }
+            UUID uuid = player.etf$getUuid();
+            // the skin tool's texture always applies to the client player while it is open
+            if (UScreen.currentScreen() instanceof ETFConfigScreenSkinTool tool
+                    && tool.thisETFPlayerTexture != null
+                    && Minecraft.getInstance().player != null
+                    && uuid.equals(Minecraft.getInstance().player.getUUID())) {
+                return tool.thisETFPlayerTexture;
             }
-            PLAYER_TEXTURE_MAP.put(id, null); // incase of crash
-            ETFPlayerTexture etfPlayerTexture = new ETFPlayerTexture(player, rendererGivenSkin);
-            var set = PLAYER_TEXTURE_MAP.get(id);
-            if (set != null) {
-                if (set.shouldRetryOnFail) { // todo tech debt, need to rewrite this whole player skin system
-                    PLAYER_TEXTURE_MAP.remove(id);
-                    return null;
-                }
-                return set;
+
+            // Note: uuid alone is insufficient, because of amendments skull piles having each head share the same ETF calculated uuid, but each head has a different skin.
+            var key = new ETFPlayerTexture.Key(uuid, rendererGivenSkin);
+
+            if (PLAYER_TEXTURE_MAP.containsKey(key)) {
+                return getUsablePlayerTexture(key);
             }
-            PLAYER_TEXTURE_MAP.put(id, etfPlayerTexture);
-            return etfPlayerTexture;
+
+            // the skin file is read / downloaded off the render thread, vanilla rendering is used until it is ready
+            PLAYER_TEXTURE_MAP.put(key, null);
+            final CompletableFuture<ETFPlayerTexture.LoadedSkin> skinLoad;
+            try {
+                skinLoad = ETFPlayerTexture.loadSkinAsync(player, rendererGivenSkin);
+            } catch (Exception e) {
+                // try again next frame if the skin manager just hasn't resolved this skin yet, otherwise leave it vanilla
+                if (e == ETFPlayerTexture.TRY_AGAIN_LATER) PLAYER_TEXTURE_MAP.remove(key);
+                return null;
+            }
+            PENDING_PLAYER_TEXTURES.add(key);
+            // texture registration must happen on the render thread
+            skinLoad.whenCompleteAsync((skin, error) -> finishPlayerTexture(key, player, rendererGivenSkin, skin), Minecraft.getInstance());
+            return getUsablePlayerTexture(key);
         } catch (Exception e) {
             return null;
+        }
+    }
+
+    @Nullable
+    private ETFPlayerTexture getUsablePlayerTexture(ETFPlayerTexture.Key key) {
+        ETFPlayerTexture possibleSkin = PLAYER_TEXTURE_MAP.get(key);
+        return possibleSkin == null || possibleSkin.player == null ? null : possibleSkin;
+    }
+
+    // Render thread
+    private void finishPlayerTexture(ETFPlayerTexture.Key key, ETFPlayerEntity player, Identifier rendererGivenSkin, @Nullable ETFPlayerTexture.LoadedSkin skin) {
+        // drop the result if it is no longer wanted: player left, cache evicted, or resources were reloaded
+        if (!PENDING_PLAYER_TEXTURES.remove(key) || instance != this || !PLAYER_TEXTURE_MAP.containsKey(key)) {
+            if (skin != null) skin.image().close();
+            return;
+        }
+        // failed to load, stays vanilla
+        if (skin == null) return;
+        // something else (e.g. the skin tool) has set this texture meanwhile
+        if (PLAYER_TEXTURE_MAP.get(key) != null) {
+            skin.image().close();
+            return;
+        }
+        try {
+            ETFPlayerTexture etfPlayerTexture = new ETFPlayerTexture(player, rendererGivenSkin, skin);
+            var set = PLAYER_TEXTURE_MAP.get(key);
+            if (set != null) {
+                if (set.shouldRetryOnFail) { // todo tech debt, need to rewrite this whole player skin system
+                    PLAYER_TEXTURE_MAP.remove(key);
+                }
+                return;
+            }
+            PLAYER_TEXTURE_MAP.put(key, etfPlayerTexture);
+        } catch (Exception e) {
+            PLAYER_TEXTURE_MAP.put(key, null);
         }
     }
 

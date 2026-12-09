@@ -195,7 +195,11 @@ public class BoxElementImpl extends BoxElement implements ContainerEventHandler 
 		graphics.enableScissor(getX(), getY(), getX() + getWidth(), getY() + getHeight());
 		for (Renderable renderable : renderables) {
 			try {
-				renderable.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+				if (renderable instanceof Element element) {
+					element.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+				} else {
+					renderable.extractRenderState(graphics);
+				}
 			} catch (Exception e) {
 				WailaExceptionHandler.handleErr(e, null, null);
 				IDisplayHelper.get().drawBorder(graphics, ((LayoutElement) renderable).getRectangle(), 1, 0x88FF0000, true);
@@ -343,7 +347,7 @@ public class BoxElementImpl extends BoxElement implements ContainerEventHandler 
 				graphics,
 				x + offset3,
 				top - 1 + offset0,
-				x + offset3 + width * Mth.clamp(progress.progress(), 0, 1),
+				x + offset3 + width * Math.clamp(progress.progress(), 0F, 1F),
 				top + offset2,
 				color);
 	}
@@ -411,11 +415,11 @@ public class BoxElementImpl extends BoxElement implements ContainerEventHandler 
 		if (toastY > expectedRect.getY()) {
 			expectedRect.setY(toastY);
 		}
-		// Last: the Lads Boss Bar HUD (not vanilla's bars) sits where the player put it, below the toast; Jade stays under it
-		int[] ladsBars = com.thelads.core.client.hud.HudManager.bossBarBox();
-		if (ladsBars != null && expectedRect.getX() < ladsBars[2] && expectedRect.getX() + expectedRect.getWidth() > ladsBars[0]
-				&& expectedRect.getY() < ladsBars[3] + 2 && expectedRect.getY() + expectedRect.getHeight() > ladsBars[1]) {
-			expectedRect.setY(ladsBars[3] + 2);
+		// Last: the Lads Boss Bar HUD (not vanilla's bars) sits where the player put it, below its real bottom
+		int[] ladsBossBars = com.thelads.core.client.hud.HudManager.bossBarBox();
+		if (ladsBossBars != null && expectedRect.getX() < ladsBossBars[2] && expectedRect.getX() + expectedRect.getWidth() > ladsBossBars[0]
+				&& expectedRect.getY() < ladsBossBars[3] + 2 && expectedRect.getY() + expectedRect.getHeight() > ladsBossBars[1]) {
+			expectedRect.setY(ladsBossBars[3] + 2);
 		}
 	}
 

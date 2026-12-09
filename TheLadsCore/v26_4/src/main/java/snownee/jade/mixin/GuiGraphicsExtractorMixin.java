@@ -18,6 +18,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTextTooltip;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
@@ -63,7 +64,7 @@ public class GuiGraphicsExtractorMixin implements JadeGuiGraphics {
 	}
 
 	@Inject(
-			method = "setTooltipForNextFrameInternal(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;Lnet/minecraft/resources/Identifier;ZZ)V",
+			method = "setTooltipForNextFrameInternal(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;Lnet/minecraft/resources/Identifier;ZI)V",
 			at = @At("HEAD"))
 	private void jade$appendModName(
 			Font font,
@@ -73,12 +74,14 @@ public class GuiGraphicsExtractorMixin implements JadeGuiGraphics {
 			ClientTooltipPositioner positioner,
 			@Nullable Identifier style,
 			boolean replaceExisting,
-			boolean extraSpaceAfterFirstLine,
+			int linesBeforeExtraSpace,
 			CallbackInfo ci) {
 		ItemStack itemStack = jade$itemTooltipContext;
-		if (itemStack.isEmpty() && minecraft.gui.screen() instanceof AbstractContainerScreen<?> screen && screen.hoveredSlot != null &&
-				screen.hoveredSlot.hasItem()) {
-			itemStack = screen.hoveredSlot.getItem();
+		if (itemStack.isEmpty() && minecraft.gui.screen() instanceof AbstractContainerScreen<?> screen) {
+			SlotWidget hoveredSlot = screen.getHoveredSlot();
+			if (hoveredSlot != null && hoveredSlot.slot().hasItem()) {
+				itemStack = hoveredSlot.slot().getItem();
+			}
 		}
 		try {
 			Component name = JadeClient.appendModName(itemStack);

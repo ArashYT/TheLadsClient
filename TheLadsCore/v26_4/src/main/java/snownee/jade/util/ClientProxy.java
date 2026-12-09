@@ -5,7 +5,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
@@ -64,6 +63,7 @@ import net.minecraft.util.StringUtil;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -237,14 +237,17 @@ public final class ClientProxy implements ClientModInitializer {
 		return !config.shouldHideFromGUIs();
 	}
 
-	public static void getFluidSpriteAndColor(JadeFluidObject fluid, BiConsumer<@Nullable TextureAtlasSprite, Integer> consumer) {
+	public static FluidSpriteColor getFluidSpriteAndColor(JadeFluidObject fluid) {
 		Fluid type = fluid.typeHolder().value();
 		FluidVariant variant = FluidVariant.of(type, fluid.getComponents());
 		FluidModel model = Minecraft.getInstance().getModelManager().getFluidStateModelSet().get(type.defaultFluidState());
 		TextureAtlasSprite sprite = model.stillMaterial().sprite();
 		FluidVariantRenderHandler handler = FluidVariantRendering.getHandlerOrDefault(type);
 		int fluidColor = handler.getColor(variant, Minecraft.getInstance().level, BlockPos.ZERO);
-		consumer.accept(sprite, fluidColor);
+		return new FluidSpriteColor(sprite, fluidColor);
+	}
+
+	public record FluidSpriteColor(@Nullable TextureAtlasSprite sprite, int color) {
 	}
 
 	public static void renderItemDecorationsExtra(
@@ -355,6 +358,12 @@ public final class ClientProxy implements ClientModInitializer {
 		PacketContext.runWithContext(Objects.requireNonNull(client.player), runnable);
 	}
 
+	public static TooltipFlag getTooltipFlag() {
+		return Minecraft.getInstance().options.advancedItemTooltips ?
+				TooltipFlag.Default.ADVANCED :
+				TooltipFlag.Default.NORMAL;
+	}
+
 	@Override
 	public void onInitializeClient() {
 		ClientLifecycleEvents.CLIENT_STARTED.register(mc -> CommonProxy.loadComplete());
@@ -366,19 +375,19 @@ public final class ClientProxy implements ClientModInitializer {
 		ScreenEvents.AFTER_INIT.register((Minecraft client, Screen screen, int scaledWidth, int scaledHeight) -> onGui(screen));
 		ClientCommandRegistrationCallback.EVENT.register(ClientProxy::registerClientCommand);
 		HudElementRegistry.addLast(
-				JadeIds.UI_MAIN, (guiGraphics, deltaTracker) -> {
+				JadeIds.UI_MAIN, guiGraphics -> {
 					if (Minecraft.getInstance().gui.screen() == null) {
-						onRenderTick(guiGraphics, deltaTracker.getRealtimeDeltaTicks());
+						onRenderTick(guiGraphics, guiGraphics.deltaTracker().getRealtimeDeltaTicks());
 					}
 				});
 		ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
 			if (shouldShowAfterGui(client, screen)) {
-				ScreenEvents.afterExtract(screen).register((screen1, guiGraphics, mouseX, mouseY, tickDelta) -> {
-					onRenderTick(guiGraphics, tickDelta);
+				ScreenEvents.afterExtract(screen).register((screen1, guiGraphics) -> {
+					onRenderTick(guiGraphics, guiGraphics.partialTicks());
 				});
 			} else if (shouldShowBeforeGui(client, screen)) {
-				ScreenEvents.beforeExtract(screen).register((screen1, guiGraphics, mouseX, mouseY, tickDelta) -> {
-					onRenderTick(guiGraphics, tickDelta);
+				ScreenEvents.beforeExtract(screen).register((screen1, guiGraphics) -> {
+					onRenderTick(guiGraphics, guiGraphics.partialTicks());
 				});
 			}
 		});
@@ -392,6 +401,7 @@ public final class ClientProxy implements ClientModInitializer {
 		});
 
 		JadeClient.init();
+		CommonProxy.runDemoBootstrap("registerClient");
 		ResourceLoader.get(PackType.SERVER_DATA).registerReloadListener(
 				HarvestToolProvider.INSTANCE.getUid(),
 				HarvestToolProvider.INSTANCE);

@@ -51,7 +51,7 @@ public class ImmediatelyFast {
         }
         ImmediatelyFast.loadConfig();
         ImmediatelyFast.createRuntimeConfig();
-        VERSION = "1.17.1+26.4 (Lads Core)";
+        VERSION = "1.18.0+26.4 (Lads Core)";
 
         if (!ImmediatelyFast.config.debug_only_and_not_recommended_disable_mod_conflict_handling) {
             if (ImmediatelyFast.config.experimental_sign_text_buffering) {

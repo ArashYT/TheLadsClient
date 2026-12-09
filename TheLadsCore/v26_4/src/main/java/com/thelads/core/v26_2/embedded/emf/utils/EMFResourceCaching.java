@@ -1,7 +1,10 @@
 package com.thelads.core.v26_2.embedded.emf.utils;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
+import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.Nullable;
 import com.thelads.core.v26_2.embedded.emf.EMFException;
 
 import java.util.Map;
@@ -10,6 +13,21 @@ import java.util.concurrent.ConcurrentHashMap;
 public class EMFResourceCaching {
     public static final Map<String, Boolean> RESOURCE_EXISTENCE_CACHE = new ConcurrentHashMap<>();
     private static boolean isPopulated = false;
+
+    private static @Nullable ResourceManager resourceManagerOverride = null;
+
+    /** The resource manager EMF loads models from, this is the game's unless overridden for unit tests. */
+    public static ResourceManager getResourceManager() {
+        var override = resourceManagerOverride;
+        return override != null ? override : Minecraft.getInstance().getResourceManager();
+    }
+
+    /** Replaces the game's resource manager, for unit tests only. {@code null} restores the game's. */
+    @ApiStatus.Internal
+    public static void setResourceManagerOverride(@Nullable ResourceManager resourceManager) {
+        resourceManagerOverride = resourceManager;
+        clearCache();
+    }
 
     public static void clearCache() {
         RESOURCE_EXISTENCE_CACHE.clear();
@@ -36,6 +54,7 @@ public class EMFResourceCaching {
     }
 
     public static boolean resourceExists(ResourceManager resources, Identifier loc) {
+        // By the time this method is first called after a reload starts we should be ready to populate the cache with the cem folders
         populateCacheIfNeeded(resources);
 
         String key = loc.toString();

@@ -1,7 +1,6 @@
 package com.thelads.core.v26_2.embedded.emf.models.parts;
 
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.ApiStatus;
@@ -19,6 +18,7 @@ import com.thelads.core.v26_2.embedded.emf.models.jem_objects.EMFPartData;
 import com.thelads.core.v26_2.embedded.emf.utils.EMFAnimationPauseHandler;
 import com.thelads.core.v26_2.embedded.emf.utils.EMFDirectoryHandler;
 import com.thelads.core.v26_2.embedded.emf.EMFManager;
+import com.thelads.core.v26_2.embedded.emf.models.EMFModelHandler;
 import com.thelads.core.v26_2.embedded.emf.utils.EMFResourceCaching;
 import com.thelads.core.v26_2.embedded.emf.utils.EMFUtils;
 import com.thelads.core.v26_2.embedded.emf.models.EMFModel_ID;
@@ -28,7 +28,7 @@ import com.thelads.core.v26_2.embedded.etf.features.property_reading.PropertiesR
 import java.util.*;
 import java.util.function.Consumer;
 
-import static com.thelads.core.v26_2.embedded.emf.EMFManager.getJemDataWithDirectory;
+import static com.thelads.core.v26_2.embedded.emf.models.EMFModelHandler.getJemDataWithDirectory;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.thelads.core.v26_2.embedded.etf.utils.ETFLruCache;
@@ -117,7 +117,8 @@ public class EMFModelPartRoot extends EMFModelPartVanilla {
     private void registerModelRunnableWithEntityTypeContext() {
         //noinspection deprecation
         var entity = EMFState.state();
-        if (entity != null) { // await a valid entity
+        // await a valid entity
+        if (entity != null && !entity.isLevellessBlockEntity()) {
             String type = entity.typeString();
 
             if (registeredSet.contains(type)) return;
@@ -251,7 +252,7 @@ public class EMFModelPartRoot extends EMFModelPartVanilla {
 
         if(printing) EMFUtils.log(" > checking properties file: " + propertyID + " for: " + thisDirectoryFileName + ".jem");
 
-        var resourceManager = Minecraft.getInstance().getResourceManager();
+        var resourceManager = EMFResourceCaching.getResourceManager();
         boolean exists = EMFResourceCaching.resourceExists(resourceManager, propertyID);
 
         //try fallback properties
@@ -297,7 +298,7 @@ public class EMFModelPartRoot extends EMFModelPartVanilla {
 
                         if (jemDataVariant != null) {
                             addAndSetVariantOfJem(jemDataVariant, variant);
-                            EMFManager.getInstance().setupAnimationsFromJemToModel(jemDataVariant, this, variant);
+                            EMFModelHandler.getInstance().setupAnimationsFromJemToModel(jemDataVariant, this, variant);
                             containsCustomModel = true;
                         } else {
                             //make this variant map to 1

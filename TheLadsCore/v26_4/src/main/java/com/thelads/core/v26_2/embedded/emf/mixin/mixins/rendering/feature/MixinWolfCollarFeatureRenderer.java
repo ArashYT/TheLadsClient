@@ -22,7 +22,7 @@ import com.thelads.core.v26_2.embedded.emf.mixin.mixins.accessor.AgeableMobRende
 import com.thelads.core.v26_2.embedded.emf.models.parts.EMFModelPart;
 import com.thelads.core.v26_2.embedded.emf.models.parts.EMFModelPartRoot;
 import com.thelads.core.v26_2.embedded.emf.models.IEMFModel;
-import com.thelads.core.v26_2.embedded.emf.EMFManager;
+import com.thelads.core.v26_2.embedded.emf.models.EMFModelHandler;
 import com.thelads.core.v26_2.embedded.emf.utils.EMFUtils;
 import com.thelads.core.v26_2.embedded.emf.utils.IEMFWolfCollarHolder;
 
@@ -42,7 +42,7 @@ WolfRenderState, WolfModel
     private void setEmf$Model(RenderLayerParent<?, ?> featureRendererContext, CallbackInfo ci) {
         if (EMF.testForForgeLoadingError()) return;
 
-        ModelPart collarModel = EMFManager.getInstance().injectIntoModelRootGetter(emf$collar_layer,
+        ModelPart collarModel = EMFModelHandler.getInstance().injectIntoModelRootGetter(emf$collar_layer,
                 net.minecraft.client.model.animal.wolf.AdultWolfModel.createBodyLayer(CubeDeformation.NONE).getRoot().bake(64, 32)
         );
 
@@ -61,7 +61,7 @@ WolfRenderState, WolfModel
         }
 
 
-        ModelPart collarModelBaby = EMFManager.getInstance().injectIntoModelRootGetter(emf$collar_layer_baby,
+        ModelPart collarModelBaby = EMFModelHandler.getInstance().injectIntoModelRootGetter(emf$collar_layer_baby,
                 net.minecraft.client.model.animal.wolf.BabyWolfModel.createBodyLayer().bakeRoot()
         );
 
@@ -70,7 +70,7 @@ WolfRenderState, WolfModel
         //separate the collar model, if it has a custom jem model or the base wolf has a custom jem model
         if (collarModelBaby instanceof EMFModelPartRoot
                 || // base model is custom
-                EMFManager.getInstance().injectIntoModelRootGetter(new ModelLayerLocation(EMFUtils.res("minecraft", "wolf_baby"), "main"),
+                EMFModelHandler.getInstance().injectIntoModelRootGetter(new ModelLayerLocation(EMFUtils.res("minecraft", "wolf_baby"), "main"),
                         net.minecraft.client.model.animal.wolf.BabyWolfModel.createBodyLayer().bakeRoot()
                     ) instanceof EMFModelPart) {
             try {

@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import com.thelads.core.v26_2.embedded.emf.EMF;
-import com.thelads.core.v26_2.embedded.emf.EMFManager;
+import com.thelads.core.v26_2.embedded.emf.models.EMFModelHandler;
 import com.thelads.core.v26_2.embedded.emf.utils.EMFUtils;
 import com.thelads.core.v26_2.embedded.etf.features.state.HoldsETFRenderState;
 
@@ -43,13 +43,13 @@ public abstract class Mixin_ChickenRenderer_WarmModel extends MobRenderer<Chicke
     private void emf$createWarmModels(EntityRendererProvider.Context context, CallbackInfo ci) {
         if (EMF.testForForgeLoadingError()) return;
 
-        coldBabyModel = new net.minecraft.client.model.animal.chicken.BabyChickenModel(EMFManager.getInstance().injectIntoModelRootGetter(emf$cold_baby,
+        coldBabyModel = new net.minecraft.client.model.animal.chicken.BabyChickenModel(EMFModelHandler.getInstance().injectIntoModelRootGetter(emf$cold_baby,
                 net.minecraft.client.model.animal.chicken.BabyChickenModel.createBodyLayer().bakeRoot()));
 
         models = new AdultAndBabyModelPair<>(
-                new net.minecraft.client.model.animal.chicken.AdultChickenModel(EMFManager.getInstance().injectIntoModelRootGetter(emf$warm,
+                new net.minecraft.client.model.animal.chicken.AdultChickenModel(EMFModelHandler.getInstance().injectIntoModelRootGetter(emf$warm,
                         net.minecraft.client.model.animal.chicken.AdultChickenModel.createBodyLayer().bakeRoot())),
-                new net.minecraft.client.model.animal.chicken.BabyChickenModel(EMFManager.getInstance().injectIntoModelRootGetter(emf$warm_baby,
+                new net.minecraft.client.model.animal.chicken.BabyChickenModel(EMFModelHandler.getInstance().injectIntoModelRootGetter(emf$warm_baby,
                         net.minecraft.client.model.animal.chicken.BabyChickenModel.createBodyLayer().bakeRoot()))
         );
     }

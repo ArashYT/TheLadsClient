@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.util.Mth;
 import com.thelads.core.v26_2.embedded.emf.models.animation.math.asm.ASMVariableHandler;
+import com.thelads.core.v26_2.embedded.emf.models.animation.math.asm.ASMHelper;
 
 import static org.objectweb.asm.Opcodes.*;
 
@@ -37,10 +38,10 @@ public class KeyframeMethod extends MathMethod {
                 return frameArray[0].getResult();
             }
 
-            MathComponent baseFrame =   frameArray[Mth.clamp(deltaFloor,       0, frameEnd)];
-            MathComponent beforeFrame = frameArray[Mth.clamp((deltaFloor - 1), 0, frameEnd)];
-            MathComponent nextFrame =   frameArray[Mth.clamp((deltaFloor + 1), 0, frameEnd)];
-            MathComponent afterFrame =  frameArray[Mth.clamp((deltaFloor + 2), 0, frameEnd)];
+            MathComponent baseFrame =   frameArray[clampIndex(deltaFloor,       0, frameEnd)];
+            MathComponent beforeFrame = frameArray[clampIndex((deltaFloor - 1), 0, frameEnd)];
+            MathComponent nextFrame =   frameArray[clampIndex((deltaFloor + 1), 0, frameEnd)];
+            MathComponent afterFrame =  frameArray[clampIndex((deltaFloor + 2), 0, frameEnd)];
 
             float individualFrameDelta = Mth.frac(deltaRaw);
 
@@ -62,10 +63,10 @@ public class KeyframeMethod extends MathMethod {
                 setOptimizedAlternativeToThis(frameArray[0]);
             }else {
 
-                MathComponent baseFrame =   frameArray[Mth.clamp(deltaFloor,       0, frameEnd)];
-                MathComponent beforeFrame = frameArray[Mth.clamp((deltaFloor - 1), 0, frameEnd)];
-                MathComponent nextFrame =   frameArray[Mth.clamp((deltaFloor + 1), 0, frameEnd)];
-                MathComponent afterFrame =  frameArray[Mth.clamp((deltaFloor + 2), 0, frameEnd)];
+                MathComponent baseFrame =   frameArray[clampIndex(deltaFloor,       0, frameEnd)];
+                MathComponent beforeFrame = frameArray[clampIndex((deltaFloor - 1), 0, frameEnd)];
+                MathComponent nextFrame =   frameArray[clampIndex((deltaFloor + 1), 0, frameEnd)];
+                MathComponent afterFrame =  frameArray[clampIndex((deltaFloor + 2), 0, frameEnd)];
 
                 float individualFrameDelta = Mth.frac(deltaRaw);
                 setOptimizedAlternativeToThis(new MathConstant(Mth.catmullrom(individualFrameDelta,
@@ -80,7 +81,7 @@ public class KeyframeMethod extends MathMethod {
     }
 
     @SuppressWarnings("unused")
-    public static float keyFrameStatic(float deltaRaw, float... frameArray) {
+    public static float keyFrameStatic(float deltaRaw, float[] frameArray) {
         int deltaFloor = Mth.floor(deltaRaw);
         int frameEnd = frameArray.length - 1;
 
@@ -90,10 +91,10 @@ public class KeyframeMethod extends MathMethod {
             return frameArray[0];
         }
 
-        float baseFrame =   frameArray[Mth.clamp(deltaFloor,       0, frameEnd)];
-        float beforeFrame = frameArray[Mth.clamp((deltaFloor - 1), 0, frameEnd)];
-        float nextFrame =   frameArray[Mth.clamp((deltaFloor + 1), 0, frameEnd)];
-        float afterFrame =  frameArray[Mth.clamp((deltaFloor + 2), 0, frameEnd)];
+        float baseFrame =   frameArray[clampIndex(deltaFloor,       0, frameEnd)];
+        float beforeFrame = frameArray[clampIndex((deltaFloor - 1), 0, frameEnd)];
+        float nextFrame =   frameArray[clampIndex((deltaFloor + 1), 0, frameEnd)];
+        float afterFrame =  frameArray[clampIndex((deltaFloor + 2), 0, frameEnd)];
 
         float individualFrameDelta = Mth.frac(deltaRaw);
 
@@ -113,8 +114,8 @@ public class KeyframeMethod extends MathMethod {
         // ---- push deltaRaw first ----
         parsedArgs.get(0).asmVisit(mv, vars); // -> float
 
-        // ---- create float[size] ----
-        mv.visitLdcInsn(size);
+        // ---- create float[frameCount], arg 0 is the delta so frames are args 1.. ----
+        ASMHelper.pushInt(mv, size - 1);
         mv.visitIntInsn(NEWARRAY, T_FLOAT);
         // stack: float[]
 
@@ -122,7 +123,7 @@ public class KeyframeMethod extends MathMethod {
         for (int i = 1; i < size; i++) {
 
             mv.visitInsn(DUP); // arrayref
-            mv.visitLdcInsn(i); // index
+            ASMHelper.pushInt(mv, i - 1); // index
 
             // push value
             parsedArgs.get(i).asmVisit(mv, vars); // float
@@ -145,6 +146,10 @@ public class KeyframeMethod extends MathMethod {
     @Override
     protected boolean hasCorrectArgCount(final int argCount) {
         return argCount >= 3;
+    }
+
+    private static int clampIndex(int value, int min, int max) {
+        return value < min ? min : Math.min(value, max);
     }
 
 }

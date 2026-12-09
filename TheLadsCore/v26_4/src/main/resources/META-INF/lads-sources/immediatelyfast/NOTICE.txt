@@ -1,5 +1,5 @@
-ImmediatelyFast 1.17.1 by RK_01/RaphiMC and contributors
-https://github.com/RaphiMC/ImmediatelyFast (tag v1.17.1, commit 40950692ba461842f74e75efd0c8154588a216cf)
+ImmediatelyFast 1.18.0 by RK_01/RaphiMC and contributors
+https://github.com/RaphiMC/ImmediatelyFast (tag v1.18.0, commit 47b38e324795580aefe8118f28627debeecb9154)
 Copyright (C) 2023-2026 RK_01/RaphiMC and contributors. GNU LGPL v3 or later, see LICENSE beside this file;
 LGPL-3.0 supplements the GNU GPL v3, whose text ships at assets/theladscore/licenses/GNU-GPL-3.0.txt.
 

@@ -1,5 +1,5 @@
 package com.thelads.core.v26_2.embedded.etf.tconfig.gui;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -100,7 +100,7 @@ public abstract class TConfigScreenMain extends TConfigScreen {
         if (!modIcons.isEmpty()) {
             int ix = this.width - (modIcons.size() * 34);
             for (Identifier modIcon : modIcons) {
-                context.blit(RenderPipelines.GUI_TEXTURED, modIcon, ix, 2, 0, 0, 32, 32, 32, 32);
+                context.blit(GuiPipeline.TEXTURED, modIcon, ix, 2, 0, 0, 32, 32, 32, 32);
                 ix += 34;
             }
         }

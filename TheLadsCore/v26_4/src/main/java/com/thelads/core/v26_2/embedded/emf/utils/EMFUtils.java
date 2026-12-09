@@ -7,7 +7,7 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import com.thelads.core.v26_2.embedded.emf.EMF;
-import com.thelads.core.v26_2.embedded.emf.EMFManager;
+import com.thelads.core.v26_2.embedded.emf.models.EMFModelHandler;
 import com.thelads.core.v26_2.embedded.emf.models.parts.EMFModelPartRoot;
 import com.thelads.core.v26_2.embedded.emf.models.jem_objects.EMFPartData;
 
@@ -54,7 +54,7 @@ public class EMFUtils {
 //        part.setPivot(0,2.5f,-7);
 //        part.setDefaultTransform(part.getTransform());
 
-        ModelPart possiblyEMF = EMFManager.getInstance().injectIntoModelRootGetter(layer, part);
+        ModelPart possiblyEMF = EMFModelHandler.getInstance().injectIntoModelRootGetter(layer, part);
         if (possiblyEMF instanceof EMFModelPartRoot) {
             return (EMFModelPartRoot) possiblyEMF;
         }
@@ -176,7 +176,7 @@ public class EMFUtils {
     public static EMFPartData readModelPart(Identifier location) {
         boolean print = EMF.config().getConfig().logModelCreationData;
         try {
-            var manager = Minecraft.getInstance().getResourceManager();
+            var manager = EMFResourceCaching.getResourceManager();
             if (!EMFResourceCaching.resourceExists(manager, location)) {
                 if (print) log("jpm failed " + location + " does not exist", false);
                 return null;

@@ -25,7 +25,7 @@ public abstract class MixinIllusionerRenderer {
 //    //#elseif MC >= 12103
 //    //$$ private static final String RENDER = "render(Lnet/minecraft/client/renderer/entity/state/IllusionerRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V";
 //    //#else
-//    //$$ private static final String RENDER = "render(Lnet/minecraft/world/entity/monster/illager/Illusioner;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V";
+//    //$$ private static final String RENDER = "render(Lnet/minecraft/world/entity/monster/Illusioner;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V";
 //    //#endif
 //
 //    @Inject(method = RENDER, at = @At(value = "HEAD"))
@@ -34,7 +34,7 @@ public abstract class MixinIllusionerRenderer {
 //               , @Local(argsOnly = true) net.minecraft.client.renderer.entity.state.IllusionerRenderState state
 //        ) { ETFState.mount(((HoldsETFRenderState) state).etf$getState());
 //        //#else
-//        //$$     , @Local(argsOnly = true) net.minecraft.world.entity.monster.illager.Illusioner entity
+//        //$$     , @Local(argsOnly = true) net.minecraft.world.entity.monster.Illusioner entity
 //        //$$ ) { ETFState.mount(ETFEntityRenderState.forEntity((ETFEntity) entity));
 //        //#endif
 //    }

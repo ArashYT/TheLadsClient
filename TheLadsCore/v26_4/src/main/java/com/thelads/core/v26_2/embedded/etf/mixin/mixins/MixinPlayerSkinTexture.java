@@ -1,5 +1,6 @@
 package com.thelads.core.v26_2.embedded.etf.mixin.mixins;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.platform.NativeImage;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -45,21 +46,31 @@ public abstract class MixinPlayerSkinTexture {
             cancellable = true,
             require = 0, //minecraft china will crash with this due to one of their inbuilt mods "netease_official-studio-1.20.jar"
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/texture/SkinTextureDownloader;setNoAlpha(Lcom/mojang/blaze3d/platform/NativeImage;IIII)V"
-                    , shift = At.Shift.BEFORE, ordinal = 0))
-    private static void etf$differentAlpha(final NativeImage nativeImage, final String string, final CallbackInfoReturnable<NativeImage> cir) {
+                    , ordinal = 0))
+    private static void etf$differentAlpha(final NativeImage nativeImage, final String string, final CallbackInfoReturnable<NativeImage> cir, @Local(ordinal = 0) boolean isLegacySkin) {
         if (ETF.config().getConfig() != null && ETF.config().getConfig().skinTransparencyInExtraPixels) {
             //limit the alpha regions to the uv specifically mapped to the vanilla model only
-            etf$alpha(nativeImage, cir);
+            etf$alpha(nativeImage, cir, isLegacySkin);
         }
     }
 
+    // 26.4+ textures no longer keep their pixels on the CPU, so keep a copy of each downloaded skin for ETF to read
+    // back later. Skins not seen here can still be read back off the GPU (see ETFUtils2.readTextureFromGpu()), but
+    // that is asynchronous and costs a blit, so the CPU copy stays the fast path
+    @Inject(method = "registerTextureInManager", at = @At("HEAD"))
+    private void etf$keepSkinPixels(final net.minecraft.core.ClientAsset.Texture texture, final NativeImage image, final CallbackInfoReturnable<java.util.concurrent.CompletableFuture<net.minecraft.core.ClientAsset.Texture>> cir) {
+        com.thelads.core.v26_2.embedded.etf.utils.ETFUtils2.keepNativeImageCopy(texture.texturePath(), image);
+    }
+
     @Unique
-    private static void etf$alpha(final NativeImage image, final CallbackInfoReturnable<NativeImage> cir) {
+    private static void etf$alpha(final NativeImage image, final CallbackInfoReturnable<NativeImage> cir, final boolean isLegacySkin) {
         //head
         setNoAlpha(image, 8, 0, 24, 8);
         setNoAlpha(image, 0, 8, 32, 16);
-        // Lads: what vanilla does next, which this early return skips: an old skin's solid unused half would be a black hat over the face.
-        doNotchTransparencyHack(image, 32, 0, 64, 32);
+
+        if (isLegacySkin) {
+            doNotchTransparencyHack(image, 32, 0, 64, 32);
+        }
 
         //og body
         setNoAlpha(image, 4, 16, 12, 20);

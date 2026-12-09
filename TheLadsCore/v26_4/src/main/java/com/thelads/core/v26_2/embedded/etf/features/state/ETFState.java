@@ -1,5 +1,6 @@
 package com.thelads.core.v26_2.embedded.etf.features.state;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
@@ -13,11 +14,10 @@ import com.thelads.core.v26_2.embedded.etf.utils.ETFUtils2;
 import com.thelads.core.v26_2.embedded.etf.utils.ETFVertexConsumer;
 import com.thelads.core.v26_2.embedded.etf.utils.URenderTypeToVertexConsumer;
 
+import java.util.ArrayDeque;
 import java.util.Deque;
-import java.util.EmptyStackException;
 import java.util.NoSuchElementException;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentLinkedDeque;
 
 /**
  * Global state data for ETF
@@ -26,7 +26,7 @@ import java.util.concurrent.ConcurrentLinkedDeque;
  */
 public abstract class ETFState {
 
-    private static final Deque<ETFEntityRenderState> stateStack = new ConcurrentLinkedDeque<>(){
+    private static final Deque<ETFEntityRenderState> stateStack = new ArrayDeque<>(){
         @Override
         public void push(ETFEntityRenderState etfEntityRenderState) {
             super.push(etfEntityRenderState == null ? ETFEntityRenderState.NULL : etfEntityRenderState);
@@ -42,9 +42,10 @@ public abstract class ETFState {
 
 
     public static void mount(@Nullable ETFEntityRenderState state) {
-        if (state != null && state() == state) return;
-
+        if (!RenderSystem.isOnRenderThread()) return; // stacks are render-thread confined, see stateStack
         var current = state();
+        if (state != null && current == state) return;
+
         if (current != null) current.deactivate(true);
         stateStack.push(state);
         if (state != null) state.activate(true);
@@ -53,6 +54,7 @@ public abstract class ETFState {
     }
 
     public static void unMount() {
+        if (!RenderSystem.isOnRenderThread()) return; // matches mount()
         try {
             var popped = stateStack.peek();
             if (popped != null) popped.deactivate(false);
@@ -71,13 +73,14 @@ public abstract class ETFState {
         mount(null);
     }
 
+
     /** The Lads 1.9.12 perf: nothing mounted (not even a mountNone), so a model submit with nothing for ETF needs no mountNone of its own. */
     public static boolean stackEmpty() {
         return stateStack.isEmpty();
     }
 
-
     public static @Nullable ETFEntityRenderState state() {
+        if (!RenderSystem.isOnRenderThread()) return null;
         return stateStack.peek();
     }
 
@@ -167,48 +170,41 @@ public abstract class ETFState {
     public static boolean allowTexturePatching = false;
 
     // Stack here probably isn't required, merely a safeguard against early exiting of the phase
-    private static final Deque<Boolean> specialPhaseStack = new ConcurrentLinkedDeque<>();
+    private static final Deque<Boolean> specialPhaseStack = new ArrayDeque<>();
     //region specialPhaseStack methods
     @SuppressWarnings("unused") // EMF uses it
-    public static boolean isIsInSpecialRenderOverlayPhase() {return !specialPhaseStack.isEmpty();}
+    public static boolean isIsInSpecialRenderOverlayPhase() {return RenderSystem.isOnRenderThread() && !specialPhaseStack.isEmpty();}
     public static void startSpecialRenderOverlayPhase() {
-        specialPhaseStack.push(true);
+        if (RenderSystem.isOnRenderThread()) specialPhaseStack.push(true);
     }
     public static void endSpecialRenderOverlayPhase() {
-        try {
-            if (!specialPhaseStack.isEmpty()) specialPhaseStack.pop();
-        } catch (NoSuchElementException e) {
-            // You'd think the isEmpty() check would avoid this
-        }
+        if (RenderSystem.isOnRenderThread()) specialPhaseStack.pollFirst(); // no-op when empty
     }
     //endregion
 
-    private static final Deque<Boolean> renderLayerModifyStack = new ConcurrentLinkedDeque<>();
+    private static final Deque<Boolean> renderLayerModifyStack = new ArrayDeque<>();
     //region allowRenderLayerTextureModify methods
     public static boolean isAllowedToRenderLayerTextureModify() {
         if (!ETF.config().getConfig().canDoCustomTextures()) return false;
+        if (!RenderSystem.isOnRenderThread()) return true; // same as empty stack
         Boolean peek = renderLayerModifyStack.peek();
         return peek == null || peek;
     }
     public static void pushRenderLayerModifyState(boolean allow) {
-        renderLayerModifyStack.push(allow);
+        if (RenderSystem.isOnRenderThread()) renderLayerModifyStack.push(allow);
     }
     public static void popRenderLayerModifyState() {
-        try {
-            if (!renderLayerModifyStack.isEmpty()) renderLayerModifyStack.pop();
-        } catch (NoSuchElementException e) {
-            // You'd think the isEmpty() check would avoid this
-        }
+        if (RenderSystem.isOnRenderThread()) renderLayerModifyStack.pollFirst(); // no-op when empty
     }
     //endregion
 
     public static RenderType modifyRenderLayerIfRequired(RenderType value) {
 
-        if (isStateActive()
+        var layer = ETF.config().getConfig().getRenderLayerOverride();
+        if (layer != null
+                && isStateActive()
                 && isAllowedToRenderLayerTextureModify()) {
-            var layer = ETF.config().getConfig().getRenderLayerOverride();
-            if (layer != null
-                    && !value.isOutline()
+            if (!value.isOutline()
                     && value instanceof ETFRenderLayerWithTexture multiphase) {
 
                 Optional<Identifier> texture = multiphase.etf$getId();
@@ -217,18 +213,13 @@ public abstract class ETFState {
 
                     RenderType forReturn = switch (layer) {
                         case TRANSLUCENT ->
-                            net.minecraft.client.renderer.rendertype.RenderTypes
-                                        .entityTranslucent(texture.get());
+                            net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucent(texture.get());
                         case TRANSLUCENT_CULL ->
-
-                            net.minecraft.client.renderer.rendertype.RenderTypes
-                                        .entityTranslucent(texture.get());
+                            net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucentCull(texture.get());
                         case END ->
-                            net.minecraft.client.renderer.rendertype.RenderTypes
-                                        .endGateway();
+                            net.minecraft.client.renderer.rendertype.RenderTypes.endGateway();
                         case OUTLINE ->
-                            net.minecraft.client.renderer.rendertype.RenderTypes
-                                        .outline(texture.get());
+                            net.minecraft.client.renderer.rendertype.RenderTypes.outline(texture.get());
                     };
                     popRenderLayerModifyState();
                     return forReturn;
@@ -262,4 +253,13 @@ public abstract class ETFState {
         return false;
     }
 
+    public static boolean shouldEmissiveUseCullingLayer() {
+        var currentEntity = state();
+        if (currentEntity != null) {
+            return currentEntity.isBlockEntity();
+        } else {
+            // establish default rule
+            return true;
+        }
+    }
 }

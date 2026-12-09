@@ -108,7 +108,7 @@ public class ETFConfigScreenSkinToolPixelSelection extends ETFScreenOldCompat {
                     }
                 }, Supplier::get) {
 
-            @Override protected void extractContents(GuiGraphicsExtractor guiGraphics, int i, int j, float f) {}
+            @Override protected void extractContents(GuiGraphicsExtractor guiGraphics) {}
 
         };
     }

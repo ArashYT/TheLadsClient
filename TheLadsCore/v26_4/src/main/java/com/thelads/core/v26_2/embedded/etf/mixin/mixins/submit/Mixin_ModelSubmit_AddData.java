@@ -13,8 +13,7 @@ import com.thelads.core.v26_2.embedded.etf.features.state.ETFSubmitExtension;
 @Mixin(net.minecraft.client.renderer.feature.ModelFeatureRenderer.Submit.class)
 public abstract class Mixin_ModelSubmit_AddData implements ETFSubmitExtension {
 
-    /** 1.9.12 perf: made only when something can read it (an ETF state is mounted, or packs give ETF/EMF data): before, every model
-     *  submit of every entity allocated one with its HashMap every frame. */
+    /** 1.9.12 perf: acquire only when something can read it (an ETF state is mounted, or packs give ETF/EMF data). */
     @Unique private @Nullable ETFSubmitData data;
 
     @Override
@@ -26,10 +25,14 @@ public abstract class Mixin_ModelSubmit_AddData implements ETFSubmitExtension {
     private void emf$initBackupState(CallbackInfo ci) {
         if (!com.thelads.core.v26_2.embedded.etf.features.ETFManager.packData
                 && com.thelads.core.v26_2.embedded.etf.features.state.ETFState.state() == null) return;
-        data = new ETFSubmitData();
-        ETFSubmitData.DATA_IN.forEach(entry -> entry.accept(data, (
-                net.minecraft.client.renderer.feature.ModelFeatureRenderer.Submit
-                ) (Object) this));
+        data = ETFSubmitData.acquire();
+        if (data != null) {
+            var self = (
+                    net.minecraft.client.renderer.feature.ModelFeatureRenderer.Submit
+                    ) (Object) this;
+            var in = ETFSubmitData.DATA_IN;
+            for (int i = 0, n = in.size(); i < n; i++) in.get(i).accept(data, self); // no lambda or iterator alloc per submit
+        }
     }
 
 }

@@ -1,6 +1,6 @@
-Entity Model Features 3.3.8 for Minecraft 26.4 (Fabric), by Traben.
+Entity Model Features 3.3.16 for Minecraft 26.4 (Fabric), by Traben.
 Licensed under the GNU Lesser General Public License v3.0 (LGPL-3.0-only), see LICENSE beside this file.
-Source: https://github.com/Traben-0/Entity_Model_Features (tag v3.3.8, commit 57222a88fde5f0686be3d3bfc206e25460888ac1).
+Source: https://github.com/Traben-0/Entity_Model_Features (tag v3.3.16, commit 2a31d447c36c22a2fa1d679f875eca8db7054b7c).
 
 Modified by The Lads: repackaged into Lads Core.
 - The upstream multi-version preprocessor was resolved for this Minecraft version and the packages were

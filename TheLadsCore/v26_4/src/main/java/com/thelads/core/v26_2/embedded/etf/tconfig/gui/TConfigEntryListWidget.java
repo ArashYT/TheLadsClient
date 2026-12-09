@@ -99,11 +99,9 @@ public class TConfigEntryListWidget extends AbstractSelectionList<TConfigEntryLi
         protected @Nullable AbstractWidget lastWidgetRendered = null;
 
         @Override
-        public void extractContent(final GuiGraphicsExtractor guiGraphics, final int i, final int j, final boolean bl, final float f) {
+        public void extractContent(final GuiGraphicsExtractor guiGraphics, final boolean bl) {
             lastWidgetRendered = getWidget(getContentX(), getContentY(), getContentWidth(), getContentHeight());
-            if (lastWidgetRendered != null) lastWidgetRendered.
-                    extractRenderState
-                            (guiGraphics, i, j, f);
+            if (lastWidgetRendered != null) lastWidgetRendered.extractRenderState(guiGraphics);
         }
 
         public abstract AbstractWidget getWidget(int x, int y, int width, int height);

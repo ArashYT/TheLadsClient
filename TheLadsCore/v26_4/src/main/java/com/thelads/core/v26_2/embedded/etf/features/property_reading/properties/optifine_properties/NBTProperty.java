@@ -83,7 +83,7 @@ public class NBTProperty extends RandomProperty {
 
     public static final CompoundTag INTENTIONAL_FAILURE = new CompoundTag();
 
-    private static Set<String> crashMessages = new HashSet<>();
+    private static final Set<String> crashMessages = new HashSet<>();
     private boolean nullMessage = true;
 
     @Override
@@ -107,7 +107,7 @@ public class NBTProperty extends RandomProperty {
                 ETFUtils2.logError(prefix + " test crashed reading entity NBT: " + crashMessage);
                 e.printStackTrace();
             }
-            throw e;
+            return false;
         }
 
         // dont log expected failure unless printing
@@ -129,10 +129,18 @@ public class NBTProperty extends RandomProperty {
 
         if (printAll) {
             ETFUtils2.logMessage(prefix+" property [full] print:\n" + formatNbtPretty(entityNBT));
+            return testAllNBTCases(entityNBT);
         }
 
-        return testAllNBTCases(entityNBT);
+        if (entityNBT != lastTestedNBT) {
+            lastTestedResult = testAllNBTCases(entityNBT);
+            lastTestedNBT = entityNBT;
+        }
+        return lastTestedResult;
     }
+
+    private CompoundTag lastTestedNBT = null;
+    private boolean lastTestedResult = false;
 
     protected boolean testAllNBTCases(final CompoundTag entityNBT) {
         for (Map.Entry<String, NBTTester> nbtPropertyEntry : NBT_MAP.entrySet()) {
@@ -274,12 +282,15 @@ public class NBTProperty extends RandomProperty {
             }
             // else just return the list itself
             return nbtList.stream().toList();
-        } else if (notFinalInstruction && isStringValidInt(instruction)) {
-            try {
-                return Collections.singletonList((Tag) nbtList.get(Integer.parseInt(instruction)));
-            } catch (IndexOutOfBoundsException e) {
+        } else if (isStringValidInt(instruction)) {
+            int listIndex = Integer.parseInt(instruction);
+            if (listIndex < 0 || listIndex >= nbtList.size()) {
                 return null;
             }
+            Tag tag = nbtList.get(listIndex);
+            return notFinalInstruction
+                    ? findByIteration(tag, instructions, index + 1) // descend into the element
+                    : Collections.singletonList(tag); // final instruction, return the element itself
         } else {
             return null;
         }

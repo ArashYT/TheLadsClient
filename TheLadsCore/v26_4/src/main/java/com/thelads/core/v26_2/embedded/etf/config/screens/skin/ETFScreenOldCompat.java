@@ -7,7 +7,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -31,7 +31,7 @@ public abstract class ETFScreenOldCompat extends TConfigScreen {
     }
 
     public static void renderGUITexture(GuiGraphicsExtractor context, Identifier texture, double x1, double y1, double x2, double y2) {
-        context.blit(RenderPipelines.GUI_TEXTURED, texture, (int) x1, (int) y1, 0, 0, (int) (x2-x1), (int) (y2-y1), 1, 1, 1, 1,
+        context.blit(GuiPipeline.TEXTURED, texture, (int) x1, (int) y1, 0, 0, (int) (x2-x1), (int) (y2-y1), 1, 1, 1, 1,
                 net.minecraft.util.ARGB.color( 255, 255, 255, 255));
     }
 

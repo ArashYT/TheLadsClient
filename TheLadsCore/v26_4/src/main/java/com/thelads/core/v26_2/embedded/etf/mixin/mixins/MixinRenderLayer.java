@@ -28,6 +28,7 @@ public abstract class MixinRenderLayer {
                     "entityNoOutline(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/renderer/rendertype/RenderType;",
                     "entitySmoothCutout(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/renderer/rendertype/RenderType;",
                     "entityTranslucent(Lnet/minecraft/resources/Identifier;Z)Lnet/minecraft/client/renderer/rendertype/RenderType;",
+                    "entityTranslucentCull",
                     "entityTranslucentEmissive",
                     "armorCutoutNoCull",
                     "entityShadow",

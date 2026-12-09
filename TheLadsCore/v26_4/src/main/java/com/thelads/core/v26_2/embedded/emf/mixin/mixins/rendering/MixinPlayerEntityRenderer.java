@@ -42,27 +42,29 @@ public abstract class MixinPlayerEntityRenderer<AvatarlikeEntity extends Avatar 
     public MixinPlayerEntityRenderer() { super(null, null, 0); }
 
 
-    @Inject(method = "renderHand", at = @At(value = "HEAD"))
-    private void emf$setHandAnimState(CallbackInfo ci) {
+    @Inject(method = "submitHand", at = @At(value = "HEAD"))
+    private void emf$setHandAnimState(CallbackInfo ci, @Local(argsOnly = true, ordinal = 0) ModelPart modelPart) {
         // Before visibility checks
         var state = EMFEntityRenderState.manualPlayerState();
         state.setIsFirstPersonHand(true);
         ETFState.mount(state);
+        if (modelPart instanceof EMFModelPartVanilla vanilla) {
+            // flag this for later submit render (also used for pre 1.21.9 identification)
+            vanilla.isPlayerArm = true;
+        }
     }
-    @Inject(method = "renderHand", at = @At(value = "INVOKE", target =
+    @Inject(method = "submitHand", at = @At(value = "INVOKE", target =
             "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModelPart(Lnet/minecraft/client/model/geom/ModelPart;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/rendertype/RenderType;IILnet/minecraft/client/renderer/texture/UvMapping;)V"
     ))
     private void emf$setHandAnims(CallbackInfo ci, @Local(argsOnly = true) ModelPart modelPart) {
-        // flag this for later submit render
         if (modelPart instanceof EMFModelPartVanilla vanilla) {
-            vanilla.isPlayerArm = true;
             // Position now for mods that need it
             vanilla.getRoot().animate();
         }
 
     }
 
-    @Inject(method = "renderHand", at = @At(value = "RETURN"))
+    @Inject(method = "submitHand", at = @At(value = "RETURN"))
     private void emf$unsetHand(final CallbackInfo ci) {
         var state = EMFState.state();
         if (state == null || !state.isManualPlayerState()) return;

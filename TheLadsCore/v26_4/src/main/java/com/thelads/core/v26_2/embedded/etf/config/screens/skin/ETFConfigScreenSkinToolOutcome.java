@@ -10,7 +10,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 
 import net.minecraft.core.ClientAsset;
 import net.minecraft.world.entity.player.PlayerModelType;
@@ -178,16 +177,13 @@ public class ETFConfigScreenSkinToolOutcome extends ETFScreenOldCompat {
                             }
 
                             // update the registered texture
-                            var texture = Minecraft.getInstance().getTextureManager().getTexture(Minecraft.getInstance().player.getSkin()
-                                    .body().texturePath());
-                            if(texture instanceof DynamicTexture dynamicTexture){
-                                dynamicTexture.setPixels(skin);
-                            }
+                            // 26.4+ textures have no CPU pixels to replace, so register a new texture in its place
+                            ETFUtils2.registerNativeImageToIdentifier(skin, Minecraft.getInstance().player.getSkin().body().texturePath());
 
 
                             // clear etf data of skin
                             if (Minecraft.getInstance().player != null) {
-                                ETFManager.getInstance().PLAYER_TEXTURE_MAP.removeEntryOnly(Minecraft.getInstance().player.getUUID());
+                                ETFManager.getInstance().removePlayerTextures(Minecraft.getInstance().player.getUUID());
                             }
                         }else {
                             ETFUtils2.logError("Failed to change in-game skin correctly, you might need to restart to see all the uploaded changes in-game", true);

@@ -68,7 +68,13 @@
     "rendering.submits.Mixin_HumanoidArmorLayer_AddBaseModelPoseRef",
     "rendering.submits.Mixin_ModelPartRenderer",
     "rendering.submits.Mixin_ModelRenderer",
-    "rendering.submits.MixinFlameFeatureRenderer"
+    "rendering.submits.MixinFlameFeatureRenderer",
+    "accessor.SpriteCoordinateExpanderAccessor",
+    "accessor.VertexMultiConsumerDoubleAccessor",
+    "rendering.MixinChestRenderer",
+    "rendering.MixinChestRenderState",
+    "rendering.MixinChestSpecialRenderer",
+    "rendering.model.Mixin_ZombifiedPiglinRenderer_BabyOuterArmor"
   ],
   "mixins": [],
   "injectors": {

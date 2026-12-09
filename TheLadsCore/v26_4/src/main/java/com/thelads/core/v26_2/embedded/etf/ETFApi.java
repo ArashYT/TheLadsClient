@@ -195,10 +195,10 @@ public final class ETFApi {
         if (entity != null) {
             ETFEntity etfEntity = (ETFEntity) entity;
             var state = stateOfEntityOrEntityState(etfEntity);
-            ETFTexture etfTexture = ETFManager.getInstance().getETFTextureVariant(defaultTexture, state);
-            if (etfTexture != null) {// just in case
+            ETFTexture etfTexture = ETFManager.getInstance().parseETFTexture(defaultTexture, state);
+            if (etfTexture != null) {
                 Identifier etfIdentifier = etfTexture.getTextureIdentifier(state);
-                if (etfIdentifier != null) {// just in case
+                if (etfIdentifier != null) { // just in case
                     return etfIdentifier;
                 }
             }
@@ -234,10 +234,10 @@ public final class ETFApi {
 
     private static Identifier getCurrentETFVariantTextureOfBlockEntityInternal(@NotNull ETFEntity etfEntity, @NotNull Identifier defaultTexture) {
         var state = stateOfEntityOrEntityState(etfEntity);
-        ETFTexture etfTexture = ETFManager.getInstance().getETFTextureVariant(defaultTexture, state);
-        if (etfTexture != null) {// just in case
+        ETFTexture etfTexture = ETFManager.getInstance().parseETFTexture(defaultTexture, state);
+        if (etfTexture != null) {
             Identifier etfIdentifier = etfTexture.getTextureIdentifier(state);
-            if (etfIdentifier != null) {// just in case
+            if (etfIdentifier != null) { // just in case
                 return etfIdentifier;
             }
         }
@@ -260,8 +260,8 @@ public final class ETFApi {
     @Nullable
     public static Identifier getCurrentETFEmissiveTextureOfEntityOrNull(@NotNull Entity entity, @NotNull Identifier defaultTexture) {
         if (entity != null) {
-            ETFTexture etfTexture = ETFManager.getInstance().getETFTextureVariant(defaultTexture, stateOfEntityOrEntityState(entity));
-            if (etfTexture != null) {// just in case
+            ETFTexture etfTexture = ETFManager.getInstance().parseETFTexture(defaultTexture, stateOfEntityOrEntityState(entity));
+            if (etfTexture != null) {
                 return etfTexture.getEmissiveIdentifierOfCurrentState();
             }
         }
@@ -278,8 +278,8 @@ public final class ETFApi {
     @Nullable
     public static Identifier getCurrentETFEmissiveTextureOfBlockEntityOrNull(@NotNull BlockEntity entity, @NotNull Identifier defaultTexture) {
         if (entity != null) {
-            ETFTexture etfTexture = ETFManager.getInstance().getETFTextureVariant(defaultTexture, stateOfEntityOrEntityState(entity));
-            if (etfTexture != null) {// just in case
+            ETFTexture etfTexture = ETFManager.getInstance().parseETFTexture(defaultTexture, stateOfEntityOrEntityState(entity));
+            if (etfTexture != null) {
                 return etfTexture.getEmissiveIdentifierOfCurrentState();
             }
         }

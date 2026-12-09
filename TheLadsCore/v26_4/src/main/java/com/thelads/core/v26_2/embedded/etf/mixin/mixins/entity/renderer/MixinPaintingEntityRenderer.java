@@ -18,6 +18,8 @@ import net.minecraft.world.entity.decoration.painting.Painting;
 import net.minecraft.world.entity.decoration.painting.PaintingVariant;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 
 
@@ -53,7 +55,7 @@ public abstract class MixinPaintingEntityRenderer extends EntityRenderer<Paintin
     protected static void vertex(PoseStack.Pose par1, VertexConsumer par2, float par3, float par4, float par5, float par6, float par7, int par8, int par9, int par10, int par11) {
     }
     @Unique
-    private static final Identifier etf$BACK_SPRITE_ID = ETFUtils2.res("textures/painting/back.png");
+    private static final Identifier BACK_SPRITE_ID = ETFUtils2.res("textures/painting/back.png");
 
     @SuppressWarnings("unused")
     protected MixinPaintingEntityRenderer(EntityRendererProvider.Context ctx) {
@@ -61,17 +63,24 @@ public abstract class MixinPaintingEntityRenderer extends EntityRenderer<Paintin
     }
 
 
-    @Inject(method = "submit(Lnet/minecraft/client/renderer/entity/state/PaintingRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",
+    // wraps vanilla's painting submit, so that vanilla is skipped when ETF draws the painting itself
+    @WrapOperation(method = "submit(Lnet/minecraft/client/renderer/entity/state/PaintingRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/PaintingRenderer;renderPainting(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/rendertype/RenderType;[IIILnet/minecraft/client/renderer/texture/TextureAtlasSprite;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;)V"))
-    private void etf$getSprites(final PaintingRenderState paintingRenderState, final PoseStack matrixStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState cameraRenderState, final CallbackInfo ci,
-                                @Local(ordinal = 0) TextureAtlasSprite paintingSprite, @Local(ordinal = 1) TextureAtlasSprite backSprite
-                                ) {
+    private void wrapRenderPainting(final PaintingRenderer instance, final PoseStack matrixStack, final SubmitNodeCollector submitNodeCollector, final RenderType renderType, final int[] lightCoords, final int width, final int height, final TextureAtlasSprite paintingSprite, final TextureAtlasSprite backSprite, final Operation<Void> original,
+                                @Local(argsOnly = true) PaintingRenderState paintingRenderState
+    ) {
+        if (!trySubmit(paintingRenderState, matrixStack, submitNodeCollector, paintingSprite, backSprite)) {
+            original.call(instance, matrixStack, submitNodeCollector, renderType, lightCoords, width, height, paintingSprite, backSprite);
+        }
+    }
+
+    @Unique
+    private boolean trySubmit(final PaintingRenderState paintingRenderState, final PoseStack matrixStack, final SubmitNodeCollector submitNodeCollector, final TextureAtlasSprite paintingSprite, final TextureAtlasSprite backSprite) {
 
         ETFEntityRenderState etfEntity =
                 ((HoldsETFRenderState) paintingRenderState).etf$getState();
 
-        if(!(etfEntity != null && etfEntity.entity() instanceof Painting paintingEntity)) return;
-        float f = paintingRenderState.direction.get2DDataValue() * 90;
+        if(!(etfEntity != null && etfEntity.entity() instanceof Painting paintingEntity)) return false;
 
         try {
             Identifier paintingId = paintingSprite.contents().name();
@@ -87,8 +96,8 @@ public abstract class MixinPaintingEntityRenderer extends EntityRenderer<Paintin
 
             if (aztec) ETFState.onlyRandomizeViaPropertiesFiles = false;
 
-            ETFTexture backTexture = ETFManager.getInstance().getETFTextureVariant(etf$BACK_SPRITE_ID, etfEntity);
-            ETFSprite etf$BackSprite = backTexture.getPaintingSprite(backSprite, etf$BACK_SPRITE_ID);
+            ETFTexture backTexture = ETFManager.getInstance().getETFTextureVariant(BACK_SPRITE_ID, etfEntity);
+            ETFSprite etf$BackSprite = backTexture.getPaintingSprite(backSprite, BACK_SPRITE_ID);
 
 
             if (etf$Sprite.isETFAltered || etf$Sprite.isEmissive() || etf$BackSprite.isETFAltered || etf$BackSprite.isEmissive()) {
@@ -102,20 +111,25 @@ public abstract class MixinPaintingEntityRenderer extends EntityRenderer<Paintin
                 height()
                 ;
 
+                net.minecraft.client.renderer.rendertype.RenderType type, back, typeE, backE;
                 ETFState.pushRenderLayerModifyState(false);
-                var type =
-                        net.minecraft.client.renderer.rendertype.RenderTypes
-                                .entitySolid(etf$Sprite.getSpriteVariant().atlasLocation());
-                var back =
-                        net.minecraft.client.renderer.rendertype.RenderTypes
-                                .entitySolid(etf$BackSprite.getSpriteVariant().atlasLocation());
-                var typeE =
-                        net.minecraft.client.renderer.rendertype.RenderTypes
-                                .entityTranslucent(etf$Sprite.getEmissive().atlasLocation());
-                var backE =
-                        net.minecraft.client.renderer.rendertype.RenderTypes
-                                .entityTranslucent(etf$BackSprite.getEmissive().atlasLocation());
-                ETFState.popRenderLayerModifyState();
+                try {
+                    type =
+                            net.minecraft.client.renderer.rendertype.RenderTypes
+                                    .entitySolid(etf$Sprite.getSpriteVariant().atlasLocation());
+                    back =
+                            net.minecraft.client.renderer.rendertype.RenderTypes
+                                    .entitySolid(etf$BackSprite.getSpriteVariant().atlasLocation());
+                    // emissive sprites are null when not emissive, only create their render types when present
+                    typeE = !etf$Sprite.isEmissive() ? null :
+                            net.minecraft.client.renderer.rendertype.RenderTypes
+                                    .entityTranslucent(etf$Sprite.getEmissive().atlasLocation());
+                    backE = !etf$BackSprite.isEmissive() ? null :
+                            net.minecraft.client.renderer.rendertype.RenderTypes
+                                    .entityTranslucent(etf$BackSprite.getEmissive().atlasLocation());
+                } finally {
+                    ETFState.popRenderLayerModifyState();
+                }
 
                 submitNodeCollector.submitCustomGeometry(matrixStack, type, (pose, vertexConsumer) ->
                             etf$renderETFPaintingFront(pose, vertexConsumer, paintingEntity, width, height, etf$Sprite.getSpriteVariant(), false));
@@ -125,21 +139,21 @@ public abstract class MixinPaintingEntityRenderer extends EntityRenderer<Paintin
 
                 if (etf$Sprite.isEmissive()) {
                     submitNodeCollector.submitCustomGeometry(matrixStack, typeE, (pose, vertexConsumer) ->
-                            etf$renderETFPaintingFront(pose, vertexConsumer, paintingEntity, width, height, etf$Sprite.getSpriteVariant(), true));
+                            etf$renderETFPaintingFront(pose, vertexConsumer, paintingEntity, width, height, etf$Sprite.getEmissive(), true));
                 }
 
                 if (etf$BackSprite.isEmissive()) {
                     submitNodeCollector.submitCustomGeometry(matrixStack, backE, (pose, vertexConsumer) ->
-                            etf$renderETFPaintingFront(pose, vertexConsumer, paintingEntity, width, height, etf$BackSprite.getSpriteVariant(), true));
+                            etf$renderETFPaintingBack(pose, vertexConsumer, paintingEntity, width, height, etf$BackSprite.getEmissive(), true));
                 }
-
+                return true;
             }
 
 
         } catch (Exception e) {
             //ETFUtils2.logError("painting failed at "+paintingEntity.getBlockPos().toShortString());
         }
-
+        return false;
     }
 
     @Unique

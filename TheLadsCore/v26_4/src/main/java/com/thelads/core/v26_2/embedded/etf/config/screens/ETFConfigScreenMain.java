@@ -65,14 +65,13 @@ public class ETFConfigScreenMain extends TConfigScreenMain {
     }
 
     public void drawEntity12106(GuiGraphicsExtractor context, int x, int y, int size, int width, int height, LivingEntity entity, int mouseX, int mouseY) {
-        InventoryScreen.extractEntityInInventoryFollowsMouse(
+        // Mouse position is now read from the extractor itself
+        net.minecraft.client.gui.screens.social.EntityPortraitWidget.extractEntityInInventoryFollowsMouse(
                 context,
                 x, y, width, height,
-                size, 0.0625F, //30, 0.0625F,
-                mouseX, mouseY,
+                size, 0.0625F,
                 entity
-
-        );//todo
+        );
     }
 
     @Override
@@ -118,7 +117,7 @@ public class ETFConfigScreenMain extends TConfigScreenMain {
             int y = (int) (this.height * 0.25f + yAdjust);
             int x = (int) (this.width * 0.15f + xAdjust);
             int square = this.height / 2 + sin * 2;
-            context.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, LOGO_HACK, x, y, 0, 0, square, square, square, square);
+            context.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, LOGO_HACK, x, y, 0, 0, square, square, square, square);
         }
     }
 

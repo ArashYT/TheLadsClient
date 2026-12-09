@@ -89,7 +89,7 @@ public class ETFConfigScreenSkinTool extends ETFScreenOldCompat {
     private void onExit() {
         ETF.config().getConfig().enableBlinking = originalEnableBlinking;
         if (Minecraft.getInstance().player != null) {
-            ETFManager.getInstance().PLAYER_TEXTURE_MAP.removeEntryOnly(Minecraft.getInstance().player.getUUID());
+            ETFManager.getInstance().removePlayerTextures(Minecraft.getInstance().player.getUUID());
         }
         thisETFPlayerTexture = null;
 
@@ -113,10 +113,11 @@ public class ETFConfigScreenSkinTool extends ETFScreenOldCompat {
 
 
         if (Minecraft.getInstance().player != null && thisETFPlayerTexture == null) {
-            thisETFPlayerTexture = ETFManager.getInstance().PLAYER_TEXTURE_MAP.get(Minecraft.getInstance().player.getUUID());
+            thisETFPlayerTexture = ETFManager.getInstance().PLAYER_TEXTURE_MAP.get(new ETFPlayerTexture.Key(
+                    Minecraft.getInstance().player.getUUID(), ETFPlayerTexture.getClientPlayerSkin()));
             if (thisETFPlayerTexture == null) {
                 ETFPlayerTexture etfPlayerTexture = new ETFPlayerTexture();
-                ETFManager.getInstance().PLAYER_TEXTURE_MAP.put(Minecraft.getInstance().player.getUUID(), etfPlayerTexture);
+                ETFManager.getInstance().PLAYER_TEXTURE_MAP.put(etfPlayerTexture.getKey(), etfPlayerTexture);
                 thisETFPlayerTexture = etfPlayerTexture;
             } else if (thisETFPlayerTexture.etfTextureOfFinalBaseSkin != null) {
                 thisETFPlayerTexture.etfTextureOfFinalBaseSkin.setGUIBlink();
@@ -562,7 +563,7 @@ public class ETFConfigScreenSkinTool extends ETFScreenOldCompat {
         float w = livingEntity.getScale();
         Vector3f vector3f = new Vector3f(0.0F, livingEntity.getBbHeight() / 2.0F + f * w, 0.0F);
         float x = (float)m / w;
-        guiGraphics.entity(InventoryScreen.extractRenderState(livingEntity),
+        guiGraphics.entity(net.minecraft.client.gui.screens.social.EntityPortraitWidget.extractRenderState(livingEntity),
                 x, vector3f, quaternionf, quaternionf2, i, j, k, l);
         livingEntity.yBodyRot = r;
         livingEntity.setYRot(s);
@@ -905,8 +906,8 @@ public class ETFConfigScreenSkinTool extends ETFScreenOldCompat {
         }
 
         @Override
-        public void extractRenderState(final GuiGraphicsExtractor context, final int mouseX, final int mouseY, final float delta) {
-            super.extractRenderState(context, mouseX, mouseY, delta);
+        public void extractRenderState(final GuiGraphicsExtractor context) {
+            super.extractRenderState(context);
             context.centeredText(font, ETF.getTextFromTranslation("config.entity_texture_features.skin_editor.overlays.-2_extra_space_for_other_lang"), width / 2, height / 2 - 33, 0xFFFFFFFF);
             context.centeredText(font, ETF.getTextFromTranslation("config.entity_texture_features.skin_editor.overlays.-1_extra_space_for_other_lang"), width / 2, height / 2 - 22, 0xFFFFFFFF);
             context.centeredText(font, ETF.getTextFromTranslation("config.entity_texture_features.skin_editor.overlays.0_extra_space_for_other_lang"), width / 2, height / 2 - 11, 0xFFFFFFFF);

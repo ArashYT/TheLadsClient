@@ -38,7 +38,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -104,6 +103,8 @@ public class EMFConfig extends TConfig {
     public boolean retainDetailOnLowFps = true;
     public boolean retainDetailOnLargerMobs = true;
     public boolean animationFrameSkipDuringIrisShadowPass = true;
+    /// overridden by the 'emf.sodiumVertexWriter' system property if set
+    public boolean sodiumFastVertexWriting = true;
     public boolean preventFirstPersonHandAnimating = false;
     public boolean onlyClientPlayerModel = false;
     public boolean doubleChestAnimFix = true;
@@ -159,7 +160,8 @@ public class EMFConfig extends TConfig {
                                         () -> retainDetailOnLargerMobs, value -> retainDetailOnLargerMobs = value, true),
                                 new TConfigEntryBoolean("entity_model_features.config.iris_shadow_skip", "entity_model_features.config.iris_shadow_skip.tooltip",
                                         () -> animationFrameSkipDuringIrisShadowPass, value -> animationFrameSkipDuringIrisShadowPass = value, true)
-
+                                , new TConfigEntryBoolean("entity_model_features.config.sodium_vertex_writer", "entity_model_features.config.sodium_vertex_writer.tooltip",
+                                        () -> sodiumFastVertexWriting, value -> sodiumFastVertexWriting = value, true)
                                 ),
                         new TConfigEntryCategory("entity_model_features.config.tools", "entity_model_features.config.tools.tooltip").add(
                                 new TConfigEntryBoolean("entity_model_features.config.print_mode", "entity_model_features.config.print_mode.tooltip",
@@ -383,7 +385,10 @@ public class EMFConfig extends TConfig {
                 category.add(entityCategory);
                 //}
             });
-            BlockEntityRenderers.PROVIDERS.keySet().forEach((entityType) -> {
+            BuiltInRegistries.BLOCK_ENTITY_TYPE.stream().filter(type ->
+                net.minecraft.client.core.registries.BuiltInClientRegistries.BLOCK_ENTITY_RENDERER
+                    .containsKey(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type))
+            ).forEach((entityType) -> {
                 String translationKey = ETFApi.getBlockEntityTypeToTranslationKey(entityType);
                 TConfigEntryCategory entityCategory = (new TConfigEntryCategory(translationKey));
                 this.addEntityConfigs(entityCategory, translationKey);

@@ -4,7 +4,7 @@ extendable method net/minecraft/client/gui/components/AbstractSelectionList getE
 extendable method net/minecraft/client/gui/components/AbstractSelectionList getFirstEntryY ()I
 
 accessible field net/minecraft/client/gui/components/AbstractSelectionList hovered Lnet/minecraft/client/gui/components/AbstractSelectionList$Entry;
-extendable method net/minecraft/client/gui/components/AbstractWidget extractRenderState (Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V
+extendable method net/minecraft/client/gui/components/AbstractWidget extractRenderState (Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V
 
 # Source-integrated Jade compatibility access
 accessible field net/minecraft/world/level/block/entity/BrewingStandBlockEntity brewTime I
@@ -30,11 +30,10 @@ mutable field net/minecraft/client/gui/Font splitter Lnet/minecraft/client/Strin
 accessible field net/minecraft/client/gui/font/glyphs/BakedSheetGlyph up F
 accessible field net/minecraft/client/gui/font/glyphs/BakedSheetGlyph down F
 accessible class net/minecraft/client/gui/font/providers/BitmapProvider$Glyph
-accessible field net/minecraft/client/gui/components/CycleButton onValueChange Lnet/minecraft/client/gui/components/CycleButton$OnValueChange;
-accessible method net/minecraft/client/gui/components/CycleButton <init> (IIIILnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/Component;ILjava/lang/Object;Ljava/util/function/Supplier;Lnet/minecraft/client/gui/components/CycleButton$ValueListSupplier;Ljava/util/function/Function;Ljava/util/function/Function;Lnet/minecraft/client/gui/components/CycleButton$OnValueChange;Lnet/minecraft/client/OptionInstance$TooltipSupplier;Lnet/minecraft/client/gui/components/CycleButton$DisplayState;Lnet/minecraft/client/gui/components/CycleButton$SpriteSupplier;)V
+accessible field net/minecraft/client/gui/components/AbstractCycleButton onValueChange Lnet/minecraft/client/gui/components/AbstractCycleButton$OnValueChange;
+accessible method net/minecraft/client/gui/components/CycleButton <init> (IIIILnet/minecraft/network/chat/Component;ILjava/lang/Object;Ljava/util/function/Supplier;Lnet/minecraft/client/gui/components/AbstractCycleButton$ValueListSupplier;Ljava/util/function/Function;Ljava/util/function/Function;Lnet/minecraft/client/gui/components/AbstractCycleButton$OnValueChange;Lnet/minecraft/client/OptionInstance$TooltipSupplier;Lnet/minecraft/client/gui/components/CycleButton$DisplayState;Lnet/minecraft/client/gui/components/CycleButton$SpriteSupplier;)V
 accessible field net/minecraft/client/gui/components/Button DEFAULT_NARRATION Lnet/minecraft/client/gui/components/Button$CreateNarration;
-accessible field net/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen selectedTab Lnet/minecraft/world/item/CreativeModeTab;
-accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen hoveredSlot Lnet/minecraft/world/inventory/Slot;
+accessible method net/minecraft/client/gui/screens/inventory/AbstractContainerScreen getHoveredSlot ()Lnet/minecraft/client/gui/components/inventory/SlotWidget;
 accessible field net/minecraft/client/gui/components/EditBox SPRITES Lnet/minecraft/client/gui/components/WidgetSprites;
 accessible method net/minecraft/client/gui/components/EditBox updateTextPosition ()V
 extendable method net/minecraft/client/gui/components/EditBox updateTextPosition ()V
@@ -60,8 +59,6 @@ accessible field net/minecraft/world/level/storage/loot/predicates/CompositeLoot
 accessible field net/minecraft/world/level/storage/loot/entries/CompositeEntryBase children Ljava/util/List;
 accessible field net/minecraft/world/level/storage/loot/entries/LootPoolEntryContainer condition Ljava/util/Optional;
 accessible field net/minecraft/world/level/storage/loot/LootPool entries Ljava/util/List;
-accessible method net/minecraft/client/gui/components/WidgetTooltipHolder createTooltipPositioner (Lnet/minecraft/client/gui/navigation/ScreenRectangle;ZZ)Lnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;
-extendable method net/minecraft/client/gui/components/WidgetTooltipHolder createTooltipPositioner (Lnet/minecraft/client/gui/navigation/ScreenRectangle;ZZ)Lnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;
 accessible method net/minecraft/client/GameNarrator narrateMessage (Ljava/lang/String;Z)V
 accessible method net/minecraft/client/GameNarrator logNarratedMessage (Ljava/lang/String;)V
 accessible class net/minecraft/client/gui/Font$PreparedTextBuilder
@@ -72,6 +69,7 @@ accessible method net/minecraft/client/gui/GuiGraphicsExtractor$ScissorStack pee
 accessible field net/minecraft/client/gui/GuiGraphicsExtractor deferredTooltip Ljava/lang/Runnable;
 accessible field net/minecraft/client/gui/GuiGraphicsExtractor guiSprites Lnet/minecraft/client/renderer/texture/TextureAtlas;
 accessible field net/minecraft/client/gui/GuiGraphicsExtractor hoveredTextStyle Lnet/minecraft/network/chat/Style;
+accessible field net/minecraft/client/gui/screens/Screen INWORLD_FOOTER_SEPARATOR Lnet/minecraft/resources/Identifier;
 accessible method net/minecraft/client/gui/screens/inventory/tooltip/TooltipRenderUtil getBackgroundSprite (Lnet/minecraft/resources/Identifier;)Lnet/minecraft/resources/Identifier;
 accessible method net/minecraft/client/gui/screens/inventory/tooltip/TooltipRenderUtil getFrameSprite (Lnet/minecraft/resources/Identifier;)Lnet/minecraft/resources/Identifier;
 accessible field net/minecraft/client/KeyMapping clickCount I
@@ -96,10 +94,9 @@ accessible class net/minecraft/core/component/Removed
 accessible field net/minecraft/core/component/DataComponentPatch map Lit/unimi/dsi/fastutil/objects/Reference2ObjectMap;
 accessible field net/minecraft/client/gui/components/AbstractScrollArea scrolling Z
 
-# Entity Texture Features 7.2.4 (embedded)
+# Entity Texture Features 7.2.9 (embedded)
 accessible class net/minecraft/client/resources/SkinManager$TextureCache
 accessible field net/minecraft/client/resources/SkinManager skinTextures Lnet/minecraft/client/resources/SkinManager$TextureCache;
-accessible field net/minecraft/client/renderer/blockentity/BlockEntityRenderers PROVIDERS Ljava/util/Map;
 accessible method net/minecraft/client/renderer/texture/SkinTextureDownloader processLegacySkin (Lcom/mojang/blaze3d/platform/NativeImage;Ljava/lang/String;)Lcom/mojang/blaze3d/platform/NativeImage;
 accessible method net/minecraft/client/renderer/texture/SkinTextureDownloader downloadSkin (Ljava/nio/file/Path;Ljava/lang/String;)Lcom/mojang/blaze3d/platform/NativeImage;
 accessible field net/minecraft/client/resources/SkinManager$TextureCache root Ljava/nio/file/Path;
@@ -109,11 +106,11 @@ accessible method net/minecraft/world/level/biome/Biome getHeightAdjustedTempera
 accessible field net/minecraft/world/entity/LivingEntity lastEquipmentItems Ljava/util/Map;
 accessible field net/minecraft/client/renderer/rendertype/RenderSetup textures Ljava/util/Map;
 accessible field net/minecraft/client/renderer/rendertype/RenderSetup$TextureBinding location Lnet/minecraft/resources/Identifier;
-accessible method net/minecraft/client/gui/screens/inventory/InventoryScreen extractRenderState (Lnet/minecraft/world/entity/LivingEntity;)Lnet/minecraft/client/renderer/entity/state/EntityRenderState;
+accessible method net/minecraft/client/gui/screens/social/EntityPortraitWidget extractRenderState (Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/client/renderer/entity/state/EntityRenderState;
 accessible method net/minecraft/client/renderer/texture/TextureAtlasSprite <init> (Lnet/minecraft/resources/Identifier;Lnet/minecraft/client/renderer/texture/SpriteContents;IIIII)V
 accessible method net/minecraft/client/renderer/feature/RenderTypeFeatureRenderer getVertexBuilder (Lnet/minecraft/client/renderer/rendertype/RenderType;)Lcom/mojang/blaze3d/vertex/VertexConsumer;
 
-# Entity Model Features 3.3.8 (embedded)
+# Entity Model Features 3.3.16 (embedded)
 accessible method net/minecraft/client/model/geom/ModelPart compile (Lcom/mojang/blaze3d/vertex/PoseStack$Pose;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V
 extendable class net/minecraft/client/model/geom/ModelPart
 accessible class net/minecraft/client/model/geom/ModelPart$Polygon
@@ -140,7 +137,8 @@ accessible field net/minecraft/client/renderer/entity/EntityRenderer shadowRadiu
 accessible field net/minecraft/client/renderer/entity/EntityRenderer shadowStrength F
 accessible method net/minecraft/world/entity/projectile/arrow/AbstractArrow isInGround ()Z
 accessible class net/minecraft/server/packs/FilePackResources$SharedZipFileAccess
-# ImmediatelyFast (embedded)
+# ImmediatelyFast 1.18.0 (embedded)
+accessible class com/mojang/renderpearl/backend/opengl/GlDevice
 accessible field net/minecraft/client/gui/render/GuiItemAtlas texture Lcom/mojang/renderpearl/api/textures/GpuTexture;
 accessible field net/minecraft/client/gui/render/GuiItemAtlas depthTexture Lcom/mojang/renderpearl/api/textures/GpuTexture;
 accessible field net/minecraft/client/gui/render/GuiItemAtlas allocator Lnet/minecraft/client/gui/render/DynamicAtlasAllocator;

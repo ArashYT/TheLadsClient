@@ -4,7 +4,9 @@ import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.Format;
 import java.text.NumberFormat;
+import java.util.Map;
 import java.util.Optional;
+import java.util.WeakHashMap;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
 
@@ -13,17 +15,17 @@ import org.joml.Matrix3x2f;
 import org.jspecify.annotations.Nullable;
 
 import com.google.common.base.Suppliers;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
@@ -41,6 +43,7 @@ import snownee.jade.api.fluid.JadeFluidObject;
 import snownee.jade.api.theme.IThemeHelper;
 import snownee.jade.api.ui.IDisplayHelper;
 import snownee.jade.api.ui.Rect2f;
+import snownee.jade.mixin.SpriteContentsAccess;
 import snownee.jade.util.ClientProxy;
 import snownee.jade.util.JadeFont;
 
@@ -49,6 +52,10 @@ public class DisplayHelper implements IDisplayHelper {
 	public static final DisplayHelper INSTANCE = new DisplayHelper();
 	//https://github.com/mezz/JustEnoughItems/blob/1.16/src/main/java/mezz/jei/plugins/vanilla/ingredients/fluid/FluidStackRenderer.java
 	private static final int MIN_FLUID_HEIGHT = 1; // ensure tiny amounts of fluid are still visible
+	private static final int FLUID_SAMPLE_GRID = 8;
+	private static final float FLUID_ALPHA_LUMINANCE_THRESHOLD = 0.55F;
+	private static final float FLUID_ALPHA_MIN = 0.3F;
+	private static final Map<TextureAtlasSprite, Integer> FLUID_AVERAGE_COLORS = new WeakHashMap<>();
 	private static final Pattern STRIP_COLOR = Pattern.compile("(?i)§[0-9A-F]");
 	public static final DecimalFormat dfCommas = new DecimalFormat("0.##");
 	public static final DecimalFormat[] dfCommasArray = new DecimalFormat[]{dfCommas, new DecimalFormat("0.#"), new DecimalFormat("0")};
@@ -89,12 +96,12 @@ public class DisplayHelper implements IDisplayHelper {
 	}
 
 	public static void fill(GuiGraphicsExtractor graphics, float minX, float minY, float maxX, float maxY, int color) {
-		fill(graphics, RenderPipelines.GUI, minX, minY, maxX, maxY, color);
+		fill(graphics, GuiPipeline.DEFAULT, minX, minY, maxX, maxY, color);
 	}
 
 	public static void fill(
 			GuiGraphicsExtractor graphics,
-			RenderPipeline renderPipeline,
+			GuiPipeline renderPipeline,
 			float minX,
 			float minY,
 			float maxX,
@@ -152,6 +159,18 @@ public class DisplayHelper implements IDisplayHelper {
 			float width,
 			float height,
 			long capacityMb) {
+		drawFluid(graphics, xPosition, yPosition, fluid, width, height, capacityMb, 1F);
+	}
+
+	public void drawFluid(
+			GuiGraphicsExtractor graphics,
+			final float xPosition,
+			final float yPosition,
+			JadeFluidObject fluid,
+			float width,
+			float height,
+			long capacityMb,
+			float alpha) {
 		if (fluid.isEmpty()) {
 			return;
 		}
@@ -165,38 +184,105 @@ public class DisplayHelper implements IDisplayHelper {
 			scaledAmount.setValue(height);
 		}
 
-		ClientProxy.getFluidSpriteAndColor(
-				fluid, (sprite, color) -> {
-					if (sprite == null) {
-						float maxY = yPosition + height;
-						if (color == -1) {
-							color = 0xAAAAAAAA;
-						}
-						fill(graphics, xPosition, maxY - scaledAmount.floatValue(), xPosition + width, maxY, color);
-					} else {
-						color = Overlay.applyAlpha(color, opacity());
-						blitTiledSprite(
-								graphics,
-								RenderPipelines.GUI_TEXTURED,
-								sprite,
-								xPosition,
-								yPosition,
-								width,
-								height,
-								0,
-								0,
-								16,
-								16,
-								16,
-								16,
-								color);
-					}
-				});
+		ClientProxy.FluidSpriteColor spriteColor = ClientProxy.getFluidSpriteAndColor(fluid);
+		int color = spriteColor.color();
+		TextureAtlasSprite sprite = spriteColor.sprite();
+		if (sprite == null) {
+			float maxY = yPosition + height;
+			if (color == -1) {
+				color = 0xAAAAAAAA;
+			}
+			fill(graphics, xPosition, maxY - scaledAmount.floatValue(), xPosition + width, maxY, Overlay.applyAlpha(color, alpha));
+		} else {
+			color = Overlay.applyAlpha(color, opacity() * alpha);
+			blitTiledSprite(
+					graphics,
+					GuiPipeline.TEXTURED,
+					sprite,
+					xPosition,
+					yPosition,
+					width,
+					height,
+					0,
+					0,
+					16,
+					16,
+					16,
+					16,
+					color);
+		}
+	}
+
+	public float getFluidAlpha(JadeFluidObject fluid) {
+		if (fluid.isEmpty() || luminance(IThemeHelper.get().getNormalColor()) <= 0.5F) {
+			return 1F;
+		}
+		ClientProxy.FluidSpriteColor spriteColor = ClientProxy.getFluidSpriteAndColor(fluid);
+		int color = spriteColor.color();
+		if (color == -1) {
+			color = 0xFFFFFFFF;
+		}
+		TextureAtlasSprite sprite = spriteColor.sprite();
+		if (sprite != null) {
+			color = ARGB.multiply(getAverageColor(sprite), color);
+		}
+		// The fluid is blended with the background by its own alpha, so a translucent texture is less bright than its RGB suggests
+		float luminance = luminance(color) * ARGB.alphaFloat(color);
+		if (luminance <= FLUID_ALPHA_LUMINANCE_THRESHOLD) {
+			return 1F;
+		}
+		float t = (luminance - FLUID_ALPHA_LUMINANCE_THRESHOLD) / (1F - FLUID_ALPHA_LUMINANCE_THRESHOLD);
+		return Mth.lerp(t, 1F, FLUID_ALPHA_MIN);
+	}
+
+	private static float luminance(int color) {
+		return 0.299F * ARGB.redFloat(color) + 0.587F * ARGB.greenFloat(color) + 0.114F * ARGB.blueFloat(color);
+	}
+
+	private static int getAverageColor(TextureAtlasSprite sprite) {
+		return FLUID_AVERAGE_COLORS.computeIfAbsent(sprite, DisplayHelper::sampleAverageColor);
+	}
+
+	private static int sampleAverageColor(TextureAtlasSprite sprite) {
+		NativeImage image = ((SpriteContentsAccess) sprite.contents()).getOriginalImage();
+		int imageWidth = image.getWidth();
+		int imageHeight = image.getHeight();
+		long red = 0;
+		long green = 0;
+		long blue = 0;
+		long weight = 0;
+		long alphaSum = 0;
+		int samples = 0;
+		for (int i = 0; i < FLUID_SAMPLE_GRID; i++) {
+			int x = Math.min(imageWidth - 1, (2 * i + 1) * imageWidth / (2 * FLUID_SAMPLE_GRID));
+			for (int j = 0; j < FLUID_SAMPLE_GRID; j++) {
+				int y = Math.min(imageHeight - 1, (2 * j + 1) * imageHeight / (2 * FLUID_SAMPLE_GRID));
+				int pixel = image.getPixel(x, y);
+				int pixelAlpha = ARGB.alpha(pixel);
+				alphaSum += pixelAlpha;
+				samples++;
+				if (pixelAlpha < 16) {
+					continue;
+				}
+				red += (long) ARGB.red(pixel) * pixelAlpha;
+				green += (long) ARGB.green(pixel) * pixelAlpha;
+				blue += (long) ARGB.blue(pixel) * pixelAlpha;
+				weight += pixelAlpha;
+			}
+		}
+		if (weight == 0) {
+			return 0;
+		}
+		return ARGB.color(
+				(int) (alphaSum / samples),
+				(int) (red / weight),
+				(int) (green / weight),
+				(int) (blue / weight));
 	}
 
 	public void blitSprite(
 			GuiGraphicsExtractor graphics,
-			RenderPipeline renderPipeline,
+			GuiPipeline renderPipeline,
 			TextureAtlasSprite textureAtlasSprite,
 			float spriteWidth,
 			float spriteHeight,
@@ -308,7 +394,7 @@ public class DisplayHelper implements IDisplayHelper {
 
 	@Override
 	public MutableComponent stripColor(Component component) {
-		if (component.getSiblings().isEmpty() && component.visit(s -> {
+		if (component.getSiblings().isEmpty() && component.visitUnbounded(s -> {
 			if (STRIP_COLOR.matcher(s).find()) {
 				return Optional.of(s);
 			}
@@ -317,7 +403,7 @@ public class DisplayHelper implements IDisplayHelper {
 			return component.copy().withStyle(component.getStyle().withColor((TextColor) null));
 		}
 		MutableComponent mutableComponent = Component.empty();
-		component.visit(
+		component.visitUnbounded(
 				(style, string) -> {
 					if (!string.isEmpty()) {
 						MutableComponent literal = Component.literal(STRIP_COLOR.matcher(string).replaceAll(""));
@@ -332,7 +418,7 @@ public class DisplayHelper implements IDisplayHelper {
 	@Override
 	public void blitSprite(
 			GuiGraphicsExtractor graphics,
-			RenderPipeline renderPipeline,
+			GuiPipeline renderPipeline,
 			Identifier sprite,
 			int i,
 			int j,
@@ -345,7 +431,7 @@ public class DisplayHelper implements IDisplayHelper {
 	@Override
 	public void blitSprite(
 			GuiGraphicsExtractor graphics,
-			RenderPipeline renderPipeline,
+			GuiPipeline renderPipeline,
 			Identifier sprite,
 			int i,
 			int j,
@@ -360,7 +446,7 @@ public class DisplayHelper implements IDisplayHelper {
 	@Override
 	public void blitSprite(
 			GuiGraphicsExtractor graphics,
-			RenderPipeline renderPipeline,
+			GuiPipeline renderPipeline,
 			Identifier sprite,
 			int spriteWidth,
 			int spriteHeight,
@@ -377,7 +463,7 @@ public class DisplayHelper implements IDisplayHelper {
 	@Override
 	public void blitSprite(
 			GuiGraphicsExtractor graphics,
-			RenderPipeline renderPipeline,
+			GuiPipeline renderPipeline,
 			Identifier sprite,
 			int spriteWidth,
 			int spriteHeight,
@@ -395,7 +481,7 @@ public class DisplayHelper implements IDisplayHelper {
 
 	public void blitTiledSprite(
 			GuiGraphicsExtractor graphics,
-			RenderPipeline renderPipeline,
+			GuiPipeline renderPipeline,
 			TextureAtlasSprite textureAtlasSprite,
 			float x,
 			float y,
@@ -441,7 +527,7 @@ public class DisplayHelper implements IDisplayHelper {
 
 	public void blit(
 			GuiGraphicsExtractor graphics,
-			RenderPipeline renderPipeline,
+			GuiPipeline renderPipeline,
 			Identifier Identifier,
 			int i,
 			int j,
@@ -457,7 +543,7 @@ public class DisplayHelper implements IDisplayHelper {
 
 	public void blit(
 			GuiGraphicsExtractor graphics,
-			RenderPipeline renderPipeline,
+			GuiPipeline renderPipeline,
 			Identifier Identifier,
 			int i,
 			int j,
@@ -472,7 +558,7 @@ public class DisplayHelper implements IDisplayHelper {
 
 	public void blit(
 			GuiGraphicsExtractor graphics,
-			RenderPipeline renderPipeline,
+			GuiPipeline renderPipeline,
 			Identifier Identifier,
 			int i,
 			int j,
@@ -489,7 +575,7 @@ public class DisplayHelper implements IDisplayHelper {
 
 	public void blit(
 			GuiGraphicsExtractor graphics,
-			RenderPipeline renderPipeline,
+			GuiPipeline renderPipeline,
 			Identifier Identifier,
 			int i,
 			int j,
@@ -529,12 +615,12 @@ public class DisplayHelper implements IDisplayHelper {
 			float g,
 			float h,
 			float m) {
-		this.innerBlit(graphics, RenderPipelines.GUI_TEXTURED, Identifier, i, k, j, l, f, g, h, m, -1);
+		this.innerBlit(graphics, GuiPipeline.TEXTURED, Identifier, i, k, j, l, f, g, h, m, -1);
 	}
 
 	private void innerBlit(
 			GuiGraphicsExtractor graphics,
-			RenderPipeline renderPipeline,
+			GuiPipeline renderPipeline,
 			Identifier sprite,
 			float x0,
 			float x1,
@@ -545,13 +631,13 @@ public class DisplayHelper implements IDisplayHelper {
 			float u1,
 			float v1,
 			int color) {
-		AbstractTexture texture = Minecraft.getInstance().getTextureManager().getTexture(sprite);
-		this.submitBlit(graphics, renderPipeline, texture.getTextureView(), texture.getSampler(), x0, y0, x1, y1, u0, v0, u1, v1, color);
+		TextureHandle texture = Minecraft.getInstance().getTextureManager().getTexture(sprite);
+		this.submitBlit(graphics, renderPipeline, texture.textureView(), texture.sampler(), x0, y0, x1, y1, u0, v0, u1, v1, color);
 	}
 
 	private void submitBlit(
 			GuiGraphicsExtractor graphics,
-			RenderPipeline renderPipeline,
+			GuiPipeline renderPipeline,
 			GpuTextureView gpuTextureView,
 			GpuSampler sampler,
 			float x0,
@@ -599,7 +685,7 @@ public class DisplayHelper implements IDisplayHelper {
 
 	public void blitSprite(
 			GuiGraphicsExtractor graphics,
-			RenderPipeline renderPipeline,
+			GuiPipeline renderPipeline,
 			Identifier sprite,
 			int spriteWidth,
 			int spriteHeight,

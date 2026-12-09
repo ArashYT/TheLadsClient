@@ -2,6 +2,7 @@ package com.thelads.core.v26_2.embedded.emf.mixin.mixins;
 
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import it.unimi.dsi.fastutil.objects.Object2FloatOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -16,7 +17,6 @@ import com.thelads.core.v26_2.embedded.emf.EMFManager;
 import com.thelads.core.v26_2.embedded.emf.models.animation.state.EMFState;
 import com.thelads.core.v26_2.embedded.emf.utils.EMFEntity;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -24,9 +24,11 @@ import java.util.Map;
 public abstract class MixinEntity implements EMFEntity {
 
     @Unique
-    private final Map<String, Float> emf$variableMap = new HashMap<>();
+    private final Map<String, Float> emf$variableMap = new Object2FloatOpenHashMap<>();
     @Unique
     private @Nullable Map<String, Float> emf$variableMapGuiCopy = null;
+    @Unique
+    private @Nullable Map<String, Float> emf$variableMapGuiCopyFirstPerson = null;
 
 
     @Shadow
@@ -238,9 +240,12 @@ public abstract class MixinEntity implements EMFEntity {
         );
     }
 
+    @Unique private String emf$typeString = null;
+
     @Override
     public String emf$getTypeString() {
-        return getType().toString();
+        if (emf$typeString == null) emf$typeString = getType().toString();
+        return emf$typeString;
     }
 
     @Unique private int varHash = 0;
@@ -252,13 +257,24 @@ public abstract class MixinEntity implements EMFEntity {
             varHash = managerHash;
             emf$variableMap.clear();
             emf$variableMapGuiCopy = null;
+            emf$variableMapGuiCopyFirstPerson = null;
+        }
+
+        // Create separate variable instances for both gui and first person hand contexts
+        var state = EMFState.state();
+        if (state != null && state.isFirstPersonHand()) {
+            // First person hand variables can mess up other gui rendering entities, specifically known to break
+            // paper doll renderers arm animations as they may have at some point read the first person values
+            if (emf$variableMapGuiCopyFirstPerson == null) emf$variableMapGuiCopyFirstPerson = new Object2FloatOpenHashMap<>(emf$variableMap);
+            return emf$variableMapGuiCopyFirstPerson;
         }
 
         if (EMFState.isInGui) {
             // Copy the initial variable state but allow the gui to now change these separately
-            if (emf$variableMapGuiCopy == null) emf$variableMapGuiCopy = new HashMap<>(emf$variableMap);
+            if (emf$variableMapGuiCopy == null) emf$variableMapGuiCopy = new Object2FloatOpenHashMap<>(emf$variableMap);
             return emf$variableMapGuiCopy;
         }
+
         return emf$variableMap;
     }
 }

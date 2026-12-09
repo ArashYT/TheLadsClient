@@ -23,15 +23,14 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import snownee.jade.Jade;
 import snownee.jade.api.config.IWailaConfig;
-import snownee.jade.impl.WailaCommonRegistration;
-import snownee.jade.util.CommonProxy;
 
 public class RayTracing {
 
 	public static final RayTracing INSTANCE = new RayTracing();
 	private final Minecraft mc = Minecraft.getInstance();
-	public Predicate<Entity> entityFilter = entity -> true;
+	public Predicate<Entity> entityFilter = _ -> true;
 	@Nullable
 	private HitResult target;
 	private Vec3 hitLocation = Vec3.ZERO;
@@ -156,9 +155,15 @@ public class RayTracing {
 		BlockHitResult blockResult = world.clip(context);
 		hitLocation = blockResult.getLocation();
 		if (entityResult != null) {
-			ClipContext occlusionContext = new ClipContext(traceStart, entityResult.getLocation(), ClipContext.Block.COLLIDER, fluidView, collisionContext);
+			ClipContext occlusionContext = new ClipContext(
+					traceStart,
+					entityResult.getLocation(),
+					ClipContext.Block.COLLIDER,
+					fluidView,
+					collisionContext);
 			BlockHitResult occluder = world.clip(occlusionContext);
-			if (occluder.getType() != Type.BLOCK || occluder.getLocation().distanceToSqr(traceStart) >= entityResult.getLocation().distanceToSqr(traceStart)) {
+			if (occluder.getType() != Type.BLOCK ||
+					occluder.getLocation().distanceToSqr(traceStart) >= entityResult.getLocation().distanceToSqr(traceStart)) {
 				target = entityResult;
 				return;
 			}
@@ -180,35 +185,15 @@ public class RayTracing {
 	}
 
 	private boolean canBeTarget(Entity target, Entity viewEntity) {
-		if (target.isRemoved()) {
-			return false;
-		}
-		if (target.isSpectator()) {
-			return false;
-		}
-		if (target == viewEntity.getVehicle()) {
-			return false;
-		}
 		if (target instanceof Projectile projectile && projectile.tickCount <= 10 &&
 				!target.level().tickRateManager().isEntityFrozen(target)) {
 			return false;
 		}
-		if (CommonProxy.isMultipartEntity(target) && !target.isPickable()) {
+		if (viewEntity instanceof Player && Objects.requireNonNull(mc.gameMode).isDestroying() &&
+				target.getType() == EntityTypes.ITEM) {
 			return false;
 		}
-		if (viewEntity instanceof Player player) {
-			if (target.isInvisibleTo(player)) {
-				return false;
-			}
-			if (Objects.requireNonNull(mc.gameMode).isDestroying() && target.getType() == EntityTypes.ITEM) {
-				return false;
-			}
-		} else {
-			if (target.isInvisible()) {
-				return false;
-			}
-		}
-		return !WailaCommonRegistration.instance().entityTypeOperations().shouldHide(target) && entityFilter.test(target);
+		return Jade.canBeTarget(target, viewEntity) && entityFilter.test(target);
 	}
 
 }

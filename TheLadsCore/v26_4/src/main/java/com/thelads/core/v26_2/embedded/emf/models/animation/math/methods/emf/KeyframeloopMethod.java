@@ -12,6 +12,7 @@ import java.util.List;
 
 import net.minecraft.util.Mth;
 import com.thelads.core.v26_2.embedded.emf.models.animation.math.asm.ASMVariableHandler;
+import com.thelads.core.v26_2.embedded.emf.models.animation.math.asm.ASMHelper;
 
 import static org.objectweb.asm.Opcodes.DUP;
 import static org.objectweb.asm.Opcodes.FASTORE;
@@ -19,10 +20,10 @@ import static org.objectweb.asm.Opcodes.INVOKESTATIC;
 import static org.objectweb.asm.Opcodes.NEWARRAY;
 import static org.objectweb.asm.Opcodes.T_FLOAT;
 
-public class KeyframeloopMethod extends MathMethod {
+public class KeyframeLoopMethod extends MathMethod {
 
 
-    public KeyframeloopMethod(final List<String> args, final boolean isNegative, AnimSetupContext context) throws EMFMathException {
+    public KeyframeLoopMethod(final List<String> args, final boolean isNegative, AnimSetupContext context) throws EMFMathException {
         super(isNegative, context, args);
 
 
@@ -72,7 +73,7 @@ public class KeyframeloopMethod extends MathMethod {
     }
 
     @SuppressWarnings("unused")
-    public static float keyFrameLoopStatic(float deltaRaw, float... frameArray) {
+    public static float keyFrameLoopStatic(float deltaRaw, float[] frameArray) {
         int deltaFloor = Mth.floor(deltaRaw);
         int frameCount = frameArray.length;
 
@@ -99,8 +100,8 @@ public class KeyframeloopMethod extends MathMethod {
         // ---- push deltaRaw first ----
         parsedArgs.get(0).asmVisit(mv, vars); // -> float
 
-        // ---- create float[size] ----
-        mv.visitLdcInsn(size);
+        // ---- create float[frameCount], arg 0 is the delta so frames are args 1.. ----
+        ASMHelper.pushInt(mv, size - 1);
         mv.visitIntInsn(NEWARRAY, T_FLOAT);
         // stack: float[]
 
@@ -108,7 +109,7 @@ public class KeyframeloopMethod extends MathMethod {
         for (int i = 1; i < size; i++) {
 
             mv.visitInsn(DUP); // arrayref
-            mv.visitLdcInsn(i); // index
+            ASMHelper.pushInt(mv, i - 1); // index
 
             // push value
             parsedArgs.get(i).asmVisit(mv, vars); // float

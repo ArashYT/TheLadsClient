@@ -55,9 +55,14 @@ public class TConfigScreen extends Screen {
     }
 
     @Override
+    public final void extractRenderState(final GuiGraphicsExtractor context) {
+        extractRenderState(context, context.mouseX(), context.mouseY(), context.partialTicks());
+    }
+    
+    // keeps the pre 26.4 signature for subclasses, 26.4+ reads the mouse and delta from the extractor
     public void extractRenderState(final GuiGraphicsExtractor context, final int mouseX, final int mouseY, final float delta) {
 
-        super.extractRenderState(context, mouseX, mouseY, delta);
+        super.extractRenderState(context);
         context.centeredText(font, title, width / 2, 15, 0xFFFFFFFF);
 
     }

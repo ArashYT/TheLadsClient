@@ -14,7 +14,6 @@ import com.thelads.core.v26_2.embedded.emf.models.EMFModel_ID;
 import java.util.*;
 import java.util.regex.Pattern;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.resources.Identifier;
 
@@ -109,7 +108,7 @@ public class EMFJemData {
                 Identifier.tryParse(pathTest) != null
             ) {
                 Identifier possibleResource = EMFUtils.res(pathTest);
-                if (EMFResourceCaching.resourceExists(Minecraft.getInstance().getResourceManager(), possibleResource)) {
+                if (EMFResourceCaching.resourceExists(EMFResourceCaching.getResourceManager(), possibleResource)) {
                     return possibleResource;
                 }
             } else {

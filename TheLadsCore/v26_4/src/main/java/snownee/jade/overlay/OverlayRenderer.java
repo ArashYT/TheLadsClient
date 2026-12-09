@@ -10,6 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Mth;
 import net.minecraft.util.profiling.Profiler;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import snownee.jade.Jade;
 import snownee.jade.JadeClient;
@@ -33,6 +34,7 @@ import snownee.jade.impl.config.WailaConfig.General;
 import snownee.jade.impl.ui.BoxElementImpl;
 import snownee.jade.util.ClientProxy;
 import snownee.jade.util.JadeGuiGraphics;
+import snownee.jade.util.JadeIcons;
 import snownee.jade.util.ModIdentification;
 
 public class OverlayRenderer {
@@ -116,8 +118,8 @@ public class OverlayRenderer {
 	 * I don't think it is compatible with some open-source licenses.
 	 */
 	public static void renderOverlay478757(GuiGraphicsExtractor graphics, float delta) {
-        // Lads owns the overlay toggle; addon registration and server providers remain available.
-        if (!com.thelads.core.v26_2.feature.NativeQualityOfLife.enabled("Jade")) { shown = false; return; }
+		// Lads owns the overlay toggle; addon registration and server providers remain available.
+		if (!com.thelads.core.v26_2.feature.NativeQualityOfLife.enabled("Jade")) { shown = false; return; }
 		ticks += delta;
 		shown = false;
 		BoxElementImpl root = JadeClient.tickHandler().rootElement;
@@ -127,7 +129,7 @@ public class OverlayRenderer {
 			tooltip.add(IThemeHelper.get().title(Blocks.GRASS_BLOCK.getName()));
 			tooltip.add(IThemeHelper.get().modNameElement(ModIdentification.getModName(Blocks.GRASS_BLOCK)));
 			Theme theme = IThemeHelper.get().theme();
-//			tooltip.setIcon(theme.modifyIcon(JadeUI.item(new ItemStack(Blocks.GRASS_BLOCK))));
+			tooltip.setIcon(theme.modifyIcon(JadeUI.item(JadeIcons.of(Items.GRASS_BLOCK))));
 			root = new BoxElementImpl(tooltip, theme.tooltipStyle);
 			root.tag(JadeIds.ROOT);
 			root.updateExpectedRect(animation);
@@ -153,7 +155,7 @@ public class OverlayRenderer {
 			root = lingerTooltip;
 			float speed = general.isDebug() ? 0.1F : 0.6F;
 			animation.showHideAlpha += (show ? speed : -speed) * delta;
-			animation.showHideAlpha = Mth.clamp(animation.showHideAlpha, 0, 1);
+			animation.showHideAlpha = Math.clamp(animation.showHideAlpha, 0F, 1F);
 		} else {
 			animation.showHideAlpha = show ? 1 : 0;
 		}
@@ -241,7 +243,7 @@ public class OverlayRenderer {
 		}
 
 		matrixStack.popMatrix();
-		graphics.extractDeferredElements(mouseX, mouseY, partialTicks);
+		graphics.extractDeferredElements();
 
 		if (IWailaConfig.get().accessibility().shouldEnableTextToSpeech()) {
 			tickHandler.narrate(root, true);

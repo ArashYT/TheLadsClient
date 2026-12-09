@@ -18,11 +18,14 @@
 // Modified by The Lads: repackaged into Lads Core (com.thelads.core.v26_2.embedded.immediatelyfast).
 package com.thelads.core.v26_2.embedded.immediatelyfast.injection.mixins.core;
 
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.gui.components.debug.DebugScreenEntry;
 import net.minecraft.client.gui.components.debug.DebugScreenEntryStatus;
 import net.minecraft.client.gui.components.debug.DebugScreenProfile;
-import net.minecraft.resources.Identifier;
+import net.minecraft.core.Registry;
+import net.minecraft.core.WritableRegistry;
+import net.minecraft.resources.ResourceKey;
 import com.thelads.core.v26_2.embedded.immediatelyfast.feature.core.ImmediatelyFastDebugScreenEntry;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -41,20 +44,20 @@ public abstract class MixinDebugScreenEntries {
     @Shadow
     @Final
     @Mutable
-    public static Map<DebugScreenProfile, Map<Identifier, DebugScreenEntryStatus>> PROFILES;
+    public static Map<DebugScreenProfile, Map<ResourceKey<DebugScreenEntry>, DebugScreenEntryStatus>> PROFILES;
 
-    @Shadow
-    private static Identifier register(final Identifier identifier, final DebugScreenEntry entry) {
-        return null;
+    @Inject(method = "bootstrap", at = @At("RETURN"))
+    private static void registerImmediatelyFastEntry(WritableRegistry<DebugScreenEntry> registry, CallbackInfo ci) {
+        Registry.register(registry, ImmediatelyFastDebugScreenEntry.ENTRY_ID, new ImmediatelyFastDebugScreenEntry());
     }
 
     @Inject(method = "<clinit>", at = @At("RETURN"))
     private static void addImmediatelyFastEntry(final CallbackInfo ci) {
-        final Identifier entryId = register(ImmediatelyFastDebugScreenEntry.ENTRY_ID, new ImmediatelyFastDebugScreenEntry());
-        final Map<DebugScreenProfile, Map<Identifier, DebugScreenEntryStatus>> profiles = new HashMap<>();
-        for (Map.Entry<DebugScreenProfile, Map<Identifier, DebugScreenEntryStatus>> entry : PROFILES.entrySet()) {
-            final Map<Identifier, DebugScreenEntryStatus> entries = new HashMap<>(entry.getValue());
-            entries.put(entryId, DebugScreenEntryStatus.IN_OVERLAY);
+        final ResourceKey<DebugScreenEntry> entryKey = ResourceKey.create(ClientRegistries.DEBUG_SCREEN_ENTRY, ImmediatelyFastDebugScreenEntry.ENTRY_ID);
+        final Map<DebugScreenProfile, Map<ResourceKey<DebugScreenEntry>, DebugScreenEntryStatus>> profiles = new HashMap<>();
+        for (Map.Entry<DebugScreenProfile, Map<ResourceKey<DebugScreenEntry>, DebugScreenEntryStatus>> entry : PROFILES.entrySet()) {
+            final Map<ResourceKey<DebugScreenEntry>, DebugScreenEntryStatus> entries = new HashMap<>(entry.getValue());
+            entries.put(entryKey, DebugScreenEntryStatus.IN_OVERLAY);
             profiles.put(entry.getKey(), entries);
         }
         PROFILES = profiles;

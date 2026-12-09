@@ -2,6 +2,7 @@ package com.thelads.core.v26_2.embedded.etf.features.property_reading.properties
 
 
 import org.jetbrains.annotations.Nullable;
+import com.thelads.core.v26_2.embedded.etf.ETFException;
 import com.thelads.core.v26_2.embedded.etf.features.property_reading.PropertiesRandomProvider;
 import com.thelads.core.v26_2.embedded.etf.features.property_reading.properties.RandomProperty;
 import com.thelads.core.v26_2.embedded.etf.features.state.ETFEntityRenderState;
@@ -79,7 +80,7 @@ public abstract class SimpleIntegerArrayProperty extends RandomProperty {
             }
         } catch (Exception e) {
             ETFUtils2.logError("Error parsing range: " + rawRange);
-            return new IntRange(Integer.MIN_VALUE, Integer.MIN_VALUE);
+            throw new ETFException("Error parsing range: " + rawRange, e);
         }
     }
 

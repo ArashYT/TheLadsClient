@@ -3,8 +3,6 @@ package com.thelads.core.v26_2.embedded.emf.mixin.mixins;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.animal.parrot.ParrotModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
@@ -14,18 +12,11 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import com.thelads.core.v26_2.embedded.emf.EMF;
-import com.thelads.core.v26_2.embedded.emf.EMFManager;
-import com.thelads.core.v26_2.embedded.emf.models.animation.state.EMFEntityRenderState;
+import com.thelads.core.v26_2.embedded.emf.models.EMFModelHandler;
 import com.thelads.core.v26_2.embedded.emf.models.animation.state.EMFState;
-import com.thelads.core.v26_2.embedded.emf.utils.EMFEntity;
 
 import net.minecraft.client.renderer.entity.layers.ParrotOnShoulderLayer;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.client.Minecraft;
 import com.thelads.core.v26_2.embedded.emf.utils.EMFUtils;
-import com.thelads.core.v26_2.embedded.etf.features.state.ETFEntityRenderState;
-import com.thelads.core.v26_2.embedded.etf.utils.UEntityTypes;
 
 @Mixin(ParrotOnShoulderLayer.class)
 public class MixinParrotEntityModel {
@@ -38,7 +29,7 @@ public class MixinParrotEntityModel {
     private ModelPart emf$injectParrotShoulderLayer(ModelPart original) {
         if (EMF.testForForgeLoadingError()) return original;
 
-        return EMFManager.getInstance().injectIntoModelRootGetter(emf$parrot_shoulder, ParrotModel.createBodyLayer().bakeRoot());
+        return EMFModelHandler.getInstance().injectIntoModelRootGetter(emf$parrot_shoulder, ParrotModel.createBodyLayer().bakeRoot());
     }
 
 

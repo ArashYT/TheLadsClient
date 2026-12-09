@@ -190,6 +190,7 @@ public class EMFModelMappings {
                 .parts(genericQuadraped);
         OptifineMapper.models("inner_armor", "outer_armor", "zombie", "husk", "drowned", "drowned_outer",
                         "zombie_baby", "husk_baby", "drowned_baby", "drowned_baby_outer",
+                        "frostbite", "frostbite_baby", "frostbite_outer",
                         "enderman", "giant", "skeleton", "stray", "stray_outer", "wither_skeleton", "zombie_pigman", "bogged_outer",
                         "helmet", "helmet_baby", "chestplate", "chestplate_baby", "leggings", "boots", "boots_baby"
                         , "helmet", "chestplate", "leggings", "boots", "parched"
@@ -1348,9 +1349,11 @@ public class EMFModelMappings {
 
         //find unmodified model
         var layer = EMFManager.getInstance().cache_LayersByModelName.get(mobId.getCacheID());
-        if(layer != null){
-            var unModifiedModel = ((IEMFUnmodifiedLayerRootGetter) Minecraft.getInstance().getEntityModels())
-                    .emf$getUnmodifiedRoots().get(layer.second());
+        // the game is not running in unit tests
+        var minecraft = Minecraft.getInstance();
+        if (layer != null && minecraft != null
+                && minecraft.getEntityModels() instanceof IEMFUnmodifiedLayerRootGetter unmodifiedRootGetter) {
+            var unModifiedModel = unmodifiedRootGetter.emf$getUnmodifiedRoots().get(layer.second());
             if (unModifiedModel != null) {
                 originalModel = unModifiedModel.bakeRoot();
             }

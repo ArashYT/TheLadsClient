@@ -6,7 +6,7 @@ import org.jspecify.annotations.Nullable;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import snownee.jade.JadeClient;
@@ -52,12 +52,25 @@ public class ProgressElement extends ResizeableElement implements StyledElement 
 				alignSelfStretch();
 			}
 		}
+		applyFluidAlpha();
 	}
 
 	public ProgressElement(ProgressView view, int width, int height) {
 		this.view = view;
 		this.width = width;
 		this.height = height;
+		applyFluidAlpha();
+	}
+
+	private void applyFluidAlpha() {
+		if (view.text == null) {
+			return;
+		}
+		for (ProgressView.Part part : view.parts) {
+			if (part.overlay() instanceof FluidStackElement fluid) {
+				fluid.setAlpha(DisplayHelper.INSTANCE.getFluidAlpha(fluid.getFluid()));
+			}
+		}
 	}
 
 	@Override
@@ -88,6 +101,8 @@ public class ProgressElement extends ResizeableElement implements StyledElement 
 			progress = Math.min(progress + partProgress, 1F);
 			start = renderPart(
 					graphics,
+					mouseX,
+					mouseY,
 					partialTicks,
 					part,
 					partProgress,
@@ -104,7 +119,7 @@ public class ProgressElement extends ResizeableElement implements StyledElement 
 		if (progress > 0 && view.style.foreground() != null) {
 			DisplayHelper.INSTANCE.blitSprite(
 					graphics,
-					RenderPipelines.GUI_TEXTURED,
+					GuiPipeline.TEXTURED,
 					Objects.requireNonNull(view.style.foreground()),
 					freeX,
 					freeY,
@@ -119,6 +134,8 @@ public class ProgressElement extends ResizeableElement implements StyledElement 
 
 	private float renderPart(
 			GuiGraphicsExtractor graphics,
+			int mouseX,
+			int mouseY,
 			float partialTicks,
 			ProgressView.Part part,
 			float partProgress,
@@ -142,13 +159,14 @@ public class ProgressElement extends ResizeableElement implements StyledElement 
 		if (isLast && view.style.foreground() == null && overlay instanceof ProgressOverlayElement element &&
 				element.canUseFloatingRect(graphics)) {
 			element.setFloatingRect(x + start, y, partWidth, height);
-			element.extractRenderState(graphics, -1, -1, partialTicks);
+			resizeElement(element, x + (int) start, y, roundedPartWidth, height);
+			element.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 			element.setFloatingRect(null);
 //			graphics.disableScissor();
 			return start + partWidth;
 		} else {
 			resizeElement(overlay, x + (int) start, y, roundedPartWidth, height);
-			overlay.extractRenderState(graphics, -1, -1, partialTicks);
+			overlay.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 //			graphics.disableScissor();
 			return start + roundedPartWidth;
 		}

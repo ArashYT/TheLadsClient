@@ -16,5 +16,10 @@ public abstract class MixinMinecraftClient {
     private void etf$injected(CallbackInfo ci) {
         ETFManager.resetInstance();
     }
+
+    @Inject(method = "runTick", at = @At("HEAD"))
+    private void etf$recycleSubmitData(CallbackInfo ci) {
+        com.thelads.core.v26_2.embedded.etf.features.state.ETFSubmitData.recycle();
+    }
 }
 

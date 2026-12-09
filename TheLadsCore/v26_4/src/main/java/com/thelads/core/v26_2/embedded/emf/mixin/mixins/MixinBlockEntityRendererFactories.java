@@ -4,7 +4,6 @@ package com.thelads.core.v26_2.embedded.emf.mixin.mixins;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -22,6 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
+import com.llamalad7.mixinextras.sugar.Local;
 
 @Mixin(BlockEntityRenderers.class)
 public class MixinBlockEntityRendererFactories {
@@ -39,40 +39,22 @@ public class MixinBlockEntityRendererFactories {
         emf$renderers.clear();
     }
 
-    @ModifyArg(method = "createEntityRenderers", at = @At(value = "INVOKE", target = "Ljava/util/Map;forEach(Ljava/util/function/BiConsumer;)V"))
-    private static BiConsumer<BlockEntityType<?>, Object> setEmf$Model(final BiConsumer<BlockEntityType<?>, Object> action) {
-        return (BlockEntityType<?> type, Object idk) -> {
-                //mark which variant is currently specified for use by otherwise identical block entity renderers
-                if (EMF.testForForgeLoadingError()) return;
+    @Inject(method = "createEntityRenderers", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/renderer/blockentity/BlockEntityRendererProvider;create(Lnet/minecraft/client/renderer/blockentity/BlockEntityRendererProvider$Context;)Lnet/minecraft/client/renderer/blockentity/BlockEntityRenderer;"))
+    private static void setEmf$Model(final BlockEntityRendererProvider.Context args, final CallbackInfoReturnable<Map<BlockEntityType<?>, BlockEntityRenderer<?, ?>>> cir, @Local BlockEntityType<?> type) {
+        emf$markLoading(type);
+    }
 
-                EMFManager.getInstance().currentBlockEntityTypeLoading = type;
+    @Unique
+    private static void emf$markLoading(final BlockEntityType<?> type) {
+        //mark which variant is currently specified for use by otherwise identical block entity renderers
+        if (EMF.testForForgeLoadingError()) return;
 
-                // TODO DONT FORGET TO REPLICATE CHANGES IN SPECIAL RENDERERS
-                if (UEntityTypes.ENCHANTING_TABLE.equals(type))
-                    EMFManager.getInstance().currentSpecifiedModelLoading.set("enchanting_book");
-                else if (UEntityTypes.LECTERN.equals(type))
-                    EMFManager.getInstance().currentSpecifiedModelLoading.set("lectern_book");
-                else if (UEntityTypes.CHEST.equals(type))
-                    EMFManager.getInstance().currentSpecifiedModelLoading.set("chest");
-                else if (UEntityTypes.ENDER_CHEST.equals(type))
-                    EMFManager.getInstance().currentSpecifiedModelLoading.set("ender_chest");
-                else if (UEntityTypes.TRAPPED_CHEST.equals(type))
-                    EMFManager.getInstance().currentSpecifiedModelLoading.set("trapped_chest");
-                //todo did deprecation start in 1.21.2?
-                else if (type.builtInRegistryHolder() != null && type.builtInRegistryHolder().unwrapKey().isPresent()) {
-                    Identifier id = type.builtInRegistryHolder().unwrapKey().get().identifier();
-                    if (id.getNamespace().equals("minecraft")) {
-                        EMFManager.getInstance().currentSpecifiedModelLoading.set(id.getPath());
-                    } else {
-                        EMFManager.getInstance().currentSpecifiedModelLoading.set(id.getNamespace() + ":" + id.getPath());
-                    }
-                }
-                emf$renderers.add(EMFManager.getInstance().currentSpecifiedModelLoading.get());
-                if (EMF.config().getConfig().logModelCreationData)
-                    EMFUtils.log("Seeing block entity renderer init for: " + EMFManager.getInstance().currentSpecifiedModelLoading.get());
+        EMFManager.getInstance().currentBlockEntityTypeLoading = type;
+        EMFManager.getInstance().currentSpecifiedModelLoading.set(UEntityTypes.getSpecifiedModel(type));
 
-                // og code
-                action.accept(type, idk);
-            };
+        emf$renderers.add(EMFManager.getInstance().currentSpecifiedModelLoading.get());
+        if (EMF.config().getConfig().logModelCreationData)
+            EMFUtils.log("Seeing block entity renderer init for: " + EMFManager.getInstance().currentSpecifiedModelLoading.get());
     }
 }

@@ -83,6 +83,37 @@ public abstract class ASMHelper {
         );
     }
 
+    /**
+     * Pushes an int constant using the smallest instruction for it, instead of always using LDC.
+     */
+    public static void pushInt(MethodVisitor mv, int value) {
+        if (value >= -1 && value <= 5) {
+            mv.visitInsn(ICONST_0 + value);
+        } else if (value >= Byte.MIN_VALUE && value <= Byte.MAX_VALUE) {
+            mv.visitIntInsn(BIPUSH, value);
+        } else if (value >= Short.MIN_VALUE && value <= Short.MAX_VALUE) {
+            mv.visitIntInsn(SIPUSH, value);
+        } else {
+            mv.visitLdcInsn(value);
+        }
+    }
+
+    /**
+     * Pushes a float constant using FCONST_0/1/2 when possible, instead of always using LDC.
+     */
+    public static void pushFloat(MethodVisitor mv, float value) {
+        int bits = Float.floatToRawIntBits(value);
+        if (bits == Float.floatToRawIntBits(0f)) { // not -0f
+            mv.visitInsn(FCONST_0);
+        } else if (value == 1f) {
+            mv.visitInsn(FCONST_1);
+        } else if (value == 2f) {
+            mv.visitInsn(FCONST_2);
+        } else {
+            mv.visitLdcInsn(value);
+        }
+    }
+
     public static void asmIfZeroOrGreater(MethodVisitor mv, ThrowingRunnable trueBlock, ThrowingRunnable falseBlock) throws EMFMathException {
         var labelTrue = new Label();
         var end = new Label();
@@ -131,7 +162,7 @@ public abstract class ASMHelper {
     public static float floor(float f) { return (float) Mth.floor(f); }
     public static float ceil(float f) { return (float) Mth.ceil(f); }
     public static float round(float f) { return (float) Math.round(f); }
-    public static float log(float f) { return f < 0 && EMFManager.getInstance().isAnimationValidationPhase ? 0 : (float) Math.log(f); }
+    public static float log(float f) { return f < 0 /* && EMFManager.getInstance().isAnimationValidationPhase */ ? 0 : (float) Math.log(f); }
     public static float _log(float f) { return (float) Math.log(f); }
     public static void log_ASM(MethodVisitor mv, ASMVariableHandler varNames) throws EMFMathException {
         // remove validation check
@@ -159,7 +190,7 @@ public abstract class ASMHelper {
     }
     public static float frac(float f) { return Mth.frac(f); }
     public static float signum(float f) { return Math.signum(f); }
-    public static float sqrt(float f) { return f < 0 && EMFManager.getInstance().isAnimationValidationPhase ? 0 : Mth.sqrt(f); }
+    public static float sqrt(float f) { return f < 0 /* && EMFManager.getInstance().isAnimationValidationPhase */ ? 0 : Mth.sqrt(f); }
     public static float _sqrt(float f) { return Mth.sqrt(f); }
     public static void sqrt_ASM(MethodVisitor mv, ASMVariableHandler varNames) throws EMFMathException {
         // remove validation check
@@ -172,10 +203,11 @@ public abstract class ASMHelper {
 
         );
     }
-    public static float fmod(float f, float f2) { return (float) Math.floorMod((int) f, (int) f2); }
+
+    public static float fmod(float f, float f2) { return f - f2 * (float) Mth.floor(f / f2); }
     public static float pow(float f, float f2) { return (float) Math.pow(f, f2); }
     public static float atan2(float f, float f2) { return (float) Mth.atan2(f, f2); }
-    public static float clamp(float f, float f2, float f3) { return Mth.clamp(f, f2, f3); }
+    public static float clamp(float f, float f2, float f3) { return f < f2 ? f2 : Math.min(f, f3); }
     public static float lerp(float f, float f2, float f3) { return Mth.lerp(f, f2, f3); }
 
 
@@ -246,7 +278,8 @@ public abstract class ASMHelper {
 
     public static float easeOutCubic(float t, float start, float end) {
         float delta = end - start;
-        return start + delta * (t = t - 1) * t * t + 1;
+        float u = t - 1;
+        return start + delta * (u * u * u + 1);
     }
 
     public static float easeInOutCubic(float t, float start, float end) {
@@ -255,7 +288,8 @@ public abstract class ASMHelper {
         if (t < 0.5) {
             return start + delta * 4 * t * t * t;
         } else {
-            return start + delta * (t = t - 1) * (2 * t * t + 2) + 1;
+            float u = t - 1;
+            return start + delta * (4 * u * u * u + 1);
         }
     }
 
@@ -266,7 +300,8 @@ public abstract class ASMHelper {
 
     public static float easeOutQuart(float t, float start, float end) {
         float delta = end - start;
-        return start + delta * (t = t - 1) * t * t * t + 1;
+        float u = t - 1;
+        return start + delta * (1 - u * u * u * u);
     }
 
     public static float easeInOutQuart(float t, float start, float end) {
@@ -275,7 +310,8 @@ public abstract class ASMHelper {
         if (t < 0.5) {
             return start + delta * 8 * t * t * t * t;
         } else {
-            return start + delta * (t = t - 1) * (8 * t * t * t + 1) + 1;
+            float u = t - 1;
+            return start + delta * (1 - 8 * u * u * u * u);
         }
     }
 
@@ -286,7 +322,8 @@ public abstract class ASMHelper {
 
     public static float easeOutQuint(float t, float start, float end) {
         float delta = end - start;
-        return start + delta * (t = t - 1) * t * t * t * t + 1;
+        float u = t - 1;
+        return start + delta * (u * u * u * u * u + 1);
     }
 
     public static float easeInOutQuint(float t, float start, float end) {
@@ -295,7 +332,8 @@ public abstract class ASMHelper {
         if (t < 0.5) {
             return start + delta * 16 * t * t * t * t * t;
         } else {
-            return start + delta * (t = t - 1) * (16 * t * t * t * t + 1) + 1;
+            float u = t - 1;
+            return start + delta * (16 * u * u * u * u * u + 1);
         }
     }
 
@@ -326,11 +364,10 @@ public abstract class ASMHelper {
 
     public static float easeInOutExpo(float t, float start, float end) {
         float delta = end - start;
-        t /= 1;
-        if (t < 1) {
-            return start + delta * (float) (0.5 * Math.pow(2, 10 * (t - 1)));
+        if (t < 0.5) {
+            return start + delta * (float) (0.5 * Math.pow(2, 20 * t - 10));
         } else {
-            return start + delta * (float) (0.5 * (-Math.pow(2, -10 * --t) + 2));
+            return start + delta * (float) (0.5 * (2 - Math.pow(2, 10 - 20 * t)));
         }
     }
 
@@ -368,11 +405,13 @@ public abstract class ASMHelper {
 
     public static float easeInOutElastic(float t, float start, float end) {
         float delta = end - start;
-        t /= 1;
-        if (t < 0.5) {
-            return start + delta * (float) (-0.5 * Math.pow(2, 10 * (t -= 1)) * Math.sin((t - 0.225 / 4) * (2 * Math.PI) / 0.45));
+        // period 0.45, over the doubled time of each half
+        double u = t * 2 - 1;
+        double wave = Math.sin((u - 0.45 / 4) * (2 * Math.PI) / 0.45);
+        if (u < 0) {
+            return start + delta * (float) (-0.5 * Math.pow(2, 10 * u) * wave);
         } else {
-            return start + delta * (float) (0.5 * Math.pow(2, -10 * (t -= 1)) * Math.sin((t - 0.225 / 4) * (2 * Math.PI) / 0.45) + 1);
+            return start + delta * (float) (0.5 * Math.pow(2, -10 * u) * wave + 1);
         }
     }
 
@@ -420,7 +459,8 @@ public abstract class ASMHelper {
         if (t < 0.5) {
             return start + delta * (t * t * (7 * t - 2.5f) * 2);
         } else {
-            return start + delta * ((--t * t * (7 * t + 2.5f) + 2) * 2);
+            float u = t - 1;
+            return start + delta * (u * u * (7 * u + 2.5f) * 2 + 1);
         }
     }
     //endregion

@@ -10,6 +10,7 @@ import com.thelads.core.v26_2.embedded.emf.mod_compat.PALCompat;
 import com.thelads.core.v26_2.embedded.emf.models.animation.state.EMFEntityRenderState;
 import com.thelads.core.v26_2.embedded.emf.models.animation.state.EMFEntityRenderStateViaReference;
 import com.thelads.core.v26_2.embedded.emf.models.animation.state.EMFState;
+import com.thelads.core.v26_2.embedded.emf.models.IEMFModel;
 import com.thelads.core.v26_2.embedded.emf.models.parts.EMFModelPartRoot;
 import com.thelads.core.v26_2.embedded.emf.models.parts.EMFModelPartVanilla;
 import com.thelads.core.v26_2.embedded.emf.propeties.*;
@@ -37,6 +38,10 @@ public class EMF {
     public static boolean testedForge = !ETF.isForge();
     public static boolean tempDisableModelModifications = false;
     public static boolean isLoadingPhase = true;
+
+    @Deprecated
+    /// debug for the ISMAH dev
+    public static boolean enableStuckArrowMixin = true;
 
     private static TConfigHandler<EMFConfig> configHandler = null;
 
@@ -126,14 +131,17 @@ public class EMF {
                 }
             }
 
-            data.data.put("isMainModelPhase", EMFState.isMainPhase);
-            data.data.put("isLayerModelPhase", EMFState.isLayerPhase);
+            if (vanilla.model() instanceof IEMFModel emfModel && emfModel.emf$isEMFModel()) { // phases are only read for EMF models
+                if (EMFState.isMainPhase) data.data.put("isMainModelPhase", true);
+                if (EMFState.isLayerPhase) data.data.put("isLayerModelPhase", true);
+            }
 
-            data.data.put("statics", EMFState.captureStatics());
+            var statics = EMFState.captureStatics();
+            if (!statics.isDefault()) data.data.put("statics", statics);
 
             EMFModelPartRoot emfRoot = vanilla.model().root() instanceof EMFModelPartRoot ? (EMFModelPartRoot) vanilla.model().root() : null;
             if (emfRoot != null) {
-                data.data.put("modelVariant", emfRoot.currentModelVariant);
+                data.data.put("modelVariant", state != null && state.isLevellessBlockEntity() ? 1 : emfRoot.currentModelVariant);
             }
         });
 
