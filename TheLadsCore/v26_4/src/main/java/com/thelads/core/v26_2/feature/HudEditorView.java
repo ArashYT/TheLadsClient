@@ -32,7 +32,7 @@ public final class HudEditorView {
      */
     private static final RenderPipeline COPY = RenderPipeline.builder().withBindGroupLayout(BindGroupLayouts.GLOBALS)
         .withLocation(Identifier.fromNamespaceAndPath("thelads", "pipeline/hud_editor_view"))
-        .withVertexShader("core/screenquad").withFragmentShader("core/blit_screen").withBindGroupLayout(BindGroupLayouts.IN_SAMPLER)
+        .withVertexShader("core/screentriangle").withFragmentShader("core/blit_screen").withBindGroupLayout(BindGroupLayouts.IN_SAMPLER)
         .withColorTargetState(new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_COLOR))
         .withPrimitiveTopology(PrimitiveTopology.TRIANGLES).build();
     private static RenderTarget copy;

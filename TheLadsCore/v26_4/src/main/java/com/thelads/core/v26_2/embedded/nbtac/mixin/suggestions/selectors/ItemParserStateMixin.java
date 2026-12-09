@@ -1,11 +1,14 @@
 // Adapted from NBT Autocomplete 2.1 for Minecraft 26.3 by mt1006 (LGPL-3.0-only); modified by The Lads: repackaged into Lads Core.
 package com.thelads.core.v26_2.embedded.nbtac.mixin.suggestions.selectors;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.minecraft.commands.arguments.item.ItemParser;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
@@ -71,8 +74,28 @@ public abstract class ItemParserStateMixin
 		cursorBeforeComponent = reader.getCursor();
 	}
 
-	@Inject(method = "suggestComponentAssignmentOrRemoval", at = @At(value = "HEAD"), cancellable = true)
-	private void atSuggestComponentAssignment(SuggestionsBuilder builder, CallbackInfoReturnable<CompletableFuture<Suggestions>> cir)
+	@WrapOperation(method = "readComponents", at = {
+		@At(value = "INVOKE", target = "Lnet/minecraft/commands/arguments/item/ItemParser$Visitor;visitSuggestions(Lnet/minecraft/commands/suggestions/SuggestionContext$Provider;)V", ordinal = 0),
+		@At(value = "INVOKE", target = "Lnet/minecraft/commands/arguments/item/ItemParser$Visitor;visitSuggestions(Lnet/minecraft/commands/suggestions/SuggestionContext$Provider;)V", ordinal = 6)
+	})
+	private void wrapSuggestComponentAssignment(ItemParser.Visitor instance, SuggestionContext.Provider provider, Operation<Void> original)
+	{
+		original.call(instance, (SuggestionContext.Provider) (ctx, builder) -> lads$suggestComponentAssignment(builder));
+	}
+
+	@WrapOperation(method = "readComponents", at = @At(value = "INVOKE", target = "Lnet/minecraft/commands/arguments/item/ItemParser$Visitor;visitSuggestions(Lnet/minecraft/commands/suggestions/SuggestionContext$Provider;)V", ordinal = 1))
+	private void wrapSuggestComponentRemoval(ItemParser.Visitor instance, SuggestionContext.Provider provider, Operation<Void> original)
+	{
+		original.call(instance, (SuggestionContext.Provider) (ctx, builder) -> lads$suggestComponentRemoval(builder));
+	}
+
+	@WrapOperation(method = "readComponents", at = @At(value = "INVOKE", target = "Lnet/minecraft/commands/arguments/item/ItemParser$Visitor;visitSuggestions(Lnet/minecraft/commands/suggestions/SuggestionContext$Provider;)V", ordinal = 5))
+	private void wrapSuggestNextOrEndComponents(ItemParser.Visitor instance, SuggestionContext.Provider provider, Operation<Void> original)
+	{
+		original.call(instance, (SuggestionContext.Provider) (ctx, builder) -> lads$suggestNextOrEndComponents(builder));
+	}
+
+	@Unique private CompletableFuture<Suggestions> lads$suggestComponentAssignment(SuggestionsBuilder builder)
 	{
 		Item item = findParsedItem();
 		String str = builder.getRemaining().toLowerCase(Locale.ROOT);
@@ -82,22 +105,18 @@ public abstract class ItemParserStateMixin
 		if (str.isEmpty() || str.equals("!")) { suggestionList.addRaw("!", "(remove component)", 80); }
 		suggestionList.forEach((s) -> s.suggest(builder));
 
-		cir.setReturnValue(builder.buildFuture());
-		cir.cancel();
+		return builder.buildFuture();
 	}
 
-	@Inject(method = "suggestNextOrEndComponents", at = @At(value = "HEAD"), cancellable = true)
-	private void atSuggestNextOrEndComponents(SuggestionsBuilder builder, CallbackInfoReturnable<CompletableFuture<Suggestions>> cir)
+	@Unique private CompletableFuture<Suggestions> lads$suggestNextOrEndComponents(SuggestionsBuilder builder)
 	{
 		// this is necessary for some components like, e.g. mc component parser treats
 		// item_mode=a as valid component, therefore it tries to suggest , or ]
-		if (!builder.getRemaining().isEmpty()) { cir.setReturnValue(builder.buildFuture()); }
-		else { cir.setReturnValue(suggestComponentData(builder.createOffset(cursorBeforeComponent), true)); }
-		cir.cancel();
+		if (!builder.getRemaining().isEmpty()) { return builder.buildFuture(); }
+		return suggestComponentData(builder.createOffset(cursorBeforeComponent), true);
 	}
 
-	@Inject(method = "suggestComponent(Lcom/mojang/brigadier/suggestion/SuggestionsBuilder;)Ljava/util/concurrent/CompletableFuture;", at = @At(value = "HEAD"), cancellable = true)
-	private void atSuggestComponentRemoval(SuggestionsBuilder builder, CallbackInfoReturnable<CompletableFuture<Suggestions>> cir)
+	@Unique private CompletableFuture<Suggestions> lads$suggestComponentRemoval(SuggestionsBuilder builder)
 	{
 		Item item = findParsedItem();
 		String str = builder.getRemaining().toLowerCase(Locale.ROOT);
@@ -106,8 +125,7 @@ public abstract class ItemParserStateMixin
 		DataComponentManager.loadSuggestions(suggestionList, str, parsedComponents, item, false);
 		suggestionList.forEach((s) -> s.suggest(builder));
 
-		cir.setReturnValue(builder.buildFuture());
-		cir.cancel();
+		return builder.buildFuture();
 	}
 
 	@Unique private @Nullable Identifier findParsedItemId()

@@ -104,7 +104,7 @@ public final class NativeRenderScale {
     private static RenderPipeline upscale(boolean sharp) {
         var builder = RenderPipeline.builder()
             .withLocation(Identifier.fromNamespaceAndPath("theladscore", "pipeline/world_" + (sharp ? "sharp" : "smooth")))
-            .withVertexShader("core/screenquad")
+            .withVertexShader("core/screentriangle")
             .withFragmentShader(Identifier.fromNamespaceAndPath("theladscore", "core/world_upscale"))
             .withBindGroupLayout(BindGroupLayouts.GLOBALS)
             .withBindGroupLayout(BindGroupLayouts.IN_SAMPLER)

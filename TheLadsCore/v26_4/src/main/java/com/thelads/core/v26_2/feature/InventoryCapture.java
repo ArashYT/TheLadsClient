@@ -2,14 +2,15 @@ package com.thelads.core.v26_2.feature;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.InputConstants;
-import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.MouseHandler;
 import net.minecraft.client.gui.components.ImageButton;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
@@ -183,17 +184,32 @@ final class InventoryCapture {
 
     /** Logs and checks where the open inventory is; its x. Every slot is hit where the centred picture draws it. */
     private static int centred(String what) throws ReflectiveOperationException {
-        Screen screen = Minecraft.getInstance().gui.screen();
+        Minecraft mc = Minecraft.getInstance();
+        Screen screen = mc.gui.screen();
         AbstractContainerScreen<?> container = (AbstractContainerScreen<?>) screen;
         int left = left(screen), top = field(container, "topPos"), image = field(container, "imageWidth"), high = field(container, "imageHeight");
         int expectedLeft = (screen.width - image) / 2, expectedTop = (screen.height - high) / 2;
-        Method hovered = AbstractContainerScreen.class.getDeclaredMethod("getHoveredSlot", double.class, double.class);
-        hovered.setAccessible(true);
+        var xpos = MouseHandler.class.getDeclaredField("xpos");
+        var ypos = MouseHandler.class.getDeclaredField("ypos");
+        xpos.setAccessible(true);
+        ypos.setAccessible(true);
+        double savedX = xpos.getDouble(mc.mouseHandler), savedY = ypos.getDouble(mc.mouseHandler);
+        var window = mc.getWindow();
+        double scaleX = window.getScreenWidth() / (double) window.getGuiScaledWidth();
+        double scaleY = window.getScreenHeight() / (double) window.getGuiScaledHeight();
         int slots = 0, found = 0;
-        for (Slot slot : container.getMenu().slots) {
-            if (!slot.isActive()) continue;
-            slots++;
-            if (hovered.invoke(container, (double) (expectedLeft + slot.x + 8), (double) (expectedTop + slot.y + 8)) == slot) found++;
+        try {
+            for (Slot slot : container.getMenu().slots) {
+                if (!slot.isActive()) continue;
+                slots++;
+                xpos.setDouble(mc.mouseHandler, (expectedLeft + slot.x + 8) * scaleX);
+                ypos.setDouble(mc.mouseHandler, (expectedTop + slot.y + 8) * scaleY);
+                SlotWidget hw = container.getHoveredSlot();
+                if (hw != null && hw.slot() == slot) found++;
+            }
+        } finally {
+            xpos.setDouble(mc.mouseHandler, savedX);
+            ypos.setDouble(mc.mouseHandler, savedY);
         }
         LOGGER.info("Lads inventory capture: {}: {} at x {} y {} of a {}x{} GUI (centred x {}), {} of {} slots found where the centred picture draws them, effects shown {}",
             what, screen.getClass().getSimpleName(), left, top, screen.width, screen.height, expectedLeft, found, slots, effectsShown(screen));

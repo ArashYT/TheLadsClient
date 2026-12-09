@@ -14,6 +14,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.MouseHandler;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -278,8 +279,20 @@ final class MouseTweaksCapture {
         return new MouseButtonEvent(at[0], at[1], new MouseButtonInfo(button, shift ? InputConstants.MOD_SHIFT : 0));
     }
 
+    private static void moveMouse(double[] at) throws Exception {
+        Minecraft mc = Minecraft.getInstance();
+        var window = mc.getWindow();
+        var xpos = MouseHandler.class.getDeclaredField("xpos");
+        var ypos = MouseHandler.class.getDeclaredField("ypos");
+        xpos.setAccessible(true);
+        ypos.setAccessible(true);
+        xpos.setDouble(mc.mouseHandler, at[0] * window.getScreenWidth() / (double) window.getGuiScaledWidth());
+        ypos.setDouble(mc.mouseHandler, at[1] * window.getScreenHeight() / (double) window.getGuiScaledHeight());
+    }
+
     private static void click(AbstractContainerScreen<?> screen, int slot, int button, boolean shift) throws Exception {
         double[] at = at(screen, slot);
+        moveMouse(at);
         screen.mouseClicked(event(at, button, shift), false);
         screen.mouseReleased(event(at, button, shift));
     }
@@ -287,12 +300,15 @@ final class MouseTweaksCapture {
     /** Press on the first slot, move through the rest (MouseHandler sends one drag per moved frame), release on the last. */
     private static void drag(AbstractContainerScreen<?> screen, int button, boolean shift, int... slots) throws Exception {
         double[] at = at(screen, slots[0]);
+        moveMouse(at);
         screen.mouseClicked(event(at, button, shift), false);
         for (int i = 1; i < slots.length; i++) {
             double[] to = at(screen, slots[i]);
+            moveMouse(to);
             screen.mouseDragged(event(to, button, shift), to[0] - at[0], to[1] - at[1]);
             at = to;
         }
+        moveMouse(at);
         screen.mouseReleased(event(at, button, shift));
     }
 

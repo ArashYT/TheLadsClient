@@ -60,7 +60,7 @@ public final class ScreenEffects26 {
     private static RenderPipeline pipeline(String name, BindGroupLayout uniforms) {
         return RenderPipeline.builder()
             .withLocation(Identifier.fromNamespaceAndPath("theladscore", "pipeline/" + name))
-            .withVertexShader("core/screenquad")
+            .withVertexShader("core/screentriangle")
             .withFragmentShader(Identifier.fromNamespaceAndPath("theladscore", "core/" + name))
             .withBindGroupLayout(BindGroupLayouts.GLOBALS)
             .withBindGroupLayout(BindGroupLayouts.IN_SAMPLER)
