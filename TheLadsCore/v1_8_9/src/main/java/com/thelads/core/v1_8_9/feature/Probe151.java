@@ -326,7 +326,17 @@ final class Probe151 {
             },
             mc -> {
                 hooks(on, "camera easing up through orientCamera", Hook.SNEAK);
-                onServer(mc, player -> { survivalSafe(player); player.setFire(5); }); // creative players never burn
+                onServer(mc, player -> {
+                    // rain puts a burning player out at once (sweep8c 2026-12-09 failed "set the player on fire" in rain)
+                    player.worldObj.getWorldInfo().setRaining(false);
+                    player.worldObj.getWorldInfo().setThundering(false);
+                    player.worldObj.getWorldInfo().setRainTime(24000 * 7);
+                    player.worldObj.getWorldInfo().setThunderTime(24000 * 7);
+                    player.worldObj.setRainStrength(0); // isRainingAt still counts rain until the strength fades below 0.2
+                    player.worldObj.setThunderStrength(0);
+                    survivalSafe(player);
+                    player.setFire(5); // creative players never burn
+                });
                 return after(10);
             },
             mc -> {
