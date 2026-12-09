@@ -5,8 +5,11 @@
   "compatibilityLevel": "JAVA_25",
   "client": [
     "DownloadQueueParallelMixin",
+    "DownloadedPackSourceMixin",
     "JsonEventLogLockMixin",
     "PackSelectionScreenIconMixin",
+    "ServerPackDataMixin",
+    "ServerPackManagerMixin",
     "SpriteContentsAccessor",
     "SpriteLoaderParallelMipmapMixin"
   ],
