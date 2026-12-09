@@ -8,6 +8,7 @@
   },
   "client": [
     "LivingEntityOverlayMixin26",
+    "OverlayTextureMixin26",
     "PvpBlockOverlayMixin26",
     "PvpHitboxMixin26",
     "PvpDebugRendererMixin26",

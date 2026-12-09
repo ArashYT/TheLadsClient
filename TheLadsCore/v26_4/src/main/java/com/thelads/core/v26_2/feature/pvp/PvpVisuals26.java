@@ -26,6 +26,9 @@ import net.minecraft.client.renderer.state.level.BlockOutlineRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.util.ARGB;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -95,6 +98,11 @@ public final class PvpVisuals26 {
     private static final Fill FILL = new Fill();
     private static int hurtPixel;
     private static int lastHurtKey;
+    private static GpuTexture customOverlayTex;
+    private static GpuTextureView customOverlayView;
+
+    /** Non-null when Hit Color has created a writable overlay texture replacing vanilla's closed-handle one. */
+    public static GpuTextureView customOverlayView() { return customOverlayView; }
     private static int styledBox, styledHurt;
     private static float styledWidth = -1;
     private static GizmoStyle boxStyle, hurtStyle, eyeStyle;
@@ -202,20 +210,28 @@ public final class PvpVisuals26 {
         int drown = hit.on ? HitColorModule.overlayPixel(perType ? hit.drownArgb : hit.argb) : VANILLA_HURT;
         int key = def ^ (fire << 1) ^ (fall << 2) ^ (drown << 3);
         if (key != lastHurtKey) {
-            // Hit Color: the overlay texture's hurt rows (v 0 to 7) in the new colours.
-            try (NativeImage image = new NativeImage(16, 16, false)) {
-                for (int y = 0; y < 16; y++) {
-                    for (int x = 0; x < 16; x++) {
-                        if (y < 8) {
-                            int color = switch (y) { case 1 -> fire; case 2 -> fall; case 4 -> drown; default -> def; };
-                            image.setPixel(x, y, color);
-                        } else {
-                            int alpha = (int) ((1.0F - (float) x / 15.0F * 0.75F) * 255.0F);
-                            image.setPixel(x, y, ARGB.white(alpha));
+            if (hit.on || customOverlayTex != null) {
+                // Hit Color: MC 26.4 closes vanilla OverlayTexture's GpuTexture handle after init, so we keep a writable 16x16 texture.
+                if (customOverlayTex == null || customOverlayTex.isClosed()) {
+                    var device = RenderSystem.getDevice();
+                    customOverlayTex = device.createTexture("Lads Entity Color Overlay",
+                        GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING, GpuFormat.RGBA8_UNORM, 16, 16, 1, 1);
+                    customOverlayView = device.createTextureView(customOverlayTex);
+                }
+                try (NativeImage image = new NativeImage(16, 16, false)) {
+                    for (int y = 0; y < 16; y++) {
+                        for (int x = 0; x < 16; x++) {
+                            if (y < 8) {
+                                int color = switch (y) { case 1 -> fire; case 2 -> fall; case 4 -> drown; default -> def; };
+                                image.setPixel(x, y, color);
+                            } else {
+                                int alpha = (int) ((1.0F - (float) x / 15.0F * 0.75F) * 255.0F);
+                                image.setPixel(x, y, ARGB.white(alpha));
+                            }
                         }
                     }
+                    image.writeToGpuTexture(RenderSystem.getDevice().createCommandEncoder(), customOverlayTex);
                 }
-                image.writeToGpuTexture(RenderSystem.getDevice().createCommandEncoder(), mc.gameRenderer.overlayTexture().getTextureView().texture());
             }
             lastHurtKey = key;
             hurtPixel = def;

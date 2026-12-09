@@ -4,6 +4,7 @@ import com.google.common.hash.Hashing;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.thelads.core.perf.FastPackScreen;
 import java.io.InputStream;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
@@ -18,15 +19,22 @@ import net.minecraft.util.Util;
 import org.slf4j.LoggerFactory;
 
 /**
- * Pack icons of one resource pack screen on 26.3: pack.png is read and decoded on a background thread, and the texture is registered
+ * Pack icons of one resource pack screen on 26.4: pack.png is read and decoded on a background thread, and the texture is registered
  * (GPU upload) on the render thread. Until then the screen shows the default icon. Every method except the worker body runs on the render thread.
  */
 public final class PackIcons26 {
+    private static final Identifier DEFAULT_ICON = Identifier.withDefaultNamespace("textures/misc/unknown_pack.png");
     private record Ready(int gen, String id, Identifier location, NativeImage image) {}
 
     private final ConcurrentLinkedQueue<Ready> ready = new ConcurrentLinkedQueue<>();
+    private final Map<String, Identifier> ownCache = new HashMap<>();
     private final Set<String> pending = new HashSet<>();
     private volatile int gen;
+
+    /** The icon for a pack: cached one, or the default icon while the decode runs. */
+    public Identifier get(Pack pack, TextureManager textures) {
+        return get(pack, ownCache, DEFAULT_ICON, textures);
+    }
 
     /** The icon for a pack: cached one, or the default icon while the decode runs. */
     public Identifier get(Pack pack, Map<String, Identifier> cache, Identifier fallback, TextureManager textures) {
@@ -45,6 +53,7 @@ public final class PackIcons26 {
     public void reset() {
         gen++;
         pending.clear();
+        ownCache.clear();
         closeReady();
     }
 

@@ -29,13 +29,13 @@ public abstract class TooltipFitMixin {
     @Shadow public abstract int guiWidth();
     @Shadow public abstract int guiHeight();
     @Shadow public abstract void tooltip(Font font, List<ClientTooltipComponent> lines, int xo, int yo, ClientTooltipPositioner positioner,
-                                         Identifier style, boolean extraSpaceAfterFirstLine);
+                                         Identifier style, int extraSpaceAfterFirstLine);
 
     @Inject(method = "tooltip", at = @At("HEAD"), cancellable = true, require = 1)
     private void lads$fit(Font font, List<ClientTooltipComponent> lines, int xo, int yo, ClientTooltipPositioner positioner,
-                          Identifier style, boolean extraSpaceAfterFirstLine, CallbackInfo ci) {
+                          Identifier style, int extraSpaceAfterFirstLine, CallbackInfo ci) {
         if (lads$fitting || lines.isEmpty()) return;
-        int width = 0, height = extraSpaceAfterFirstLine && lines.size() != 1 ? 0 : -2; // measured as vanilla does
+        int width = 0, height = (lines.size() != 1 ? extraSpaceAfterFirstLine : 0) - 2; // measured as vanilla does
         for (ClientTooltipComponent line : lines) {
             width = Math.max(width, line.getWidth(font));
             height += line.getHeight(font);

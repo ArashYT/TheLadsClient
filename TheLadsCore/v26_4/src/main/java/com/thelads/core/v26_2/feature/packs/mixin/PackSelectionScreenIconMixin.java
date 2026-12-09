@@ -2,7 +2,6 @@ package com.thelads.core.v26_2.feature.packs.mixin;
 
 import com.thelads.core.perf.FastPackScreen;
 import com.thelads.core.v26_2.feature.packs.PackIcons26;
-import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.packs.PackSelectionModel;
 import net.minecraft.client.gui.screens.packs.PackSelectionScreen;
@@ -21,8 +20,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /** Pack icons decode off the render thread (see PackIcons26). Off with -Dlads.fastpackscreen=false. */
 @Mixin(PackSelectionScreen.class)
 public abstract class PackSelectionScreenIconMixin {
-    @Shadow @Final private static Identifier DEFAULT_ICON;
-    @Shadow @Final private Map<String, Identifier> packIcons;
     @Shadow @Final private PackSelectionModel model;
 
     @Unique private final PackIcons26 lads$icons = new PackIcons26();
@@ -31,7 +28,7 @@ public abstract class PackSelectionScreenIconMixin {
     @Inject(method = "getPackIcon", at = @At("HEAD"), cancellable = true)
     private void lads$asyncIcon(Pack pack, CallbackInfoReturnable<Identifier> cir) {
         if (!FastPackScreen.enabled()) return;
-        cir.setReturnValue(lads$icons.get(pack, packIcons, DEFAULT_ICON, Minecraft.getInstance().getTextureManager()));
+        cir.setReturnValue(lads$icons.get(pack, Minecraft.getInstance().getTextureManager()));
     }
 
     @Inject(method = "reload", at = @At("HEAD"))
