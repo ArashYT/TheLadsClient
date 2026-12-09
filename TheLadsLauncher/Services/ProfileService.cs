@@ -21,7 +21,7 @@ public class ProfileService : IProfileService
     /// <summary>Saved profiles of a dropped version (<see cref="GameVersionPolicy.IsDropped"/>): written back to profiles.json as
     /// they were, never listed, launched or deleted.</summary>
     private readonly List<LauncherProfile> _dropped = new();
-    private string _activeProfileId = "26.3";
+    private string _activeProfileId = GameVersionPolicy.DefaultMinecraftVersion;
     private bool _primaryParsed;
     public string? StartupWarning { get; private set; }
 
@@ -537,7 +537,7 @@ public class ProfileService : IProfileService
         _primaryParsed = false;
         _profiles.Clear();
         _profiles.AddRange(CreateDefaultProfiles());
-        _activeProfileId = "26.3";
+        _activeProfileId = GameVersionPolicy.DefaultMinecraftVersion;
         SaveProfilesToDisk();
     }
 
@@ -556,6 +556,16 @@ public class ProfileService : IProfileService
             profile.Name = "The Lads Client 26.2";
             changed = true;
         }
+        if (profile.MinecraftVersion == "26.3" && profile.Name == "The Lads Client 26.3 (Primary)" && GameVersionPolicy.DefaultMinecraftVersion != "26.3")
+        {
+            profile.Name = "The Lads Client 26.3";
+            changed = true;
+        }
+        if (profile.MinecraftVersion == "26.4" && profile.Name == "The Lads Client 26.4 (Primary)" && GameVersionPolicy.DefaultMinecraftVersion != "26.4")
+        {
+            profile.Name = "The Lads Client 26.4";
+            changed = true;
+        }
         if (profile.MinecraftVersion == "1.21.11" && profile.Name == "The Lads Client 1.21.11 (Stable)")
         {
             profile.Name = "The Lads Client 1.21.11 (Legacy)";
@@ -569,7 +579,7 @@ public class ProfileService : IProfileService
             profile.MinecraftVersion = newest;
             profile.JavaMajorVersion = GameVersionPolicy.GetRequiredJavaMajor(newest);
             if (string.IsNullOrWhiteSpace(profile.FabricVersion))
-                profile.FabricVersion = "0.19.5";
+                profile.FabricVersion = GameVersionPolicy.DefaultFabricLoader(newest);
             else if (profile.FabricVersion.StartsWith("fabric-loader-", StringComparison.Ordinal)
                 && profile.FabricVersion.EndsWith("-" + oldVersion, StringComparison.Ordinal))
                 profile.FabricVersion = profile.FabricVersion.Substring(0, profile.FabricVersion.Length - oldVersion.Length) + newest;
@@ -585,7 +595,7 @@ public class ProfileService : IProfileService
                 && loader.Length > "fabric-loader-".Length + suffix.Length)
                 loader = loader.Substring("fabric-loader-".Length, loader.Length - "fabric-loader-".Length - suffix.Length);
             // Parse only numeric releases; retain custom builds and mismatched full IDs.
-            var minimumLoader = "0.19.5"; // also 1.20.1: its pinned pack (Kotlin, JEI, TLib, Effectual, MRU, OBE) needs Fabric Loader >= 0.19.5
+            var minimumLoader = GameVersionPolicy.DefaultFabricLoader(profile.MinecraftVersion); // 26.4 needs >= 0.20.1; 26.3 & 1.20.1 need >= 0.19.5
             if (Version.TryParse(loader, out var parsed) && parsed < Version.Parse(minimumLoader))
             {
                 profile.FabricVersion = fullId ? "fabric-loader-" + minimumLoader + suffix : minimumLoader;
@@ -605,7 +615,7 @@ public class ProfileService : IProfileService
             changed = true;
         }
 
-        if (profile.MinecraftVersion is "1.20.1" or "26.3")
+        if (profile.MinecraftVersion is "1.20.1" or "26.3" or "26.4")
         {
             var requiredJava = GameVersionPolicy.GetRequiredJavaMajor(profile.MinecraftVersion);
             if (profile.JavaMajorVersion < requiredJava)
@@ -647,20 +657,36 @@ public class ProfileService : IProfileService
 
     private static List<LauncherProfile> CreateDefaultProfiles()
     {
-        return new List<LauncherProfile>
+        var profiles = new List<LauncherProfile>
         {
             new()
             {
-                Id = "26.3", Name = "The Lads Client 26.3 (Primary)", MinecraftVersion = "26.3",
-                FabricVersion = "0.19.5", JavaMajorVersion = 25, IsIsolated = false,
-                PackwizUrl = null, IconKey = "stable"
+                Id = "26.4",
+                Name = GameVersionPolicy.DefaultMinecraftVersion == "26.4" ? "The Lads Client 26.4 (Primary)" : "The Lads Client 26.4",
+                MinecraftVersion = "26.4",
+                FabricVersion = GameVersionPolicy.DefaultFabricLoader("26.4"),
+                JavaMajorVersion = 25,
+                IsIsolated = false,
+                PackwizUrl = null,
+                IconKey = "stable"
+            },
+            new()
+            {
+                Id = "26.3",
+                Name = GameVersionPolicy.DefaultMinecraftVersion == "26.3" ? "The Lads Client 26.3 (Primary)" : "The Lads Client 26.3",
+                MinecraftVersion = "26.3",
+                FabricVersion = GameVersionPolicy.DefaultFabricLoader("26.3"),
+                JavaMajorVersion = 25,
+                IsIsolated = false,
+                PackwizUrl = null,
+                IconKey = "stable"
             },
             new()
             {
                 Id = "1.20.1",
                 Name = "The Lads Client 1.20.1",
                 MinecraftVersion = "1.20.1",
-                FabricVersion = "0.19.5",
+                FabricVersion = GameVersionPolicy.DefaultFabricLoader("1.20.1"),
                 JavaMajorVersion = 17,
                 IsIsolated = false,
                 PackwizUrl = null,
@@ -673,6 +699,9 @@ public class ProfileService : IProfileService
                 FabricVersion = null, JavaMajorVersion = 25, IsIsolated = false, PackwizUrl = null
             }
         };
+        return profiles
+            .OrderByDescending(p => string.Equals(p.MinecraftVersion, GameVersionPolicy.DefaultMinecraftVersion, StringComparison.Ordinal))
+            .ToList();
     }
 
     private void SaveProfilesToDisk()

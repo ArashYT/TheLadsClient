@@ -92,7 +92,7 @@ public partial class MainWindow
         await Task.Delay(1750); // mid-sweep of the next shine cycle
         SaveWindowScreenshot(Path.Combine(output, "update-button-shine.png"));
         var splash = new Views.GameStartupSplash();
-        splash.SetGameVersion("26.3");
+        splash.SetGameVersion(Services.GameVersionPolicy.DefaultMinecraftVersion);
         splash.Show();
         await Task.Delay(900);
         using (var shot = new RenderTargetBitmap(new PixelSize((int)splash.Bounds.Width, (int)splash.Bounds.Height), new Vector(96, 96)))
@@ -102,7 +102,7 @@ public partial class MainWindow
         }
         splash.Close();
         // The launch screen while the launcher prepares a game, with its Cancel button.
-        GameLaunchVersionText.Text = "Minecraft 26.3";
+        GameLaunchVersionText.Text = $"Minecraft {Services.GameVersionPolicy.DefaultMinecraftVersion}";
         GameLaunchStatusText.Text = "Verifying Java 25...";
         GameLaunchOverlay.IsVisible = true;
         CancelLaunchButton.IsVisible = true;

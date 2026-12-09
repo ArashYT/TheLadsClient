@@ -214,6 +214,7 @@ public sealed class ModInventoryServiceTests : IDisposable
 
     [Theory]
     [InlineData("26.3")]
+    [InlineData("26.4")]
     public async Task ShippedManifestsAreListedCompletelyForAnEmptyProfile(string version)
     {
         // The launcher's own game-mods folder (copied next to the tests); only read.

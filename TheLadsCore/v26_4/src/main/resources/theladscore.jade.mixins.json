@@ -1,0 +1,30 @@
+{
+	"required": true,
+	"package": "snownee.jade.mixin",
+	"plugin": "com.thelads.core.v26_2.embedded.jade.JadeMixinPlugin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"AbstractHorseAccess",
+		"EntityAccess",
+		"LivingEntityMixin",
+		"MobEffectInstanceMixin",
+		"ServerPlayerMixin"
+	],
+	"client": [
+		"LadsJadeClearMixin",
+		"LadsJadeBossRectMixin",
+		"BossHealthOverlayMixin",
+		"CreativeModeInventoryScreenMixin",
+		"FogRendererMixin",
+		"GuiGraphicsExtractorMixin",
+		"LanguageManagerMixin",
+		"PreparedTextBuilderMixin",
+		"SpriteContentsAccess",
+		"key_extension.KeyBindsListMixin",
+		"key_extension.KeyMappingMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"minVersion": "0.8"
+}

@@ -1,0 +1,142 @@
+package com.thelads.core.v26_2.embedded.emf.models.parts;
+
+
+import net.minecraft.client.model.geom.ModelPart;
+import org.jetbrains.annotations.Nullable;
+import com.thelads.core.v26_2.embedded.emf.EMF;
+import com.thelads.core.v26_2.embedded.emf.models.animation.EMFAttachment;
+import com.thelads.core.v26_2.embedded.emf.models.animation.state.EMFState;
+import com.thelads.core.v26_2.embedded.emf.utils.EMFUtils;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.*;
+import java.util.function.Consumer;
+
+
+public class EMFModelPartVanilla extends EMFModelPartWithState {
+
+    final String name;
+    final boolean isOptiFinePartSpecified;
+    final Set<Integer> hideInTheseStates = new HashSet<>();
+    private int hideCache = -1;
+
+    public boolean isPlayerArm = false;
+
+    public EMFModelPartVanilla(String name,
+                               ModelPart vanillaPart,
+                               Collection<String> optifinePartNames,
+                               Map<String, EMFModelPartVanilla> allVanillaParts,
+                               EMFModelPartRoot root
+    ) {
+        //create vanilla root model object
+        super(new ArrayList<>(), new HashMap<>(), root);
+        this.name = name;
+
+        if (EMF.config().getConfig().logModelCreationData) EMFUtils.log(" > EMF vanilla part made: " + name);
+
+        isOptiFinePartSpecified = optifinePartNames.contains(name);
+
+        setFromState(getStateOf(vanillaPart));
+
+        for (Map.Entry<String, ModelPart> child :
+                vanillaPart.children.entrySet()) {
+
+            EMFModelPartVanilla vanilla = new EMFModelPartVanilla(child.getKey(), child.getValue(), optifinePartNames, allVanillaParts, getRoot());
+            children.put(child.getKey(), vanilla);
+            allVanillaParts.put(child.getKey(), vanilla);
+        }
+        vanillaChildren = this.children;
+        this.cubes = vanillaPart.cubes;
+        allKnownStateVariants.put(0, getCurrentState());
+
+    }
+
+    public ModelPart[] getAllEMFCustomChildren() {
+        return children.values().stream()
+                .filter(part -> part instanceof EMFModelPartCustom)
+                .toArray(ModelPart[]::new);
+    }
+
+    @Override
+    public void translateAndRotate(PoseStack poseStack) {
+        if (EMFState.isInHandItemLayerTransform && EMFState.isInLeftHand != null) {
+            // Held item rendering runs this to translate for hand positioning, but we might have attachment points set in any arbitrary part at any depth
+            // To account for this on the first call to this method during that layer call we will run that stack through
+            // the root's positioner
+            // Then prevent subsequent calls to (now) irrelevant vanilla parts
+
+            // Already done the once only transform
+            if (EMFState.hasDoneArmOverride == Boolean.TRUE) return;
+            // Already failed the once only transform
+            if (EMFState.hasDoneArmOverride == Boolean.FALSE) {
+                super.translateAndRotate(poseStack);
+                return;
+            }
+
+            var root = getRoot();
+            boolean leftArm = EMFState.isInLeftHand == Boolean.TRUE;
+            @Nullable Consumer<PoseStack> positioner = leftArm
+                    ? root.leftArmPositioners.get(currentModelVariant)
+                    : root.rightArmPositioners.get(currentModelVariant);
+            if (positioner != null) {
+                try {
+                    EMFState.isInHandItemLayerTransform = false; // Very likely to recurse into this method
+                    positioner.accept(poseStack);
+                    EMFState.isInHandItemLayerTransform = true;
+                    EMFState.hasDoneArmOverride = Boolean.TRUE;
+                } catch (Exception e) {
+                    EMFState.hasDoneArmOverride = Boolean.FALSE;
+                }
+                return;
+            } else {
+                EMFState.hasDoneArmOverride = Boolean.FALSE;
+            }
+        }
+
+        // Normal or aborted call
+        super.translateAndRotate(poseStack);
+    }
+
+    @Override
+    protected float[] debugBoxColor() {
+        return new float[]{0, 1f, 0};
+    }
+
+    @Override
+    public void render(PoseStack matrices, VertexConsumer vertices, int light, int overlay,
+                       final int k
+    ) {
+        final int variant = currentModelVariant;
+        int cache = hideCache;
+        if (cache >> 1 != variant) {
+            cache = variant << 1 | (hideInTheseStates.contains(variant) ? 1 : 0);
+            hideCache = cache;
+        }
+        //ignore non optifine specified parts when not vanilla variant
+        if ((cache & 1) == 0) {
+            super.render(matrices, vertices, light, overlay,
+                    k
+            );
+        }
+    }
+
+    public void setHideInTheseStates(int variant) {
+        hideInTheseStates.add(variant);
+        hideCache = -1;
+        children.values().forEach((part) -> {
+            if (part instanceof EMFModelPartVanilla vanilla && !vanilla.isOptiFinePartSpecified)
+                vanilla.setHideInTheseStates(variant);
+        });
+        allKnownStateVariants.put(variant, allKnownStateVariants.getOrDefault(variant, allKnownStateVariants.get(0).copyEmpty()));
+    }
+
+    @Override
+    public String toString() {
+        return "[vanilla part " + name + "], cubes =" + cubes.size() + ", children = " + children.size();
+    }
+
+    @Override
+    public String toStringShort() {
+        return "[vanilla part " + name + "]";
+    }
+}

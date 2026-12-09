@@ -9,14 +9,15 @@ namespace TheLadsLauncher.Tests;
 public class VersionAndInstallationTests
 {
     [Theory]
-    [InlineData("1.20.1", 17)]
-    [InlineData("26.3", 25)]
-    public void ExactVersionAndJavaRequirements(string version, int java)
+    [InlineData("1.20.1", "0.19.5", 17)]
+    [InlineData("26.3", "0.19.5", 25)]
+    [InlineData("26.4", "0.20.1", 25)]
+    public void ExactVersionAndJavaRequirements(string version, string loader, int java)
     {
-        var profile = new LauncherProfile { MinecraftVersion = version, FabricVersion = "0.19.5" };
-        Assert.Equal($"fabric-loader-0.19.5-{version}", GameVersionPolicy.ResolveVersionId(profile));
+        var profile = new LauncherProfile { MinecraftVersion = version, FabricVersion = loader };
+        Assert.Equal($"fabric-loader-{loader}-{version}", GameVersionPolicy.ResolveVersionId(profile));
         Assert.Equal(java, GameVersionPolicy.GetRequiredJavaMajor(version));
-        profile.FabricVersion = "fabric-loader-0.19.5-1.21.1";
+        profile.FabricVersion = $"fabric-loader-{loader}-1.21.1";
         Assert.Throws<ArgumentException>(() => GameVersionPolicy.ResolveVersionId(profile));
     }
 
@@ -61,7 +62,7 @@ public class VersionAndInstallationTests
 
         var service = new ProfileService(paths, new SharedContentService(Path.Combine(dir.Path, "global")));
         Assert.DoesNotContain(service.GetProfiles(), p => p.MinecraftVersion is "26.2" or "1.21.11");
-        Assert.Equal("26.3", service.GetActiveProfile().Id);
+        Assert.Equal(GameVersionPolicy.DefaultMinecraftVersion, service.GetActiveProfile().Id);
         Assert.Equal("fov:0.5\n", File.ReadAllText(Path.Combine(gameFolder, "options.txt"))); // the game folder is left alone
         // Kept in profiles.json's dropped list, not deleted, and not brought back by a second start.
         using var json = JsonDocument.Parse(File.ReadAllText(Path.Combine(dir.Path, "profiles.json")));
@@ -76,15 +77,36 @@ public class VersionAndInstallationTests
     {
         using var dir = new TestDirectory();
         var service = new ProfileService(new PathService(dir.Path), new SharedContentService(Path.Combine(dir.Path, "global")));
-        Assert.Equal(new[] { "26.3", "1.20.1", "1.8.9" }, service.GetProfiles().Select(p => p.MinecraftVersion).ToArray());
+        Assert.Equal(ProfileTools.PlayableVersions, service.GetProfiles().Select(p => p.MinecraftVersion).ToArray());
+        Assert.Equal(GameVersionPolicy.DefaultMinecraftVersion, service.GetActiveProfile().Id);
+        Assert.Contains("(Primary)", service.GetActiveProfile().Name);
+    }
+
+    [Fact]
+    public void ExistingUserOn263Keeps263ActiveWhen264IsAdded()
+    {
+        using var dir = new TestDirectory();
+        var saved = new[] {
+            new LauncherProfile { Id = "26.3", Name = "The Lads Client 26.3 (Primary)", MinecraftVersion = "26.3", FabricVersion = "0.19.5", JavaMajorVersion = 25 },
+            new LauncherProfile { Id = "1.20.1", Name = "The Lads Client 1.20.1", MinecraftVersion = "1.20.1", FabricVersion = "0.19.5", JavaMajorVersion = 17 }
+        };
+        File.WriteAllText(Path.Combine(dir.Path, "profiles.json"), JsonSerializer.Serialize(new { ActiveProfileId = "26.3", Profiles = saved }));
+        var service = new ProfileService(new PathService(dir.Path), new SharedContentService(Path.Combine(dir.Path, "global")));
         Assert.Equal("26.3", service.GetActiveProfile().Id);
+        var p264 = Assert.Single(service.GetProfiles(), p => p.MinecraftVersion == "26.4");
+        Assert.Equal("0.20.1", p264.FabricVersion);
+        if (GameVersionPolicy.DefaultMinecraftVersion == "26.4")
+        {
+            Assert.Equal("The Lads Client 26.3", service.GetProfile("26.3")!.Name);
+            Assert.Equal("The Lads Client 26.4 (Primary)", p264.Name);
+        }
     }
 
     [Theory]
-    [InlineData("latest.release", null, "0.19.5")]
-    [InlineData("latest-release", "0.16.9", "0.19.5")]
-    [InlineData("latest.release", "fabric-loader-0.16.9-latest.release", "fabric-loader-0.19.5-26.3")]
-    [InlineData("latest-release", "fabric-loader-0.20.0-latest-release", "fabric-loader-0.20.0-26.3")]
+    [InlineData("latest.release", null, "0.20.1")]
+    [InlineData("latest-release", "0.16.9", "0.20.1")]
+    [InlineData("latest.release", "fabric-loader-0.16.9-latest.release", "fabric-loader-0.20.1-26.4")]
+    [InlineData("latest-release", "fabric-loader-0.21.0-latest-release", "fabric-loader-0.21.0-26.4")]
     public void ReleaseAliasMigratesInPlaceToRequestedVersion(string alias, string? loader, string expectedLoader)
     {
         using var dir = new TestDirectory();
@@ -100,10 +122,10 @@ public class VersionAndInstallationTests
         Assert.Equal(profile.Name, active.Name);
         Assert.Equal(world, active.CustomGameDir);
         Assert.Equal(profile.PackwizUrl, active.PackwizUrl);
-        Assert.Equal("26.3", active.MinecraftVersion);
+        Assert.Equal("26.4", active.MinecraftVersion);
         Assert.Equal(25, active.JavaMajorVersion);
         Assert.Equal(expectedLoader, active.FabricVersion);
-        Assert.EndsWith("-26.3", GameVersionPolicy.ResolveVersionId(active));
+        Assert.EndsWith("-26.4", GameVersionPolicy.ResolveVersionId(active));
         string migrated = File.ReadAllText(file);
         var reloaded = new ProfileService(new PathService(dir.Path), new SharedContentService(Path.Combine(dir.Path, "global")));
         Assert.Equal(profile.Id, reloaded.GetActiveProfile().Id);
@@ -111,6 +133,9 @@ public class VersionAndInstallationTests
     }
 
     [Theory]
+    [InlineData("26.4", "0.19.5", "0.20.1")]
+    [InlineData("26.4", "fabric-loader-0.19.5-26.4", "fabric-loader-0.20.1-26.4")]
+    [InlineData("26.4", "0.20.1", "0.20.1")]
     [InlineData("26.3", "0.19.5", "0.19.5")]
     [InlineData("26.3", "fabric-loader-0.19.5-26.3", "fabric-loader-0.19.5-26.3")]
     [InlineData("1.20.1", "0.15.0", "0.19.5")]
@@ -126,8 +151,8 @@ public class VersionAndInstallationTests
             JsonSerializer.Serialize(new { ActiveProfileId = profile.Id, Profiles = new[] { profile } }));
         var service = new ProfileService(new PathService(dir.Path), new SharedContentService(Path.Combine(dir.Path, "global")));
         Assert.Equal(expected, service.GetProfile(profile.Id)!.FabricVersion);
-        // A paused version (26.2) keeps its saved profile, migrated, but never stays active: startup falls back to 26.3.
-        if (GameVersionPolicy.IsPaused(mc)) Assert.Equal("26.3", service.GetActiveProfile().Id);
+        // A paused version (26.2) keeps its saved profile, migrated, but never stays active: startup falls back to default.
+        if (GameVersionPolicy.IsPaused(mc)) Assert.Equal(GameVersionPolicy.DefaultMinecraftVersion, service.GetActiveProfile().Id);
         else
         {
             Assert.Equal(profile.Id, service.GetActiveProfile().Id);
@@ -167,11 +192,11 @@ public class VersionAndInstallationTests
         File.WriteAllText(Path.Combine(dir.Path, "profiles.json"),
             JsonSerializer.Serialize(new { ActiveProfileId = "1.21.11", Profiles = saved }));
         var service = new ProfileService(new PathService(dir.Path), new SharedContentService(Path.Combine(dir.Path, "global")));
-        Assert.Equal(5, service.GetProfiles().Count); // the two saved ones (own game folders, so not retired) plus the 26.3, 1.20.1 and 1.8.9 defaults
+        Assert.Equal(6, service.GetProfiles().Count); // the two saved ones (own game folders, so not retired) plus the 26.4, 26.3, 1.20.1 and 1.8.9 defaults
         Assert.Equal("existing-world", service.GetProfile("1.21.11")!.CustomGameDir);
         Assert.Equal(saved[0].FabricVersion, service.GetProfile("1.21.11")!.FabricVersion);
         Assert.Equal(saved[1].FabricVersion, service.GetProfile("26.2")!.FabricVersion);
-        Assert.Equal("26.3", service.GetActiveProfile().Id);
+        Assert.Equal(GameVersionPolicy.DefaultMinecraftVersion, service.GetActiveProfile().Id);
         Assert.Null(service.GetActiveProfile().CustomGameDir);
         GameVersionPolicy.ResolveVersionId(service.GetActiveProfile());
     }
@@ -195,9 +220,9 @@ public class VersionAndInstallationTests
         var service = new ProfileService(new PathService(dir.Path), new SharedContentService(Path.Combine(dir.Path, "global")));
         Assert.DoesNotContain(service.GetProfiles(), p => p.MinecraftVersion == "1.21.1");
         Assert.Null(service.GetProfile("1.21.1"));
-        Assert.Equal("26.3", service.GetActiveProfile().MinecraftVersion); // the default, never 1.8.9 by surprise
+        Assert.Equal(GameVersionPolicy.DefaultMinecraftVersion, service.GetActiveProfile().MinecraftVersion); // the default, never 1.8.9 by surprise
         service.SetActiveProfile("1.21.1");
-        Assert.Equal("26.3", service.GetActiveProfile().MinecraftVersion);
+        Assert.Equal(GameVersionPolicy.DefaultMinecraftVersion, service.GetActiveProfile().MinecraftVersion);
 
         using var json = JsonDocument.Parse(File.ReadAllText(file));
         var kept = Assert.Single(json.RootElement.GetProperty("DroppedProfiles").EnumerateArray());
@@ -205,7 +230,7 @@ public class VersionAndInstallationTests
         Assert.True(Directory.Exists(Path.Combine(world, "saves", "Old World")));
         Assert.Equal("fov:0.5\n", File.ReadAllText(Path.Combine(world, "options.txt")));
         string migrated = File.ReadAllText(file);
-        Assert.Equal("26.3", new ProfileService(new PathService(dir.Path), new SharedContentService(Path.Combine(dir.Path, "global"))).GetActiveProfile().MinecraftVersion);
+        Assert.Equal(GameVersionPolicy.DefaultMinecraftVersion, new ProfileService(new PathService(dir.Path), new SharedContentService(Path.Combine(dir.Path, "global"))).GetActiveProfile().MinecraftVersion);
         Assert.Equal(migrated, File.ReadAllText(file)); // a second start changes nothing
     }
 
@@ -225,11 +250,11 @@ public class VersionAndInstallationTests
         var shared = new SharedContentService(Path.Combine(dir.Path, "global"));
         var paths = new PathService(dir.Path);
         var service = new ProfileService(paths, shared);
-        Assert.Equal("26.3", service.GetActiveProfile().MinecraftVersion); // startup falls back to the default; nothing is deleted
+        Assert.Equal(GameVersionPolicy.DefaultMinecraftVersion, service.GetActiveProfile().MinecraftVersion); // startup falls back to the default; nothing is deleted
         Assert.Equal((world, "0.19.5"), (service.GetProfile("26.2")!.CustomGameDir, service.GetProfile("26.2")!.FabricVersion));
         Assert.DoesNotContain("26.2", ProfileTools.PlayableVersions);
         Assert.DoesNotContain("26.2", ProfileTools.FilterVersions);
-        Assert.True(GameVersionPolicy.IsPaused("26.2") && !GameVersionPolicy.IsPaused("26.3"));
+        Assert.True(GameVersionPolicy.IsPaused("26.2") && !GameVersionPolicy.IsPaused("26.3") && !GameVersionPolicy.IsPaused("26.4"));
 
         // Preset import for a paused version is refused.
         var preset = new ProfileTools.Preset(1, "The Lads Client 26.2", "26.2", "0.19.5", new() { ["options.txt"] = "fov:0.5\n" });
@@ -247,7 +272,7 @@ public class VersionAndInstallationTests
         Assert.Equal("fov:0.5\n", File.ReadAllText(Path.Combine(world, "options.txt")));
         Assert.True(Directory.Exists(Path.Combine(world, "saves", "Old World")));
         string after = File.ReadAllText(file);
-        Assert.Equal("26.3", new ProfileService(paths, shared).GetActiveProfile().MinecraftVersion);
+        Assert.Equal(GameVersionPolicy.DefaultMinecraftVersion, new ProfileService(paths, shared).GetActiveProfile().MinecraftVersion);
         Assert.Equal(after, File.ReadAllText(file)); // a second start changes nothing
     }
 
@@ -262,7 +287,7 @@ public class VersionAndInstallationTests
         var shared = new SharedContentService(Path.Combine(dir.Path, "global"));
         var paths = new PathService(dir.Path);
         var service = new ProfileService(paths, shared);
-        Assert.Equal("26.3", service.GetActiveProfile().MinecraftVersion); // falls back to default
+        Assert.Equal(GameVersionPolicy.DefaultMinecraftVersion, service.GetActiveProfile().MinecraftVersion); // falls back to default
 
         var launch = new LaunchService(paths, service, new JavaService(paths), new AuthService(paths), null, shared);
         var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => launch.LaunchAsync(p1710, "LadsQA", new LauncherSettings()));
@@ -364,7 +389,7 @@ public class VersionAndInstallationTests
     {
         var versions = GameVersionPolicy.ModrinthGameVersions;
         Assert.NotEmpty(versions);
-        Assert.Equal("26.3", versions[0]);
+        Assert.Equal("26.4", versions[0]);
         Assert.Equal("1.7.10", versions[^1]);
 
         for (int i = 0; i < versions.Length - 1; i++)

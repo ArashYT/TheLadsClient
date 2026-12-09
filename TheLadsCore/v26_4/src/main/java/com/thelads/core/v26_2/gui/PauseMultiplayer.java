@@ -1,0 +1,119 @@
+package com.thelads.core.v26_2.gui;
+
+import com.thelads.core.client.LadsNetwork;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ConfirmScreen;
+import net.minecraft.client.gui.screens.ConnectScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
+import net.minecraft.client.gui.screens.multiplayer.SafetyScreen;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.ServerList;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
+import net.minecraft.network.chat.Component;
+
+/**
+ * The pause menu's Multiplayer: the server list opens over the world (Back returns to the pause menu), and only joining a server
+ * from it leaves the world or server first, through Minecraft's save/disconnect path (ConnectLeavesWorldMixin). Replays still ask
+ * before leaving (leaveAndOpen).
+ */
+public final class PauseMultiplayer {
+    private PauseMultiplayer() {}
+    public static void open(Screen pause) {
+        Minecraft mc=Minecraft.getInstance();
+        if (!mc.allowsMultiplayer()) {
+            mc.setScreenAndShow(new net.minecraft.client.gui.screens.AlertScreen(() -> mc.setScreenAndShow(pause),
+                Component.translatable("menu.multiplayer"), Component.literal("Multiplayer is unavailable for this account.")));
+            return;
+        }
+        mc.setScreenAndShow(mc.options.skipMultiplayerWarning ? new JoinMultiplayerScreen(pause) : new SafetyScreen(pause));
+    }
+    /**
+     * ConnectScreen.startConnecting (every join: server list, direct connect, LAN) while a world is open, which only the pause menu's
+     * server list allows: the world is left first as Save and Quit / Disconnect leave it (a singleplayer world is saved, FastQuit's
+     * background save included), and the screens after a failed connection lead to the title screen's server list instead of the
+     * pause menu of a world that is gone. Returns the connect screen's parent.
+     */
+    public static Screen leaveWorld(Screen parent) {
+        Minecraft mc=Minecraft.getInstance();
+        if(mc.level==null)return parent;
+        boolean local=mc.isLocalServer();
+        org.slf4j.LoggerFactory.getLogger("TheLadsCore").info("Lads pause multiplayer: leaving the {} before connecting",local?"singleplayer world":"server");
+        mc.level.disconnect(ClientLevel.DEFAULT_QUIT_MESSAGE);
+        if(local)mc.disconnectWithSavingScreen();
+        else mc.disconnectWithProgressScreen();
+        com.thelads.core.v26_2.feature.fastquit.FastQuit26.awaitSaves(false);
+        return parent instanceof JoinMultiplayerScreen?new JoinMultiplayerScreen(new TitleScreen()):parent instanceof net.minecraft.client.gui.screens.PauseScreen?new TitleScreen():parent;
+    }
+    /**
+     * The pause menu's Network button (LadsNetwork.pauseLabel names it): on the network the hub command, else asks, leaves this world
+     * or server and joins the network.
+     */
+    public static void network(Screen pause) {
+        Minecraft mc=Minecraft.getInstance();
+        String hub=LadsNetwork.hubCommand(PauseMultiplayer::serverHas);
+        if(hub!=null){
+            com.thelads.core.client.bridge.LadsGameBridge.get().sendChatLine(hub);
+            mc.gui.setScreen(null);
+            return;
+        }
+        leaveAndOpen(pause,LadsNetwork.NAME,()->joinNetwork(new JoinMultiplayerScreen(new TitleScreen())));
+    }
+    public static void joinNetwork(Screen parent) {
+        connectToServer(parent, LadsNetwork.NAME, LadsNetwork.ADDRESS);
+    }
+    public static void connectToServer(Screen parent, String name, String address) {
+        Minecraft mc = Minecraft.getInstance();
+        ServerData data = ensureServerEntry(mc, name, address);
+        ConnectScreen.startConnecting(parent, mc, ServerAddress.parseString(data.ip), data, false, null);
+    }
+    /** Reuses an existing saved server entry (preserving Disabled if chosen) or registers a new one with server packs Enabled. */
+    public static ServerData ensureServerEntry(Minecraft mc, String name, String address) {
+        String targetIp = address == null ? LadsNetwork.ADDRESS : address.trim();
+        String display = (name != null && !name.isEmpty()) ? name : targetIp;
+        try {
+            ServerList list = new ServerList(mc);
+            list.load();
+            for (int i = 0; i < list.size(); i++) {
+                ServerData existing = list.get(i);
+                if (existing != null && existing.ip != null && existing.ip.trim().equalsIgnoreCase(targetIp)) {
+                    if (existing.getResourcePackStatus() == ServerData.ServerPackStatus.PROMPT) {
+                        existing.setResourcePackStatus(ServerData.ServerPackStatus.ENABLED);
+                        list.save();
+                    }
+                    return existing;
+                }
+            }
+            ServerData created = new ServerData(display, targetIp, ServerData.Type.OTHER);
+            created.setResourcePackStatus(ServerData.ServerPackStatus.ENABLED);
+            list.add(created, false);
+            list.save();
+            return created;
+        } catch (Exception ignored) {
+            ServerData fallback = new ServerData(display, targetIp, ServerData.Type.OTHER);
+            fallback.setResourcePackStatus(ServerData.ServerPackStatus.ENABLED);
+            return fallback;
+        }
+    }
+    public static boolean serverHas(String command) {
+        var connection=Minecraft.getInstance().getConnection();
+        return connection!=null&&connection.commandSuggestions().parse(command,connection.getSuggestionsProvider()).parseResults().getContext().getRootNode().getChild(command)!=null;
+    }
+    public static void leaveAndOpen(Screen pause,String destination,Runnable next) {
+        Minecraft mc=Minecraft.getInstance();
+        if(mc.level==null){next.run();return;}
+        boolean local=mc.isLocalServer();
+        mc.setScreenAndShow(new ConfirmScreen(confirmed->{
+            if(!confirmed){mc.setScreenAndShow(pause);return;}
+            // Preserve the vanilla unsent-report prompt as well as local-world saving.
+            mc.getReportingContext().draftReportHandled(mc,pause,()->{
+                mc.disconnectFromWorld(ClientLevel.DEFAULT_QUIT_MESSAGE);
+                next.run();
+            },true);
+        },Component.literal(local?"Save and open "+destination+"?":"Leave this server?"),
+          Component.literal(local?"Your world will be saved before "+destination+" opens.":"Disconnect from this server and open "+destination+"?"),
+          Component.literal(local?"Save & continue":"Disconnect & continue"),Component.literal("Stay in game")));
+    }
+}

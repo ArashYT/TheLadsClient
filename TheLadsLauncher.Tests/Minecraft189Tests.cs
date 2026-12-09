@@ -191,7 +191,7 @@ public class Minecraft189Tests
         var profile = Assert.Single(fresh.GetProfiles(), p => p.MinecraftVersion == "1.8.9");
         Assert.Equal(("1.8.9", "The Lads Client 1.8.9", (string?)null, 25, false), (profile.Id, profile.Name, profile.FabricVersion, profile.JavaMajorVersion, profile.IsIsolated));
         Assert.Equal(GameVersionPolicy.ForgeVersionId, GameVersionPolicy.ResolveVersionId(profile));
-        Assert.Equal("26.3", fresh.GetActiveProfile().Id);
+        Assert.Equal(GameVersionPolicy.DefaultMinecraftVersion, fresh.GetActiveProfile().Id);
 
         // A 1.3.x profile list gains it; a hand-made 1.8.9 profile is repaired, and stays the active one.
         var upgraded = Path.Combine(dir.Path, "upgraded");
@@ -208,8 +208,9 @@ public class Minecraft189Tests
         var broken = Path.Combine(dir.Path, "broken");
         Write(Path.Combine(broken, "profiles.json"), JsonSerializer.Serialize(new { ActiveProfileId = "broken", Profiles = new[] {
             new LauncherProfile { Id = "old-189", Name = "Old 1.8.9", MinecraftVersion = "1.8.9", FabricVersion = null, JavaMajorVersion = 8 },
+            new LauncherProfile { Id = "broken-264", Name = "Broken 26.4", MinecraftVersion = "26.4", FabricVersion = "custom-loader", JavaMajorVersion = 25 },
             new LauncherProfile { Id = "broken", Name = "Broken", MinecraftVersion = "26.3", FabricVersion = "custom-loader", JavaMajorVersion = 25 } } }));
-        // 26.3 is broken here and 26.2 is paused, so the first valid Fabric default (1.20.1) takes over.
+        // 26.4 and 26.3 are broken here and 26.2 is paused, so the first valid Fabric default (1.20.1) takes over.
         Assert.Equal("1.20.1", new ProfileService(new PathService(broken), global).GetActiveProfile().Id);
 
         // A 1.8.9 profile an older launcher saved isolated (it was forced) shares its settings now, once: isolating it again sticks.
@@ -261,7 +262,7 @@ public class Minecraft189Tests
 
         var newer = l.Paths.GetProfileDirectory(l.Profiles.GetProfile("26.3")!);
         var inNewer = new LauncherProfile { Name = "1.8.9 in the 26.3 folder", MinecraftVersion = "1.8.9", FabricVersion = null, CustomGameDir = newer };
-        Assert.Contains("'The Lads Client 26.3 (Primary)'", (await Assert.ThrowsAsync<InvalidOperationException>(() => l.Profiles.PrepareProfileEnvironmentAsync(inNewer, null))).Message);
+        Assert.Contains($"'{l.Profiles.GetProfile("26.3")!.Name}'", (await Assert.ThrowsAsync<InvalidOperationException>(() => l.Profiles.PrepareProfileEnvironmentAsync(inNewer, null))).Message);
         Assert.False(Directory.Exists(newer));
         Assert.Equal(shared, l.SharedTree());
     }

@@ -18,7 +18,7 @@ public static class StartupBoost
     public const string JarSha256 = "163894F08E81299820C78E43280B620B8211C881337BF8A7860D2574E1DE2550";
 
     /// <summary>Fabric (Knot) and 1.8.9 Forge on RetroFuturaBootstrap: the two class loaders the agent knows how to patch.</summary>
-    private static readonly HashSet<string> Versions = new(StringComparer.Ordinal) { "26.3", "1.20.1", "1.8.9" };
+    private static readonly HashSet<string> Versions = new(StringComparer.Ordinal) { "26.4", "26.3", "1.20.1", "1.8.9" };
 
     public static string JarPath => Path.Combine(AppContext.BaseDirectory, "boost", "lads-boost.jar");
 
