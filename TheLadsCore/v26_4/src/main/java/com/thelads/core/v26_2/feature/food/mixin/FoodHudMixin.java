@@ -2,7 +2,7 @@ package com.thelads.core.v26_2.feature.food.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import net.minecraft.client.gui.GuiPipeline;
 import com.thelads.core.v26_2.feature.food.NativeFood;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
@@ -22,8 +22,8 @@ abstract class FoodHudMixin {
     }
 
     @WrapOperation(method = "extractFood", at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V"))
-    private void lads$foodIcon(GuiGraphicsExtractor graphics, RenderPipeline pipeline, Identifier sprite, int x, int y, int width, int height, Operation<Void> original) {
+        target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V"))
+    private void lads$foodIcon(GuiGraphicsExtractor graphics, GuiPipeline pipeline, Identifier sprite, int x, int y, int width, int height, Operation<Void> original) {
         original.call(graphics, pipeline, sprite, x, y, width, height);
         NativeFood.foodIcon(x, y);
     }

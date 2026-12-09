@@ -22,7 +22,7 @@ public class ScoreboardMixin {
 
     /** The Lads Potion Effects module replaces vanilla's top-right effect icons; when off, they step aside under the tab list or debug text (HudCover). */
     @Inject(method = "extractEffects", at = @At("HEAD"), cancellable = true, require = 1)
-    private void lads$effects(GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker delta, CallbackInfo ci) {
+    private void lads$effects(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (PotionHudElement.shouldReplaceVanillaEffects()) {
             ci.cancel();
             return;

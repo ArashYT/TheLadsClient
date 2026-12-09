@@ -46,15 +46,15 @@ public abstract class HudTweaksMixin26 {
 
     // The contextual bar is the XP bar, the jump bar or the locator bar: only the XP one hides.
     @WrapOperation(method = "extractHotbarAndDecorations", at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/client/gui/contextualbar/ContextualBar;extractBackground(" + G + "Lnet/minecraft/client/DeltaTracker;)V"))
-    private void lads$xpBarBack(ContextualBar bar, GuiGraphicsExtractor graphics, DeltaTracker delta, Operation<Void> original) {
-        if (!(bar instanceof ExperienceBar && HudExtras.VANILLA.hideXpBar)) original.call(bar, graphics, delta);
+        target = "Lnet/minecraft/client/gui/contextualbar/ContextualBar;extractBackground(" + G + ")V"))
+    private void lads$xpBarBack(ContextualBar bar, GuiGraphicsExtractor graphics, Operation<Void> original) {
+        if (!(bar instanceof ExperienceBar && HudExtras.VANILLA.hideXpBar)) original.call(bar, graphics);
     }
 
     @WrapOperation(method = "extractHotbarAndDecorations", at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/client/gui/contextualbar/ContextualBar;extractRenderState(" + G + "Lnet/minecraft/client/DeltaTracker;)V"))
-    private void lads$xpBar(ContextualBar bar, GuiGraphicsExtractor graphics, DeltaTracker delta, Operation<Void> original) {
-        if (!(bar instanceof ExperienceBar && HudExtras.VANILLA.hideXpBar)) original.call(bar, graphics, delta);
+        target = "Lnet/minecraft/client/gui/contextualbar/ContextualBar;extractRenderState(" + G + ")V"))
+    private void lads$xpBar(ContextualBar bar, GuiGraphicsExtractor graphics, Operation<Void> original) {
+        if (!(bar instanceof ExperienceBar && HudExtras.VANILLA.hideXpBar)) original.call(bar, graphics);
     }
 
     @WrapOperation(method = "extractHotbarAndDecorations", at = @At(value = "INVOKE",
@@ -69,17 +69,17 @@ public abstract class HudTweaksMixin26 {
     }
 
     @WrapMethod(method = "extractEffects")
-    private void lads$effects(GuiGraphicsExtractor graphics, DeltaTracker delta, Operation<Void> original) {
+    private void lads$effects(GuiGraphicsExtractor graphics, Operation<Void> original) {
         VanillaHudModule vanilla = HudExtras.VANILLA;
         if (vanilla.hideEffects) return;
         if (vanilla.effectsDx == 0 && vanilla.effectsDy == 0) {
-            original.call(graphics, delta);
+            original.call(graphics);
             return;
         }
         graphics.pose().pushMatrix();
         try {
             graphics.pose().translate(vanilla.effectsDx, vanilla.effectsDy);
-            original.call(graphics, delta);
+            original.call(graphics);
         } finally {
             graphics.pose().popMatrix();
         }
@@ -87,7 +87,7 @@ public abstract class HudTweaksMixin26 {
 
     /** Title Tweaker: right after the title's translate to the screen centre, its move and scale. */
     @Inject(method = "extractTitle", at = @At(value = "INVOKE", target = "Lorg/joml/Matrix3x2fStack;translate(FF)Lorg/joml/Matrix3x2f;", ordinal = 0, shift = At.Shift.AFTER))
-    private void lads$title(GuiGraphicsExtractor graphics, DeltaTracker delta, CallbackInfo ci) {
+    private void lads$title(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         TitleTweakerModule titles = HudExtras.TITLES;
         if (!titles.on) return;
         Font font = getFont();
@@ -108,11 +108,11 @@ public abstract class HudTweaksMixin26 {
 
     // Raised's own move and scale of each vanilla part, around the call that draws it.
     @WrapOperation(method = "extractHotbarAndDecorations", at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/client/gui/Hud;extractItemHotbar(" + G + "Lnet/minecraft/client/DeltaTracker;)V"))
-    private void lads$hotbar(Hud hud, GuiGraphicsExtractor graphics, DeltaTracker delta, Operation<Void> original) {
+        target = "Lnet/minecraft/client/gui/Hud;extractItemHotbar(" + G + ")V"))
+    private void lads$hotbar(Hud hud, GuiGraphicsExtractor graphics, Operation<Void> original) {
         boolean moved = HudExtras26.move(graphics.pose(), RaisedModule.HOTBAR, graphics.guiWidth(), graphics.guiHeight());
         try {
-            original.call(hud, graphics, delta);
+            original.call(hud, graphics);
         } finally {
             if (moved) graphics.pose().popMatrix();
         }

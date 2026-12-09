@@ -17,7 +17,7 @@ public abstract class GlobalSliderMixin {
     @Shadow protected double value;
 
     @Inject(method = "extractWidgetRenderState", at = @At("HEAD"), cancellable = true, require = 1)
-    private void ladsSlider(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+    private void ladsSlider(GuiGraphicsExtractor g, CallbackInfo ci) {
         AbstractSliderButton slider = (AbstractSliderButton)(Object)this;
         var font = Minecraft.getInstance().font;
         var adapter = new GuiGraphicsExtractorLadsAdapter(g, font);

@@ -21,9 +21,9 @@ public abstract class PovHudMixin {
         if (PovCamera.active()) cir.setReturnValue(Minecraft.getInstance().player);
     }
 
-    @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V",
+    @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
         at = @At("TAIL"), require = 1)
-    private void lads$spectateHud(GuiGraphicsExtractor graphics, DeltaTracker delta, CallbackInfo callback) {
+    private void lads$spectateHud(GuiGraphicsExtractor graphics, CallbackInfo callback) {
         Spectate26.render(graphics);
     }
 }

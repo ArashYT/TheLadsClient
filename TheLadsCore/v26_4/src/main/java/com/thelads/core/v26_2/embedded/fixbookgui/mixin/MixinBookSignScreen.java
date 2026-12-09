@@ -58,7 +58,7 @@ public abstract class MixinBookSignScreen extends Screen {
         return FixBookGui.getFixedY(this) + y;
     }
 
-    @ModifyArg(method = "extractBackground", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIII)V"),
+    @ModifyArg(method = "extractBackground", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIFFIIII)V"),
             index = 3)
     private int fbg$renderBackgroundBlit(int y) {
         return FixBookGui.getFixedY(this) + y;

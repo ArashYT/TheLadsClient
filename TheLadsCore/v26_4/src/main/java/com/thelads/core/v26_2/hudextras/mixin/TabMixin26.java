@@ -32,7 +32,7 @@ public class TabMixin26 {
         return rows;
     }
 
-    @WrapMethod(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;ILnet/minecraft/world/scores/Scoreboard;Lnet/minecraft/world/scores/Objective;)V")
+    @WrapMethod(method = "extractContents(Lnet/minecraft/client/gui/GuiGraphicsExtractor;ILnet/minecraft/world/scores/Scoreboard;Lnet/minecraft/world/scores/Objective;)V")
     private void lads$animate(GuiGraphicsExtractor graphics, int width, Scoreboard scoreboard, Objective objective, Operation<Void> original) {
         TabListModule tab = HudExtras.TAB;
         float open = tab.animated ? tab.openness() : 1;

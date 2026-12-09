@@ -76,30 +76,30 @@ public class PlayerTabOverlayMixin {
         HudCover.add(HudCover.TAB, a.x, a.y, b.x, b.y);
     }
 
-    @ModifyExpressionValue(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Options;getBackgroundColor(I)I"))
+    @ModifyExpressionValue(method = "extractContents", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Options;getBackgroundColor(I)I"))
     private int modifyTabPlayerWidgetColor(int color) {
         return TabTweaksConfig.current().layout ? TabTweaksConfig.current().tabPlayerListColor : color;
     }
 
-    @ModifyArg(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(IIIII)V", ordinal = 0), index = 4)
+    @ModifyArg(method = "extractContents", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(IIIII)V", ordinal = 0), index = 4)
     private int modifyTabHeaderColor(int left, int top, int right, int bottom, int color) {
         lads$cover(left, top, right, bottom);
         return TabTweaksConfig.current().layout ? TabTweaksConfig.current().tabHeaderColor : color;
     }
 
-    @ModifyArg(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(IIIII)V", ordinal = 1), index = 4)
+    @ModifyArg(method = "extractContents", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(IIIII)V", ordinal = 1), index = 4)
     private int modifyTabBodyColor(int left, int top, int right, int bottom, int color) {
         lads$cover(left, top, right, bottom);
         return TabTweaksConfig.current().layout ? TabTweaksConfig.current().tabBodyColor : color;
     }
 
-    @ModifyArg(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(IIIII)V", ordinal = 2), index = 0)
+    @ModifyArg(method = "extractContents", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(IIIII)V", ordinal = 2), index = 0)
     private int lads$rowLeft(int left) {
         lads$rowX = left;
         return left;
     }
 
-    @ModifyArg(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(IIIII)V", ordinal = 3), index = 4)
+    @ModifyArg(method = "extractContents", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(IIIII)V", ordinal = 3), index = 4)
     private int modifyTabFooterColor(int left, int top, int right, int bottom, int color) {
         lads$cover(left, top, right, bottom);
         return TabTweaksConfig.current().layout ? TabTweaksConfig.current().tabFooterColor : color;
@@ -133,12 +133,12 @@ public class PlayerTabOverlayMixin {
         } else graphics.text(minecraft.font, pingString, xo + slotWidth - pingStringLength, yo, color, shadow);
     }
 
-    @ModifyExpressionValue(method = "extractRenderState", at = @At(value = "CONSTANT", args = "intValue=13"))
+    @ModifyExpressionValue(method = "extractContents", at = @At(value = "CONSTANT", args = "intValue=13"))
     private int changeWidgetWidth(int original) {
         return TabTweaksConfig.current().showPingInTab ? 30 : original;
     }
 
-    @WrapMethod(method = "extractRenderState")
+    @WrapMethod(method = "extractContents")
     private void moveTab(GuiGraphicsExtractor graphics, int screenWidth, Scoreboard scoreboard, Objective displayObjective, Operation<Void> original) {
         TabTweaksConfig.refresh();
         float distanceY = TabTweaksConfig.current().moveTabBelowBossBars
@@ -168,19 +168,19 @@ public class PlayerTabOverlayMixin {
         return TabTweaksConfig.current().layout ? TabTweaksConfig.current().maxTabPlayers : maxSize;
     }
 
-    @ModifyExpressionValue(method = "extractRenderState", at = @At(value = "CONSTANT", args = "intValue=20"))
+    @ModifyExpressionValue(method = "extractContents", at = @At(value = "CONSTANT", args = "intValue=20"))
     private int modifyHeightCount(int original) {
         return TabTweaksConfig.current().layout ? TabTweaksConfig.current().playersPerColumn : original;
     }
 
-    @WrapWithCondition(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/PlayerFaceExtractor;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/resources/Identifier;IIIZZI)V"))
+    @WrapWithCondition(method = "extractContents", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/PlayerFaceExtractor;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/resources/Identifier;IIIZZI)V"))
     private boolean removeHeadRendering(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int size, boolean hat, boolean flip, int color) {
         return !TabTweaksConfig.current().removeHeads;
     }
 
     // This is heavily inspired by VanillaHUD shout-out to ImToggle because I basically stole his idea
     // https://github.com/Polyfrost/VanillaHUD
-    @WrapOperation(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/PlayerFaceExtractor;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/resources/Identifier;IIIZZI)V"))
+    @WrapOperation(method = "extractContents", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/PlayerFaceExtractor;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/resources/Identifier;IIIZZI)V"))
     private void betterHatLayer(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int size, boolean hat, boolean flip, int color, Operation<Void> original) {
         if (lads$badgeColumn) x += LadsBadge.TAB_SIZE + LadsBadge.GAP;
         if (TabTweaksConfig.current().improvedHeads) {
@@ -192,26 +192,26 @@ public class PlayerTabOverlayMixin {
         }
     }
 
-    @WrapWithCondition(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/PlayerTabOverlay;extractPingIcon(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIILnet/minecraft/client/multiplayer/PlayerInfo;)V"))
+    @WrapWithCondition(method = "extractContents", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/PlayerTabOverlay;extractPingIcon(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIILnet/minecraft/client/multiplayer/PlayerInfo;)V"))
     private boolean removeLatencyRendering(PlayerTabOverlay instance, GuiGraphicsExtractor graphics, int slotWidth, int xo, int yo, PlayerInfo info) {
         return !TabTweaksConfig.current().removePing;
     }
 
-    @ModifyArg(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;III)V"), index = 2)
+    @ModifyArg(method = "extractContents", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;III)V"), index = 2)
     private int modifyNamePosition(int original) {
         if (TabTweaksConfig.current().removeHeads) return original - 8;
         else if (TabTweaksConfig.current().improvedHeads) return original + 1;
         else return original;
     }
 
-    @WrapOperation(method = "extractRenderState", at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/components/PlayerTabOverlay;header:Lnet/minecraft/network/chat/Component;", opcode = Opcodes.GETFIELD))
+    @WrapOperation(method = "extractContents", at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/components/PlayerTabOverlay;header:Lnet/minecraft/network/chat/Component;", opcode = Opcodes.GETFIELD))
     private Component removeHeader(PlayerTabOverlay instance, Operation<Component> original) {
         if (TabTweaksConfig.current().removeHeader) return null;
         else return original.call(instance);
     }
 
     /** Both reads (the null check and the line split) see the same footer, with the player count line when asked. */
-    @WrapOperation(method = "extractRenderState", at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/components/PlayerTabOverlay;footer:Lnet/minecraft/network/chat/Component;", opcode = Opcodes.GETFIELD))
+    @WrapOperation(method = "extractContents", at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/components/PlayerTabOverlay;footer:Lnet/minecraft/network/chat/Component;", opcode = Opcodes.GETFIELD))
     private Component removeFooter(PlayerTabOverlay instance, Operation<Component> original) {
         Component orig = TabTweaksConfig.current().removeFooter ? null : original.call(instance);
         if (TabTweaksConfig.current().showPlayerCount && minecraft.getConnection() != null) {
@@ -224,20 +224,20 @@ public class PlayerTabOverlayMixin {
         return orig;
     }
 
-    @WrapOperation(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;III)V", ordinal = 0))
+    @WrapOperation(method = "extractContents", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;III)V", ordinal = 0))
     private void removeHeaderShadow(GuiGraphicsExtractor instance, Font font, FormattedCharSequence str, int x, int y, int color, Operation<Void> original) {
         if (TabTweaksConfig.current().removeHeaderShadow) instance.text(font, str, x, y, color, false);
         else original.call(instance, font, str, x, y, color);
     }
 
-    @WrapOperation(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Font;width(Lnet/minecraft/network/chat/FormattedText;)I", ordinal = 0))
+    @WrapOperation(method = "extractContents", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Font;width(Lnet/minecraft/network/chat/FormattedText;)I", ordinal = 0))
     private int lads$badgeNameWidth(Font font, FormattedText text, Operation<Integer> original) {
         int width = original.call(font, text);
         return lads$badgeColumn ? width + LadsBadge.TAB_SIZE + LadsBadge.GAP : width;
     }
 
     /** The badge sits in its column at the row's left edge, left of the head; the name moves right with the head. */
-    @WrapOperation(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;III)V", ordinal = 0))
+    @WrapOperation(method = "extractContents", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;III)V", ordinal = 0))
     private void removeBodyShadow(GuiGraphicsExtractor instance, Font font, Component str, int x, int y, int color, Operation<Void> original, @Local PlayerInfo info) {
         int textX = x;
         if (lads$badgeColumn) {
@@ -253,18 +253,18 @@ public class PlayerTabOverlayMixin {
         else original.call(instance, font, str, textX, y, color);
     }
 
-    @WrapOperation(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;III)V", ordinal = 1))
+    @WrapOperation(method = "extractContents", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;III)V", ordinal = 1))
     private void removeFooterShadow(GuiGraphicsExtractor instance, Font font, FormattedCharSequence str, int x, int y, int color, Operation<Void> original) {
         if (TabTweaksConfig.current().removeFooterShadow) instance.text(font, str, x, y, color, false);
         else original.call(instance, font, str, x, y, color);
     }
 
-    @WrapWithCondition(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/PlayerFaceExtractor;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/resources/Identifier;IIIZZI)V"))
+    @WrapWithCondition(method = "extractContents", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/PlayerFaceExtractor;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/resources/Identifier;IIIZZI)V"))
     private boolean removeNpcHeads(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int size, boolean hat, boolean flip, int color, @Local(name = "profile") GameProfile profile) {
         return !(TabTweaksConfig.current().removeNpcHeads && profile.id().version() == 2);
     }
 
-    @ModifyVariable(method = "extractRenderState", at = @At("HEAD"), argsOnly = true, name = "displayObjective")
+    @ModifyVariable(method = "extractContents", at = @At("HEAD"), argsOnly = true, name = "displayObjective")
     private Objective removeObjectives(Objective displayObjective) {
         return TabTweaksConfig.current().removeObjectives ? null : displayObjective;
     }

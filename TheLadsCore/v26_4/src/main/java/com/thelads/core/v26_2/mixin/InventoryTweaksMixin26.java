@@ -11,6 +11,8 @@ import com.thelads.core.v26_2.feature.ChatTweaks26;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.inventory.SlotGroup;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
@@ -48,10 +50,10 @@ public abstract class InventoryTweaksMixin26 extends Screen {
     @Shadow protected int leftPos;
     @Shadow protected int topPos;
     @Shadow @Final protected int imageWidth;
-    @Shadow protected Slot hoveredSlot;
+    @Shadow @Final private List<SlotGroup> slotGroups;
     @Shadow @Final protected AbstractContainerMenu menu;
-    @Shadow private Slot getHoveredSlot(double x, double y) { throw new AssertionError(); }
-    @Shadow protected abstract void slotClicked(Slot slot, int slotId, int button, ContainerInput input);
+    @Shadow protected abstract SlotWidget getHoveredSlot();
+    @Shadow protected abstract void slotClicked(SlotWidget slotWidget, int slotId, int button, ContainerInput input);
     @Unique private EditBox ladsSearch;
     @Unique private int ladsClickOrderTarget = -1;
     /** Menu slots Inventory Search dims (worked out each tick while a search is typed). */
@@ -60,6 +62,17 @@ public abstract class InventoryTweaksMixin26 extends Screen {
     @Unique private final Queue<int[]> lads$sortQueue = new ArrayDeque<>();
 
     private InventoryTweaksMixin26(Component title) { super(title); }
+
+    @Unique
+    private SlotWidget lads$widgetFor(Slot slot) {
+        if (slot == null) return null;
+        for (SlotGroup group : slotGroups) {
+            for (SlotWidget widget : group.children()) {
+                if (widget.slot() == slot) return widget;
+            }
+        }
+        return null;
+    }
 
     @Unique
     private boolean lads$isStorageMenu() {
@@ -115,7 +128,7 @@ public abstract class InventoryTweaksMixin26 extends Screen {
     }
 
     @Inject(method = "extractContents", at = @At("HEAD"), require = 1)
-    private void lads$follow(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    private void lads$follow(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (ladsSearch != null) lads$place();
         ladsClickOrderTarget = -1;
         if (com.thelads.core.client.hypixel.TerminalSolver.isActive()) {
@@ -134,11 +147,11 @@ public abstract class InventoryTweaksMixin26 extends Screen {
     }
 
     @Inject(method = "extractContents", at = @At("TAIL"), require = 1)
-    private void lads$renderSort(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    private void lads$renderSort(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (ContainerSorting.isAllowed() && lads$sortable()) {
             int bx = ContainerSorting.getButtonX(leftPos, imageWidth, InventoryTweaks.searchOn);
             int by = ContainerSorting.getButtonY(topPos);
-            boolean over = ContainerSorting.isOverButton(mouseX, mouseY, bx, by);
+            boolean over = ContainerSorting.isOverButton(graphics.mouseX(), graphics.mouseY(), bx, by);
             graphics.fill(bx, by, bx + ContainerSorting.BUTTON_WIDTH, by + ContainerSorting.BUTTON_HEIGHT, over ? 0x90404040 : 0x80000000);
             graphics.centeredText(font, ContainerSorting.SORT_LABEL, bx + ContainerSorting.BUTTON_WIDTH / 2, by + 2, over ? 0xFFFFFFA0 : 0xFFFFFFFF);
         }
@@ -170,22 +183,28 @@ public abstract class InventoryTweaksMixin26 extends Screen {
         }
     }
 
-    @Inject(method = "extractSlot", at = @At("TAIL"), require = 1)
-    private void lads$overlay(GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
-        int x = slot.x, y = slot.y;
-        if (slot.index < ladsDim.length && ladsDim[slot.index]) graphics.fill(x, y, x + 16, y + 16, InventoryTweaks.DIM);
-        if (slot.container instanceof Inventory && InventoryTweaks.locked(slot.getContainerSlot())) {
-            graphics.fill(x, y, x + 16, y + 16, InventoryTweaks.LOCK_TINT);
-            graphics.fill(x, y + 15, x + 16, y + 16, InventoryTweaks.LOCK_EDGE);
-        }
-        if (slot.hasItem()) {
-            ItemStack s = slot.getItem();
-            String title = getTitle() != null ? getTitle().getString() : "";
-            int highlight = com.thelads.core.client.hypixel.TerminalSolver.getSlotHighlight(
-                title, slot.index, s.getCount(), s.getHoverName().getString(), menu.slots.size(), ladsClickOrderTarget
-            );
-            if (highlight != 0) {
-                graphics.fill(x, y, x + 16, y + 16, highlight);
+    @Inject(method = "extractSlots", at = @At("TAIL"), require = 1)
+    private void lads$overlay(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        String title = getTitle() != null ? getTitle().getString() : "";
+        for (SlotGroup group : slotGroups) {
+            for (SlotWidget widget : group.children()) {
+                Slot slot = widget.slot();
+                if (!slot.isActive()) continue;
+                int x = widget.getX() + 1, y = widget.getY() + 1;
+                if (slot.index < ladsDim.length && ladsDim[slot.index]) graphics.fill(x, y, x + 16, y + 16, InventoryTweaks.DIM);
+                if (slot.container instanceof Inventory && InventoryTweaks.locked(slot.getContainerSlot())) {
+                    graphics.fill(x, y, x + 16, y + 16, InventoryTweaks.LOCK_TINT);
+                    graphics.fill(x, y + 15, x + 16, y + 16, InventoryTweaks.LOCK_EDGE);
+                }
+                if (slot.hasItem()) {
+                    ItemStack s = slot.getItem();
+                    int highlight = com.thelads.core.client.hypixel.TerminalSolver.getSlotHighlight(
+                        title, slot.index, s.getCount(), s.getHoverName().getString(), menu.slots.size(), ladsClickOrderTarget
+                    );
+                    if (highlight != 0) {
+                        graphics.fill(x, y, x + 16, y + 16, highlight);
+                    }
+                }
             }
         }
     }
@@ -206,9 +225,11 @@ public abstract class InventoryTweaksMixin26 extends Screen {
             cir.setReturnValue(true);
             return;
         }
-        if (InventoryTweaks.lockOn && lads$tweaked() && ChatTweaks26.LOCK.matches(event) && hoveredSlot != null
-            && hoveredSlot.container instanceof Inventory) {
-            InventoryTweaks.toggleLock(hoveredSlot.getContainerSlot());
+        SlotWidget hw = getHoveredSlot();
+        Slot hovered = hw != null ? hw.slot() : null;
+        if (InventoryTweaks.lockOn && lads$tweaked() && ChatTweaks26.LOCK.matches(event) && hovered != null
+            && hovered.container instanceof Inventory) {
+            InventoryTweaks.toggleLock(hovered.getContainerSlot());
             cir.setReturnValue(true);
         }
     }
@@ -229,7 +250,8 @@ public abstract class InventoryTweaksMixin26 extends Screen {
             }
         }
         if (!lads$sortQueue.isEmpty()) lads$sortQueue.clear();
-        if (event.button() == InputConstants.MOUSE_BUTTON_MIDDLE && lads$armorSwap(getHoveredSlot(event.x(), event.y()))) cir.setReturnValue(true);
+        SlotWidget hw = getHoveredSlot();
+        if (event.button() == InputConstants.MOUSE_BUTTON_MIDDLE && hw != null && lads$armorSwap(hw.slot())) cir.setReturnValue(true);
     }
 
     /**
@@ -247,9 +269,9 @@ public abstract class InventoryTweaksMixin26 extends Screen {
         Slot to = menu.getSlot(InventoryTweaks.armorMenuSlot(3 - type.getIndex()));
         if (InventoryTweaks.locked(from.getContainerSlot()) || InventoryTweaks.locked(to.getContainerSlot())) return false;
         boolean wearing = to.hasItem();
-        slotClicked(from, from.index, 0, ContainerInput.PICKUP);
-        slotClicked(to, to.index, 0, ContainerInput.PICKUP);
-        if (wearing) slotClicked(from, from.index, 0, ContainerInput.PICKUP);
+        slotClicked(lads$widgetFor(from), from.index, 0, ContainerInput.PICKUP);
+        slotClicked(lads$widgetFor(to), to.index, 0, ContainerInput.PICKUP);
+        if (wearing) slotClicked(lads$widgetFor(from), from.index, 0, ContainerInput.PICKUP);
         return true;
     }
 
@@ -310,16 +332,16 @@ public abstract class InventoryTweaksMixin26 extends Screen {
         boolean hasTo = to.hasItem();
         if (!hasFrom && !hasTo) return;
         if (hasFrom && !hasTo) {
-            slotClicked(from, from.index, 0, ContainerInput.PICKUP);
-            slotClicked(to, to.index, 0, ContainerInput.PICKUP);
+            slotClicked(lads$widgetFor(from), from.index, 0, ContainerInput.PICKUP);
+            slotClicked(lads$widgetFor(to), to.index, 0, ContainerInput.PICKUP);
         } else if (!hasFrom && hasTo) {
-            slotClicked(to, to.index, 0, ContainerInput.PICKUP);
-            slotClicked(from, from.index, 0, ContainerInput.PICKUP);
+            slotClicked(lads$widgetFor(to), to.index, 0, ContainerInput.PICKUP);
+            slotClicked(lads$widgetFor(from), from.index, 0, ContainerInput.PICKUP);
         } else {
-            slotClicked(from, from.index, 0, ContainerInput.PICKUP);
-            slotClicked(to, to.index, 0, ContainerInput.PICKUP);
+            slotClicked(lads$widgetFor(from), from.index, 0, ContainerInput.PICKUP);
+            slotClicked(lads$widgetFor(to), to.index, 0, ContainerInput.PICKUP);
             if (menu != null && !menu.getCarried().isEmpty()) {
-                slotClicked(from, from.index, 0, ContainerInput.PICKUP);
+                slotClicked(lads$widgetFor(from), from.index, 0, ContainerInput.PICKUP);
             }
         }
     }

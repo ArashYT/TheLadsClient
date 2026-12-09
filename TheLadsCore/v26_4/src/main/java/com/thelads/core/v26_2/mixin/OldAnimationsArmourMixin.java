@@ -14,7 +14,7 @@ public class OldAnimationsArmourMixin {
     // without the overlay texture (NO_OVERLAY), so the layer's colour carries the tint.
     @ModifyExpressionValue(method = "renderLayers(Lnet/minecraft/client/resources/model/EquipmentClientInfo$LayerType;Lnet/minecraft/resources/ResourceKey;"
         + "Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lnet/minecraft/world/item/ItemStack;Lcom/mojang/blaze3d/vertex/PoseStack;"
-        + "Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/resources/Identifier;II)V",
+        + "Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/resources/Identifier;II)I",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/layers/EquipmentLayerRenderer;getColorForLayer("
             + "Lnet/minecraft/client/resources/model/EquipmentClientInfo$Layer;I)I"), require = 1)
     private int lads$redArmour(int color, @Local(argsOnly = true) EquipmentClientInfo.LayerType type, @Local(argsOnly = true) Object state) {

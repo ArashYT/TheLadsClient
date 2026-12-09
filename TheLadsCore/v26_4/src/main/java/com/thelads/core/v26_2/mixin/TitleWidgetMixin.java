@@ -12,15 +12,14 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(AbstractWidget.class)
 public abstract class TitleWidgetMixin {
-    @Shadow protected abstract void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick);
+    @Shadow protected abstract void extractWidgetRenderState(GuiGraphicsExtractor graphics);
     @Shadow protected abstract void handleCursor(GuiGraphicsExtractor graphics);
 
-    @Redirect(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V",
+    @Redirect(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
         at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/components/AbstractWidget;extractWidgetRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V"),
+            target = "Lnet/minecraft/client/gui/components/AbstractWidget;extractWidgetRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"),
         require = 1)
-    private void ladsRenderRegisteredTitleWidget(AbstractWidget widget, GuiGraphicsExtractor graphics,
-        int mouseX, int mouseY, float partialTick) {
+    private void ladsRenderRegisteredTitleWidget(AbstractWidget widget, GuiGraphicsExtractor graphics) {
         if (TitleWidgetRegistry.render(widget)) {
             handleCursor(graphics);
         } else if (ButtonLift.enabled(widget)) {
@@ -33,12 +32,12 @@ public abstract class TitleWidgetMixin {
             graphics.pose().scale(scale, scale);
             graphics.pose().translate(-cx, -cy);
             try {
-                extractWidgetRenderState(graphics, mouseX, mouseY, partialTick);
+                extractWidgetRenderState(graphics);
             } finally {
                 graphics.pose().popMatrix();
             }
         } else {
-            extractWidgetRenderState(graphics, mouseX, mouseY, partialTick);
+            extractWidgetRenderState(graphics);
         }
     }
 }

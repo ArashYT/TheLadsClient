@@ -2,7 +2,7 @@ package com.thelads.core.v26_2.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import net.minecraft.client.gui.GuiPipeline;
 import com.thelads.core.client.gui.LadsPalette;
 import com.thelads.core.client.title.LoadingScreenTheme;
 import com.thelads.core.v26_2.adapter.GuiGraphicsExtractorLadsAdapter;
@@ -39,8 +39,8 @@ public abstract class LoadingOverlayMixin {
     }
 
     @WrapWithCondition(method = "extractRenderState", at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIIIIII)V"), require = 1)
-    private boolean ladsHideMojangLogo(GuiGraphicsExtractor graphics, RenderPipeline pipeline, Identifier texture, int x, int y, float u, float v,
+        target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIFFIIIIIII)V"), require = 1)
+    private boolean ladsHideMojangLogo(GuiGraphicsExtractor graphics, GuiPipeline pipeline, Identifier texture, int x, int y, float u, float v,
                                        int width, int height, int uWidth, int vHeight, int textureWidth, int textureHeight, int color) {
         return false;
     }
@@ -51,7 +51,7 @@ public abstract class LoadingOverlayMixin {
     }
 
     @Inject(method = "extractRenderState", at = @At("RETURN"), require = 1)
-    private void ladsRender(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+    private void ladsRender(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         long now = Util.getMillis();
         float out = fadeOutStart > -1 ? (now - fadeOutStart) / 1000f : -1, in = fadeInStart > -1 ? (now - fadeInStart) / 500f : -1;
         float alpha = out >= 1 ? 1 - Math.clamp(out - 1, 0, 1) : fadeIn ? Math.clamp(in, 0, 1) : 1;

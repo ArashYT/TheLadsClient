@@ -69,7 +69,7 @@ public abstract class PauseScreenMixin extends Screen {
     }
 
     @Inject(method="extractRenderState",at=@At("HEAD"),cancellable=true,require=1)
-    private void ladsPauseTheme(net.minecraft.client.gui.GuiGraphicsExtractor g,int mx,int my,float dt,CallbackInfo ci){
+    private void ladsPauseTheme(net.minecraft.client.gui.GuiGraphicsExtractor g, CallbackInfo ci){
         if(!((PauseScreen)(Object)this).showsPauseMenu())return;
         ladsLayout();
         g.fill(0,0,width,height,0xB8100B10);

@@ -27,7 +27,7 @@ abstract class ServerListLayoutMixin {
     }
 
     @Inject(method = "extractItem", at = @At("HEAD"), cancellable = true)
-    private void ladsHideDragged(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, @Coerce Object entry, CallbackInfo ci) {
+    private void ladsHideDragged(GuiGraphicsExtractor graphics, @Coerce Object entry, CallbackInfo ci) {
         if ((Object) this instanceof ServerListColumns.Layout list && list.lads$hidden(entry)) ci.cancel();
     }
 

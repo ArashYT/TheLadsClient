@@ -11,9 +11,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Hud.class)
 public class KillBannerHudMixin {
-    @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V",
+    @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
         at = @At("TAIL"), require = 1)
-    private void lads$killBanner(GuiGraphicsExtractor graphics, DeltaTracker delta, CallbackInfo callback) {
+    private void lads$killBanner(GuiGraphicsExtractor graphics, CallbackInfo callback) {
         NativeKillBanner.render(graphics);
     }
 }

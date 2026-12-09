@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Hud.class)
 public class HudMixin {
 	@Inject(method = "extractCrosshair", at = @At("RETURN"))
-	private void extractCrosshair(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo callbackInfo) {
+	private void extractCrosshair(GuiGraphicsExtractor graphics, CallbackInfo callbackInfo) {
 		HudInfoRenderer.renderInfo(graphics);
 	}
 }

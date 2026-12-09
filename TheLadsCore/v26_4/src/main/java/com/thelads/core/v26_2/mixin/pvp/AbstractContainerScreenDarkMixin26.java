@@ -17,24 +17,24 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(AbstractContainerScreen.class)
 public class AbstractContainerScreenDarkMixin26 {
-    private static final String LABELS = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;extractLabels(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V";
+    private static final String LABELS = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;extractLabels(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V";
     @Shadow protected int leftPos;
     @Shadow protected int topPos;
     @Shadow @Final protected int imageWidth;
     @Shadow @Final protected int imageHeight;
 
     @Inject(method = "extractContents", at = @At("HEAD"))
-    private void lads$darken(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
+    private void lads$darken(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (PvpVisuals.darkFill != 0) graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, PvpVisuals.darkFill);
     }
 
     @Inject(method = "extractContents", at = @At(value = "INVOKE", target = LABELS))
-    private void lads$labelsStart(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
+    private void lads$labelsStart(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (PvpVisuals.darkFill != 0) PvpVisuals.containerLabels = true; // Dark Mode off: the labels' text is never checked
     }
 
     @Inject(method = "extractContents", at = @At(value = "INVOKE", target = LABELS, shift = At.Shift.AFTER))
-    private void lads$labelsEnd(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
+    private void lads$labelsEnd(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (PvpVisuals.containerLabels) PvpVisuals.containerLabels = false;
     }
 }

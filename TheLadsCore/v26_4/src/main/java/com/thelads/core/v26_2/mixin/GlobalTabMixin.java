@@ -25,8 +25,8 @@ public abstract class GlobalTabMixin {
         return icon != null && TitleScreenTheme.iconFits(tab.getWidth(), Minecraft.getInstance().font.width(tab.getMessage())) ? icon : null;
     }
 
-    @Inject(method = "extractWidgetRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", at = @At("TAIL"), require = 1)
-    private void ladsTabIcon(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+    @Inject(method = "extractWidgetRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("TAIL"), require = 1)
+    private void ladsTabIcon(GuiGraphicsExtractor g, CallbackInfo ci) {
         String icon = ladsTabIcon();
         if (icon == null) return;
         TabButton tab = (TabButton) (Object) this;
@@ -35,7 +35,7 @@ public abstract class GlobalTabMixin {
             Minecraft.getInstance().font.width(tab.getMessage()), tab.active ? 0xFFFFFFFF : 0xFFA0A0A0);
     }
 
-    @Inject(method = "renderLabel(Lnet/minecraft/client/gui/ActiveTextCollector;)V", at = @At("HEAD"), cancellable = true, require = 1)
+    @Inject(method = "extractLabel(Lnet/minecraft/client/gui/ActiveTextCollector;)V", at = @At("HEAD"), cancellable = true, require = 1)
     private void ladsTabLabel(ActiveTextCollector text, CallbackInfo ci) {
         if (ladsTabIcon() == null) return;
         TabButton tab = (TabButton) (Object) this;

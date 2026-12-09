@@ -5,7 +5,7 @@ import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import net.minecraft.client.gui.GuiPipeline;
 import com.thelads.core.client.LadsNetwork;
 import com.thelads.core.client.ServerListDrag;
 import com.thelads.core.client.ServerListEntryUi;
@@ -100,7 +100,7 @@ abstract class ServerEntryMixin {
     }
 
     @Inject(method = "extractContent", at = @At("HEAD"))
-    private void ladsResetNamePos(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick, CallbackInfo ci) {
+    private void ladsResetNamePos(GuiGraphicsExtractor graphics, boolean hovered, CallbackInfo ci) {
         ladsNameRight = -1;
         ladsNameY = -1;
     }
@@ -120,7 +120,8 @@ abstract class ServerEntryMixin {
     }
 
     @Inject(method = "extractContent", at = @At("TAIL"))
-    private void ladsVersionAndButton(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick, CallbackInfo ci) {
+    private void ladsVersionAndButton(GuiGraphicsExtractor graphics, boolean hovered, CallbackInfo ci) {
+        int mouseX = graphics.mouseX(), mouseY = graphics.mouseY();
         Font font = minecraft.font;
         ServerSelectionList.OnlineServerEntry self = lads$self();
         GuiGraphicsExtractorLadsAdapter adapter = null;
@@ -180,8 +181,8 @@ abstract class ServerEntryMixin {
         return over && ServerListDrag.canSwap(lads$index(), lads$index() + 1, lads$first());
     }
 
-    @WrapWithCondition(method = "extractContent", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V"))
-    private boolean ladsArrows(GuiGraphicsExtractor graphics, RenderPipeline pipeline, Identifier sprite, int x, int y, int width, int height) {
+    @WrapWithCondition(method = "extractContent", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V"))
+    private boolean ladsArrows(GuiGraphicsExtractor graphics, GuiPipeline pipeline, Identifier sprite, int x, int y, int width, int height) {
         String path = sprite.getPath();
         if (path.startsWith("server_list/move_up")) return ServerListDrag.canSwap(lads$index(), lads$index() - 1, lads$first());
         if (path.startsWith("server_list/move_down")) return ServerListDrag.canSwap(lads$index(), lads$index() + 1, lads$first());

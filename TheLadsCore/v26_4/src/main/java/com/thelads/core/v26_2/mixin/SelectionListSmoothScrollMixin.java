@@ -14,10 +14,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(AbstractSelectionList.class)
 public abstract class SelectionListSmoothScrollMixin {
-    @Inject(method = "extractWidgetRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V",
+    @Inject(method = "extractWidgetRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
             at = @At("HEAD"), require = 1)
-    private void ladsAdvanceOnSelectionListExtract(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
-                                                  float partialTick, CallbackInfo ci) {
+    private void ladsAdvanceOnSelectionListExtract(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if ((Object) this instanceof SmoothScrollTarget target) {
             target.ladsAdvanceScroll();
         }

@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(FirstPersonHandsAndItemsRenderer.class)
 public class LegacySwingMixin {
-    @Inject(method="swingArm",at=@At("HEAD"),cancellable=true,require=1)
+    @Inject(method = "swingArmWithItem",at=@At("HEAD"),cancellable=true,require=1)
     private void ladsConsoleSwing(float progress,PoseStack pose,int side,HumanoidArm arm,CallbackInfo ci){
         if(LegacySwing.apply(pose,progress,side))ci.cancel();
     }

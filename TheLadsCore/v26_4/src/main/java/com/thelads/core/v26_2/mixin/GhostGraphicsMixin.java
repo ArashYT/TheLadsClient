@@ -22,7 +22,7 @@ abstract class GhostGraphicsMixin {
         return ServerListDrag.ghostColor(color);
     }
 
-    @ModifyVariable(method = "innerBlit(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lcom/mojang/renderpearl/api/textures/GpuTextureView;Lcom/mojang/renderpearl/api/textures/GpuSampler;IIIIFFFFI)V", at = @At("HEAD"), argsOnly = true, ordinal = 4)
+    @ModifyVariable(method = "innerBlit(Lnet/minecraft/client/gui/GuiPipeline;Lcom/mojang/renderpearl/api/textures/GpuTextureView;Lcom/mojang/renderpearl/api/textures/GpuSampler;IIIIFFFFI)V", at = @At("HEAD"), argsOnly = true, ordinal = 4)
     private int ladsGhostBlit(int color) {
         return ServerListDrag.ghostColor(color);
     }

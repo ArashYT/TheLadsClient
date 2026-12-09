@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Chat Heads (NativeChatHeads): each new message's sender, and the graphics its heads are drawn into. */
 @Mixin(ChatComponent.class)
 public abstract class ChatHeadsMixin {
-    @Unique private static final String DRAW = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V";
+    @Unique private static final String DRAW = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;ILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V";
 
     @Shadow public abstract void rescaleChat();
 
@@ -26,7 +26,7 @@ public abstract class ChatHeadsMixin {
     }
 
     @Inject(method = DRAW, at = @At("HEAD"), require = 1)
-    private void lads$headsDraw(GuiGraphicsExtractor graphics, Font font, int ticks, int mouseX, int mouseY, ChatComponent.DisplayMode mode, boolean cursor, CallbackInfo ci) {
+    private void lads$headsDraw(GuiGraphicsExtractor graphics, Font font, int ticks, ChatComponent.DisplayMode mode, boolean cursor, CallbackInfo ci) {
         if (NativeChatHeads.drawing(graphics)) rescaleChat();
     }
 

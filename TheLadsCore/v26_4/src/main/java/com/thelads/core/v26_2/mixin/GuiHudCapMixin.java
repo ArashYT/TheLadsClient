@@ -19,10 +19,10 @@ public class GuiHudCapMixin {
     @Shadow @Final private GuiRenderState guiRenderState;
 
     @WrapOperation(method = "extractRenderState(Lnet/minecraft/client/DeltaTracker;ZZ)V",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V"),
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"),
         require = 1)
-    private void lads$capHud(Hud hud, GuiGraphicsExtractor graphics, DeltaTracker delta, Operation<Void> original) {
-        HudCapture.extract(guiRenderState, graphics, g -> original.call(hud, g, delta));
+    private void lads$capHud(Hud hud, GuiGraphicsExtractor graphics, Operation<Void> original) {
+        HudCapture.extract(guiRenderState, graphics, g -> original.call(hud, g));
     }
 
     /** The HUD's deferred end (subtitles and Fabric's last HUD layer: Jade, Item Physics' throw bar) goes with the HUD it belongs to. */

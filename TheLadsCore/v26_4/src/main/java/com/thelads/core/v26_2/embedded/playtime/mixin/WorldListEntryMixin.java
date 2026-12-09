@@ -24,7 +24,7 @@ public class WorldListEntryMixin {
 	 * Renders playtime indicator inside the world selection list.
 	 */
 	@Inject(at = @At("TAIL"), method = "extractContent")
-	public void render(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean pHovering, float pPartialTick, CallbackInfo ci) {
+	public void render(GuiGraphicsExtractor guiGraphics, boolean pHovering, CallbackInfo ci) {
 		if (!WptConfig.showWorldPlayTime.get() && !WptConfig.showWorldSize.get()) {
 			return;
 		}

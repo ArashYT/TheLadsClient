@@ -13,17 +13,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Minigame screen overlays (fx, bars, waypoints) over the HUD; a camera shot with hide_hud drops the whole HUD and keeps only fx and bars. */
 @Mixin(Hud.class)
 public abstract class MgHudMixin26 {
-    private static final String EXTRACT = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V";
+    private static final String EXTRACT = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V";
 
     @Inject(method = EXTRACT, at = @At("HEAD"), cancellable = true)
-    private void lads$hideHud(GuiGraphicsExtractor graphics, DeltaTracker tracker, CallbackInfo ci) {
+    private void lads$hideHud(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (!Minigame.camera.hidesHud(Minigame.now())) return;
         WorldOverlay26.draw(graphics, false);
         ci.cancel();
     }
 
     @Inject(method = EXTRACT, at = @At("TAIL"))
-    private void lads$overlays(GuiGraphicsExtractor graphics, DeltaTracker tracker, CallbackInfo ci) {
+    private void lads$overlays(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         WorldOverlay26.draw(graphics, true);
     }
 }

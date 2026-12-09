@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /** Hide Clouds: the renderer reads OFF; the saved Clouds option (cloudStatus OptionInstance) is untouched. */
 @Mixin(Options.class)
 public abstract class HideCloudsOptionsMixin {
-    @Inject(method = {"getCloudStatus", "getCloudsType"}, at = @At("RETURN"), cancellable = true, require = 0)
+    @Inject(method = "getCloudStatus", at = @At("RETURN"), cancellable = true, require = 1)
     private void ladsHideClouds(CallbackInfoReturnable<CloudStatus> cir) {
         if (HideCloudsModule.active()) cir.setReturnValue(CloudStatus.OFF);
     }

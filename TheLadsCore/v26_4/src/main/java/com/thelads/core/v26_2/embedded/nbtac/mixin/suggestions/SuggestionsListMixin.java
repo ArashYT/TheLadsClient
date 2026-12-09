@@ -48,7 +48,7 @@ public abstract class SuggestionsListMixin
 	}
 
 	@Inject(method = "extractRenderState", at = @At(value = "HEAD"))
-	private void atRenderStart(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, CallbackInfo ci)
+	private void atRenderStart(GuiGraphicsExtractor guiGraphics, CallbackInfo ci)
 	{
 		renderLoopI = 0;
 	}
@@ -75,7 +75,7 @@ public abstract class SuggestionsListMixin
 	}
 
 	@Inject(method = "extractRenderState", at = @At(value = "RETURN"))
-	private void drawSubtexts(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, CallbackInfo ci)
+	private void drawSubtexts(GuiGraphicsExtractor guiGraphics, CallbackInfo ci)
 	{
 		if (!addTypeNames) { return; }
 		int height = rect.getHeight() / 12;

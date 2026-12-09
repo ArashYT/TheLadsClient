@@ -15,9 +15,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Hud.class)
 public class GuiMixin {
 
-    @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V",
+    @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
         at = @At("TAIL"), require = 1)
-    private void onExtractRenderState(GuiGraphicsExtractor g, DeltaTracker tickDelta, CallbackInfo ci) {
+    private void onExtractRenderState(GuiGraphicsExtractor g, CallbackInfo ci) {
         com.thelads.core.v26_2.feature.NativeAutohide.renderLadsHud(g);
         // The social toasts, top right (with a screen open: drawn over it, SocialBridge26.registerToasts)
         if (!com.thelads.core.client.social.ui.SocialToasts.isEmpty() && Minecraft.getInstance().gui.screen() == null) {

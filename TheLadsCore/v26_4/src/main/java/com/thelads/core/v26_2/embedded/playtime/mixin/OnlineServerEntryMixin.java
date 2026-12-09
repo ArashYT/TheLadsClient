@@ -30,7 +30,7 @@ public class OnlineServerEntryMixin {
 	 * Renders playtime indicator in the multiplayer server list entry.
 	 */
 	@Inject(at = @At("TAIL"), method = "extractContent")
-	public void onRender(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean hovered, float tickDelta, CallbackInfo ci) {
+	public void onRender(GuiGraphicsExtractor guiGraphics, boolean hovered, CallbackInfo ci) {
 		if (!WptConfig.showServerPlayTime.get()) {
 			return;
 		}

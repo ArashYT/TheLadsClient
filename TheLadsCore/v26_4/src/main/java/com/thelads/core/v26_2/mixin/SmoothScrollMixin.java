@@ -42,7 +42,7 @@ public abstract class SmoothScrollMixin implements SmoothScrollTarget {
     }
 
     @Inject(method = "extractScrollbar", at = @At("HEAD"))
-    private void ladsAdvanceOnScrollbar(GuiGraphicsExtractor graphics, int mouseX, int mouseY, CallbackInfo ci) {
+    private void ladsAdvanceOnScrollbar(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (!((Object) this instanceof AbstractSelectionList)) {
             ladsAdvanceScroll();
         }

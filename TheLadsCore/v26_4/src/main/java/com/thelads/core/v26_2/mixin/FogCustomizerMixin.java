@@ -27,7 +27,7 @@ public abstract class FogCustomizerMixin {
     @Inject(method = "setupFog", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/fog/FogData;renderDistanceEnd:F",
         opcode = Opcodes.PUTFIELD, ordinal = 0, shift = At.Shift.AFTER), require = 1)
     private void lads$customFog(Camera camera, int renderDistanceInChunks, DeltaTracker deltaTracker, float darkenWorldAmount,
-            ClientLevel level, CallbackInfoReturnable<FogData> cir, @Local FogData data) {
+            ClientLevel level, boolean isFoggy, CallbackInfoReturnable<FogData> cir, @Local FogData data) {
         FogCustomizerModule fog = FogCustomizerModule.get();
         if (fog == null || !fog.isEnabled()) return;
         FogType type = camera.getFogType(); // NONE: the atmospheric fog, as FogRenderer.getFogType reads it
