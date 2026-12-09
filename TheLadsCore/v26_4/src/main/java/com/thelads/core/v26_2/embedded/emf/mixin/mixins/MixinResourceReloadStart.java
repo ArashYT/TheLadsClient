@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import com.thelads.core.v26_2.embedded.emf.EMF;
 import com.thelads.core.v26_2.embedded.emf.EMFManager;
+import com.thelads.core.v26_2.embedded.emf.models.EMFModelHandler;
 
 @Mixin(Minecraft.class)
 public abstract class MixinResourceReloadStart {
@@ -19,6 +20,13 @@ public abstract class MixinResourceReloadStart {
             at = @At("HEAD"))
     private void emf$reloadStart(CallbackInfoReturnable<Float> cir) {
         if (lads$emfInitialized && PackAssetMask.shouldSkipCemRandomEntities()) {
+            EMFManager manager = EMFManager.getInstanceOrNull();
+            if (manager != null) {
+                EMFModelHandler handler = manager.getModelHandler();
+                if (handler != null) {
+                    handler.resetLayerAttempts();
+                }
+            }
             return;
         }
         EMF.isLoadingPhase = true;

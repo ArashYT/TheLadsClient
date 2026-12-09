@@ -66,6 +66,10 @@ public class EMFModelHandler {
         return EMFManager.getInstance().getModelHandler();
     }
 
+    public void resetLayerAttempts() {
+        amountOfLayerAttempts.clear();
+    }
+
     // package-private for unit tests
     boolean isLayerCreationSpammed(final ModelLayerLocation layer) {
         int previousAttempts = amountOfLayerAttempts.merge(layer, 1, Integer::sum);
