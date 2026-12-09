@@ -275,7 +275,7 @@ public final class NativeWorldVerification {
         String label = switch (versionTrip) { case 0 -> "Switch Versions"; case 2 -> "Lads Client "; case 4 -> "Relaunch Now"; default -> null; };
         if (label == null || screen == null) return;
         for (var child : screen.children()) {
-            if (!(child instanceof net.minecraft.client.gui.components.Button button) || !button.visible) continue;
+            if (!(child instanceof net.minecraft.client.gui.components.Button button) || !button.isVisible()) continue;
             String text = button.getMessage().getString();
             if (versionTrip == 2 ? !text.startsWith(label) : !text.equals(label)) continue;
             LOGGER.info("Lads version switch: pressing '{}' on {}", text, screen.getClass().getSimpleName());
@@ -291,7 +291,7 @@ public final class NativeWorldVerification {
     /** QA: a screen's visible buttons as "label@x,y wxh", for the capture log. */
     private static String titleLabels(Screen screen) {
         if (screen == null) return "[]";
-        return screen.children().stream().filter(c -> c instanceof net.minecraft.client.gui.components.AbstractWidget w && w.visible)
+        return screen.children().stream().filter(c -> c instanceof net.minecraft.client.gui.components.AbstractWidget w && w.isVisible())
             .map(c -> (net.minecraft.client.gui.components.AbstractWidget) c)
             .map(w -> w.getMessage().getString() + "@" + w.getX() + "," + w.getY() + " " + w.getWidth() + "x" + w.getHeight()).toList().toString();
     }

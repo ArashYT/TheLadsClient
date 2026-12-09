@@ -6,7 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.PlayerFaceExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.PlayerSkin;
 
@@ -181,14 +181,14 @@ public class GuiGraphicsExtractorLadsAdapter implements LadsGraphics {
     private static final com.mojang.authlib.GameProfile FALLBACK_PROFILE = new com.mojang.authlib.GameProfile(new java.util.UUID(0L, 0L), "Player");
 
     @Override public void drawGuiIcon(String sprite, int u, int v, int x, int y, int width, int height) {
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, IDENTIFIER_CACHE.computeIfAbsent(sprite, Identifier::parse), x, y, width, height);
+        g.blitSprite(GuiPipeline.TEXTURED, IDENTIFIER_CACHE.computeIfAbsent(sprite, Identifier::parse), x, y, width, height);
     }
 
     private static final Identifier ICONS = Identifier.fromNamespaceAndPath(IconAtlas.NAMESPACE, IconAtlas.PATH);
 
     /** A glyph of the Flaticon atlas, its white tinted by {@code color}: the cell's square scaled to size by size (linear filter: lads_icons.png.mcmeta). */
     @Override public boolean drawIcon(int cell, int x, int y, int size, int color) {
-        g.blit(RenderPipelines.GUI_TEXTURED, ICONS, x, y, IconAtlas.u(cell), IconAtlas.v(cell), size, size, IconAtlas.CELL, IconAtlas.CELL,
+        g.blit(GuiPipeline.TEXTURED, ICONS, x, y, IconAtlas.u(cell), IconAtlas.v(cell), size, size, IconAtlas.CELL, IconAtlas.CELL,
             IconAtlas.SIZE, IconAtlas.SIZE, color);
         return true;
     }
@@ -196,14 +196,14 @@ public class GuiGraphicsExtractorLadsAdapter implements LadsGraphics {
     @Override public void drawSprite(String sprite, int x, int y, int size) {
         if (sprite == null) return;
         Identifier id = IDENTIFIER_CACHE.computeIfAbsent(sprite, Identifier::parse);
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, id, x, y, size, size);
+        g.blitSprite(GuiPipeline.TEXTURED, id, x, y, size, size);
     }
 
     @Override public void drawPotionIcon(String effectId, int iconIndex, int x, int y, int size) {
         if (effectId != null && !effectId.isEmpty()) {
             try {
                 Identifier id = MOB_EFFECT_CACHE.computeIfAbsent(effectId, k -> Identifier.withDefaultNamespace("mob_effect/" + k));
-                g.blitSprite(RenderPipelines.GUI_TEXTURED, id, x, y, size, size);
+                g.blitSprite(GuiPipeline.TEXTURED, id, x, y, size, size);
             } catch (Throwable ignored) {}
         }
     }
@@ -212,13 +212,13 @@ public class GuiGraphicsExtractorLadsAdapter implements LadsGraphics {
 
     @Override public void drawHotbarSlots(int x, int y, int slots) {
         if (slots == 4) {
-            g.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR, 182, 22, 0, 0, x, y, 41, 22);
-            g.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR, 182, 22, 141, 0, x + 41, y, 41, 22);
+            g.blitSprite(GuiPipeline.TEXTURED, HOTBAR, 182, 22, 0, 0, x, y, 41, 22);
+            g.blitSprite(GuiPipeline.TEXTURED, HOTBAR, 182, 22, 141, 0, x + 41, y, 41, 22);
             return;
         }
         int width = 1 + slots * 20;
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR, 182, 22, 0, 0, x, y, width, 22);
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR, 182, 22, 181, 0, x + width, y, 1, 22);
+        g.blitSprite(GuiPipeline.TEXTURED, HOTBAR, 182, 22, 0, 0, x, y, width, 22);
+        g.blitSprite(GuiPipeline.TEXTURED, HOTBAR, 182, 22, 181, 0, x + width, y, 1, 22);
     }
 
     @Override public void drawArmorSlot(int slot, int x, int y, boolean preview) {
@@ -235,7 +235,7 @@ public class GuiGraphicsExtractorLadsAdapter implements LadsGraphics {
                 if (slot != 2) stack.setDamageValue(stack.getMaxDamage() * (slot == 0 ? 9 : 2) / 10);
             }
         } else if (player != null) stack = player.getItemBySlot(equipment[slot]);
-        if (stack.isEmpty()) g.blitSprite(RenderPipelines.GUI_TEXTURED, EMPTY_ARMOR[slot], x, y, 16, 16, 0.35f);
+        if (stack.isEmpty()) g.blitSprite(GuiPipeline.TEXTURED, EMPTY_ARMOR[slot], x, y, 16, 16, 0.35f);
         else { g.item(stack, x, y); g.itemDecorations(font, stack, x, y); }
     }
 
@@ -338,7 +338,7 @@ public class GuiGraphicsExtractorLadsAdapter implements LadsGraphics {
         }
         if (loc != null) {
             var gpuTexture = Minecraft.getInstance().getTextureManager().getTexture(loc).getTexture();
-            g.blit(RenderPipelines.GUI_TEXTURED, loc, x, y, u, v, width, height,
+            g.blit(GuiPipeline.TEXTURED, loc, x, y, u, v, width, height,
                 gpuTexture.getWidth(0), gpuTexture.getHeight(0));
         }
     }

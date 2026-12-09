@@ -96,7 +96,7 @@ public final class MinecartCameraRotation {
             return;
         }
 
-        float partialTick = Mth.clamp(deltaTracker.getGameTimeDeltaPartialTick(false), 0.0f, 1.0f);
+        float partialTick = Math.clamp(deltaTracker.getGameTimeDeltaPartialTick(false), 0.0f, 1.0f);
         Vec3 lerpPos;
         MinecartBehavior behavior = trackedMinecart.getBehavior();
         if (behavior instanceof NewMinecartBehavior nmb && nmb.cartHasPosRotLerp()) {

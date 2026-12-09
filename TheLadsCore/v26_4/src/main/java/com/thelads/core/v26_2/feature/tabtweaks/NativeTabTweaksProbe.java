@@ -169,7 +169,7 @@ public final class NativeTabTweaksProbe {
     }
     private static Rendered render(PlayerTabOverlay overlay, Scoreboard scoreboard, Objective objective) throws Exception {
         var state = new GuiRenderState(); var graphics = new GuiGraphicsExtractor(Minecraft.getInstance(), state, 0, 0);
-        var before = new Matrix3x2f(graphics.pose()); overlay.extractRenderState(graphics, 800, scoreboard, objective);
+        var before = new Matrix3x2f(graphics.pose()); overlay.extractRenderState(graphics);
         return capture(state, graphics.pose().equals(before));
     }
     private static Rendered ping(TabProbeAccess access, PlayerInfo player) throws Exception {

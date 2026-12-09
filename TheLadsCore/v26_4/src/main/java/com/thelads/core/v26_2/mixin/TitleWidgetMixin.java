@@ -25,7 +25,7 @@ public abstract class TitleWidgetMixin {
             handleCursor(graphics);
         } else if (ButtonLift.enabled(widget)) {
             // The pause menu's buttons grow a little about their centre while hovered, label included.
-            ButtonLift.update(widget, widget.active && widget.isHoveredOrFocused());
+            ButtonLift.update(widget, widget.active && (widget.isHovered() || widget.isFocused()));
             float scale = 1 + TitleScreenTheme.LIFT * ButtonLift.eased(widget);
             float cx = widget.getX() + widget.getWidth() / 2f, cy = widget.getY() + widget.getHeight() / 2f;
             graphics.pose().pushMatrix();

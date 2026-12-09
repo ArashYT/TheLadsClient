@@ -67,7 +67,7 @@ final class NativeReconnectProbe {
                 "Escape through the game's key handler cancels the countdown and keeps the reason on screen");
             press(InputConstants.KEY_ESCAPE);
             check(mc.gui.screen() == screen, "with no countdown Escape does what vanilla does here (nothing)");
-            NativeReconnect.retryButton().onPress(new KeyEvent(InputConstants.KEY_RETURN, 0, 0));
+            NativeReconnect.retryButton().onPress(new KeyEvent(InputConstants.KEY_RETURN, 0, 0, false));
             check(connects[0] == 1, "Reconnect retries the target at once");
 
             session.begin(LAN, () -> connects[0]++, mc.getUser().getProfileId());
@@ -84,14 +84,14 @@ final class NativeReconnectProbe {
             }
             mc.gui.setScreen(new DisconnectedScreen(title, Component.literal("Lads QA"), Component.translatable("disconnect.timeout")));
             check(session.counting(), "a timeout counts down");
-            NativeReconnect.cancelButton().onPress(new KeyEvent(InputConstants.KEY_RETURN, 0, 0));
+            NativeReconnect.cancelButton().onPress(new KeyEvent(InputConstants.KEY_RETURN, 0, 0, false));
             check(!session.counting() && !NativeReconnect.cancelButton().active, "Cancel reconnect stops the countdown");
             check(connects[0] == 1, "cancelled countdowns never reconnect");
 
             var editor = new ReconnectOptionsScreen26(title);
             mc.gui.setScreen(editor);
             editor.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).findFirst().orElseThrow().setValue("2, 4, 8");
-            button(editor, "Save").onPress(new KeyEvent(InputConstants.KEY_RETURN, 0, 0));
+            button(editor, "Save").onPress(new KeyEvent(InputConstants.KEY_RETURN, 0, 0, false));
             check(NativeReconnect.settings().retryDelays.equals(List.of(2, 4, 8)) && mc.gui.screen() == title, "the delays editor saves and returns");
             LoggerFactory.getLogger("TheLadsCore").info("Lads native reconnect probe END: {} checks passed, 0 failed; mock target, no server or world opened", passed);
         } catch (Throwable failed) {
@@ -117,8 +117,8 @@ final class NativeReconnectProbe {
         Minecraft mc = Minecraft.getInstance();
         Method keyPress = KeyboardHandler.class.getDeclaredMethod("keyPress", long.class, int.class, KeyEvent.class);
         keyPress.setAccessible(true);
-        keyPress.invoke(mc.keyboardHandler, mc.getWindow().handle(), InputConstants.PRESS, new KeyEvent(key, 0, 0));
-        keyPress.invoke(mc.keyboardHandler, mc.getWindow().handle(), InputConstants.RELEASE, new KeyEvent(key, 0, 0));
+        keyPress.invoke(mc.keyboardHandler, mc.getWindow().handle(), InputConstants.PRESS, new KeyEvent(key, 0, 0, false));
+        keyPress.invoke(mc.keyboardHandler, mc.getWindow().handle(), InputConstants.RELEASE, new KeyEvent(key, 0, 0, false));
     }
 
     private static Button button(Screen screen, String label) {

@@ -55,13 +55,13 @@ public final class ReconnectOptionsScreen26 extends Screen {
     }
     public static List<String> lines(String text) { return new ArrayList<>(Arrays.stream(text.split("\\R", -1)).filter(value -> !value.isBlank()).toList()); }
     @Override public void onClose() { minecraft.gui.setScreen(parent); }
-    @Override public void extractBackground(GuiGraphicsExtractor graphics, int x, int y, float delta) { graphics.fill(0, 0, width, height, 0xff111820); }
-    @Override public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y, float delta) {
+    @Override public void extractBackground(GuiGraphicsExtractor graphics) { graphics.fill(0, 0, width, height, 0xff111820); }
+    @Override public void extractRenderState(GuiGraphicsExtractor graphics) {
         graphics.text(font, title, left, 18, 0xffe8f1f5, false);
         graphics.text(font, "One delay per attempt; an empty list disables automatic attempts.", left, 38, 0xffaabcc8, false);
         graphics.text(font, "Reason keys (one per line)", left, 87, 0xffaabcc8, false);
         graphics.text(font, "Reason patterns (regular expressions)", left + (span + 10) / 2, 87, 0xffaabcc8, false);
         if (!error.isBlank()) graphics.text(font, font.plainSubstrByWidth(error, span), left, height - 44, 0xffff9292, false);
-        super.extractRenderState(graphics, x, y, delta);
+        super.extractRenderState(graphics);
     }
 }

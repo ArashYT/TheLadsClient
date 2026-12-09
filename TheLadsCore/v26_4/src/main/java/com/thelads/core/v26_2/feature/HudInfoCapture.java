@@ -238,10 +238,10 @@ public final class HudInfoCapture {
     private static final class TooltipScreen extends Screen {
         private final ItemStack stack;
         TooltipScreen(ItemStack stack) { super(Component.literal("QA tooltip")); this.stack = stack; }
-        @Override public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partial) {
+        @Override public void extractRenderState(GuiGraphicsExtractor graphics) {
             graphics.setTooltipForNextFrame(font, stack, width / 2 - 60, height / 2 - 20);
         }
-        @Override public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partial) {}
+        @Override public void extractBackground(GuiGraphicsExtractor graphics) {}
         @Override public boolean isPauseScreen() { return false; }
     }
 }

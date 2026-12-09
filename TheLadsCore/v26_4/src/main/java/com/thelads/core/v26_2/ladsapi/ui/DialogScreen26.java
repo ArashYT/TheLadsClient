@@ -24,12 +24,13 @@ public final class DialogScreen26 extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float delta) {
+    public void extractBackground(GuiGraphicsExtractor g) {
         // the overlay dims the world itself
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mx = g.mouseX(); int my = g.mouseY();
         DialogOverlay.render(new GuiGraphicsExtractorLadsAdapter(g, this.font), mx, my);
     }
 

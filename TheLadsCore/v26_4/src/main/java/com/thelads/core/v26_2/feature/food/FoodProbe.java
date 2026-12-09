@@ -52,7 +52,7 @@ public final class FoodProbe {
                 && sprites(foodLine(new ItemStack(Items.BREAD))).contains("hud/food_half"), "even hunger is whole shanks (cooked beef 8), odd ends in a half (bread 5)");
             require(foodLine(new ItemStack(Items.DIAMOND_SWORD)) == null, "non-food has no food line");
             var hidden = new ItemStack(Items.APPLE);
-            hidden.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(false, new java.util.LinkedHashSet<>(List.of(DataComponents.FOOD))));
+            hidden.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(false, false, new java.util.LinkedHashSet<>(List.of(DataComponents.FOOD))));
             require(foodLine(hidden) == null, "hidden food component respected");
             var inedible = new ItemStack(Items.APPLE);
             inedible.remove(DataComponents.CONSUMABLE);

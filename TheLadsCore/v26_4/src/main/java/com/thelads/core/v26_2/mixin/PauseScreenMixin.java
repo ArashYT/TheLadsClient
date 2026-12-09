@@ -29,9 +29,9 @@ public abstract class PauseScreenMixin extends Screen {
         for(var child:java.util.List.copyOf(children()))if(child instanceof net.minecraft.client.gui.components.AbstractWidget widget
             &&widget!=ladsFullscreenButton&&widget!=ladsSwitchButton) {
             if(widget.getClass().getName().startsWith("gg.essential.")) {
-                widget.visible=false;removeWidget(widget);changed=true;
+                widget.setVisible(false);removeWidget(widget);changed=true;
             } else if(widget instanceof Button&&widget!=ladsExtrasButton&&widget.getWidth()<=30) {
-                if(!ladsExtras.contains(widget))ladsExtras.add(widget);widget.visible=false;removeWidget(widget);changed=true;
+                if(!ladsExtras.contains(widget))ladsExtras.add(widget);widget.setVisible(false);removeWidget(widget);changed=true;
             }
         }
 
@@ -87,7 +87,7 @@ public abstract class PauseScreenMixin extends Screen {
                 }
             }
         }
-        super.extractRenderState(g,mx,my,dt);
+        super.extractRenderState(g);
         ci.cancel();
     }
 

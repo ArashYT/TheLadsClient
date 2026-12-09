@@ -1,6 +1,6 @@
 package com.thelads.core.v26_2.feature.crosshair;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.thelads.core.client.CrosshairDesign;
 import com.thelads.core.client.CrosshairDrawing;
 import com.thelads.core.client.CrosshairDrawingStore;
@@ -19,7 +19,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.MenuProvider;
@@ -108,14 +108,14 @@ public final class NativeCrosshair {
         var module=module(); if(module==null)return;
         int shape=preview!=null?8:NativeQualityOfLife.choice("Crosshair Tweaks","Shape",0), main=targetColor();
         boolean invert=(flag("Adaptive Color")||shape==3)&&!flag(third?"Remove Blend Third Person":"Remove Blend First Person");
-        var pipeline=invert?RenderPipelines.GUI_INVERT:RenderPipelines.GUI;
+        var pipeline=invert?GuiPipeline.INVERT:GuiPipeline.DEFAULT;
         main=CrosshairDesign.tint(main,opacity,invert);
         graphics.pose().pushMatrix();
         try {
             graphics.pose().translate(cx,cy); graphics.pose().rotate((float)Math.toRadians(number("Rotation"))); graphics.pose().scale((float)module.scale.get());
             if(shape==3) {
                 int width=(int)number("Width")*2+5,height=(int)number("Height")*2+5;
-                graphics.blitSprite(invert?RenderPipelines.CROSSHAIR:RenderPipelines.GUI_TEXTURED,VANILLA,-width/2,-height/2,width,height,main);
+                graphics.blitSprite(invert?GuiPipeline.CROSSHAIR:GuiPipeline.TEXTURED,VANILLA,-width/2,-height/2,width,height,main);
             } else if(shape==7) debugShape(graphics,main,opacity);
             else {
                 int w=(int)number("Width"),h=(int)number("Height"),t=Math.max(1,(int)Math.round(module.thickness.get())),g=(int)Math.round(gap);
@@ -123,10 +123,10 @@ public final class NativeCrosshair {
                 List<CrosshairDesign.Rect> parts,edge;
                 if(preview!=null){parts=preview.rectangles();edge=merge(parts,1);}
                 else { if(!geometryKey.equals(key)){geometry=merge(shape==8?drawing.rectangles():CrosshairDesign.geometry(shape,w,h,g,t),0);outline=merge(geometry,1);geometryKey=key;}parts=geometry;edge=outline; }
-                if(flag("Outline")) fill(graphics,RenderPipelines.GUI,edge,CrosshairDesign.alpha(color("Outline Color"),opacity));
+                if(flag("Outline")) fill(graphics,GuiPipeline.DEFAULT,edge,CrosshairDesign.alpha(color("Outline Color"),opacity));
                 fill(graphics,pipeline,parts,main);
             }
-            if(flag("Center Dot")) {int t=Math.max(1,(int)Math.round(module.thickness.get()));graphics.fill(RenderPipelines.GUI,-t/2,-t/2,t-t/2,t-t/2,CrosshairDesign.alpha(color("Dot Color"),opacity));}
+            if(flag("Center Dot")) {int t=Math.max(1,(int)Math.round(module.thickness.get()));graphics.fill(GuiPipeline.DEFAULT,-t/2,-t/2,t-t/2,t-t/2,CrosshairDesign.alpha(color("Dot Color"),opacity));}
         } finally { graphics.pose().popMatrix(); }
     }
     static int targetColor() {
@@ -142,13 +142,13 @@ public final class NativeCrosshair {
         var player=Minecraft.getInstance().player; double yaw=player==null?0:Math.toRadians(player.getYRot()),pitch=player==null?0:Math.toRadians(player.getXRot());
         double[][] axes={{Math.cos(yaw),Math.sin(yaw)*Math.sin(pitch)},{0,-Math.cos(pitch)},{-Math.sin(yaw),Math.cos(yaw)*Math.sin(pitch)}};
         int[] colors={0xffff5555,0xff55ff55,0xff5555ff};
-        for(int i=0;i<3;i++){var parts=new ArrayList<CrosshairDesign.Rect>();CrosshairDesign.line(parts,0,0,(int)Math.round(axes[i][0]*(number("Width")+number("Gap"))),(int)Math.round(axes[i][1]*(number("Height")+number("Gap"))),Math.max(1,(int)Math.round(module().thickness.get())));fill(graphics,RenderPipelines.GUI,merge(parts,0),CrosshairDesign.alpha(colors[i],opacity));}
+        for(int i=0;i<3;i++){var parts=new ArrayList<CrosshairDesign.Rect>();CrosshairDesign.line(parts,0,0,(int)Math.round(axes[i][0]*(number("Width")+number("Gap"))),(int)Math.round(axes[i][1]*(number("Height")+number("Gap"))),Math.max(1,(int)Math.round(module().thickness.get())));fill(graphics,GuiPipeline.DEFAULT,merge(parts,0),CrosshairDesign.alpha(colors[i],opacity));}
     }
     private static void attack(GuiGraphicsExtractor graphics,int cx,int cy,boolean third) {
         var mc=Minecraft.getInstance(); if(mc.options.attackIndicator().get()!=AttackIndicatorStatus.CROSSHAIR)return;
         float charge=mc.player.getAttackStrengthScale(0); int x=cx-8,y=cy+9;
-        var pipeline=flag(third?"Remove Attack Blend Third Person":"Remove Attack Blend First Person")?RenderPipelines.GUI_TEXTURED:RenderPipelines.CROSSHAIR;
-        int tint=CrosshairDesign.tint(0xffffffff,number(third?"Attack Opacity Third Person":"Attack Opacity First Person")/100,pipeline==RenderPipelines.CROSSHAIR);
+        var pipeline=flag(third?"Remove Attack Blend Third Person":"Remove Attack Blend First Person")?GuiPipeline.TEXTURED:GuiPipeline.CROSSHAIR;
+        int tint=CrosshairDesign.tint(0xffffffff,number(third?"Attack Opacity Third Person":"Attack Opacity First Person")/100,pipeline==GuiPipeline.CROSSHAIR);
         if((tint>>>24)==0)return;
         var range=mc.player.getMainHandItem().get(DataComponents.ATTACK_RANGE);
         boolean full=charge>=1&&mc.crosshairPickEntity instanceof LivingEntity target&&target.isAlive()&&mc.player.getCurrentItemAttackStrengthDelay()>5&&(range==null||mc.hitResult!=null&&range.isInRange(mc.player,mc.hitResult.getLocation()));

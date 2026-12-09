@@ -229,8 +229,8 @@ final class ItemsCapture implements ItemsQa.Driver {
     @Override public void key(String key) {
         int code = InputConstants.getKey("key.keyboard." + key).getValue();
         long window = mc().getWindow().handle();
-        mc().keyboardHandler.keyPress(window, InputConstants.PRESS, new KeyEvent(code, 0, 0));
-        mc().keyboardHandler.keyPress(window, InputConstants.RELEASE, new KeyEvent(code, 0, 0));
+        mc().keyboardHandler.keyPress(window, InputConstants.PRESS, new KeyEvent(code, 0, 0, false));
+        mc().keyboardHandler.keyPress(window, InputConstants.RELEASE, new KeyEvent(code, 0, 0, false));
     }
 
     @Override public void bind(int hotbar, String key) {

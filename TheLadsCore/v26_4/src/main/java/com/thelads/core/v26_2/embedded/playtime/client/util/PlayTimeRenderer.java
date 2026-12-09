@@ -3,7 +3,7 @@ package com.thelads.core.v26_2.embedded.playtime.client.util;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 import com.thelads.core.v26_2.embedded.playtime.WorldPlayTimeReborn;
@@ -85,7 +85,7 @@ public class PlayTimeRenderer {
 			return;
 		}
 
-		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TIME_ICON, x, y, 0.f, 0.f, 9, 9, 9, 9, color.toARGB());
+		guiGraphics.blit(GuiPipeline.TEXTURED, TIME_ICON, x, y, 0.f, 0.f, 9, 9, 9, 9, color.toARGB());
 		guiGraphics.text(minecraft.font, component, x + 11, y + 1, color.toARGB(), false);
 	}
 

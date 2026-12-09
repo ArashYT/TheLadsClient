@@ -12,12 +12,13 @@ final class ConfirmDeletionScreen extends ConfirmScreen {
       super(callback, title, message);
    }
 
-   public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
-      this.extractBackground(context, mouseX, mouseY, deltaTicks);
-      super.extractRenderState(context, mouseX, mouseY, deltaTicks);
+   public void extractRenderState(GuiGraphicsExtractor context) {
+      int mouseX = context.mouseX(); int mouseY = context.mouseY(); float deltaTicks = context.partialTicks();
+      this.extractBackground(context);
+      super.extractRenderState(context);
    }
 
-   public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+   public void extractBackground(GuiGraphicsExtractor context) {
       context.fillGradient(0, 0, this.width, this.height, -1072689136, -804253680);
    }
 }

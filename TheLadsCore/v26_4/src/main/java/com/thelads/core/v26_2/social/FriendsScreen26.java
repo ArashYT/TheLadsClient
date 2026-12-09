@@ -122,20 +122,22 @@ public final class FriendsScreen26 extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float delta) {
+    public void extractBackground(GuiGraphicsExtractor g) {
+        float delta = g.partialTicks();
         if (mojangView) g.fill(0, 0, width, height, 0xCC100B10);
         else if (minecraft.level == null) extractPanorama(g, delta); // the Lads view has no background: the panorama (no blur, no dim) or the world shows
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mx = g.mouseX(); int my = g.mouseY();
         minecraft.textInputManager().onTextInputFocusChange(this, !mojangView && ui.isEditingText());
         if (!mojangView) {
             ui.render(new GuiGraphicsExtractorLadsAdapter(g, font), mx, my);
-            super.extractRenderState(g, mx, my, delta);
+            super.extractRenderState(g);
             return;
         }
-        super.extractRenderState(g, mx, my, delta);
+        super.extractRenderState(g);
 
         int cx = width / 2;
         g.fill(0, 0, width, 2, LadsPalette.ACCENT);

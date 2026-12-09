@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.function.Function;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 
@@ -105,7 +105,7 @@ final class KillBannerArt {
                     iconLayer(g, style, exitLayer(style, kills, variant, strip, true), f.iconScale(), argb(0xFFFFFF, f.iconAlpha()));
             } else {
                 Identifier frame = frame(style, variant, strip, f.stripFrame());
-                g.blit(RenderPipelines.GUI_TEXTURED, frame, 0, 0, 0, 0, strip.width, strip.height, strip.width, strip.height, -1);
+                g.blit(GuiPipeline.TEXTURED, frame, 0, 0, 0, 0, strip.width, strip.height, strip.width, strip.height, -1);
             }
             pose.translate(0, f.iconY()); // the overlays sit on the icon, wherever the strip has it
             if (f.heartAlpha() > 0) iconLayer(g, style, sprite(style.asset("heart.png")), f.iconScale(), argb(0xFFFFFF, f.heartAlpha()));
@@ -223,7 +223,7 @@ final class KillBannerArt {
         if (angle != 0) pose.rotate((float) Math.toRadians(angle));
         pose.scale((flip ? -1 : 1) * w / book.cellW(), h / book.cellH());
         pose.translate(-book.cellW() / 2f, -book.cellH() / 2f);
-        g.blit(RenderPipelines.GUI_TEXTURED, atlas.id(), 0, 0, (c % book.cols()) * book.cellW(), (c / book.cols()) * book.cellH(),
+        g.blit(GuiPipeline.TEXTURED, atlas.id(), 0, 0, (c % book.cols()) * book.cellW(), (c / book.cols()) * book.cellH(),
             book.cellW(), book.cellH(), atlas.width(), atlas.height(), argb(rgb, 1));
         pose.popMatrix();
     }
@@ -419,7 +419,7 @@ final class KillBannerArt {
         pose.pushMatrix();
         pose.translate(x, y);
         pose.scale(scale, scale);
-        g.blit(RenderPipelines.GUI_TEXTURED, s.id(), 0, 0, 0, 0, s.width(), s.height(), s.width(), s.height(), color);
+        g.blit(GuiPipeline.TEXTURED, s.id(), 0, 0, 0, 0, s.width(), s.height(), s.width(), s.height(), color);
         pose.popMatrix();
     }
 
@@ -437,7 +437,7 @@ final class KillBannerArt {
         pose.translate(style.anchorX, style.anchorY);
         pose.scale(scale, scale);
         pose.translate(-style.anchorX, -style.anchorY);
-        g.blit(RenderPipelines.GUI_TEXTURED, s.id(), 0, 0, 0, 0, s.width(), s.height(), s.width(), s.height(), color);
+        g.blit(GuiPipeline.TEXTURED, s.id(), 0, 0, 0, 0, s.width(), s.height(), s.width(), s.height(), color);
         pose.popMatrix();
     }
 

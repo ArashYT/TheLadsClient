@@ -119,17 +119,17 @@ class EnlargedScreenshotScreen extends Screen {
       return this.hasInfo();
    }
 
-   public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+   public void extractBackground(GuiGraphicsExtractor context) {
       context.fillGradient(0, 0, this.width, this.height, -1072689136, -804253680);
    }
 
-   public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+   public void extractRenderState(GuiGraphicsExtractor context) {
    }
 
    public void render(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTicks, boolean updateHoverState) {
       this.children().forEach(element -> {
          if (element instanceof Renderable drawable) {
-            drawable.extractRenderState(context, mouseX, mouseY, partialTicks);
+            drawable.extractRenderState(context);
          }
 
          if (element instanceof ManageScreenshotsScreen.CustomHoverState state) {

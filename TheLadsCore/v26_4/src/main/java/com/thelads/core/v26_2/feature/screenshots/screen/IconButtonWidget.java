@@ -7,7 +7,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.components.Button.OnPress;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
@@ -30,10 +30,10 @@ public class IconButtonWidget extends Button {
       return ManageScreenshotsScreen.DEFAULT_BUTTON_TEXTURES;
    }
 
-   protected void extractContents(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
+   protected void extractContents(GuiGraphicsExtractor context) {
       context.blitSprite(
-         RenderPipelines.GUI_TEXTURED,
-         this.getBackgroundTexture().get(this.active, this.isHoveredOrFocused()),
+         GuiPipeline.TEXTURED,
+         this.getBackgroundTexture().get(this.active, (this.isHovered() || this.isFocused())),
          this.getX(),
          this.getY(),
          this.getWidth(),
@@ -42,7 +42,7 @@ public class IconButtonWidget extends Button {
       );
       Identifier icon = this.getIconTexture();
       if (icon != null) {
-         context.blitSprite(RenderPipelines.GUI_TEXTURED, icon, this.getX(), this.getY(), this.getWidth(), this.getHeight(), this.getAlpha());
+         context.blitSprite(GuiPipeline.TEXTURED, icon, this.getX(), this.getY(), this.getWidth(), this.getHeight(), this.getAlpha());
       }
    }
 }

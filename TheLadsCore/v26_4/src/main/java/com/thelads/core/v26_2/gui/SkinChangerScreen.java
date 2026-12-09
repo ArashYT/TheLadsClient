@@ -20,7 +20,7 @@ public final class SkinChangerScreen extends Screen {
         addRenderableWidget(new LadsButton(width/2-60,height-28,120,20,Component.literal("Done"),b->onClose()));
     }
     private void load(String input){if(busy||input.isBlank())return;busy=true;status="Loading skin...";LocalSkins.load(input,slim,true).whenComplete((message,error)->minecraft.execute(()->{busy=false;if(error==null&&LocalSkins.current()!=null){slim=LocalSkins.current().model()==net.minecraft.world.entity.player.PlayerModelType.SLIM;if(modelButton!=null)modelButton.setMessage(Component.literal("Model: "+(slim?"Slim":"Classic")));}status=error==null?message:"Could not load skin: "+error.getMessage();}));}
-    @Override public void extractBackground(GuiGraphicsExtractor g,int mx,int my,float dt){g.fill(0,0,width,height,0xFF100B10);}
-    @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float dt){super.extractRenderState(g,mx,my,dt);g.centeredText(font,title,width/2,18,-1);g.centeredText(font,Component.literal(status),width/2,height-46,0xFFCFB5BF);}
+    @Override public void extractBackground(GuiGraphicsExtractor g){g.fill(0,0,width,height,0xFF100B10);}
+    @Override public void extractRenderState(GuiGraphicsExtractor g){super.extractRenderState(g);g.centeredText(font,title,width/2,18,-1);g.centeredText(font,Component.literal(status),width/2,height-46,0xFFCFB5BF);}
     @Override public void onClose(){minecraft.setScreenAndShow(parent);}
 }

@@ -132,7 +132,7 @@ final class NativeQualityProbe {
             require(lines(sword, TooltipFlag.NORMAL).contains("Components: "), "real component count");
             require(lines(new ItemStack(Items.APPLE), TooltipFlag.NORMAL).contains("Food: +4 hunger"), "real food values");
             LoggerFactory.getLogger("TheLadsCore").info("Lads tooltip QA: apple, Lads food values on: {}", lines(new ItemStack(Items.APPLE), TooltipFlag.NORMAL).replace("\n", " | "));
-            sword.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(true, new java.util.LinkedHashSet<>()));
+            sword.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(false, true, new java.util.LinkedHashSet<>()));
             require(sword.getTooltipLines(Item.TooltipContext.of(Minecraft.getInstance().level), Minecraft.getInstance().player, TooltipFlag.NORMAL).isEmpty(), "hidden tooltip remains empty");
             sword.remove(DataComponents.TOOLTIP_DISPLAY);
             Module chat = NativeQualityOfLife.module("Chat"); chat.setEnabled(true);
@@ -173,7 +173,7 @@ final class NativeQualityProbe {
         Minecraft mc = Minecraft.getInstance();
         Screen previousScreen = mc.gui.screen();
         boolean wasDown = NativeKeyBindings.MODULES.isDown();
-        KeyEvent rightShift = new KeyEvent(InputConstants.KEY_RSHIFT, 54, InputConstants.MOD_SHIFT);
+        KeyEvent rightShift = new KeyEvent(InputConstants.KEY_RSHIFT, 54, InputConstants.MOD_SHIFT, false);
         var dispatch = net.minecraft.client.KeyboardHandler.class.getDeclaredMethod("keyPress", long.class, int.class, KeyEvent.class);
         dispatch.setAccessible(true);
         int before = passed;

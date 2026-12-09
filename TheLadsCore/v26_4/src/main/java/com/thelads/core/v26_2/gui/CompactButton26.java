@@ -56,10 +56,10 @@ public final class CompactButton26 extends Button {
         options.save();
     }
 
-    @Override protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+    @Override protected void extractContents(GuiGraphicsExtractor g) {
         if (dynamicLabel != null) setMessage(dynamicLabel.get());
         TitleScreenTheme.renderCompactButton(new GuiGraphicsExtractorLadsAdapter(g), getX(), getY(), getWidth(), getHeight(),
             icon.get(), getWidth() <= getHeight() ? null : getMessage().getString(), isFocused(), active,
-            ButtonLift.update(this, active && isHoveredOrFocused()));
+            ButtonLift.update(this, active && (isHovered() || isFocused())));
     }
 }

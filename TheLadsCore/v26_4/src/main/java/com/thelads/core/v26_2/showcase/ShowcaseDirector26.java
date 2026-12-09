@@ -1402,7 +1402,7 @@ public final class ShowcaseDirector26 {
                     int shortcutKey = resolveShortcutKey(keyName, keyCode);
                     mc.execute(() -> {
                         long handle = mc.getWindow().handle();
-                        KeyEvent press = new KeyEvent(keyCode, shortcutKey, 0);
+                        KeyEvent press = new KeyEvent(keyCode, shortcutKey, 0, false);
                         mc.keyboardHandler.keyPress(handle, 1, press);
                         mc.keyboardHandler.keyPress(handle, 0, press);
                         if (keyName.length() == 1) {
@@ -1636,7 +1636,7 @@ public final class ShowcaseDirector26 {
 
     private static void listWidgets(List<?> elements, StringBuilder sb) {
         for (Object elem : elements) {
-            if (elem instanceof AbstractWidget w && w.visible)
+            if (elem instanceof AbstractWidget w && w.isVisible())
                 sb.append(String.format(Locale.ROOT, "widget %s \"%s\" @ %d,%d %dx%d%n", w.getClass().getSimpleName(),
                     w.getMessage() == null ? "" : w.getMessage().getString(), w.getX(), w.getY(), w.getWidth(), w.getHeight()));
             if (elem instanceof ContainerEventHandler c) listWidgets(c.children(), sb);
@@ -1646,7 +1646,7 @@ public final class ShowcaseDirector26 {
     private static AbstractWidget searchWidgets(List<?> elements, String q) {
         for (Object elem : elements) {
             if (elem instanceof AbstractWidget widget) {
-                if (widget.visible && widget.getMessage() != null) {
+                if (widget.isVisible() && widget.getMessage() != null) {
                     String msg = widget.getMessage().getString().toLowerCase(Locale.ROOT);
                     if (msg.contains(q)) return widget;
                 }

@@ -92,7 +92,7 @@ public final class NativeScreenshotsProbe {
         check(ScreenshotViewer.getInstance().getOpenScreenshotsScreenKey().getDefaultKey().getValue() == com.mojang.blaze3d.platform.InputConstants.KEY_F10, "default F10 key mapping");
         var keyPress = net.minecraft.client.KeyboardHandler.class.getDeclaredMethod("keyPress", long.class, int.class, KeyEvent.class);
         keyPress.setAccessible(true);
-        keyPress.invoke(client.keyboardHandler, client.getWindow().handle(), 1, new KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_F10, 68, 0));
+        keyPress.invoke(client.keyboardHandler, client.getWindow().handle(), 1, new KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_F10, 68, 0, false));
         check(client.gui.screen() instanceof ManageScreenshotsScreen, "synthetic F10 through actual keyboard handler opens gallery from pause");
         gallery = (ManageScreenshotsScreen)client.gui.screen(); list = field(gallery, "list");
         check(list.size() == 3, "PNG/JPEG and malformed PNG listed, text file excluded");
@@ -113,20 +113,20 @@ public final class NativeScreenshotsProbe {
         check(ScreenshotFileIO.read(png).getWidth() == 64, "thumbnail operation preserves original");
         check(ScreenshotViewer.getInstance().getThumbnailManager().getThumbnail(png.toFile()).orElseThrow().isDone(), "cached thumbnail reused");
         gallery.enlargeScreenshot(first); check(gallery.isShowing(first), "full viewer selects requested image"); check(extract(gallery) > 0, "enlarged viewer produces actual render geometry");
-        gallery.keyPressed(new KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RIGHT, 0, 0)); check(gallery.isShowing(second), "next image keyboard navigation");
-        gallery.keyPressed(new KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_LEFT, 0, 0)); check(gallery.isShowing(first), "previous image keyboard navigation");
-        gallery.keyPressed(new KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE, 0, 0)); check(client.gui.screen() == gallery && !gallery.isShowing(first), "Escape closes viewer while retaining gallery");
+        gallery.keyPressed(new KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RIGHT, 0, 0, false)); check(gallery.isShowing(second), "next image keyboard navigation");
+        gallery.keyPressed(new KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_LEFT, 0, 0, false)); check(gallery.isShowing(first), "previous image keyboard navigation");
+        gallery.keyPressed(new KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE, 0, 0, false)); check(client.gui.screen() == gallery && !gallery.isShowing(first), "Escape closes viewer while retaining gallery");
         second.renameFile(); RenameScreenshotScreen rename = field(gallery, "dialogScreen");
         var edit = rename.children().stream().filter(OldEditBox.class::isInstance).map(OldEditBox.class::cast).findFirst().orElseThrow();
         edit.setValue("renamed"); rename.resize(700, 400);
         var resizedEdit = rename.children().stream().filter(OldEditBox.class::isInstance).map(OldEditBox.class::cast).findFirst().orElseThrow();
         check(resizedEdit.getValue().equals("renamed"), "rename draft survives resizing");
-        rename.keyPressed(new KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0));
+        rename.keyPressed(new KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0, false));
         check(second.getScreenshotFile().getName().equals("renamed.jpeg") && !Files.exists(jpeg), "actual rename dialog preserves source format and moves file");
         second.requestFileDeletion(); Screen confirmation = field(gallery, "dialogScreen");
         check(confirmation instanceof ConfirmDeletionScreen && Files.exists(second.getScreenshotFile().toPath()), "default delete opens confirmation without touching file");
         var buttons = confirmation.children().stream().filter(Button.class::isInstance).map(Button.class::cast).toList();
-        buttons.getLast().onPress(new KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0));
+        buttons.getLast().onPress(new KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0, false));
         check(Files.exists(second.getScreenshotFile().toPath()), "cancel delete preserves screenshot");
         config.put(ScreenshotViewerOptions.PROMPT_WHEN_DELETING_SCREENSHOT, false); second.onConfigUpdate(); second.requestFileDeletion();
         check(!Files.exists(second.getScreenshotFile().toPath()) && list.size() == 2, "explicit no-prompt setting deletes selected generated file and removes row");
@@ -144,7 +144,7 @@ public final class NativeScreenshotsProbe {
         var menu = new ScreenshotPropertiesMenu(() -> client);
         for (int i = 0; i < 4; i++) {
             menu.show(10,10,640,360,mock);
-            ((Button) menu.children().get(i)).onPress(new KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN,0,0));
+            ((Button) menu.children().get(i)).onPress(new KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0, false));
             check(actions[i] == 1, "real properties action dispatch " + i + " (OS side effect mocked)");
         }
         var settings = new ScreenshotViewerConfigScreen(gallery); settings.init(640,360); check(extract(settings) > 0, "complete configuration editor opens and renders");
@@ -167,7 +167,7 @@ public final class NativeScreenshotsProbe {
         } catch (Throwable failure) { LoggerFactory.getLogger("TheLadsCore").error("Lads screenshot probe restore failed",failure); }
     }
     private static int extract(Screen screen) {
-        var state = new GuiRenderState(); screen.extractRenderState(new GuiGraphicsExtractor(Minecraft.getInstance(),state,0,0),0,0,0);
+        var state = new GuiRenderState(); screen.extractRenderState(new GuiGraphicsExtractor(Minecraft.getInstance(),state,0,0));
         int[] count = {0}; state.forEachElement(e -> count[0]++,GuiRenderState.TraverseRange.ALL); state.forEachText(e -> count[0]++); return count[0];
     }
     @SuppressWarnings("unchecked") private static <T> T field(Object object, String name) throws Exception {

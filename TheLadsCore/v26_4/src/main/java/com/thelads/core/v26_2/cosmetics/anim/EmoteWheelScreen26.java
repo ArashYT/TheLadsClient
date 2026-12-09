@@ -20,10 +20,11 @@ public final class EmoteWheelScreen26 extends Screen {
 
     @Override public boolean isPauseScreen() { return false; }
 
-    @Override public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float delta) {}
+    @Override public void extractBackground(GuiGraphicsExtractor g) {}
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mx = g.mouseX(); int my = g.mouseY();
         if (qaPointer != null) { mx = qaPointer[0]; my = qaPointer[1]; }
         mouseX = mx; mouseY = my;
         wheel.render(new GuiGraphicsExtractorLadsAdapter(g), mx, my, System.currentTimeMillis());

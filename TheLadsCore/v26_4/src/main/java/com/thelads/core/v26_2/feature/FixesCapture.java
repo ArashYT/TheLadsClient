@@ -136,7 +136,7 @@ final class FixesCapture {
 
         @Override public void press(String label) {
             for (var child : current().children())
-                if (child instanceof Button button && button.visible && button.getMessage().getString().equalsIgnoreCase(label)) { button.onPress(null); return; }
+                if (child instanceof Button button && button.isVisible() && button.getMessage().getString().equalsIgnoreCase(label)) { button.onPress(null); return; }
             throw new IllegalStateException("no button '" + label + "' on " + current().getClass().getName());
         }
 
@@ -144,7 +144,7 @@ final class FixesCapture {
             Screen screen = current();
             for (String wanted : new String[] {"back", "cancel"})
                 for (var child : screen.children())
-                    if (child instanceof Button button && button.visible && button.getMessage().getString().toLowerCase(Locale.ROOT).contains(wanted)) { button.onPress(null); return; }
+                    if (child instanceof Button button && button.isVisible() && button.getMessage().getString().toLowerCase(Locale.ROOT).contains(wanted)) { button.onPress(null); return; }
             throw new IllegalStateException("no Back or Cancel button on " + screen.getClass().getName());
         }
 

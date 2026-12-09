@@ -273,7 +273,7 @@ final class ScreenshotList
    boolean scanning(){return scanning;}
    String status(){return scanning?"Scanning instance screenshots... "+size()+" found":size()+" screenshots | external originals are read-only";}
 
-   public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+   public void extractRenderState(GuiGraphicsExtractor context) {
    }
 
    void render(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta, boolean updateHoverState) {

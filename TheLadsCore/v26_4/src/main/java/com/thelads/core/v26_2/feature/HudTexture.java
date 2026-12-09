@@ -13,7 +13,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.render.GuiRenderer;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
@@ -85,7 +85,7 @@ public final class HudTexture {
         if (target == null) target = new TextureTarget("Lads HUD", w, h, GpuFormat.RGBA8_UNORM, GpuFormat.D32_FLOAT);
         else if (target.width != w || target.height != h) target.resize(w, h);
         float scale = window.getGuiScale();
-        blit = new BlitRenderState(RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
+        blit = new BlitRenderState(GuiPipeline.TEXTURED_PREMULTIPLIED_ALPHA,
             TextureSetup.singleTexture(target.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)),
             new Matrix3x2f().scaling(w / scale, h / scale), 0, 0, 1, 1, 0, 1, 1, 0, -1, null);
         STATE.reset();

@@ -1,7 +1,7 @@
 package com.thelads.core.v26_2.qol.mixin;
 
 import com.mojang.renderpearl.api.commands.RenderPass;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.frontend.FrontendRenderPass;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;

@@ -30,15 +30,16 @@ public final class HostScreen26 extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float delta) {
+    public void extractBackground(GuiGraphicsExtractor g) {
         // HostScreenLogic paints the full background.
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mx = g.mouseX(); int my = g.mouseY();
         minecraft.textInputManager().onTextInputFocusChange(this, ui.isEditingText());
         ui.render(new GuiGraphicsExtractorLadsAdapter(g, font), mx, my);
-        super.extractRenderState(g, mx, my, delta);
+        super.extractRenderState(g);
     }
 
     @Override

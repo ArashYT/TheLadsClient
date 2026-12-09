@@ -180,7 +180,7 @@ final class ScreenshotWidget extends AbstractWidget implements AutoCloseable, Sc
       }
    }
 
-   public void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+   public void extractWidgetRenderState(GuiGraphicsExtractor context) {
    }
 
    private void renderBackground(GuiGraphicsExtractor context, int viewportY, int viewportBottom) {

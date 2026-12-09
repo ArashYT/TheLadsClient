@@ -33,7 +33,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -109,7 +109,7 @@ public class ScreenshotViewerUtils {
       int textureWidth,
       int textureHeight
    ) {
-      context.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, u, v, width, height, regionWidth, regionHeight, textureWidth, textureHeight);
+      context.blit(GuiPipeline.TEXTURED, texture, x, y, u, v, width, height, regionWidth, regionHeight, textureWidth, textureHeight);
    }
 
    @Nullable
@@ -195,8 +195,8 @@ public class ScreenshotViewerUtils {
       int bgY = y - 3 - 9;
       int bgWidth = totWidth + 3 + 3 + 18;
       int bgHeight = totHeight + 3 + 3 + 18;
-      context.blitSprite(RenderPipelines.GUI_TEXTURED, DEFAULT_TOOLTIP_BACKGROUND_TEXTURE, bgX, bgY, bgWidth, bgHeight, color);
-      context.blitSprite(RenderPipelines.GUI_TEXTURED, DEFAULT_TOOLTIP_FRAME_TEXTURE, bgX, bgY, bgWidth, bgHeight, color);
+      context.blitSprite(GuiPipeline.TEXTURED, DEFAULT_TOOLTIP_BACKGROUND_TEXTURE, bgX, bgY, bgWidth, bgHeight, color);
+      context.blitSprite(GuiPipeline.TEXTURED, DEFAULT_TOOLTIP_FRAME_TEXTURE, bgX, bgY, bgWidth, bgHeight, color);
       int drawY = y;
 
       for (int q = 0; q < text.size(); q++) {
@@ -222,7 +222,7 @@ public class ScreenshotViewerUtils {
    }
 
    public static void renderWidget(AbstractWidget widget, GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-      widget.extractRenderState(context, mouseX, mouseY, delta);
+      widget.extractRenderState(context);
    }
 
    public static void forEachDrawable(Screen screen, Consumer<Renderable> renderer) {

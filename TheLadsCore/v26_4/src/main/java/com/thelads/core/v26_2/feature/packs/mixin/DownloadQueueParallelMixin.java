@@ -5,7 +5,7 @@ import com.thelads.core.v26_2.feature.packs.ParallelPacks26;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.UUID;
-import net.minecraft.server.packs.DownloadQueue;
+import net.minecraft.client.resources.server.DownloadQueue;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;

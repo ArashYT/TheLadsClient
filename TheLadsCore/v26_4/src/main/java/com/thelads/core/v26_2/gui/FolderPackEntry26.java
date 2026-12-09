@@ -23,7 +23,8 @@ public class FolderPackEntry26 extends TransferableSelectionList.PackEntry {
     }
 
     @Override
-    public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean isHovered, float partialTick) {
+    public void extractContent(GuiGraphicsExtractor graphics, boolean isHovered) {
+        int mouseX = graphics.mouseX(); int mouseY = graphics.mouseY();
         int left = getContentX();
         int top = getContentY();
         int width = getContentWidth();

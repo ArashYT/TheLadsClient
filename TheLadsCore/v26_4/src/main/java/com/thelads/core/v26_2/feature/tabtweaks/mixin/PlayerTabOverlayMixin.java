@@ -23,7 +23,7 @@ import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import com.thelads.core.client.ladsapi.LadsBadge;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.world.level.GameType;
 import net.minecraft.util.FormattedCharSequence;
@@ -245,7 +245,7 @@ public class PlayerTabOverlayMixin {
             if (info != null && LadsBadge.showInTab(info.getProfile().id())) {
                 int badgeColor = info.getGameMode() == GameType.SPECTATOR ? 0x90FFFFFF : -1;
                 // The whole 64x64 texture scaled to 8x8 (the 11-argument blit drew only its top-left 8x8 pixels)
-                instance.blit(RenderPipelines.GUI_TEXTURED, LADS$BADGE_TEXTURE, lads$rowX, y, 0.0F, 0.0F, LadsBadge.TAB_SIZE, LadsBadge.TAB_SIZE,
+                instance.blit(GuiPipeline.TEXTURED, LADS$BADGE_TEXTURE, lads$rowX, y, 0.0F, 0.0F, LadsBadge.TAB_SIZE, LadsBadge.TAB_SIZE,
                     LadsBadge.TEXTURE_SIZE, LadsBadge.TEXTURE_SIZE, LadsBadge.TEXTURE_SIZE, LadsBadge.TEXTURE_SIZE, badgeColor);
             }
         }

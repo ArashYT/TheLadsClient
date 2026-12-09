@@ -115,7 +115,7 @@ public class AutoComplete<T> extends AbstractWidget implements Consumer<String> 
             return false;
         }
         if(isMouseOver(xpos, ypos) || this.editBox().isMouseOver(xpos, ypos)) {
-            displayOffset = (int) Mth.clamp(displayOffset - yDelta, 0, Math.max(this.suggestions.size() - maxSuggestions, 0));
+            displayOffset = (int) Math.clamp(displayOffset - yDelta, 0, Math.max(this.suggestions.size() - maxSuggestions, 0));
             lastMousePosition.set(0);
             return true;
         }
@@ -155,7 +155,8 @@ public class AutoComplete<T> extends AbstractWidget implements Consumer<String> 
     }
     
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor extractor, int mx, int my, float partial) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor extractor) {
+        int mx = extractor.mouseX(); int my = extractor.mouseY();
         
         if(!editBox.isFocused()) {
             return;
@@ -229,7 +230,7 @@ public class AutoComplete<T> extends AbstractWidget implements Consumer<String> 
     
     private void offsetDisplay(int offset) {
         
-        offset = Mth.clamp(offset, 0, shownSuggestions() - 1);
+        offset = Math.clamp(offset, 0, shownSuggestions() - 1);
         final int halfSuggestions = Math.floorDiv(maxSuggestions, 2);
         int currentItem = this.displayOffset + offset;
         if(currentItem < this.displayOffset + halfSuggestions) {

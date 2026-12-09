@@ -78,12 +78,14 @@ public class ConfigureButtonPlacementScreen extends Screen {
       }
    }
 
-   public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
-      this.configuringScreen.extractRenderState(context, 0, 0, deltaTicks);
+   public void extractBackground(GuiGraphicsExtractor context) {
+      float deltaTicks = context.partialTicks();
+      this.configuringScreen.extractRenderState(context);
       context.fillGradient(0, 0, this.width, this.height, -1072689136, -804253680);
    }
 
-   public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+   public void extractRenderState(GuiGraphicsExtractor context) {
+      int mouseX = context.mouseX(); int mouseY = context.mouseY(); float delta = context.partialTicks();
       if (this.elementToPlace != null) {
          ScreenshotViewerUtils.renderWidget(this.elementToPlace, context, mouseX, mouseY, delta);
       }

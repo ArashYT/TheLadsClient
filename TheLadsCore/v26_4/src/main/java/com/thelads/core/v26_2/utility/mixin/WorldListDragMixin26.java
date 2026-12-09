@@ -203,7 +203,7 @@ abstract class WorldListDragMixin26 extends ObjectSelectionList<WorldSelectionLi
         graphics.pose().translate(x - row.getX(), y - row.getY());
         ServerListDrag.ghost(true);
         try {
-            row.extractContent(graphics, -1, -1, false, partialTick);
+            row.extractContent(graphics, false);
         } finally {
             ServerListDrag.ghost(false);
             graphics.pose().popMatrix();

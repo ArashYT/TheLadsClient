@@ -6,7 +6,6 @@ import com.thelads.core.v26_2.feature.dynamicfps.config.DynamicFPSConfig;
 import com.thelads.core.v26_2.feature.dynamicfps.feature.battery.BatteryTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 
 import net.minecraft.resources.Identifier;

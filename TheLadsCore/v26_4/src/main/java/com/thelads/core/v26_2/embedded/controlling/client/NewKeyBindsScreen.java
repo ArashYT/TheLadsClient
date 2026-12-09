@@ -140,10 +140,11 @@ public class NewKeyBindsScreen extends KeyBindsScreen {
     }
     
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX(); int mouseY = graphics.mouseY(); float partialTicks = graphics.partialTicks();
         
-        super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
-        this.search.autoComplete().extractRenderState(graphics, mouseX, mouseY, partialTicks);
+        super.extractRenderState(graphics);
+        this.search.autoComplete().extractRenderState(graphics);
     }
     
     public Button resetButton() {

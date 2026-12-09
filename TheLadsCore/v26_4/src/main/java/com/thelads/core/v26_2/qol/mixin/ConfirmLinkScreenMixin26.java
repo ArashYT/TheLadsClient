@@ -11,7 +11,7 @@ import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.ConfirmScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -53,7 +53,7 @@ public abstract class ConfirmLinkScreenMixin26 extends ConfirmScreen {
             lads$uploadTexture(entry.getThumbnail());
         } else {
             Button loadBtn = Button.builder(Component.literal("Load preview"), b -> {
-                b.visible = false;
+                b.setVisible(false);
                 b.active = false;
                 LinkPreview.request(rawUrl, e -> {
                     if (e != null && e.getThumbnail() != null) {
@@ -67,7 +67,7 @@ public abstract class ConfirmLinkScreenMixin26 extends ConfirmScreen {
         // Render preview frame and content via Renderable widget, which Screen.extractRenderState automatically renders
         this.addRenderableOnly(new Renderable() {
             @Override
-            public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+            public void extractRenderState(GuiGraphicsExtractor graphics) {
                 graphics.fill(boxX, boxY, boxX + boxW, boxY + boxH, 0xDD101018);
                 graphics.fill(boxX, boxY, boxX + boxW, boxY + 1, 0xFF404050);
                 graphics.fill(boxX, boxY + boxH - 1, boxX + boxW, boxY + boxH, 0xFF404050);
@@ -78,7 +78,7 @@ public abstract class ConfirmLinkScreenMixin26 extends ConfirmScreen {
                 if (currentEntry != null && currentEntry.getStatus() == LinkPreview.Status.LOADED && lads$previewLocation != null) {
                     int imgX = width / 2 - lads$imgWidth / 2;
                     int imgY = boxY + 4 + (LinkPreview.THUMB_MAX_HEIGHT - lads$imgHeight) / 2;
-                    graphics.blit(RenderPipelines.GUI_TEXTURED, lads$previewLocation, imgX, imgY, 0.0F, 0.0F, lads$imgWidth, lads$imgHeight, lads$imgWidth, lads$imgHeight);
+                    graphics.blit(GuiPipeline.TEXTURED, lads$previewLocation, imgX, imgY, 0.0F, 0.0F, lads$imgWidth, lads$imgHeight, lads$imgWidth, lads$imgHeight);
                 } else if (currentEntry != null && currentEntry.getStatus() == LinkPreview.Status.PENDING) {
                     String msg = "Loading image preview...";
                     graphics.text(font, msg, (width - font.width(msg)) / 2, boxY + boxH / 2 - 4, 0xAAAAAA, false);

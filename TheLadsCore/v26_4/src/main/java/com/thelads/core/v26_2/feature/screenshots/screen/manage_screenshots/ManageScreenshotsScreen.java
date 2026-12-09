@@ -295,7 +295,8 @@ public class ManageScreenshotsScreen extends Screen implements ConfigListener, O
       this.screenshotProperties.hide();
    }
 
-   public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+   public void extractRenderState(GuiGraphicsExtractor context) {
+      int mouseX = context.mouseX(); int mouseY = context.mouseY(); float delta = context.partialTicks();
       extractedFrames++;
       long now = System.nanoTime();
       float elapsed = Math.clamp((now - animationClock) / 1_000_000_000f, 0, .1f);
@@ -308,7 +309,7 @@ public class ManageScreenshotsScreen extends Screen implements ConfigListener, O
       context.centeredText(this.font, this.title, this.width / 2, 8, 16777215);
       if(list!=null&&!fastDelete&&!isCtrlDown)context.centeredText(this.font,list.status(),this.width/2,this.height-43,0xffc5b7bf);
       this.renderActionText(context);
-      ScreenshotViewerUtils.forEachDrawable(this, drawable -> drawable.extractRenderState(context, mouseX, mouseY, delta));
+      ScreenshotViewerUtils.forEachDrawable(this, drawable -> drawable.extractRenderState(context));
       Matrix3x2fStack matrices = context.pose();
       if (this.enlargedScreenshot.renders()) {
          float animationTime = 1.0F;
@@ -316,7 +317,7 @@ public class ManageScreenshotsScreen extends Screen implements ConfigListener, O
             animationTime = (float)(1.0 - Math.pow(1.0F - (this.screenshotScaleAnimation = Math.min(1f, this.screenshotScaleAnimation + elapsed * 4f)), 3.0));
          }
 
-         this.enlargedScreenshot.extractBackground(context, mouseX, mouseY, delta);
+         this.enlargedScreenshot.extractBackground(context);
          matrices.pushMatrix();
          matrices.translate(this.enlargedScreenshot.width / 2.0F * (1.0F - animationTime), this.enlargedScreenshot.height / 2.0F * (1.0F - animationTime));
          matrices.scale(animationTime, animationTime);
@@ -338,9 +339,9 @@ public class ManageScreenshotsScreen extends Screen implements ConfigListener, O
       }
 
       if (this.dialogScreen != null) {
-         this.dialogScreen.extractRenderState(context, mouseX, mouseY, delta);
+         this.dialogScreen.extractRenderState(context);
       } else {
-         this.screenshotProperties.extractRenderState(context, mouseX, mouseY, delta);
+         this.screenshotProperties.extractRenderState(context);
       }
    }
 
@@ -501,13 +502,14 @@ public class ManageScreenshotsScreen extends Screen implements ConfigListener, O
          super(x, y, width, height, message, onPress, Supplier::get);
       }
 
-      public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+      public void extractRenderState(GuiGraphicsExtractor context) {
+         int mouseX = context.mouseX(); int mouseY = context.mouseY(); float delta = context.partialTicks();
          if (this.visible) {
-            this.extractWidgetRenderState(context, mouseX, mouseY, delta);
+            this.extractWidgetRenderState(context);
          }
       }
 
-      public boolean isHoveredOrFocused() {
+      public boolean (isHovered() || isFocused()) {
          return this.isHovered();
       }
 
@@ -534,9 +536,10 @@ public class ManageScreenshotsScreen extends Screen implements ConfigListener, O
          return this;
       }
 
-      public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+      public void extractRenderState(GuiGraphicsExtractor context) {
+         int mouseX = context.mouseX(); int mouseY = context.mouseY(); float delta = context.partialTicks();
          if (this.visible) {
-            this.extractWidgetRenderState(context, mouseX, mouseY, delta);
+            this.extractWidgetRenderState(context);
             this.applyTooltip(context, mouseX, mouseY);
          }
       }
@@ -562,7 +565,7 @@ public class ManageScreenshotsScreen extends Screen implements ConfigListener, O
             : positioner;
       }
 
-      public boolean isHoveredOrFocused() {
+      public boolean (isHovered() || isFocused()) {
          return this.isHovered();
       }
 

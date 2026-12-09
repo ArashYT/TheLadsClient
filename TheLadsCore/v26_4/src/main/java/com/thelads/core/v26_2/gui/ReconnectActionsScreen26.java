@@ -66,8 +66,8 @@ public final class ReconnectActionsScreen26 extends Screen {
         catch (RuntimeException failed) { error = failed.getMessage(); }
     }
     @Override public void onClose() { minecraft.gui.setScreen(parent); }
-    @Override public void extractBackground(GuiGraphicsExtractor graphics, int x, int y, float delta) { graphics.fill(0, 0, width, height, 0xff111820); }
-    @Override public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y, float delta) {
+    @Override public void extractBackground(GuiGraphicsExtractor graphics) { graphics.fill(0, 0, width, height, 0xff111820); }
+    @Override public void extractRenderState(GuiGraphicsExtractor graphics) {
         graphics.text(font, title, left, 18, 0xffe8f1f5, false);
         graphics.text(font, draft.joinActions.isEmpty() ? "No actions configured" : "Profile " + (selected + 1) + " / " + draft.joinActions.size(), left + 146, 46, 0xffaabcc8, false);
         if (!draft.joinActions.isEmpty()) {
@@ -77,6 +77,6 @@ public final class ReconnectActionsScreen26 extends Screen {
         }
         graphics.text(font, "Runs only after automatic reconnect, with Enable Reconnect Actions on.", left, height - 56, 0xffaabcc8, false);
         if (!error.isBlank()) graphics.text(font, font.plainSubstrByWidth(error, span), left, height - 43, 0xffff9292, false);
-        super.extractRenderState(graphics, x, y, delta);
+        super.extractRenderState(graphics);
     }
 }

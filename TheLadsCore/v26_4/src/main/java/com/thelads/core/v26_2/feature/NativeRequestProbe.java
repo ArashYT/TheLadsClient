@@ -81,7 +81,7 @@ public final class NativeRequestProbe {
             var oldKey=(com.mojang.blaze3d.platform.InputConstants.Key)keyField.get(key);
             try {
                 entry.getBtnChangeKeyBinding().onPress(null);
-                keys.keyPressed(new net.minecraft.client.input.KeyEvent(290,0,0));
+                keys.keyPressed(new net.minecraft.client.input.KeyEvent(290, 0, 0, false));
                 require(list.scrollAmount()==scrollBefore,"assigning a key keeps controls scroll position");passed++;
             }finally{key.setKey(oldKey);net.minecraft.client.KeyMapping.resetMapping();list.resetMappingAndUpdateButtons();mc.options.save();}
             keys.init(mc.getWindow().getGuiScaledWidth(),mc.getWindow().getGuiScaledHeight());
@@ -159,6 +159,6 @@ public final class NativeRequestProbe {
             require(restored.last().pose().equals(vanilla.last().pose()),"disabling module restores vanilla swing");return 4;
         }finally{module.setEnabled(enabled);module.setLastModified(modified);}
     }
-    private static void extract(Screen screen){var mc=Minecraft.getInstance();screen.extractRenderState(new GuiGraphicsExtractor(mc,new GuiRenderState(),0,0),0,0,0);}
+    private static void extract(Screen screen){var mc=Minecraft.getInstance();screen.extractRenderState(new GuiGraphicsExtractor(mc,new GuiRenderState(),0,0));}
     private static void require(boolean condition,String message){if(!condition)throw new IllegalStateException(message);}
 }

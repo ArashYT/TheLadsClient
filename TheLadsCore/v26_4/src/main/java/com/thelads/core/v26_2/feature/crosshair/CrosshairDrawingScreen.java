@@ -41,8 +41,8 @@ public final class CrosshairDrawingScreen extends Screen {
         try{NativeCrosshair.commitDrawing(draft);((DropdownOption)NativeCrosshair.module().getOption("Shape")).setIndex(8);ConfigManager.save();onClose();}
         catch(java.io.IOException failure){error="Could not save drawing. Your edits are still here.";org.slf4j.LoggerFactory.getLogger("TheLadsCore").warn("Crosshair drawing save failed",failure);}
     }
-    @Override public void extractBackground(GuiGraphicsExtractor graphics,int mouseX,int mouseY,float partial){}
-    @Override public void extractRenderState(GuiGraphicsExtractor graphics,int mouseX,int mouseY,float partial){
+    @Override public void extractBackground(GuiGraphicsExtractor graphics){}
+    @Override public void extractRenderState(GuiGraphicsExtractor graphics){
         graphics.fill(0,0,width,height,0xf510131a);graphics.fill(0,0,width,2,0xffa98aff);
         graphics.text(font,"CROSSHAIR / DRAWING",20,18,0xffb99bff);graphics.text(font,"Left drag paints · Right drag erases · Ctrl+Z undoes",20,38,0xffa9afbd);
         for(int y=0;y<draft.height();y++)for(int x=0;x<draft.width();x++){
@@ -63,7 +63,7 @@ public final class CrosshairDrawingScreen extends Screen {
             if(box.bottom()+30<=height-62){graphics.text(font,"Uses your color,",box.left(),box.bottom()+8,0xffa9afbd);graphics.text(font,"scale and rotation.",box.left(),box.bottom()+20,0xffa9afbd);}
         }
         if(!error.isEmpty())graphics.centeredText(font,error,width/2,height-72,0xffff7777);
-        super.extractRenderState(graphics,mouseX,mouseY,partial);
+        super.extractRenderState(graphics);
     }
     @Override public boolean mouseClicked(MouseButtonEvent event,boolean doubleClick){
         int x=(int)Math.floor((event.x()-gridX)/cell),y=(int)Math.floor((event.y()-gridY)/cell);

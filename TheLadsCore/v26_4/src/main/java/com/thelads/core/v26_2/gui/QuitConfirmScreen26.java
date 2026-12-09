@@ -35,10 +35,10 @@ public class QuitConfirmScreen26 extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {}
+    public void extractBackground(GuiGraphicsExtractor g) {}
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor g) {
         g.fill(0, 0, width, height, 0x99000000);
 
         int cardWidth = 280;
@@ -53,7 +53,7 @@ public class QuitConfirmScreen26 extends Screen {
         g.text(font, "Are you sure you want to quit?", cardX + 18, cardY + 44, LadsPalette.TEXT, false);
         g.text(font, "The Lads Client will close.", cardX + 18, cardY + 58, LadsPalette.MUTED, false);
 
-        super.extractRenderState(g, mouseX, mouseY, delta);
+        super.extractRenderState(g);
     }
 
     @Override

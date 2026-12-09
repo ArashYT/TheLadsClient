@@ -4,7 +4,7 @@ import com.thelads.core.client.ladsapi.minigame.CameraState;
 import com.thelads.core.client.ladsapi.minigame.FxState;
 import com.thelads.core.client.ladsapi.minigame.Minigame;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 /** Screen-space part of fx (tint, vignette, flash) and the camera's letterbox bars, then the waypoint markers. */
@@ -20,7 +20,7 @@ public final class WorldOverlay26 {
         if (tint != null && tint.alpha() > 0.003) g.fill(0, 0, w, h, argb(tint.rgb(), tint.alpha()));
         FxState.Overlay vignette = Minigame.fx.vignette(now);
         if (vignette != null && vignette.alpha() > 0.003) {
-            g.blit(RenderPipelines.GUI_TEXTURED, VIGNETTE, 0, 0, 0f, 0f, w, h, 256, 256, 256, 256, argb(vignette.rgb(), vignette.alpha()));
+            g.blit(GuiPipeline.TEXTURED, VIGNETTE, 0, 0, 0f, 0f, w, h, 256, 256, 256, 256, argb(vignette.rgb(), vignette.alpha()));
         }
         FxState.Overlay flash = Minigame.fx.flash(now);
         if (flash != null && flash.alpha() > 0.003) g.fill(0, 0, w, h, argb(flash.rgb(), flash.alpha()));

@@ -37,17 +37,18 @@ public class DraggableHudScreen26 extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {}
+    public void extractBackground(GuiGraphicsExtractor g) {}
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX(); int mouseY = g.mouseY();
         minecraft.textInputManager().onTextInputFocusChange(this, ui.isEditingText());
         ui.render(new GuiGraphicsExtractorLadsAdapter(g, this.font) {
             @Override public boolean drawGameView(int x, int y, int width, int height) {
                 return com.thelads.core.v26_2.feature.HudEditorView.draw(g, x, y, width, height);
             }
         }, mouseX, mouseY);
-        super.extractRenderState(g, mouseX, mouseY, delta);
+        super.extractRenderState(g);
     }
 
     @Override

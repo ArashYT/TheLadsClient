@@ -1,7 +1,7 @@
 // Adapted from NBT Autocomplete 2.1 for Minecraft 26.3 by mt1006 (LGPL-3.0-only); modified by The Lads: repackaged into Lads Core.
 package com.thelads.core.v26_2.embedded.nbtac.autocomplete;
 
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
@@ -51,7 +51,7 @@ public class DataComponentManager
 	public static void loadTagMap(NbtTagMap tagMap, String str, Set<DataComponentType<?>> usedComponents, @Nullable Item item)
 	{
 		List<Map.Entry<ResourceKey<DataComponentType<?>>, DataComponentType<?>>> entryList = new ArrayList<>();
-		SharedSuggestionProvider.filterResources(RegistryUtils.DATA_COMPONENT_TYPE.entrySet(), str,
+		SuggestionContext.filterResources(RegistryUtils.DATA_COMPONENT_TYPE.entrySet(), str,
 				(entry) -> entry.getKey().identifier(), entryList::add);
 
 		Set<DataComponentType<?>> predefinedComponents = getPredefinedComponents(item);

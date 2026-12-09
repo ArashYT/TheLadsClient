@@ -43,10 +43,11 @@ final class RenameScreenshotScreen extends Screen {
       this.addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, btn -> this.closeAction.run()).pos(this.width / 2 + 4, this.height / 2 + 50).build());
    }
 
-   public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+   public void extractRenderState(GuiGraphicsExtractor context) {
+      int mouseX = context.mouseX(); int mouseY = context.mouseY(); float delta = context.partialTicks();
       context.fillGradient(0, 0, this.width, this.height, -1072689136, -804253680);
       context.centeredText(this.font, this.title, this.width / 2, this.height / 2 - 70, -1);
-      ScreenshotViewerUtils.forEachDrawable(this, drawable -> drawable.extractRenderState(context, mouseX, mouseY, delta));
+      ScreenshotViewerUtils.forEachDrawable(this, drawable -> drawable.extractRenderState(context));
    }
 
    public boolean keyPressed(KeyEvent input) {

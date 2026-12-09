@@ -14,7 +14,7 @@ import com.thelads.core.config.TextOption;
 import java.util.Locale;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 
@@ -38,7 +38,7 @@ final class NativeSignalLossCommands {
         config.then(color("textColor", module.textColor));
         config.then(color("backgroundColor", module.backgroundColor));
         config.then(literal("position").then(argument("pos", StringArgumentType.word())
-            .suggests((context, builder) -> SharedSuggestionProvider.suggest(new String[]{"LEFT", "CENTER", "RIGHT"}, builder))
+            .suggests((context, builder) -> SuggestionContext.suggest(new String[]{"LEFT", "CENTER", "RIGHT"}, builder))
             .executes(context -> {
                 String value = StringArgumentType.getString(context, "pos").toUpperCase(Locale.ROOT);
                 int index = switch (value) { case "LEFT" -> 0; case "CENTER" -> 1; case "RIGHT" -> 2; default -> -1; };

@@ -29,10 +29,10 @@ final class CrashScreen26 extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         graphics.centeredText(font, title, width / 2, 40, 0xFFFF5555);
         for (int i = 0; i < text.size(); i++) graphics.centeredText(font, text.get(i), width / 2, 70 + i * 9, 0xFFFFFFFF);
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        super.extractRenderState(graphics);
     }
 
     @Override

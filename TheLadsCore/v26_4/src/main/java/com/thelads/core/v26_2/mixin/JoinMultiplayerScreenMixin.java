@@ -108,7 +108,7 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
     private void ladsUpdateColumns() {
         if (ladsColumnsButton == null) return;
         int columns = ServerListColumns.fit(ServerListColumns.wanted(), width);
-        ladsColumnsButton.visible = ServerListColumns.most(width) > 1;
+        ladsColumnsButton.setVisible(ServerListColumns.most(width) > 1);
         ladsColumnsButton.setMessage(Component.literal("    Columns: " + columns));
         ladsColumnsButton.setTooltip(Tooltip.create(Component.literal("Server list columns: " + columns + ". Click to change.")));
     }
@@ -119,7 +119,7 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
         if (ladsDiscoverButton == null) return;
         ladsDiscoverButton.setPosition(width - 124, 8);
         ladsColumnsButton.setPosition(8, 8);
-        if (ladsFriendsButton != null) { ladsFriendsButton.setWidth(76); ladsFriendsButton.setPosition(ladsColumnsButton.visible ? 96 : 8, 8); } // top left: clear of the title
+        if (ladsFriendsButton != null) { ladsFriendsButton.setWidth(76); ladsFriendsButton.setPosition(ladsColumnsButton.isVisible() ? 96 : 8, 8); } // top left: clear of the title
         int cover = ladsCoverX();
         if (cover >= 0) { // Friends goes left of the button that took the corner, clear of the centred title
             ladsDiscoverButton.setPosition(8, 8);
@@ -137,7 +137,7 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
     private int ladsCoverX() {
         Button d = ladsDiscoverButton;
         for (var child : children()) {
-            if (child instanceof Button b && b != d && b != ladsColumnsButton && b != ladsFriendsButton && b.visible
+            if (child instanceof Button b && b != d && b != ladsColumnsButton && b != ladsFriendsButton && b.isVisible()
                 && b.getX() < d.getX() + d.getWidth() && d.getX() < b.getX() + b.getWidth()
                 && b.getY() < d.getY() + d.getHeight() && d.getY() < b.getY() + b.getHeight()) {
                 b.setY(8); // same row and height as ours (ViaFabricPlus sits a few px higher)
@@ -153,7 +153,7 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
         for (var child : List.copyOf(children())) {
             if (child instanceof AbstractWidget widget && widget != ladsDiscoverButton && widget != ladsFriendsButton) {
                 if (widget.getClass().getName().startsWith("gg.essential.")) {
-                    widget.visible = false;
+                    widget.setVisible(false);
                     widget.active = false;
                     removeWidget(widget);
                 }
@@ -199,7 +199,7 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
 
     @Unique
     private void ladsPickServer(String id, ServerData data) {
-        KeyEvent press = new KeyEvent(InputConstants.KEY_RETURN, 0, 0);
+        KeyEvent press = new KeyEvent(InputConstants.KEY_RETURN, 0, 0, false);
         switch (id) {
             case "join" -> join(data);
             case "edit" -> editButton.onPress(press);
@@ -286,15 +286,16 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX(); int mouseY = graphics.mouseY();
         if (ServerListDrag.qaMouseX >= 0) {
             mouseX = ServerListDrag.qaMouseX;
             mouseY = ServerListDrag.qaMouseY;
         }
         boolean open = ladsMenu.isOpen();
-        super.extractRenderState(graphics, open ? -1 : mouseX, open ? -1 : mouseY, partialTick);
+        super.extractRenderState(graphics);
         var adapter = new GuiGraphicsExtractorLadsAdapter(graphics, font);
-        if (ladsColumnsButton != null && ladsColumnsButton.visible) {
+        if (ladsColumnsButton != null && ladsColumnsButton.isVisible()) {
             TitleScreenTheme.icon(adapter, "columns", ladsColumnsButton.getX() + 6, ladsColumnsButton.getY() + 5, 10, 0xFFFFFFFF);
         }
         ladsMenu.render(adapter, mouseX, mouseY);

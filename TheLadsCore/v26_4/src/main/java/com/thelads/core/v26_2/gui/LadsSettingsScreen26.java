@@ -66,12 +66,13 @@ public class LadsSettingsScreen26 extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor g) {
         // The common UI paints the full background; avoid the separate vanilla blur/panorama pass.
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX(); int mouseY = g.mouseY();
         minecraft.textInputManager().onTextInputFocusChange(this, ui.isEditingText());
         ui.setReducedMotion(minecraft.options.screenEffectScale().get() <= 0);
         ui.render(new GuiGraphicsExtractorLadsAdapter(g, this.font) {
@@ -80,7 +81,7 @@ public class LadsSettingsScreen26 extends Screen {
                 return com.thelads.core.v26_2.feature.HudEditorView.draw(g, x, y, width, height, false);
             }
         }, mouseX, mouseY);
-        super.extractRenderState(g, mouseX, mouseY, delta);
+        super.extractRenderState(g);
     }
 
     @Override

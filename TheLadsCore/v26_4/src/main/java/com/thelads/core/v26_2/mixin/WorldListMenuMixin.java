@@ -63,7 +63,7 @@ public abstract class WorldListMenuMixin extends Screen {
     private void ladsUpdateColumns() {
         if (ladsColumnsButton == null) return;
         int columns = ServerListColumns.fit(ServerListColumns.wanted(), width);
-        ladsColumnsButton.visible = ServerListColumns.most(width) > 1;
+        ladsColumnsButton.setVisible(ServerListColumns.most(width) > 1);
         ladsColumnsButton.setMessage(Component.literal("    " + columns));
         ladsColumnsButton.setTooltip(Tooltip.create(Component.literal("World list columns: " + columns + ". Click to change.")));
     }
@@ -83,7 +83,7 @@ public abstract class WorldListMenuMixin extends Screen {
 
     @Unique
     private void ladsPick(String id, WorldSelectionList.WorldListEntry entry) {
-        KeyEvent press = new KeyEvent(InputConstants.KEY_RETURN, 0, 0);
+        KeyEvent press = new KeyEvent(InputConstants.KEY_RETURN, 0, 0, false);
         switch (id) {
             case "play" -> playWorldButton.onPress(press);
             case "edit" -> editButton.onPress(press);
@@ -111,15 +111,16 @@ public abstract class WorldListMenuMixin extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX(); int mouseY = graphics.mouseY();
         if (ServerListDrag.qaMouseX >= 0) {
             mouseX = ServerListDrag.qaMouseX;
             mouseY = ServerListDrag.qaMouseY;
         }
         boolean open = ladsMenu.isOpen();
-        super.extractRenderState(graphics, open ? -1 : mouseX, open ? -1 : mouseY, partialTick);
+        super.extractRenderState(graphics);
         var adapter = new GuiGraphicsExtractorLadsAdapter(graphics, font);
-        if (ladsColumnsButton != null && ladsColumnsButton.visible) {
+        if (ladsColumnsButton != null && ladsColumnsButton.isVisible()) {
             TitleScreenTheme.icon(adapter, "columns", ladsColumnsButton.getX() + 6, ladsColumnsButton.getY() + 5, 10, 0xFFFFFFFF);
         }
         ladsMenu.render(adapter, mouseX, mouseY);

@@ -25,7 +25,7 @@ public abstract class GlobalSliderMixin {
         int y = slider.getY();
         int w = slider.getWidth();
         int h = slider.getHeight();
-        boolean hovered = slider.isHoveredOrFocused();
+        boolean hovered = (slider.isHovered() || slider.isFocused());
         boolean focused = slider.isFocused();
         boolean active = slider.active;
         float alpha = slider.getAlpha();

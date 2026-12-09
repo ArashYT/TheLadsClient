@@ -97,7 +97,7 @@ final class ServerListQa26 {
                     case "right" -> InputConstants.KEY_RIGHT;
                     default -> InputConstants.KEY_ESCAPE;
                 };
-                screen(mc).keyPressed(new KeyEvent(key, key == InputConstants.KEY_ESCAPE ? 27 : key | 0x40000000, s.length > 3 ? InputConstants.MOD_SHIFT : 0)); // the second is the SDL key code Screen navigates by
+                screen(mc).keyPressed(new KeyEvent(key, key == InputConstants.KEY_ESCAPE ? 27 : key | 0x40000000, s.length > 3 ? InputConstants.MOD_SHIFT : 0, false)); // the second is the SDL key code Screen navigates by
             }
             case "button" -> { // its rect by the entry mixin's rules: the row's right end, the button's line
                 ServerSelectionList.Entry row = servers(mc).children().get(Integer.parseInt(s[2]));
@@ -169,7 +169,7 @@ final class ServerListQa26 {
             case "ctrl" -> { // ctrl v|c|a|del: that shortcut through the open screen's keyPressed
                 int key = switch (s[2]) { case "v" -> InputConstants.KEY_V; case "c" -> InputConstants.KEY_C; case "a" -> InputConstants.KEY_A; default -> InputConstants.KEY_DELETE; };
                 boolean del = s[2].equals("del");
-                boolean used = screen(mc).keyPressed(new KeyEvent(key, del ? 0 : s[2].charAt(0), del ? 0 : InputConstants.MOD_CONTROL));
+                boolean used = screen(mc).keyPressed(new KeyEvent(key, del ? 0 : s[2].charAt(0), del ? 0 : InputConstants.MOD_CONTROL, false));
                 LOGGER.info("Lads qa srv: key {} used={} screen={}", s[2], used, screen(mc).getClass().getSimpleName());
             }
             case "focus" -> { // the open screen's focused widget and its edit boxes
@@ -279,7 +279,7 @@ final class ServerListQa26 {
                 ServerListColumns.wanted(), ServerListColumns.fit(ServerListColumns.wanted(), screen.width), ServerListColumns.most(screen.width), screen.width);
             LOGGER.info("Lads qa srv: selected={} buttons={}", servers(mc).getSelected() == null ? "none" : servers(mc).children().indexOf(servers(mc).getSelected()),
                 screen.children().stream().filter(c -> c instanceof net.minecraft.client.gui.components.Button).map(c -> (net.minecraft.client.gui.components.Button) c)
-                    .map(b -> b.getMessage().getString() + (b.active ? "" : "(off)") + (b.visible ? "" : "(hidden)")).toList());
+                    .map(b -> b.getMessage().getString() + (b.active ? "" : "(off)") + (b.isVisible() ? "" : "(hidden)")).toList());
         } else if (screen instanceof SelectWorldScreen) {
             WorldSelectionList worlds = (WorldSelectionList) list(mc);
             for (var row : worlds.children()) rows.add(row instanceof WorldSelectionList.WorldListEntry world ? world.getLevelName() : row.getClass().getSimpleName());

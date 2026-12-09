@@ -455,7 +455,7 @@ final class SprintCapture {
         Method press = KeyboardHandler.class.getDeclaredMethod("keyPress", long.class, int.class, KeyEvent.class);
         press.setAccessible(true);
         press.invoke(mc.keyboardHandler, mc.getWindow().handle(), down ? InputConstants.PRESS : InputConstants.RELEASE,
-            new KeyEvent(key, 0, 0)); // 26.3 (SDL): the physical key and no character
+            new KeyEvent(key, 0, 0, false)); // 26.3 (SDL): the physical key and no character
     }
 
     /** The sprint state LocalPlayer last sent (its START/STOP_SPRINTING packets). */

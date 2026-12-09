@@ -29,12 +29,13 @@ public class AccountSwitcherScreen26 extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {}
+    public void extractBackground(GuiGraphicsExtractor g) {}
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX(); int mouseY = g.mouseY();
         ui.render(new GuiGraphicsExtractorLadsAdapter(g, this.font), mouseX, mouseY);
-        super.extractRenderState(g, mouseX, mouseY, delta);
+        super.extractRenderState(g);
     }
 
     @Override

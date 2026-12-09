@@ -530,7 +530,7 @@ final class UiCapture {
     }
     private static MouseButtonEvent mouse(double x, double y) { return new MouseButtonEvent(x, y, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)); }
     /** The menus' GLFW key codes, as SDL key events carry them in 26.3. */
-    private static void key(Screen screen, int code) { screen.keyPressed(new KeyEvent(code == 256 ? InputConstants.KEY_ESCAPE : InputConstants.KEY_RETURN, 0, 0)); }
+    private static void key(Screen screen, int code) { screen.keyPressed(new KeyEvent(code == 256 ? InputConstants.KEY_ESCAPE : InputConstants.KEY_RETURN, 0, 0, false)); }
 
     private static void pause(int frameCount) { resumeFrames = frames + frameCount; resumeTicks = ticks + frameCount / 3 + 2; }
     private static void shot(String name) {

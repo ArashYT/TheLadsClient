@@ -123,7 +123,7 @@ public abstract class TitleScreenMixin extends Screen {
             () -> "refresh", button -> com.thelads.core.client.LauncherUpdate.press(() -> minecraft.stop())));
         ladsUpdateButton.setTabOrderGroup(205);
         ladsUpdateButton.setTooltip(Tooltip.create(Component.literal(TitleScreenTheme.UPDATE_TOOLTIP)));
-        ladsUpdateButton.visible = false;
+        ladsUpdateButton.setVisible(false);
 
         com.thelads.core.client.title.TitleOverlay.reset(); // the Panorama list and the chat sidebar start closed
         com.thelads.core.client.title.TitleOverlay.enableChat();
@@ -165,7 +165,7 @@ public abstract class TitleScreenMixin extends Screen {
     private void ladsEnsureTitleLayout() {
         boolean legacy = TitleScreenModule.legacyLayout(), switched = legacy != ladsLegacy;
         ladsLegacy = legacy;
-        ladsUpdateButton.visible = com.thelads.core.client.LauncherUpdate.available() != null;
+        ladsUpdateButton.setVisible(com.thelads.core.client.LauncherUpdate.available() != null);
         int targetW = ladsTargetWidth();
         int targetH = ladsTargetHeight();
         boolean changed = ladsTitleLayout == null || switched || ladsLayoutWidth != targetW || ladsLayoutHeight != targetH;
@@ -199,7 +199,7 @@ public abstract class TitleScreenMixin extends Screen {
                 ladsTitleWidgets.remove(widget);
                 removeWidget(widget);
                 if (widget.getClass().getName().startsWith("gg.essential.")) {
-                    widget.visible = false;
+                    widget.setVisible(false);
                 } else if (!ladsExtraWidgets.contains(widget) && !key.startsWith("fancymenu.widgetified_screens.") && !key.equals("menu.quit")) {
                     ladsExtraWidgets.add(widget);
                 }
@@ -223,9 +223,9 @@ public abstract class TitleScreenMixin extends Screen {
         int panoramaWidth = TitleScreenTheme.panoramaButtonWidth(targetW, font.width(panoramaLabel), ladsLegacy);
         ladsPanoramaButton.setRectangle(panoramaWidth, 20, targetW - 50 - 2 * TitleScreenTheme.HEADER_GAP - toggleWidth - panoramaWidth, 6);
         ladsPanoramaButton.setTooltip(panoramaWidth <= 20 ? Tooltip.create(panoramaLabel) : null);
-        ladsPanoramaButton.visible = TitleScreenModule.panorama();
+        ladsPanoramaButton.setVisible(TitleScreenModule.panorama());
         int updateWidth = TitleScreenTheme.panoramaButtonWidth(targetW, font.width(TitleScreenTheme.UPDATE), ladsLegacy);
-        ladsUpdateButton.setRectangle(updateWidth, 20, TitleScreenTheme.updateButtonX(ladsPanoramaButton.getX(), panoramaWidth, ladsPanoramaButton.visible, updateWidth), 6);
+        ladsUpdateButton.setRectangle(updateWidth, 20, TitleScreenTheme.updateButtonX(ladsPanoramaButton.getX(), panoramaWidth, ladsPanoramaButton.isVisible(), updateWidth), 6);
 
         boolean primaryAssigned = false;
         for (AbstractWidget widget : ladsTitleWidgets) removeWidget(widget);
@@ -357,14 +357,14 @@ public abstract class TitleScreenMixin extends Screen {
             TitleWidgetRegistry.beginFrame(this, adapter, elapsed, reducedMotion);
             TitleNoir.beginFrame(ladsNoirLayout);
             try {
-                super.extractRenderState(graphics, scaledMouseX, scaledMouseY, partialTick);
+                super.extractRenderState(graphics);
             } finally {
                 TitleNoir.endFrame();
                 TitleWidgetRegistry.endFrame();
             }
             com.thelads.core.client.title.TitleOverlay.render(adapter, ladsLayoutWidth, ladsLayoutHeight, scaledMouseX, scaledMouseY, elapsed, reducedMotion);
             ladsSyncTextInput();
-            TitleScreenTheme.flushTooltips(ladsLayoutWidth, ladsLayoutHeight, () -> graphics.extractDeferredElements(scaledMouseX, scaledMouseY, partialTick));
+            TitleScreenTheme.flushTooltips(ladsLayoutWidth, ladsLayoutHeight, () -> graphics.extractDeferredElements());
         } finally {
             graphics.pose().popMatrix();
         }

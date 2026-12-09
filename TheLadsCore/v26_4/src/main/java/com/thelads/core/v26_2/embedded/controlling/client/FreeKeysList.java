@@ -99,7 +99,7 @@ public class FreeKeysList extends CustomList {
         }
         
         @Override
-        public void extractContent(GuiGraphicsExtractor graphics, int x, int y, boolean hovered, float partialTicks) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
             
             String str = this.input + " - " + input.getValue();
             int length = mc.font.width(input.getDisplayName().getString());
@@ -151,7 +151,8 @@ public class FreeKeysList extends CustomList {
         }
         
         @Override
-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTicks) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
+            int mouseY = graphics.mouseY();
             
             graphics.centeredText(mc.font, ControllingConstants.COMPONENT_OPTIONS_AVAILABLE_KEYS, (Objects.requireNonNull(mc.gui.screen()).width / 2 - this.text.length() / 2), (mouseY + height - 9 - 1), 16777215);
             

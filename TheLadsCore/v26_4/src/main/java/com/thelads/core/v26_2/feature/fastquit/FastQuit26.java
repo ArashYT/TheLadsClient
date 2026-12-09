@@ -71,8 +71,8 @@ public final class FastQuit26 {
         }
 
         @Override
-        public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-            super.extractRenderState(g, mouseX, mouseY, delta);
+        public void extractRenderState(GuiGraphicsExtractor g) {
+            super.extractRenderState(g);
             g.centeredText(font, title, width / 2, height / 2 - 14, 0xFFFFFFFF);
             g.centeredText(font, FastQuit.status(), width / 2, height / 2 + 2, 0xFFAAAAAA);
         }

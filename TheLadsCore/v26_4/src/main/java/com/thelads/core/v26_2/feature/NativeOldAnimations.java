@@ -387,8 +387,8 @@ public final class NativeOldAnimations {
         boolean right = state.mainArm == HumanoidArm.RIGHT;
         ModelPart arm = right ? model.rightArm : model.leftArm;
         // Remove exactly vanilla poseBlockingArm's extra terms; the swing and crouch added after it stay.
-        arm.xRot -= Mth.clamp(model.head.xRot, -1.3962634F, 0.43633232F);
-        arm.yRot += OldAnimations.BLOCKING_ARM_YAW - (right ? -30 : 30) * Mth.DEG_TO_RAD - Mth.clamp(model.head.yRot, -0.5235988F, 0.5235988F);
+        arm.xRot -= Math.clamp(model.head.xRot, -1.3962634F, 0.43633232F);
+        arm.yRot += OldAnimations.BLOCKING_ARM_YAW - (right ? -30 : 30) * Mth.DEG_TO_RAD - Math.clamp(model.head.yRot, -0.5235988F, 0.5235988F);
         ModelPart[] arms = {model.rightArm, model.leftArm};
         for (int i = 0; i < 2; i++) {
             BLOCKING_ARMS[i * 3] = arms[i].xRot;

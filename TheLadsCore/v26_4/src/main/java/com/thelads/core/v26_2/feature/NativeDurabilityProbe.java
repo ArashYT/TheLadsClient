@@ -117,7 +117,7 @@ public final class NativeDurabilityProbe {
             check(durability(sword, TooltipFlag.NORMAL).isEmpty(), "hidden damage component respected");
             sword.set(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT.withHidden(DataComponents.MAX_DAMAGE, true));
             check(durability(sword, TooltipFlag.NORMAL).isEmpty(), "hidden maximum component respected");
-            sword.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(true, new java.util.LinkedHashSet<>()));
+            sword.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(false, true, new java.util.LinkedHashSet<>()));
             check(lines(sword, TooltipFlag.NORMAL).isEmpty(), "whole hidden tooltip respected");
             sword.remove(DataComponents.TOOLTIP_DISPLAY);
             set(bars, "Detailed Durability", false);

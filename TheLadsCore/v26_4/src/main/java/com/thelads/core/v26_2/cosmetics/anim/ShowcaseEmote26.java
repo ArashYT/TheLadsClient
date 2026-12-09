@@ -303,7 +303,7 @@ public final class ShowcaseEmote26 {
                     glideStart = System.currentTimeMillis() + 500; glideEnd = glideStart + 1100;
                 });
                 at(3300, () -> {
-                    if (mc.gui.screen() instanceof EmoteWheelScreen26 wheel) wheel.keyReleased(new KeyEvent(EmoteAnim26.KEY.getDefaultKey().getValue(), 0, 0));
+                    if (mc.gui.screen() instanceof EmoteWheelScreen26 wheel) wheel.keyReleased(new KeyEvent(EmoteAnim26.KEY.getDefaultKey().getValue(), 0, 0, false));
                     EmoteWheelScreen26.qaPointer = null;
                     glideEnd = 0;
                 });

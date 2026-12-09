@@ -95,7 +95,7 @@ final class NativeShulkerParityProbe {
             box.set(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT.withHidden(DataComponents.CONTAINER, true));
             check(box.getTooltipImage().isEmpty(), "hidden container component cannot leak through grid");
             check(items(draw(box)) == 1 && elements(draw(box)) == 0, "hidden container also suppresses badge and fill details");
-            box.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(true, new java.util.LinkedHashSet<>()));
+            box.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(false, true, new java.util.LinkedHashSet<>()));
             check(box.getTooltipImage().isEmpty(), "fully hidden tooltip remains hidden");
             box.remove(DataComponents.TOOLTIP_DISPLAY);
             var decorated = draw(box);

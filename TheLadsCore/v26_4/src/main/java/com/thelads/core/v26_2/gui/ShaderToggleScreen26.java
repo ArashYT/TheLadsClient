@@ -92,7 +92,7 @@ public class ShaderToggleScreen26 extends Screen {
             String label = "Shader packs...";
             Button b = Button.builder(Component.literal(label), press -> client.setScreenAndShow(new ShaderToggleScreen26(screen, true)))
                 .bounds(6, screen.height - 26, client.font.width(label) + 20, 20).build();
-            ScreenEvents.afterExtract(screen).register((s, graphics, mouseX, mouseY, delta) -> b.extractRenderState(graphics, mouseX, mouseY, delta));
+            ScreenEvents.afterExtract(screen).register((s, graphics, mouseX, mouseY, delta) -> b.extractRenderState(graphics));
             ScreenMouseEvents.allowMouseClick(screen).register((s, click) -> !b.mouseClicked(click, false));
         });
     }
@@ -126,17 +126,17 @@ public class ShaderToggleScreen26 extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {}
+    public void extractBackground(GuiGraphicsExtractor g) {}
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor g) {
         g.fill(0, 0, width, height, 0xAA000000);
         g.fill(cardX, cardY, cardX + cardWidth, cardY + CARD_HEIGHT, LadsPalette.CARD);
         g.fill(cardX + 4, cardY, cardX + cardWidth - 4, cardY + (on ? 2 : 4), LadsPalette.ACCENT);
         g.text(font, title.getString(), cardX + 18, cardY + 16, on ? LadsPalette.TEXT : LadsPalette.ACCENT, false);
         int next = g.textWithWordWrap(font, Component.literal(body()), cardX + 18, cardY + 38, cardWidth - 36, LadsPalette.TEXT, false);
         if (error != null) g.text(font, error, cardX + 18, next + 6, LadsPalette.ACCENT, false);
-        super.extractRenderState(g, mouseX, mouseY, delta);
+        super.extractRenderState(g);
     }
 
     @Override

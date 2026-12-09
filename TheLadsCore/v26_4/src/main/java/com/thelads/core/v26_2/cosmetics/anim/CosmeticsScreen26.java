@@ -56,14 +56,15 @@ public final class CosmeticsScreen26 extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float delta) {
+    public void extractBackground(GuiGraphicsExtractor g) {
         // The common CosmeticsScreen paints the full background; avoid the separate vanilla blur/panorama pass.
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mx = g.mouseX(); int my = g.mouseY();
         ui.render(new GuiGraphicsExtractorLadsAdapter(g, this.font), mx, my);
-        super.extractRenderState(g, mx, my, delta);
+        super.extractRenderState(g);
     }
 
     @Override

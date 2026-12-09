@@ -120,7 +120,7 @@ final class HudLayoutCapture implements HudLayoutQa.Driver {
         try {
             var dispatch = net.minecraft.client.KeyboardHandler.class.getDeclaredMethod("keyPress", long.class, int.class, net.minecraft.client.input.KeyEvent.class);
             dispatch.setAccessible(true);
-            var control = new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_LCONTROL, 224, com.mojang.blaze3d.platform.InputConstants.MOD_CONTROL);
+            var control = new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_LCONTROL, 224, com.mojang.blaze3d.platform.InputConstants.MOD_CONTROL, false);
             dispatch.invoke(mc.keyboardHandler, mc.getWindow().handle(), com.mojang.blaze3d.platform.InputConstants.PRESS, control);
             try {
                 if (!mc.hasControlDown()) return false;

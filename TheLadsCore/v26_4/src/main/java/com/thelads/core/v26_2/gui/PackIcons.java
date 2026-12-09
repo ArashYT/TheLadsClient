@@ -8,7 +8,7 @@ import java.util.Locale;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackMetadataResources;
@@ -34,7 +34,7 @@ public final class PackIcons {
             if (icon != null) release(icon);
             ICONS.put(id, icon = load(id, pack));
         }
-        g.blit(RenderPipelines.GUI_TEXTURED, icon.texture, x, y, 0, 0, size, size, icon.width, icon.height, icon.width, icon.height);
+        g.blit(GuiPipeline.TEXTURED, icon.texture, x, y, 0, 0, size, size, icon.width, icon.height, icon.width, icon.height);
     }
 
     /** Frees the icons of packs that are no longer selected. */

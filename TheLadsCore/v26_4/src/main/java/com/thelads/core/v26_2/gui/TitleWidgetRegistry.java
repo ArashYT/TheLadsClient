@@ -72,7 +72,7 @@ public final class TitleWidgetRegistry {
             entry.label = renderLabel(widget);
             entry.message = widget.getMessage() == null ? null : widget.getMessage().copy();
         }
-        float target = widget.active && widget.isHoveredOrFocused() ? 1 : 0;
+        float target = widget.active && (widget.isHovered() || widget.isFocused()) ? 1 : 0;
         float step = frameDelta * 8;
         entry.hover = reducedMotion ? target : entry.hover < target
             ? Math.min(target, entry.hover + step) : Math.max(target, entry.hover - step);

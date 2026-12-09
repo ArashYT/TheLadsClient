@@ -11,7 +11,7 @@ import java.util.OptionalLong;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiFunction;
-import net.minecraft.server.packs.DownloadQueue;
+import net.minecraft.client.resources.server.DownloadQueue;
 import net.minecraft.util.HttpUtil;
 import org.slf4j.LoggerFactory;
 

@@ -33,12 +33,12 @@ public abstract class SkinScreenMixin extends OptionsSubScreen {
         addRenderableWidget(new LadsButton(left,height-85,previewWidth,20,Component.literal("3D layers: "+(com.thelads.core.v26_2.feature.PreviewSkinLayers.enabled()?"ON":"OFF")),b->{com.thelads.core.v26_2.feature.PreviewSkinLayers.toggle();b.setMessage(Component.literal("3D layers: "+(com.thelads.core.v26_2.feature.PreviewSkinLayers.enabled()?"ON":"OFF")));}));
         addRenderableWidget(new LadsButton(width/2-55,height-29,110,20,Component.literal("Done"),button->{options.save();onClose();}));
     }
-    @Override public void extractBackground(GuiGraphicsExtractor g,int mx,int my,float delta){
+    @Override public void extractBackground(GuiGraphicsExtractor g){
         g.fill(0,0,width,height,0xFF100B10);g.fill(0,0,width,2,0xFFCF1535);
         int left=Math.max(12,width/2-180);g.fill(left-4,49,left+Math.min(150,width/3)+4,height-40,0xFF24151D);
     }
-    @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float delta){
-        super.extractRenderState(g,mx,my,delta);
+    @Override public void extractRenderState(GuiGraphicsExtractor g){
+        super.extractRenderState(g);
         g.centeredText(font,Component.literal("THE LADS / SKIN CUSTOMIZATION"),width/2,15,0xFFFFFFFF);
         g.centeredText(font,Component.literal("Drag your skin preview to rotate"),width/2,32,0xFFB7A5AF);
     }

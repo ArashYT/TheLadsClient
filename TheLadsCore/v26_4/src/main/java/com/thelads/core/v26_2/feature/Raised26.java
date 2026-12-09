@@ -16,7 +16,7 @@ import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import org.slf4j.LoggerFactory;
 
@@ -82,7 +82,7 @@ public final class Raised26 {
      * edge: draw the frame's top row again as its bottom row. A frame already drawn 24 tall (Hovering Hotbar) is complete.
      */
     public static void selectionBottom(GuiGraphicsExtractor graphics, int x, int y, int width, int height) {
-        if (height < 24 && hotbar() > 0) graphics.blit(RenderPipelines.GUI_TEXTURED, SELECTION, x, y + height, 0, 0, width, 1, 24, 23);
+        if (height < 24 && hotbar() > 0) graphics.blit(GuiPipeline.TEXTURED, SELECTION, x, y + height, 0, 0, width, 1, 24, 23);
     }
 
     /** QA only (thelads.verifyIntegrations, once on the title screen): the module, its amounts and the mixins that apply them. */

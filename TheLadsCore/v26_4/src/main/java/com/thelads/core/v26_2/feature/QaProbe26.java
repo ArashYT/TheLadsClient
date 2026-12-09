@@ -210,9 +210,9 @@ public final class QaProbe26 {
         int[] keys = new int[] { com.mojang.blaze3d.platform.InputConstants.KEY_B, com.mojang.blaze3d.platform.InputConstants.KEY_O, com.mojang.blaze3d.platform.InputConstants.KEY_B, com.mojang.blaze3d.platform.InputConstants.KEY_O };
         char[] chars = new char[] { 'B', 'o', 'b', 'o' };
         for (int i = 0; i < keys.length; i++) {
-            mc.keyboardHandler.keyPress(win, 1, new net.minecraft.client.input.KeyEvent(keys[i], 0, 0));
+            mc.keyboardHandler.keyPress(win, 1, new net.minecraft.client.input.KeyEvent(keys[i], 0, 0, false));
             mc.keyboardHandler.charTyped(win, new net.minecraft.client.input.CharacterEvent(chars[i]));
-            mc.keyboardHandler.keyPress(win, 0, new net.minecraft.client.input.KeyEvent(keys[i], 0, 0));
+            mc.keyboardHandler.keyPress(win, 0, new net.minecraft.client.input.KeyEvent(keys[i], 0, 0, false));
         }
         String val = screen.ui().addFriendInput();
         if (mc.gui.screen() != screen || !"Bobo".equals(val)) {
@@ -424,7 +424,7 @@ public final class QaProbe26 {
             }
             case "press" -> mc.gui.screen().children().stream().filter(c -> c instanceof net.minecraft.client.gui.components.Button b && b.getMessage().getString().equals(rest(s, 1)))
                 .map(c -> (net.minecraft.client.gui.components.Button) c).findFirst().orElseThrow(() -> new IllegalArgumentException("press: no button " + rest(s, 1)))
-                .onPress(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0));
+                .onPress(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0, false));
             case "account" -> { // account <offline name> | account ms <name>: the switcher open and that account clicked
                 if (!(mc.gui.screen() instanceof com.thelads.core.v26_2.gui.AccountSwitcherScreen26)) mc.setScreenAndShow(new com.thelads.core.v26_2.gui.AccountSwitcherScreen26(mc.gui.screen()));
                 com.thelads.core.client.auth.AccountSwitcherScreen ui = ((com.thelads.core.v26_2.gui.AccountSwitcherScreen26) mc.gui.screen()).ui();
@@ -553,10 +553,10 @@ public final class QaProbe26 {
             case "pick" -> dmClick(ui, ui.screenshotPicker().row(Integer.parseInt(arg(s, 3))));
             case "paste" -> {
                 mc.keyboardHandler.setClipboard(rest(s, 3));
-                screen.keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_V, 'v', com.mojang.blaze3d.platform.InputConstants.MOD_CONTROL));
+                screen.keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_V, 'v', com.mojang.blaze3d.platform.InputConstants.MOD_CONTROL, false));
                 LOGGER.info("Lads 26.4 qa dm input after paste: '{}'", ui.dmInput());
             }
-            case "enter" -> screen.keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0));
+            case "enter" -> screen.keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0, false));
             case "log" -> {
                 var friend = ui.activeDmFriend();
                 for (var dm : social.dms(friend.id())) LOGGER.info("Lads 26.4 qa dm: from={} text='{}' img={} gif={}", dm.from().equals(friend.id()) ? friend.name() : "me", dm.text(), dm.img(), dm.gif());

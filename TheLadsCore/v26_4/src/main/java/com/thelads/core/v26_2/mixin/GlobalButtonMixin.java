@@ -31,7 +31,7 @@ public class GlobalButtonMixin {
     private void ladsButton(GuiGraphicsExtractor g,CallbackInfo ci){
         var button=(AbstractWidget)(Object)this;
         var adapter=new com.thelads.core.v26_2.adapter.GuiGraphicsExtractorLadsAdapter(g);
-        TitleScreenTheme.renderButtonSurface(adapter,button.getX(),button.getY(),button.getWidth(),button.getHeight(),button.isHoveredOrFocused(),button.isFocused(),button.active,button.getAlpha(),ButtonLift.eased(button));
+        TitleScreenTheme.renderButtonSurface(adapter,button.getX(),button.getY(),button.getWidth(),button.getHeight(),(button.isHovered() || button.isFocused()),button.isFocused(),button.active,button.getAlpha(),ButtonLift.eased(button));
         // An icon before the label, the two centred together (ladsIconLabel).
         String icon=ladsIcon(button);
         if(icon!=null)TitleScreenTheme.renderLabelIcon(adapter,icon,button.getX(),button.getY(),button.getWidth(),button.getHeight(),

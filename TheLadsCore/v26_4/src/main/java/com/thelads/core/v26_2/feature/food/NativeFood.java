@@ -14,7 +14,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -164,7 +164,7 @@ public final class NativeFood {
 
     private static int previewColor() {
         float pulse = qaPulse != null ? qaPulse : FoodPreview.pulse(System.nanoTime() / 1_000_000L % 1200 / 50f);
-        return Math.round(255 * pulse * Mth.clamp((float) NativeQualityOfLife.number(MODULE, "Overlay Opacity", 65) / 100, 0, 1)) << 24 | 0xFFFFFF;
+        return Math.round(255 * pulse * Math.clamp((float) NativeQualityOfLife.number(MODULE, "Overlay Opacity", 65) / 100, 0, 1)) << 24 | 0xFFFFFF;
     }
 
     /** Hud.extractFood HEAD: the exhaustion band behind the hunger icons, where exhaustion is known. */
@@ -174,7 +174,7 @@ public final class NativeFood {
         if (!on() || !option("Show Exhaustion")) return;
         ServerPlayer own = serverPlayer(player);
         if (!exhaustionKnown(own)) return;
-        int width = Math.round(81 * Mth.clamp(exhaustion(own), 0, FoodPreview.MAX_EXHAUSTION) / FoodPreview.MAX_EXHAUSTION);
+        int width = Math.round(81 * Math.clamp(exhaustion(own), 0, FoodPreview.MAX_EXHAUSTION) / FoodPreview.MAX_EXHAUSTION);
         if (width > 0) graphics.fill(right - width, top, right, top + 9, 0x50FFFFFF);
     }
 
@@ -200,7 +200,7 @@ public final class NativeFood {
         boolean rotten = harmful(held);
         for (int slot = food / 2; slot < (after + 1) / 2; slot++) {
             boolean half = slot * 2 + 1 == after;
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, rotten ? (half ? ROTTEN_HALF : ROTTEN_FULL) : half ? HALF : FULL,
+            graphics.blitSprite(GuiPipeline.TEXTURED, rotten ? (half ? ROTTEN_HALF : ROTTEN_FULL) : half ? HALF : FULL,
                 right - slot * 8 - 9, foodY[slot], 9, 9, color);
         }
         if (outlines && option("Show Saturation Overlay"))
@@ -211,7 +211,7 @@ public final class NativeFood {
     private static void outline(GuiGraphicsExtractor graphics, int right, float from, float to, int color) {
         for (int slot = 0; slot < 10; slot++) {
             int start = Math.round(9 * FoodPreview.iconFill(from, slot)), end = Math.round(9 * FoodPreview.iconFill(to, slot));
-            if (end > start) graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SATURATION, 9, 9, 9 - end, 0,
+            if (end > start) graphics.blitSprite(GuiPipeline.TEXTURED, SATURATION, 9, 9, 9 - end, 0,
                 right - slot * 8 - end, foodY[slot], end - start, 9, color);
         }
     }
@@ -249,7 +249,7 @@ public final class NativeFood {
         if (color >>> 24 == 0) return;
         boolean hardcore = player.level().getLevelData().isHardcore() || com.thelads.core.client.hud.HudExtras.VANILLA.hardcoreHearts;
         for (int i = Math.max(0, health / 2); i < Math.min((after + 1) / 2, hearts); i++)
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, Hud.HeartType.NORMAL.getSprite(hardcore, i * 2 + 1 == after, false), heartX[i], heartY[i], 9, 9, color);
+            graphics.blitSprite(GuiPipeline.TEXTURED, Hud.HeartType.NORMAL.getSprite(hardcore, i * 2 + 1 == after, false), heartX[i], heartY[i], 9, 9, color);
     }
 
     /**

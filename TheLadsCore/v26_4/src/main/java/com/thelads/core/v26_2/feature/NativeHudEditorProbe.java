@@ -362,7 +362,7 @@ final class NativeHudEditorProbe implements AutoCloseable {
     }
     private void key(int code, int modifiers) {
         int physical = switch (code) { case 71 -> InputConstants.KEY_G; case 257 -> InputConstants.KEY_RETURN; case 263 -> InputConstants.KEY_LEFT; case 264 -> InputConstants.KEY_DOWN; default -> throw new IllegalArgumentException("Unknown QA key"); };
-        screen.keyPressed(new KeyEvent(physical, code == 71 ? 'g' : 0, nativeModifiers(modifiers)));
+        screen.keyPressed(new KeyEvent(physical, code == 71 ? 'g' : 0, nativeModifiers(modifiers), false));
     }
     private boolean saved(String name, Rect bounds) {
         int[] position = settings.getPosition(name);

@@ -114,7 +114,7 @@ public final class EmoteCapture26 {
         });
         shot(2900, "wheel");
         at(3100, () -> {
-            if (mc.gui.screen() instanceof EmoteWheelScreen26 wheel) wheel.keyReleased(new KeyEvent(EmoteAnim26.KEY.getDefaultKey().getValue(), 0, 0));
+            if (mc.gui.screen() instanceof EmoteWheelScreen26 wheel) wheel.keyReleased(new KeyEvent(EmoteAnim26.KEY.getDefaultKey().getValue(), 0, 0, false));
             EmoteWheelScreen26.qaPointer = null;
             hud(mc, true);
             Emotes.Playing playing = Emotes.get(self);

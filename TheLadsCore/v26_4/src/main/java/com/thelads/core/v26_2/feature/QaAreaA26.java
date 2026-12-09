@@ -70,7 +70,7 @@ final class QaAreaA26 {
         for (KeyMapping o : mc.options.keyMappings) if (o != k && !o.isUnbound() && o.same(k)) pendingClash.put(o, InputConstants.getKey(o.saveString()));
         if (!pendingClash.isEmpty()) { pendingClash.keySet().forEach(o -> o.setKey(InputConstants.UNKNOWN)); KeyMapping.resetMapping(); }
         long win = mc.getWindow().handle();
-        mc.keyboardHandler.keyPress(win, 1, new KeyEvent(pendingSpare.getValue(), 0, 0));
+        mc.keyboardHandler.keyPress(win, 1, new KeyEvent(pendingSpare.getValue(), 0, 0, false));
     }
 
     private static void keyVerify(Minecraft mc, String[] s) {
@@ -80,7 +80,7 @@ final class QaAreaA26 {
         String scr = mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getSimpleName();
         String want = s.length > 2 && s[2].startsWith("screen=") ? s[2].substring(7) : null;
         long win = mc.getWindow().handle();
-        mc.keyboardHandler.keyPress(win, 0, new KeyEvent(pendingSpare.getValue(), 0, 0));
+        mc.keyboardHandler.keyPress(win, 0, new KeyEvent(pendingSpare.getValue(), 0, 0, false));
         String defKey = k.getDefaultKey().getName();
         boolean was = pendingOriginal == InputConstants.UNKNOWN;
         if (was) { k.setKey(InputConstants.UNKNOWN); KeyMapping.resetMapping(); }

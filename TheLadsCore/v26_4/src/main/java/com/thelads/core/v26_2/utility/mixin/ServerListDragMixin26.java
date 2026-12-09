@@ -142,9 +142,10 @@ abstract class ServerListDragMixin26 extends ObjectSelectionList<ServerSelection
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX(); int mouseY = graphics.mouseY(); float partialTick = graphics.partialTicks();
         if (lads$from >= 0) lads$dragFrame();
-        super.extractWidgetRenderState(graphics, lads$from < 0 ? mouseX : -1, lads$from < 0 ? mouseY : -1, partialTick);
+        super.extractWidgetRenderState(graphics);
         if (lads$from < 0) return;
         ServerSelectionList.Entry row = children().get(lads$from);
         enableScissor(graphics);
@@ -156,7 +157,7 @@ abstract class ServerListDragMixin26 extends ObjectSelectionList<ServerSelection
         graphics.pose().translate(x - row.getX(), y - row.getY());
         ServerListDrag.ghost(true);
         try {
-            row.extractContent(graphics, -1, -1, false, partialTick);
+            row.extractContent(graphics, false);
         } finally {
             ServerListDrag.ghost(false);
             graphics.pose().popMatrix();

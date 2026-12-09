@@ -115,19 +115,20 @@ public abstract class PackFilterMixin extends Screen implements FolderNav26 {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        float partialTick = graphics.partialTicks();
         if (PackMenuSettings.isTransparent()) {
             if (this.minecraft.level == null) {
-                this.extractPanorama(graphics, partialTick);
+                this.extractPanorama(graphics);
             }
             return;
         }
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+        super.extractBackground(graphics);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         if (this.availablePackList != null) {
             String label = "Folder: /" + ladsCurrentSubfolder;
             graphics.text(this.minecraft.font, label, this.availablePackList.getX() + 2, this.availablePackList.getY() - 11, 0xFFFF55);

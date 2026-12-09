@@ -2,7 +2,7 @@ package com.thelads.core.v26_2.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.thelads.core.client.gui.LadsPalette;
 import com.thelads.core.client.title.LoadingScreenTheme;
 import com.thelads.core.v26_2.adapter.GuiGraphicsExtractorLadsAdapter;
@@ -10,7 +10,7 @@ import com.thelads.core.v26_2.gui.LoadingLogo;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.LoadingOverlay;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -54,10 +54,10 @@ public abstract class LoadingOverlayMixin {
     private void ladsRender(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         long now = Util.getMillis();
         float out = fadeOutStart > -1 ? (now - fadeOutStart) / 1000f : -1, in = fadeInStart > -1 ? (now - fadeInStart) / 500f : -1;
-        float alpha = out >= 1 ? 1 - Mth.clamp(out - 1, 0, 1) : fadeIn ? Mth.clamp(in, 0, 1) : 1;
+        float alpha = out >= 1 ? 1 - Math.clamp(out - 1, 0, 1) : fadeIn ? Math.clamp(in, 0, 1) : 1;
         LoadingScreenTheme.render(new GuiGraphicsExtractorLadsAdapter(graphics, Minecraft.getInstance().font), graphics.guiWidth(), graphics.guiHeight(),
-            currentProgress, alpha, 1 - Mth.clamp(out, 0, 1), (x, y, width, height, a) -> {
-                if (LoadingLogo.ready()) graphics.blit(RenderPipelines.GUI_TEXTURED, LoadingLogo.ID, x, y, 0, 0, width, height,
+            currentProgress, alpha, 1 - Math.clamp(out, 0, 1), (x, y, width, height, a) -> {
+                if (LoadingLogo.ready()) graphics.blit(GuiPipeline.TEXTURED, LoadingLogo.ID, x, y, 0, 0, width, height,
                     LoadingScreenTheme.LOGO_WIDTH, LoadingScreenTheme.LOGO_HEIGHT, LoadingScreenTheme.LOGO_WIDTH, LoadingScreenTheme.LOGO_HEIGHT, ARGB.white(a));
             });
         if (com.thelads.core.client.qa.QaProgress.on()) com.thelads.core.client.qa.QaProgress.drawLoading(new GuiGraphicsExtractorLadsAdapter(graphics, Minecraft.getInstance().font)); // QA only: the bar over the loading screen

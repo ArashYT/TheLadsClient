@@ -27,10 +27,11 @@ public class QuickplayScreen26 extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX(); int mouseY = g.mouseY();
         minecraft.textInputManager().startTextInput(this); // its search takes every character typed
         ui.render(new GuiGraphicsExtractorLadsAdapter(g, this.font), mouseX, mouseY);
-        super.extractRenderState(g, mouseX, mouseY, delta);
+        super.extractRenderState(g);
     }
 
     @Override

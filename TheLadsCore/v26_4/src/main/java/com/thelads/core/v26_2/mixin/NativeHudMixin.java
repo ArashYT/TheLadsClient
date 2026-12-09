@@ -1,6 +1,6 @@
 package com.thelads.core.v26_2.mixin;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.thelads.core.client.FrameAnimation;
 import com.thelads.core.v26_2.feature.NativeQualityOfLife;
 import net.minecraft.client.DeltaTracker;

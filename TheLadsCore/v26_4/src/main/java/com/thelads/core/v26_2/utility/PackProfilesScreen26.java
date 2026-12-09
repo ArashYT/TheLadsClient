@@ -94,8 +94,8 @@ public final class PackProfilesScreen26 extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         graphics.centeredText(font, title, width / 2, height / 2 - 80, 0xFFFFFFFF);
         graphics.centeredText(font, status, width / 2, height / 2 + 54, 0xFFAAAAAA);
     }

@@ -64,7 +64,7 @@ public final class LadsApiUiQa26 {
                 var scr = (net.minecraft.client.gui.screens.options.controls.KeyBindsScreen) mc.gui.screen();
                 for (KeyMapping k : mc.options.keyMappings)
                     if (k.getName().equals("lads.server." + s[2])) scr.selectedKey = k;
-                boolean ok = scr.keyPressed(new net.minecraft.client.input.KeyEvent(Integer.parseInt(s[3]), 0, 0));
+                boolean ok = scr.keyPressed(new net.minecraft.client.input.KeyEvent(Integer.parseInt(s[3]), 0, 0, false));
                 LOGGER.info("Lads qa ladsui rebind {} -> {}: handled={} now={}", s[2], s[3], ok,
                         mc.options.keyMappings.length == 0 ? "" : java.util.Arrays.stream(mc.options.keyMappings).filter(k -> k.getName().equals("lads.server." + s[2])).map(KeyMapping::saveString).findFirst().orElse("missing"));
             }

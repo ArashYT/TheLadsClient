@@ -5,7 +5,7 @@ package com.thelads.core.v26_2.feature.tabtweaks.mixin;
 import com.thelads.core.v26_2.feature.tabtweaks.Head;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.PlayerFaceExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -21,7 +21,7 @@ public abstract class PlayerFaceRendererMixin implements Head {
     public void ladsTab$draw(GuiGraphicsExtractor guiGraphics, Identifier skinTexture, int x, int y, int size, boolean drawHat, boolean upsideDown, int color) {
         int i = 8 + (upsideDown ? 8 : 0);
         int j = 8 * (upsideDown ? -1 : 1);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, skinTexture, x, y, size, size, 8, i, 8, j, 64, 64);
+        guiGraphics.blit(GuiPipeline.TEXTURED, skinTexture, x, y, size, size, 8, i, 8, j, 64, 64);
         if (drawHat) {
             guiGraphics.pose().pushMatrix();
             try {

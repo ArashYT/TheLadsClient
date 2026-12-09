@@ -16,7 +16,7 @@ import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.ServerList;
 import net.minecraft.client.multiplayer.ServerStatusPinger;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.network.EventLoopGroupHolder;
 import net.minecraft.util.FormattedCharSequence;
@@ -336,10 +336,10 @@ public class ServerDiscoveryScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {}
+    public void extractBackground(GuiGraphicsExtractor g) {}
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor g) {
         g.fill(0, 0, width, height, LadsPalette.BACKGROUND);
         g.fill(0, 0, width, 2, LadsPalette.ACCENT);
 
@@ -386,7 +386,7 @@ public class ServerDiscoveryScreen extends Screen {
             }
 
             g.fill(iconX - 1, iconY - 1, iconX + 33, iconY + 33, 0x33000000);
-            g.blit(RenderPipelines.GUI_TEXTURED, fav.textureLocation(), iconX, iconY, 0.0F, 0.0F, 32, 32, 32, 32);
+            g.blit(GuiPipeline.TEXTURED, fav.textureLocation(), iconX, iconY, 0.0F, 0.0F, 32, 32, 32, 32);
 
             // Text column to the right of the icon
             int textX = iconX + 32 + 8;
@@ -428,7 +428,7 @@ public class ServerDiscoveryScreen extends Screen {
             g.text(font, pageStr, startX + 64, height - 26, LadsPalette.MUTED, false);
         }
 
-        super.extractRenderState(g, mouseX, mouseY, delta);
+        super.extractRenderState(g);
     }
 
     @Override

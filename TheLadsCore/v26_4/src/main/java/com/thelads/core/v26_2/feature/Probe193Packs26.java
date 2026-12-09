@@ -234,7 +234,7 @@ public final class Probe193Packs26 {
     /** Every other widget, the two pack lists included (they are widgets on 26.x). */
     private static boolean overlapsAny(Screen screen, Button b) {
         for (var child : screen.children()) {
-            if (child instanceof AbstractWidget w && w != b && w.visible
+            if (child instanceof AbstractWidget w && w != b && w.isVisible()
                 && b.getX() < w.getX() + w.getWidth() && w.getX() < b.getX() + b.getWidth()
                 && b.getY() < w.getY() + w.getHeight() && w.getY() < b.getY() + b.getHeight()) return true;
         }

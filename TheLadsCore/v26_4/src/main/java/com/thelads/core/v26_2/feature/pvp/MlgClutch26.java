@@ -7,7 +7,7 @@ import com.thelads.core.modules.MlgCobwebModule;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -125,10 +125,10 @@ public final class MlgClutch26 {
         int radius = inWindow ? 10 : 14;
 
         // Draw brackets around crosshair
-        graphics.fill(RenderPipelines.GUI, cx - radius - 2, cy - 1, cx - radius, cy + 1, reticleColor);
-        graphics.fill(RenderPipelines.GUI, cx + radius, cy - 1, cx + radius + 2, cy + 1, reticleColor);
-        graphics.fill(RenderPipelines.GUI, cx - 1, cy - radius - 2, cx + 1, cy - radius, reticleColor);
-        graphics.fill(RenderPipelines.GUI, cx - 1, cy + radius, cx + 1, cy + radius + 2, reticleColor);
+        graphics.fill(GuiPipeline.DEFAULT, cx - radius - 2, cy - 1, cx - radius, cy + 1, reticleColor);
+        graphics.fill(GuiPipeline.DEFAULT, cx + radius, cy - 1, cx + radius + 2, cy + 1, reticleColor);
+        graphics.fill(GuiPipeline.DEFAULT, cx - 1, cy - radius - 2, cx + 1, cy - radius, reticleColor);
+        graphics.fill(GuiPipeline.DEFAULT, cx - 1, cy + radius, cx + 1, cy + radius + 2, reticleColor);
 
         Minecraft mc = Minecraft.getInstance();
         String text = inWindow ? "CLUTCH!" : String.format("%.1fs", secondsToImpact);

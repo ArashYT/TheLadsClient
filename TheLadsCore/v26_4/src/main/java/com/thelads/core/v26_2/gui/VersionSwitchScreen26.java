@@ -69,10 +69,10 @@ public class VersionSwitchScreen26 extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {}
+    public void extractBackground(GuiGraphicsExtractor g) {}
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor g) {
         g.fill(0, 0, width, height, 0xAA000000);
 
         int cardWidth = 320;
@@ -93,7 +93,7 @@ public class VersionSwitchScreen26 extends Screen {
             if (error != null) g.text(font, error, cardX + 18, cardY + 84, LadsPalette.ACCENT, false);
         }
 
-        super.extractRenderState(g, mouseX, mouseY, delta);
+        super.extractRenderState(g);
     }
 
     @Override

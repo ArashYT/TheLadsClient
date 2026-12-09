@@ -5,7 +5,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.resources.Identifier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import com.mojang.blaze3d.platform.NativeImage;
 public final class ModIcons {
@@ -15,7 +15,7 @@ public final class ModIcons {
     public static boolean draw(GuiGraphicsExtractor g,String id,int x,int y,int size){
         Icon icon=ICONS.get(id);
         if(icon==null){if(REQUESTED.add(id))load(id);return false;}
-        g.blit(RenderPipelines.GUI_TEXTURED,icon.id,x,y,0,0,size,size,icon.width,icon.height,icon.width,icon.height);return true;
+        g.blit(GuiPipeline.TEXTURED,icon.id,x,y,0,0,size,size,icon.width,icon.height,icon.width,icon.height);return true;
     }
     private record DiskIcon(java.nio.file.Path jar,String entry){}
     private static CompletableFuture<Map<String,DiskIcon>> diskIndex;

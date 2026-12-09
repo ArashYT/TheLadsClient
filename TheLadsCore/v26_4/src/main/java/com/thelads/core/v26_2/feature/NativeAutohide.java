@@ -1,5 +1,6 @@
 package com.thelads.core.v26_2.feature;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiPipeline;
 /** Independent native implementation. No Auto Hide HUD code or engine is included. */
 public final class NativeAutohide {
     private static Object player;
@@ -12,7 +13,7 @@ public final class NativeAutohide {
     private NativeAutohide(){}
     /** A blit at the given opacity; premultiplied-alpha blits (item atlas, picture-in-picture) scale every channel instead of brightening. */
     public static net.minecraft.client.renderer.state.gui.BlitRenderState fade(net.minecraft.client.renderer.state.gui.BlitRenderState b,float alpha){
-        int color=b.pipeline()==net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA?com.thelads.core.client.hud.AutohideFade.tintPremultiplied(b.color(),alpha):tint(b.color(),alpha);
+        int color=b.pipeline()==net.minecraft.client.renderer.GuiPipeline.TEXTURED_PREMULTIPLIED_ALPHA?com.thelads.core.client.hud.AutohideFade.tintPremultiplied(b.color(),alpha):tint(b.color(),alpha);
         return new net.minecraft.client.renderer.state.gui.BlitRenderState(b.pipeline(),b.textureSetup(),b.pose(),b.x0(),b.y0(),b.x1(),b.y1(),b.u0(),b.u1(),b.v0(),b.v1(),color,b.scissorArea(),b.bounds());
     }
     /** Share the hotbar fade with every native Lads draw, including deferred text/items. */

@@ -21,12 +21,12 @@ public abstract class SurvivalBoat360Mixin {
     )
     private float ladsBoat360Clamp(float value, float min, float max, Entity passenger) {
         if (NativeSurvivalTweaks.isBoat360ViewEnabled() && passenger instanceof Player) {
-            float clamped = Mth.clamp(value, min, max);
+            float clamped = Math.clamp(value, min, max);
             if (clamped != value) {
                 passenger.setYBodyRot(passenger.getViewYRot(1.0F) - clamped);
             }
             return value;
         }
-        return Mth.clamp(value, min, max);
+        return Math.clamp(value, min, max);
     }
 }

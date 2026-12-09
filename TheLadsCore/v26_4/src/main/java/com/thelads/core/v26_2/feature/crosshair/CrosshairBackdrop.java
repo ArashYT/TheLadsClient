@@ -6,7 +6,7 @@ import com.mojang.renderpearl.api.textures.FilterMode;
 import com.thelads.core.client.CrosshairBackground;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 
@@ -39,7 +39,7 @@ public final class CrosshairBackdrop {
         if (!ready[slot] || cw < 1 || ch < 1) return false;
         int u = cell % cols * cw, v = cell / cols % rows * ch;
         int[] part = CrosshairBackground.cover(cw, ch, w, h);
-        g.blit(RenderPipelines.GUI_TEXTURED, IDS[slot], x, y, u + part[0], v + part[1], w, h, part[2], part[3], widths[slot], heights[slot]);
+        g.blit(GuiPipeline.TEXTURED, IDS[slot], x, y, u + part[0], v + part[1], w, h, part[2], part[3], widths[slot], heights[slot]);
         return true;
     }
 

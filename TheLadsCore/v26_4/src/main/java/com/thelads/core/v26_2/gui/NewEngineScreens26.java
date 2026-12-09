@@ -33,11 +33,11 @@ public final class NewEngineScreens26 extends Screen {
             Minecraft.getInstance().getNarrator().saySystemNow("The advancement editor could not open. See the game log.");
         }
     }
-    @Override public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    @Override public void extractRenderState(GuiGraphicsExtractor graphics) {
         graphics.fill(0, 0, width, height, 0xF00A0A10);
         String heading = title.getString();
         graphics.text(font, heading, (width - font.width(heading)) / 2, height / 2 - 80, 0xFFFFFFFF, false);
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        super.extractRenderState(graphics);
     }
     @Override public void onClose() { Minecraft.getInstance().setScreenAndShow(parent); }
 }

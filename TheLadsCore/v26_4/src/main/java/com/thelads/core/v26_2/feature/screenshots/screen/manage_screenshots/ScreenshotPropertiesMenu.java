@@ -20,7 +20,7 @@ import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -99,14 +99,15 @@ class ScreenshotPropertiesMenu extends AbstractContainerEventHandler implements 
       return this.shouldRender;
    }
 
-   public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+   public void extractRenderState(GuiGraphicsExtractor context) {
+      int mouseX = context.mouseX(); int mouseY = context.mouseY(); float delta = context.partialTicks();
       if (this.shouldRender) {
          int spacing = 2;
-         context.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND_TEXTURE_ATLAS, this.x, this.y, this.width, this.height);
+         context.blitSprite(GuiPipeline.TEXTURED, BACKGROUND_TEXTURE_ATLAS, this.x, this.y, this.width, this.height);
          context.text(this.mcSupplier.get().font, this.targetScreenshot.getScreenshotFile().getName(), this.x + 2, this.y + 2, -1);
 
          for (AbstractWidget widget : this.buttons) {
-            widget.extractRenderState(context, mouseX, mouseY, delta);
+            widget.extractRenderState(context);
             context.text(
                this.mcSupplier.get().font, widget.getMessage(), widget.getX() + 19 + 2, (int)(widget.getY() + (widget.getHeight() - 9) / 2.0F + 2.0F), -1
             );
@@ -159,14 +160,14 @@ class ScreenshotPropertiesMenu extends AbstractContainerEventHandler implements 
       }
 
       @Override
-      protected void extractContents(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
-         Identifier backgroundTexture = this.getBackgroundTexture().get(this.active, this.isHoveredOrFocused());
+      protected void extractContents(GuiGraphicsExtractor context) {
+         Identifier backgroundTexture = this.getBackgroundTexture().get(this.active, (this.isHovered() || this.isFocused()));
          if (this.renderWide) {
             context.blit(
-               RenderPipelines.GUI_TEXTURED, backgroundTexture, this.getX(), this.getY(), 0.0F, 0.0F, 1, this.getHeight(), 19, 19, ARGB.white(this.alpha)
+               GuiPipeline.TEXTURED, backgroundTexture, this.getX(), this.getY(), 0.0F, 0.0F, 1, this.getHeight(), 19, 19, ARGB.white(this.alpha)
             );
             context.blit(
-               RenderPipelines.GUI_TEXTURED,
+               GuiPipeline.TEXTURED,
                backgroundTexture,
                this.getX() + 1,
                this.getY(),
@@ -181,7 +182,7 @@ class ScreenshotPropertiesMenu extends AbstractContainerEventHandler implements 
                ARGB.white(this.alpha)
             );
             context.blit(
-               RenderPipelines.GUI_TEXTURED,
+               GuiPipeline.TEXTURED,
                backgroundTexture,
                this.getX() + this.getWidth() - 1,
                this.getY(),
@@ -194,16 +195,16 @@ class ScreenshotPropertiesMenu extends AbstractContainerEventHandler implements 
                ARGB.white(this.alpha)
             );
          } else {
-            context.blitSprite(RenderPipelines.GUI_TEXTURED, backgroundTexture, this.getX(), this.getY(), 19, this.getHeight(), ARGB.white(this.alpha));
+            context.blitSprite(GuiPipeline.TEXTURED, backgroundTexture, this.getX(), this.getY(), 19, this.getHeight(), ARGB.white(this.alpha));
          }
 
          Identifier icon = this.getIconTexture();
          if (icon != null) {
-            context.blitSprite(RenderPipelines.GUI_TEXTURED, icon, this.getX(), this.getY(), 19, this.getHeight(), ARGB.white(this.alpha));
+            context.blitSprite(GuiPipeline.TEXTURED, icon, this.getX(), this.getY(), 19, this.getHeight(), ARGB.white(this.alpha));
          }
       }
 
-      public boolean isHoveredOrFocused() {
+      public boolean (isHovered() || isFocused()) {
          return this.isHovered();
       }
 

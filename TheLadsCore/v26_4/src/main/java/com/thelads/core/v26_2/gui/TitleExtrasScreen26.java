@@ -78,9 +78,9 @@ public final class TitleExtrasScreen26 extends Screen {
 
     private void changePage(int direction) { page += direction; rebuildWidgets(); }
 
-    @Override public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {}
+    @Override public void extractBackground(GuiGraphicsExtractor g) {}
 
-    @Override public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+    @Override public void extractRenderState(GuiGraphicsExtractor g) {
         g.fill(0, 0, width, height, LadsPalette.BACKGROUND);
         g.fill(0, 0, width, 2, LadsPalette.ACCENT);
         g.text(font, "MORE FROM YOUR CLIENT", 20, 18, LadsPalette.TEXT, false);
@@ -90,7 +90,7 @@ public final class TitleExtrasScreen26 extends Screen {
         previousFrame = now;
         TitleWidgetRegistry.beginFrame(this, new GuiGraphicsExtractorLadsAdapter(g, font), elapsed,
             minecraft.options.screenEffectScale().get() <= 0);
-        try { super.extractRenderState(g, mouseX, mouseY, delta); }
+        try { super.extractRenderState(g); }
         finally { TitleWidgetRegistry.endFrame(); }
     }
 

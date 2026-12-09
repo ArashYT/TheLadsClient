@@ -263,10 +263,10 @@ final class ServerFeaturesCapture {
 
     private static boolean reloaded() throws Exception {
         Minecraft mc = Minecraft.getInstance();
-        press(new KeyEvent(InputConstants.KEY_R, 'r', InputConstants.MOD_CONTROL));
+        press(new KeyEvent(InputConstants.KEY_R, 'r', InputConstants.MOD_CONTROL, false));
         check(mc.gui.screen() instanceof JoinMultiplayerScreen && mc.gui.screen() != seen, "Ctrl+R: the server list was refreshed (a new list screen pinging every server)");
         Screen refreshed = mc.gui.screen();
-        press(new KeyEvent(InputConstants.KEY_R, 'r', 0));
+        press(new KeyEvent(InputConstants.KEY_R, 'r', 0, false));
         check(mc.gui.screen() == refreshed, "R without Ctrl leaves the list alone");
         shot = "server-6-server-list-refreshed";
         return true;
@@ -276,7 +276,7 @@ final class ServerFeaturesCapture {
     private static boolean discoverClear() {
         if (shot != null) return false;
         List<net.minecraft.client.gui.components.Button> buttons = Minecraft.getInstance().gui.screen().children().stream()
-            .filter(c -> c instanceof net.minecraft.client.gui.components.Button b && b.visible).map(net.minecraft.client.gui.components.Button.class::cast).toList();
+            .filter(c -> c instanceof net.minecraft.client.gui.components.Button b && b.isVisible()).map(net.minecraft.client.gui.components.Button.class::cast).toList();
         var discover = buttons.stream().filter(b -> b.getMessage().getString().equals("Discover Servers")).findFirst().orElse(null);
         String all = buttons.stream().map(b -> b.getMessage().getString() + "@" + b.getX() + "," + b.getY() + " " + b.getWidth() + "x" + b.getHeight()).toList().toString();
         check(discover != null && buttons.stream().noneMatch(b -> b != discover

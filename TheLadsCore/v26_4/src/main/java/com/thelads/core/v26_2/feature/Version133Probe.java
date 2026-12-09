@@ -72,8 +72,8 @@ final class Version133Probe {
             check(NativeAutohide.scopeOpacity==1,"opacity scope restored for unrelated HUD elements");
             graphics.fill(1,1,3,3,-1);check(count(state)>0,"later GUI content remains visible");
             passed+=Version134HudProbe.run();
-            var pause=new PauseScreen(true);mc.setScreenAndShow(pause);pause.extractRenderState(graphics,0,0,0);
-            var buttons=pause.children().stream().filter(c->c instanceof Button b&&b.visible).map(c->(Button)c).toList();
+            var pause=new PauseScreen(true);mc.setScreenAndShow(pause);pause.extractRenderState(graphics);
+            var buttons=pause.children().stream().filter(c->c instanceof Button b&&b.isVisible()).map(c->(Button)c).toList();
             check(buttons.stream().anyMatch(b->b.getMessage().getString().equals("Lads Client")),"pause retains Lads settings action");
             for(int i=0;i<buttons.size();i++)for(int j=i+1;j<buttons.size();j++){var a=buttons.get(i);var b=buttons.get(j);check(!(a.getX()<b.getRight()&&a.getRight()>b.getX()&&a.getY()<b.getBottom()&&a.getBottom()>b.getY()),"pause buttons do not overlap");}
             var keys=new KeyBindsScreen(screen,mc.options);mc.setScreenAndShow(keys);var current=mc.gui.screen();
