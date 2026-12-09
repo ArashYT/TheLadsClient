@@ -6,7 +6,9 @@
   "client": [
     "DownloadQueueParallelMixin",
     "JsonEventLogLockMixin",
-    "PackSelectionScreenIconMixin"
+    "PackSelectionScreenIconMixin",
+    "SpriteContentsAccessor",
+    "SpriteLoaderParallelMipmapMixin"
   ],
   "injectors": { "defaultRequire": 1 }
 }
