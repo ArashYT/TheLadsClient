@@ -1,5 +1,9 @@
 package com.thelads.core.perf;
 
+import java.lang.management.ManagementFactory;
+import java.lang.management.MemoryPoolMXBean;
+import java.lang.management.MemoryType;
+import java.lang.management.MemoryUsage;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -27,7 +31,12 @@ public final class MemoryGuard {
     public static volatile boolean aggressiveCleaner = false;
 
     /** Heap and clock sources, replaceable in tests. */
-    public interface Heap { long used(); long max(); }
+    public interface Heap {
+        long used();
+        long max();
+        /** Post-GC live heap bytes (from MemoryPoolMXBean collection usage), or negative when unavailable (falls back to {@link #used()}). */
+        default long postGcUsed() { return -1L; }
+    }
     public interface Clock { long millis(); }
 
     private static final class Entry {
@@ -41,9 +50,42 @@ public final class MemoryGuard {
     private static final MemoryGuard INSTANCE = new MemoryGuard(new Heap() {
         @Override public long used() { Runtime r = Runtime.getRuntime(); return r.totalMemory() - r.freeMemory(); }
         @Override public long max() { return Runtime.getRuntime().maxMemory(); }
+        @Override public long postGcUsed() {
+            try {
+                return postGcHeapUsed(ManagementFactory.getMemoryPoolMXBeans());
+            } catch (Throwable t) {
+                return -1L;
+            }
+        }
     }, new Clock() {
         @Override public long millis() { return System.currentTimeMillis(); }
     });
+
+    /**
+     * Sums post-GC live bytes across heap {@link MemoryPoolMXBean}s using {@code getCollectionUsage()}.
+     * Pools not yet collected (e.g. Old Gen before the first mixed/full GC) contribute their current {@code getUsage()}
+     * once at least one heap pool has been collected, so young-gen allocation churn is excluded without blinding to tenured data.
+     * Returns {@code -1} when no heap pool reports collection usage yet (caller falls back to raw {@code Heap.used()}).
+     */
+    static long postGcHeapUsed(List<MemoryPoolMXBean> pools) {
+        if (pools == null || pools.isEmpty()) return -1L;
+        long total = 0L;
+        boolean anyCollected = false;
+        for (int i = 0; i < pools.size(); i++) {
+            MemoryPoolMXBean pool = pools.get(i);
+            if (pool == null || pool.getType() != MemoryType.HEAP) continue;
+            MemoryUsage cu = pool.getCollectionUsage();
+            if (cu != null && (cu.getUsed() > 0L || cu.getCommitted() > 0L)) {
+                long u = cu.getUsed();
+                if (u > 0L) total += u;
+                anyCollected = true;
+            } else {
+                MemoryUsage u = pool.getUsage();
+                if (u != null && u.getUsed() > 0L) total += u.getUsed();
+            }
+        }
+        return anyCollected ? total : -1L;
+    }
 
     private final Heap heap;
     private final Clock clock;
@@ -111,7 +153,8 @@ public final class MemoryGuard {
         if (now - lastCheck < CHECK_INTERVAL_MS) return 0;
         lastCheck = now;
         long max = heap.max();
-        long used = heap.used();
+        long postGc = heap.postGcUsed();
+        long used = postGc >= 0L ? postGc : heap.used();
         if (max <= 0 || used <= (long) (max * TRIM_AT)) return 0;
         if (lastTrim != Long.MIN_VALUE && now - lastTrim < TRIM_COOLDOWN_MS) return 0;
         lastTrim = now;
@@ -119,8 +162,8 @@ public final class MemoryGuard {
         for (Entry e : new ArrayList<Entry>(trims)) {
             try { e.trim.run(); trimmed++; } catch (Throwable t) { /* skip a failing cache, trim the others */ }
         }
-        org.slf4j.LoggerFactory.getLogger("TheLadsCore").info("[Lads] MemoryGuard trimmed {} caches, heap {} / {} MB",
-            trimmed, used >> 20, max >> 20);
+        org.slf4j.LoggerFactory.getLogger("TheLadsCore").info("[Lads] MemoryGuard trimmed {} caches, {} {} / {} MB",
+            trimmed, postGc >= 0L ? "post-GC heap" : "heap", used >> 20, max >> 20);
         return trimmed;
     }
 }

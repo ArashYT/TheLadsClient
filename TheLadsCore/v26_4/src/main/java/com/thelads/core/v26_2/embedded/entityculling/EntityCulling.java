@@ -46,6 +46,9 @@ public final class EntityCulling {
     /** A new camera version starts once the camera is this far from where the current one began. */
     private static final double CAMERA_STEP = 0.5;
     private static final long MAX_AGE = 100_000_000L, FORGET = 1_000_000_000L, PASS = 10_000_000L, IDLE = 50_000_000L;
+    /** Per-entity exempt cache TTL (8 ticks / 400 ms); invalidated immediately on camera or MobOverlay change. */
+    private static final int EXEMPT_CACHE_TICKS = 8;
+    private static final long EXEMPT_CACHE_NS = 400_000_000L;
     /**
      * The worker's ray cache (cells seen or hidden from the camera) lives for at most one game tick, the original Entity
      * Culling's re-cull rate, moving or not: a block broken or placed in front of a still camera shows within a tick. Moving
@@ -68,6 +71,7 @@ public final class EntityCulling {
     private static double anchorX, anchorY, anchorZ;
     private static int version;
     private static boolean hookLogged;
+    private static int frameMobOverlayMask;
 
     private EntityCulling() {}
 
@@ -81,9 +85,19 @@ public final class EntityCulling {
         }
     }
 
-    /** Render thread, once per frame before its entities are extracted (LevelExtractorMixin): the frame's clock. */
+    /** Render thread, once per frame before its entities are extracted (LevelExtractorMixin): the frame's clock and per-frame exempt inputs. */
     public static void frame() {
         frameNow = System.nanoTime();
+        frameMobOverlayMask = computeMobOverlayMask();
+    }
+
+    private static int computeMobOverlayMask() {
+        if (!com.thelads.core.modules.MobOverlayModule.active()) return 0;
+        int m = 1;
+        if (com.thelads.core.modules.MobOverlayModule.outlined(com.thelads.core.modules.MobOverlayModule.HOSTILE)) m |= 2;
+        if (com.thelads.core.modules.MobOverlayModule.outlined(com.thelads.core.modules.MobOverlayModule.PASSIVE)) m |= 4;
+        if (com.thelads.core.modules.MobOverlayModule.outlined(com.thelads.core.modules.MobOverlayModule.BULLET)) m |= 8;
+        return m;
     }
 
     /** Render thread: the camera of the main pass, as handed to the entity visibility check. */
@@ -122,13 +136,32 @@ public final class EntityCulling {
     }
 
     private static boolean exempt(Entity entity) {
-        if (entity == Minecraft.getInstance().getCameraEntity() || entity instanceof Player || entity instanceof Display
-            || entity instanceof Projectile || entity instanceof Guardian || entity instanceof EndCrystal) return true;
-        if (entity.isCurrentlyGlowing() || entity.hasCustomName() || entity.isPassenger() || entity.isVehicle()) return true;
-        if (com.thelads.core.modules.MobOverlayModule.outlined(com.thelads.core.v26_2.feature.pvp.PvpVisuals26.mobKind(entity))) return true; // Mob Overlay's outline, as glowing
-        if (entity instanceof Leashable leashable && leashable.isLeashed()) return true;
+        if (entity == Minecraft.getInstance().getCameraEntity()) return true;
+        int mobMask = frameMobOverlayMask;
+        int tick = entity.tickCount;
+        long now = frameNow;
+        ExemptCache cache = (ExemptCache) entity;
+        int state = cache.lads$exemptState();
+        if (state >= 0 && (state >>> 1) == mobMask) {
+            int age = tick - cache.lads$exemptTick();
+            if (age >= 0 && age < EXEMPT_CACHE_TICKS && now - cache.lads$exemptAt() < EXEMPT_CACHE_NS) {
+                return (state & 1) != 0;
+            }
+        }
+        boolean result = computeExempt(entity, mobMask);
+        cache.lads$setExempt((mobMask << 1) | (result ? 1 : 0), tick, now);
+        return result;
+    }
+
+    private static boolean computeExempt(Entity entity, int mobMask) {
+        if (entity instanceof Player || entity instanceof Display || entity instanceof Projectile
+            || entity instanceof Guardian || entity instanceof EndCrystal) return true;
+        if (entity.isPassenger() || entity.isVehicle()) return true;
         AABB box = entity.getBoundingBox();
-        return box.getXsize() > MAX_EDGE || box.getYsize() > MAX_EDGE || box.getZsize() > MAX_EDGE;
+        if (box.getXsize() > MAX_EDGE || box.getYsize() > MAX_EDGE || box.getZsize() > MAX_EDGE) return true;
+        if (mobMask != 0 && com.thelads.core.modules.MobOverlayModule.outlined(com.thelads.core.v26_2.feature.pvp.PvpVisuals26.mobKind(entity))) return true; // Mob Overlay's outline, as glowing
+        if (entity.isCurrentlyGlowing() || entity.hasCustomName()) return true;
+        return entity instanceof Leashable leashable && leashable.isLeashed();
     }
 
     private static boolean hidden(Cullable target) {
