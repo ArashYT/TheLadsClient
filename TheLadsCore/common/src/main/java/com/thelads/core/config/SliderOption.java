@@ -84,7 +84,7 @@ public class SliderOption extends Option {
         }
         return resolved;
     }
-
+    
     public int getIntValue() {
         return (int) Math.round(getValue());
     }
@@ -93,7 +93,7 @@ public class SliderOption extends Option {
         this.value = clamp(v);
         invalidateCache();
     }
-
+    
     public double getMin() {
         return min;
     }
@@ -101,7 +101,7 @@ public class SliderOption extends Option {
     public double getMax() {
         return max;
     }
-
+    
     public double getStep() {
         return step;
     }
