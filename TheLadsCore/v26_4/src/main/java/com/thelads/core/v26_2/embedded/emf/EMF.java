@@ -37,7 +37,8 @@ public class EMF {
     public static boolean forgeHadLoadingError = false;
     public static boolean testedForge = !ETF.isForge();
     public static boolean tempDisableModelModifications = false;
-    public static boolean isLoadingPhase = true;
+    public static volatile boolean isLoadingPhase = true;
+    public static volatile boolean ladsSkippedReload = false;
 
     @Deprecated
     /// debug for the ISMAH dev

@@ -129,13 +129,13 @@ public class EMFModelPartRoot extends EMFModelPartVanilla {
             // register models to entity type for debug print
             if (config.debugOnRightClick) {
                 EMFManager.getInstance().rootPartsPerEntityTypeForDebug
-                        .computeIfAbsent(type, k -> new HashSet<>())
+                        .computeIfAbsent(type, k -> Collections.newSetFromMap(new WeakHashMap<>()))
                         .add(this);
             }
 
             // register variant runnable
             EMFManager.getInstance().rootPartsPerEntityTypeForVariation
-                    .computeIfAbsent(type, k -> new HashSet<>())
+                    .computeIfAbsent(type, k -> Collections.newSetFromMap(new WeakHashMap<>()))
                     .add(this);
 
             if (variantTester != null && config.logModelCreationData) {
