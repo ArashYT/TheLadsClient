@@ -1,6 +1,7 @@
 package com.thelads.core.v26_2.mixin;
 
 import com.thelads.core.client.pack.PackAssetMask;
+import com.thelads.core.perf.FontWidthCache;
 import net.minecraft.client.resources.language.LanguageManager;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.spongepowered.asm.mixin.Mixin;
@@ -29,5 +30,6 @@ public abstract class LanguageManagerReloadMixin26 {
     @Inject(method = "onResourceManagerReload", at = @At("RETURN"))
     private void ladsMarkLanguageInitialized(ResourceManager resourceManager, CallbackInfo ci) {
         this.lads$initialized = true;
+        FontWidthCache.clear();
     }
 }
