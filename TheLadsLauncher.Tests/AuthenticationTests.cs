@@ -15,7 +15,16 @@ public sealed class TestDirectory : IDisposable
 {
     public string Path { get; } = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "LadsClientTests", Guid.NewGuid().ToString("N"));
     public TestDirectory() => Directory.CreateDirectory(Path);
-    public void Dispose() => SafeFileOps.DeleteTree(Path);
+    /// <summary>Cleanup never fails a test: a file some other process (a virus scanner on the CI runner) still holds
+    /// is tried again for two seconds and then left in the temp folder.</summary>
+    public void Dispose()
+    {
+        for (int attempt = 0; attempt < 20; attempt++)
+        {
+            try { SafeFileOps.DeleteTree(Path); return; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { System.Threading.Thread.Sleep(100); }
+        }
+    }
 }
 
 /// <summary>No test reads the real Lunar Client folder: whatever resolves it gets a folder that does not exist (Lunar not
