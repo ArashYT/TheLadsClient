@@ -779,6 +779,9 @@ public class ModuleManager {
     public void register(Module module, Module.Category category) {
         module.setCategory(category);
         modules.put(module.getName(), module);
+        if ("Server Control".equals(module.getName())) {
+            com.thelads.core.client.ladsapi.ServerPolicy.bumpEpoch();
+        }
     }
 
     private void registerHidden(Module module) {

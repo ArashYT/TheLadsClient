@@ -23,6 +23,10 @@ public abstract class Option {
         return moduleName;
     }
 
+    /** Called when attached to a module or when option state changes so subclasses can drop cached resolved values. */
+    void invalidateCache() {
+    }
+
     /** How far a LadsClientAPI server may touch this option. Text, actions, sounds and anything else not overriding this: never. */
     public com.thelads.core.client.ladsapi.ServerControl serverControl() {
         return com.thelads.core.client.ladsapi.ServerControl.NEVER;

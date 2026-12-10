@@ -99,6 +99,10 @@ public class EMFManager {
         return self;
     }
 
+    public static @Nullable EMFManager getInstanceOrNull() {
+        return self;
+    }
+
     public static void resetInstance() {
         EMFUtils.log("Clearing data for reload.", false);
         EMF.config().loadFromFile();

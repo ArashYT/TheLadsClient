@@ -14,8 +14,17 @@ public final class PlayerLod {
     /** Never touch anything closer than this, whatever the sliders say. */
     private static final double MIN = 16;
 
-    private static String reason;
-    private static boolean decided, skinLayers, logged;
+    private static final class Decision {
+        final String reason;
+        final boolean skinLayers;
+        Decision(String reason, boolean skinLayers) {
+            this.reason = reason;
+            this.skinLayers = skinLayers;
+        }
+    }
+
+    private static volatile Decision decision;
+    private static boolean logged;
     private static PlayerLodModule module;
     private static com.thelads.core.modules.ZoomModule zoom;
     /** Set by the version code each frame the local player looks through a spyglass. */
@@ -23,20 +32,33 @@ public final class PlayerLod {
 
     private PlayerLod() {}
 
+    private static Decision decision() {
+        Decision d = decision;
+        if (d == null) d = initDecision();
+        return d;
+    }
+
+    private static synchronized Decision initDecision() {
+        Decision d = decision;
+        if (d != null) return d;
+        String r = BuiltInRender.decide("playerlod", System.getProperty("lads.playerlod"), "xenon");
+        boolean sl = BuiltInRender.modPresent("skinlayers3d");
+        d = new Decision(r, sl);
+        decision = d;
+        if (r != null) LoggerFactory.getLogger("TheLadsCore").info("[Lads] Player LOD off ({})", r);
+        return d;
+    }
+
     /** Why Player LOD is off this session (kill switch or Xenon), or null. */
-    public static synchronized String standDownReason() {
-        if (!decided) {
-            reason = BuiltInRender.decide("playerlod", System.getProperty("lads.playerlod"), "xenon");
-            skinLayers = BuiltInRender.modPresent("skinlayers3d");
-            decided = true;
-            if (reason != null) LoggerFactory.getLogger("TheLadsCore").info("[Lads] Player LOD off ({})", reason);
-        }
-        return reason;
+    public static String standDownReason() {
+        return decision().reason;
     }
 
     /** Cut-off bits for a player {@code distSq} squared blocks from the camera; 0 when nothing applies. Render thread. */
     public static int bits(double distSq) {
-        if (distSq < MIN * MIN || standDownReason() != null) return 0;
+        if (distSq < MIN * MIN) return 0;
+        Decision d = decision();
+        if (d.reason != null) return 0;
         PlayerLodModule m = module;
         if (m == null) {
             m = module = (PlayerLodModule) ModuleManager.getInstance().getModule(PlayerLodModule.NAME);
@@ -44,7 +66,7 @@ public final class PlayerLod {
         }
         if (!m.isEnabled() || zoomed()) return 0;
         int bits = 0;
-        if (!skinLayers && m.outer.get() && far(distSq, m.outerDistance.getValue())) bits |= OUTER;
+        if (!d.skinLayers && m.outer.get() && far(distSq, m.outerDistance.getValue())) bits |= OUTER;
         if (m.trims.get() && far(distSq, m.trimsDistance.getValue())) bits |= TRIM;
         if (m.capes.get() && far(distSq, m.capesDistance.getValue())) bits |= CAPE;
         if (m.items.get() && far(distSq, m.itemsDistance.getValue())) bits |= ITEMS;

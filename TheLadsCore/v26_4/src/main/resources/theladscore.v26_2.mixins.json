@@ -2,6 +2,7 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.thelads.core.v26_2.mixin",
+  "plugin": "com.thelads.core.v26_2.mixin.MainMixinPlugin26",
   "compatibilityLevel": "JAVA_25",
   "injectors": {
     "defaultRequire": 0
@@ -196,6 +197,10 @@
     "MinecraftReloadMixin26",
     "SoundManagerReloadMixin26",
     "ShaderManagerReloadMixin26",
+    "LanguageManagerReloadMixin26",
+    "FontManagerReloadMixin26",
+    "AtlasManagerReloadMixin26",
+    "ModelManagerReloadMixin26",
     "LevelLoadTrackerFastCloseMixin",
     "NoResourcePackWarningsMixin",
     "CartCamGameRendererMixin",
@@ -242,6 +247,8 @@
     "FogCustomizerMixin",
     "ServerConnectionListenerMixin",
     "PlayerListMixin",
-    "ChunkMapGuestViewMixin"
+    "ChunkMapGuestViewMixin",
+    "PathPackResourcesMixin26",
+    "MultiPackResourceManagerMixin26"
   ]
 }

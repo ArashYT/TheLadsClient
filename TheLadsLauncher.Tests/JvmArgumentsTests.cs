@@ -10,7 +10,7 @@ public class JvmArgumentsTests
     [Fact]
     public void BuildOptimizedJvmArguments_Java17Plus_FavoursLoadTime()
     {
-        foreach (var flags in new[] { LaunchService.BuildOptimizedJvmArguments(21, null, "1.20.1"), LaunchService.BuildOptimizedJvmArguments(25, null, "26.3") })
+        foreach (var flags in new[] { LaunchService.BuildOptimizedJvmArguments(21, null, "1.20.1"), LaunchService.BuildOptimizedJvmArguments(25, null, "26.3"), LaunchService.BuildOptimizedJvmArguments(25, null, "26.4") })
         {
             Assert.DoesNotContain("-XX:+AlwaysPreTouch", flags);
             Assert.DoesNotContain("-XX:+UseStringDeduplication", flags);
@@ -18,6 +18,14 @@ public class JvmArgumentsTests
             Assert.DoesNotContain("-XX:G1ReservePercent=20", flags);
             Assert.Contains("-XX:G1NewSizePercent=30", flags);
             Assert.Contains("-XX:ReservedCodeCacheSize=512m", flags);
+            if (OperatingSystem.IsWindows())
+            {
+                Assert.Contains("-Doshi.os.windows.eventlog=", flags);
+            }
+            else
+            {
+                Assert.DoesNotContain("-Doshi.os.windows.eventlog=", flags);
+            }
         }
     }
 
@@ -27,8 +35,24 @@ public class JvmArgumentsTests
         var flags8 = LaunchService.BuildOptimizedJvmArguments(8, null, "1.8.9");
 
         Assert.DoesNotContain("-XX:+AlwaysPreTouch", flags8);
+        Assert.DoesNotContain("-Doshi.os.windows.eventlog=", flags8);
         Assert.Contains("-XX:+UseStringDeduplication", flags8);
         Assert.Contains("-XX:MaxGCPauseMillis=35", flags8);
+    }
+
+    [Fact]
+    public void EnsureSecurityJvmArguments_RespectsExplicitOshiOverride()
+    {
+        var options = new MLaunchOption
+        {
+            ExtraJvmArguments = new[] { MArgument.FromCommandLine("-Doshi.os.windows.eventlog=System") }
+        };
+
+        LaunchService.EnsureSecurityJvmArguments(options, javaMajorVersion: 25, minecraftVersion: "26.4");
+
+        var args = options.ExtraJvmArguments!.SelectMany(a => a.Values).ToList();
+        Assert.Contains("-Doshi.os.windows.eventlog=System", args);
+        Assert.DoesNotContain("-Doshi.os.windows.eventlog=", args);
     }
 
     [Theory]

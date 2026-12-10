@@ -5,8 +5,13 @@
   "compatibilityLevel": "JAVA_25",
   "client": [
     "DownloadQueueParallelMixin",
+    "DownloadedPackSourceMixin",
     "JsonEventLogLockMixin",
-    "PackSelectionScreenIconMixin"
+    "PackSelectionScreenIconMixin",
+    "ServerPackDataMixin",
+    "ServerPackManagerMixin",
+    "SpriteContentsAccessor",
+    "SpriteLoaderParallelMipmapMixin"
   ],
   "injectors": { "defaultRequire": 1 }
 }

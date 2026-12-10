@@ -45,6 +45,11 @@ public final class World26 {
         if (external) ModuleSupport.registerExternal(WavyCapesModule.NAME, "Wavey Capes", "waveycapes", true);
         else ModuleSupport.registerBuiltIn(WavyCapesModule.NAME);
         ModuleSupport.registerBuiltIn(TntTimerModule.NAME);
+        WorldGenGate.register();
+        String wgHashOut = System.getProperty("lads.wg.hashTest");
+        if (wgHashOut != null && !wgHashOut.isBlank()) {
+            WorldGenHashTest26.register();
+        }
     }
 
     /** This entity's cape (QA logs). */

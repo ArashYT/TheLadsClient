@@ -428,6 +428,7 @@ public class ConfigManager {
         if (com.thelads.core.modules.OptiFine189Module.getInstance() != null) {
             com.thelads.core.modules.OptiFine189Module.getInstance().sync();
         }
+        com.thelads.core.client.ladsapi.ServerPolicy.bumpEpoch();
     }
 
     /** Before 1.7.1 Discord presence was "Coming soon", so nothing saved for it was the player's choice: it starts from the new defaults. */

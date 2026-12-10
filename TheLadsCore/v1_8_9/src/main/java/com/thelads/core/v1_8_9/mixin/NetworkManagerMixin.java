@@ -88,7 +88,10 @@ public abstract class NetworkManagerMixin implements SignalLoss189.PacketActivit
     private void ladsFlushBatching(ChannelHandlerContext context, CallbackInfo ci) {
         io.netty.channel.Channel channel = context.channel();
         if (direction != EnumPacketDirection.CLIENTBOUND || channel instanceof io.netty.channel.local.LocalChannel) return;
-        if (!com.thelads.core.perf.FlushBatching.shouldInstall(net.minecraftforge.fml.common.Loader.isModLoaded("krypton"))) return;
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getMinecraft();
+        net.minecraft.client.multiplayer.ServerData server = mc != null ? mc.getCurrentServerData() : null;
+        String addr = com.thelads.core.perf.FlushBatching.resolveAddress(server != null ? server.serverIP : null, channel.remoteAddress());
+        if (!com.thelads.core.perf.FlushBatching.shouldInstall(net.minecraftforge.fml.common.Loader.isModLoaded("krypton"), addr)) return;
         if (channel.pipeline().get("lads_flush_batch") != null) return;
         channel.pipeline().addFirst("lads_flush_batch", new com.thelads.core.v1_8_9.perf.FlushBatchHandler189());
         org.apache.logging.log4j.LogManager.getLogger("TheLadsCore").info("[Lads] Packet Flush Batching: lads_flush_batch installed on {}", channel.pipeline().names());

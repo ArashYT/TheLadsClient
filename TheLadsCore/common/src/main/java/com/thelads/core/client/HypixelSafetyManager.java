@@ -12,8 +12,10 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Server rules: keeps the client from getting players banned (the owner's permanent rule: the least possible ban risk).
@@ -109,6 +111,73 @@ public final class HypixelSafetyManager {
     private static volatile String p2pSessionKey;
     private static volatile Server p2pServer;
     private static volatile String p2pProxyAddress;
+    /** Active server-transfer target ("host:port", or "unknown" fail-closed); null when not on a transferred connection. */
+    private static volatile String transferTarget;
+
+    /** Snapshot of the live connection/QA inputs backing {@link #currentEpoch()}; any change advances the epoch immediately. */
+    private record EpochState(
+        long epoch,
+        long mutationStamp,
+        LadsGameBridge bridge,
+        boolean ingame,
+        boolean qaOverride,
+        String qaAddress,
+        String serverAddress
+    ) {}
+
+    private static final AtomicLong EPOCH_GEN = new AtomicLong(1L);
+    private static final AtomicLong MUTATION_STAMP = new AtomicLong(1L);
+    private static volatile EpochState epochState = new EpochState(1L, 0L, null, false, false, null, null);
+
+    /**
+     * Invalidates all cached module/safety state immediately. Called on every mutation to policy, bypasses, P2P session, bridge, or test trust.
+     */
+    public static void bumpEpoch() {
+        MUTATION_STAMP.incrementAndGet();
+        long next = EPOCH_GEN.incrementAndGet();
+        epochState = new EpochState(next, -1L, null, false, false, null, null);
+    }
+
+    /**
+     * Returns the current safety/policy epoch, advancing immediately if any live input (bridge, ingame state, server address, QA overrides)
+     * or any explicit state mutation (policy, bypasses, P2P session) changed since the last read. Allocation-free in steady state.
+     */
+    public static long currentEpoch() {
+        long stamp = MUTATION_STAMP.get();
+        LadsGameBridge game = LadsGameBridge.get();
+        boolean ov = qaOverride;
+        String qa = qaAddress;
+        boolean in = ov || qa != null || game.isIngame();
+        String addr = (in && !ov) ? (qa != null ? qa : game.getServerAddress()) : null;
+        EpochState s = epochState;
+        if (s.mutationStamp == stamp
+                && s.bridge == game
+                && s.ingame == in
+                && s.qaOverride == ov
+                && (s.qaAddress == qa || (s.qaAddress != null && s.qaAddress.equals(qa)))
+                && (s.serverAddress == addr || (s.serverAddress != null && s.serverAddress.equals(addr)))) {
+            return s.epoch;
+        }
+        return refreshEpoch(game, in, ov, qa, addr);
+    }
+
+    private static synchronized long refreshEpoch(LadsGameBridge game, boolean in, boolean ov, String qa, String addr) {
+        long stamp = MUTATION_STAMP.get();
+        EpochState s = epochState;
+        if (s.mutationStamp == stamp
+                && s.bridge == game
+                && s.ingame == in
+                && s.qaOverride == ov
+                && Objects.equals(s.qaAddress, qa)
+                && Objects.equals(s.serverAddress, addr)) {
+            return s.epoch;
+        }
+        long next = EPOCH_GEN.incrementAndGet();
+        if (MUTATION_STAMP.get() == stamp) {
+            epochState = new EpochState(next, stamp, game, in, ov, qa, addr);
+        }
+        return next;
+    }
 
     /**
      * A P2P guest session: while the game's connection address IS proxyAddress (the guest's loopback proxy, "127.0.0.1:port") it is an
@@ -118,6 +187,7 @@ public final class HypixelSafetyManager {
         p2pSessionKey = keyOrNull;
         p2pProxyAddress = keyOrNull != null ? proxyAddress : null;
         p2pServer = keyOrNull != null ? new Server(0, keyOrNull) : null;
+        bumpEpoch();
     }
 
     /** address is the P2P guest's loopback proxy (a friend's world through the tunnel, never a server to reconnect to). */
@@ -130,11 +200,58 @@ public final class HypixelSafetyManager {
         return p2pSessionKey;
     }
 
+    /**
+     * Records the target host/port of a Minecraft server-transfer packet so safety classification follows the real target
+     * instead of vanilla's stale {@code ServerData.ip}. Blank, null, or "Singleplayer" targets fail closed to {@code "unknown"}.
+     */
+    public static void setTransferTarget(String host, int port) {
+        String formatted;
+        if (host == null) {
+            formatted = "unknown";
+        } else {
+            String trimmed = host.trim();
+            if (trimmed.isEmpty() || "unknown".equalsIgnoreCase(trimmed) || "Singleplayer".equalsIgnoreCase(trimmed)) {
+                formatted = "unknown";
+            } else {
+                String base = (trimmed.indexOf(':') != -1 && !trimmed.startsWith("[")) ? "[" + trimmed + "]" : trimmed;
+                formatted = port > 0 ? base + ":" + port : base;
+            }
+        }
+        transferTarget = formatted;
+        bumpEpoch();
+    }
+
+    /** Clears any active transfer-target override (called on normal connect, non-transfer disconnect, or singleplayer entry). */
+    public static void clearTransferTarget() {
+        if (transferTarget != null) {
+            transferTarget = null;
+            bumpEpoch();
+        }
+    }
+
+    /** Current transfer target override, or {@code null} when not on a transferred connection. */
+    public static String getTransferTarget() {
+        return transferTarget;
+    }
+
+    /**
+     * Resolves the effective multiplayer server address for {@code LadsGameBridge.getServerAddress()}:
+     * prefers an active transfer target over vanilla's stale {@code ServerData.ip}, and fails closed to {@code "Unknown"}.
+     */
+    public static String effectiveServerAddress(String currentServerIp) {
+        String target = transferTarget;
+        if (target != null) {
+            return target;
+        }
+        return (currentServerIp == null || currentServerIp.isBlank()) ? "Unknown" : currentServerIp;
+    }
+
     /** Tests: servers on this computer trusted as with LADS_QA_TRUST_LOCAL=1, or not; addresses classified so far are forgotten. */
     static void trustLocalForTests(boolean trust) {
         trustLocal = trust;
         CACHED_ADDRESSES.clear();
         lastAddress = null;
+        bumpEpoch();
     }
 
     /** host -> bypassed module keys ({@link #bypassKey}). Loaded once, written on every change. */
@@ -332,6 +449,7 @@ public final class HypixelSafetyManager {
             || "Schematic".equalsIgnoreCase(moduleName) || "Schematic Visualizer".equalsIgnoreCase(moduleName) || "Schematica".equalsIgnoreCase(moduleName)
             || "Opened Chest Highlight".equalsIgnoreCase(moduleName)
             || "SkyBlock Suite".equalsIgnoreCase(moduleName) || "Server Notification Actions".equalsIgnoreCase(moduleName)
+            || com.thelads.core.perf.FlushBatching.GATE.equalsIgnoreCase(moduleName)
             || isGatedHud(moduleName);
     }
 
@@ -472,6 +590,7 @@ public final class HypixelSafetyManager {
         if (moduleName == null || host == null || host.isEmpty() || host.equalsIgnoreCase("unknown") || qaOverride) return;
         if (!bypassesLoaded) loadBypasses();
         BYPASSES.computeIfAbsent(host, h -> ConcurrentHashMap.newKeySet()).add(bypassKey(moduleName));
+        bumpEpoch();
         saveBypasses();
     }
 
@@ -483,6 +602,7 @@ public final class HypixelSafetyManager {
         Set<String> modules = BYPASSES.get(host);
         if (modules != null && modules.remove(bypassKey(moduleName))) {
             if (modules.isEmpty()) BYPASSES.remove(host);
+            bumpEpoch();
             saveBypasses();
         }
     }
@@ -492,6 +612,7 @@ public final class HypixelSafetyManager {
         bypassFile = file;
         BYPASSES.clear();
         bypassesLoaded = false;
+        bumpEpoch();
     }
 
     private static File bypassFile() {
@@ -516,6 +637,7 @@ public final class HypixelSafetyManager {
             System.err.println("[TheLadsCore] server_bypasses.json unreadable, no bypasses: " + e);
         }
         bypassesLoaded = true;
+        bumpEpoch();
     }
 
     private static synchronized void saveBypasses() {
@@ -551,7 +673,10 @@ public final class HypixelSafetyManager {
             String server = (p != null && !p.serverName().isEmpty()) ? p.serverName() : "this server";
             return moduleName + " is blocked by " + server + ".";
         }
-        String name = isMinimapModule(moduleName) ? "The minimap" : isTntThroughBlocks(moduleName) ? "TNT Through Blocks" : moduleName;
+        String name = isMinimapModule(moduleName) ? "The minimap"
+            : isTntThroughBlocks(moduleName) ? "TNT Through Blocks"
+            : com.thelads.core.perf.FlushBatching.GATE.equalsIgnoreCase(moduleName) ? "Packet Flush Batching"
+            : moduleName;
         return block == Block.UNKNOWN
             ? name + " is off on this server: we don't know its rules and its anticheat could ban you."
             : name + " is off on this server: its rules ban it.";
