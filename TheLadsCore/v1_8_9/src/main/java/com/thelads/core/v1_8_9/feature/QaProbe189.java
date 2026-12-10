@@ -459,6 +459,17 @@ public final class QaProbe189 {
             case "log":
                 LOGGER.info("Lads 1.8.9 qa log: {}", rest(s, 1));
                 break;
+            case "regioncache": { // the chunk builder's block cache read 3 blocks past its section (crash G16): the world's state, no exception
+                net.minecraft.util.BlockPos p = new net.minecraft.util.BlockPos(mc.thePlayer);
+                net.minecraft.util.BlockPos o = new net.minecraft.util.BlockPos(p.getX() >> 4 << 4, p.getY() >> 4 << 4, p.getZ() >> 4 << 4);
+                net.minecraft.client.renderer.RegionRenderCache cache = new net.minecraft.client.renderer.RegionRenderCache(mc.theWorld, o.add(-1, -1, -1), o.add(16, 16, 16), 1);
+                for (net.minecraft.util.BlockPos q : new net.minecraft.util.BlockPos[] {o.add(18, 0, 0), o.add(0, 0, 18), o.add(-3, 0, 0), o.add(5, -1, 5), o.add(5, 5, 5)}) {
+                    Object got = cache.getBlockState(q), want = mc.theWorld.getBlockState(q);
+                    if (got != want) throw new IllegalStateException("regioncache " + q + ": " + got + " != " + want);
+                }
+                LOGGER.info("Lads 1.8.9 qa regioncache: PASS 5 positions match the world (section {})", o);
+                break;
+            }
             case "account": { // account <offline name> | account ms <name>: the switcher open and that account clicked
                 if (!(mc.currentScreen instanceof com.thelads.core.v1_8_9.gui.AccountSwitcherScreen189)) mc.displayGuiScreen(new com.thelads.core.v1_8_9.gui.AccountSwitcherScreen189(mc.currentScreen));
                 com.thelads.core.client.auth.AccountSwitcherScreen ui = ((com.thelads.core.v1_8_9.gui.AccountSwitcherScreen189) mc.currentScreen).ui();

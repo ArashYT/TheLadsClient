@@ -37,12 +37,12 @@
       "projectSlug": "balm",
       "name": "Balm",
       "modId": "balm",
-      "versionId": "MYj31XNG",
-      "version": "26.3.0.3+fabric-26.3",
-      "fileName": "balm-fabric-26.3-26.3.0.3.jar",
-      "url": "https://cdn.modrinth.com/data/MBAkmtvl/versions/MYj31XNG/balm-fabric-26.3-26.3.0.3.jar",
-      "sha512": "aaf07f5b94f7015c87df7b242f3f45f0729fb3f72d887745ad5c5ceb31eb071e425254009158774101676d6480f31c832dd60860d79da5b661cc10b84241c319",
-      "size": 1213047,
+      "versionId": "Y4W5Ikou",
+      "version": "26.3.0.4+fabric-26.3",
+      "fileName": "balm-fabric-26.3-26.3.0.4.jar",
+      "url": "https://cdn.modrinth.com/data/MBAkmtvl/versions/Y4W5Ikou/balm-fabric-26.3-26.3.0.4.jar",
+      "sha512": "00fa0120319852015172ca378b6d920bd0d80d7f40863acf468dfa8160ac9f1068cf7f4a8c3f56cfcebd70e83bb3e38110fd0168ae8f75f1f0010e4026686e16",
+      "size": 1216682,
       "license": "LicenseRef-All-Rights-Reserved",
       "sourceUrl": "https://github.com/TwelveIterations/Balm",
       "projectUrl": "https://modrinth.com/mod/balm"
@@ -67,12 +67,12 @@
       "projectSlug": "better-stats",
       "name": "Better Statistics Screen",
       "modId": "betterstats",
-      "versionId": "9klmjAbK",
-      "version": "5.9.0+fn-26.3",
-      "fileName": "betterstats-5.9.0+fn-26.3.jar",
-      "url": "https://cdn.modrinth.com/data/n6PXGAoM/versions/9klmjAbK/betterstats-5.9.0%2Bfn-26.3.jar",
-      "sha512": "ef81dcf6ffb9b50fe953fc95c122d5373e310a279ee78f2ad53dd5c790720705d32a1120cdaedb0813f8af44978b37f8385e8f89cf73e8d05bce5d14c9d75d7a",
-      "size": 426929,
+      "versionId": "ToZHtO1f",
+      "version": "5.10.0+fn-26.3",
+      "fileName": "betterstats-5.10.0+fn-26.3.jar",
+      "url": "https://cdn.modrinth.com/data/n6PXGAoM/versions/ToZHtO1f/betterstats-5.10.0%2Bfn-26.3.jar",
+      "sha512": "b01b99bea019679930541a989101cf50275f658ff1eb21648d4fa5c61399c321a184416676d07d30f5b8917486d7580546357192d764aa701fc15e10dcf7a2d1",
+      "size": 427675,
       "license": "LicenseRef-Better-Statistics-Screen-License",
       "sourceUrl": "https://github.com/TheCSDev/betterstats",
       "projectUrl": "https://modrinth.com/mod/better-stats"
@@ -112,12 +112,12 @@
       "projectSlug": "collective",
       "name": "Collective",
       "modId": "collective",
-      "versionId": "8HffVXqM",
-      "version": "26.3.0-8.88-fabric+forge+neo",
-      "fileName": "collective-26.3.0-8.88.jar",
-      "url": "https://cdn.modrinth.com/data/e0M1UDsY/versions/8HffVXqM/collective-26.3.0-8.88.jar",
-      "sha512": "4427b9faecd50b4e0b7ff08a20bdab49263e915a828addf6bd5d30f918a6fcc9a07f75084034db56febeb5554f9b8c133da0b06f28510fe0980ec36f697644ad",
-      "size": 1666462,
+      "versionId": "ZCSR6kTO",
+      "version": "26.3.0-8.89-fabric+forge+neo",
+      "fileName": "collective-26.3.0-8.89.jar",
+      "url": "https://cdn.modrinth.com/data/e0M1UDsY/versions/ZCSR6kTO/collective-26.3.0-8.89.jar",
+      "sha512": "ef645fc4db2052c0fdc6bbed8c4b10c0c30b01f454265d88da79b7e40ba5093625645a294e9cf4339d61928abdc84b4f2041bc23099316b186d92f42825ae2ff",
+      "size": 1682096,
       "license": "LicenseRef-All-Rights-Reserved",
       "sourceUrl": "https://github.com/Serilum/Collective",
       "projectUrl": "https://modrinth.com/mod/collective"
@@ -157,12 +157,12 @@
       "projectSlug": "euphoria-patches",
       "name": "Euphoria Patches",
       "modId": "euphoria_patcher",
-      "versionId": "i5Yuafoq",
-      "version": "1.11.2-r5.10-fabric",
-      "fileName": "EuphoriaPatcher-1.11.2-r5.10-fabric.jar",
-      "url": "https://cdn.modrinth.com/data/4H6sumDB/versions/i5Yuafoq/EuphoriaPatcher-1.11.2-r5.10-fabric.jar",
-      "sha512": "bcc256f7e5f786da0c115be52a54184c752985887993602f8d2a9a5da3cde8a7d7eb7a069e681586850f97ffc10fc6d408b2657f0a4ce390a2ec24056c294522",
-      "size": 5467200,
+      "versionId": "95ETxglB",
+      "version": "1.11.6-r5.10.1-fabric",
+      "fileName": "EuphoriaPatcher-1.11.6-r5.10.1-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/4H6sumDB/versions/95ETxglB/EuphoriaPatcher-1.11.6-r5.10.1-fabric.jar",
+      "sha512": "25f9fa443b0cce7a7aa967a01c6cdb2e34edd8789ad438f1621244fd7c1f9b6c95017b0c7aed4dd25264605d236c0d51049987d6c996f078d7b93752afbd8608",
+      "size": 4196731,
       "license": "MPL-2.0",
       "sourceUrl": "https://github.com/EuphoriaPatches/EuphoriaPatcher",
       "projectUrl": "https://modrinth.com/mod/euphoria-patches"
@@ -172,12 +172,12 @@
       "projectSlug": "fabric-api",
       "name": "Fabric API",
       "modId": "fabric-api",
-      "versionId": "Zns5SSRA",
-      "version": "0.166.2+26.3",
-      "fileName": "fabric-api-0.166.2+26.3.jar",
-      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/Zns5SSRA/fabric-api-0.166.2%2B26.3.jar",
-      "sha512": "fb686a9fa923248328107a12498229d6951e316257f18b7d0e4cbd6885ba447ed50a44076a8a5ba47cfe2043b329db3587ab000aeab1face26b2587a5d4ba6b5",
-      "size": 1797523,
+      "versionId": "nhe4QKNC",
+      "version": "0.169.0+26.3",
+      "fileName": "fabric-api-0.169.0+26.3.jar",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/nhe4QKNC/fabric-api-0.169.0%2B26.3.jar",
+      "sha512": "de3cf06d71059aeaf57f8e24ef32ca32316ef0d97b499998797807c30d87509868dad221d752658d50f0a4940342cd4dbe11ded3aa7a04b8c9c3c2c2c86b6772",
+      "size": 1830910,
       "license": "Apache-2.0",
       "sourceUrl": "https://github.com/FabricMC/fabric-api",
       "projectUrl": "https://modrinth.com/mod/fabric-api"
@@ -187,12 +187,12 @@
       "projectSlug": "fabric-language-kotlin",
       "name": "Fabric Language Kotlin",
       "modId": "fabric-language-kotlin",
-      "versionId": "SKW1BTL3",
-      "version": "1.14.2+kotlin.2.4.21",
-      "fileName": "fabric-language-kotlin-1.14.2+kotlin.2.4.21.jar",
-      "url": "https://cdn.modrinth.com/data/Ha28R6CL/versions/SKW1BTL3/fabric-language-kotlin-1.14.2%2Bkotlin.2.4.21.jar",
-      "sha512": "7fb475c4a7e7bdf8d0aca4b5798a58a354c51443d5b1fbde3e8cf34dfbf7191ef4238b5f07d08ec9490ec180b371624523326c3ad45d4ed2b2be541de9407e5d",
-      "size": 8142878,
+      "versionId": "5gm6MHc3",
+      "version": "1.14.4+kotlin.2.5.0",
+      "fileName": "fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar",
+      "url": "https://cdn.modrinth.com/data/Ha28R6CL/versions/5gm6MHc3/fabric-language-kotlin-1.14.4%2Bkotlin.2.5.0.jar",
+      "sha512": "abba59557a24f1a8d01d5d34106bea4ab3af5e20a3329ca09ec838247105eacdcadf8c6bbf8c94a7849623df6b28efab17dd6fbe3729a57c83af982db6e9aac7",
+      "size": 8344584,
       "license": "Apache-2.0",
       "sourceUrl": "https://github.com/FabricMC/fabric-language-kotlin/",
       "projectUrl": "https://modrinth.com/mod/fabric-language-kotlin"
@@ -322,12 +322,12 @@
       "projectSlug": "lithium",
       "name": "Lithium",
       "modId": "lithium",
-      "versionId": "Lal8mJGR",
-      "version": "mc26.3-0.26.4-fabric",
-      "fileName": "lithium-fabric-0.26.4+mc26.3.jar",
-      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/Lal8mJGR/lithium-fabric-0.26.4%2Bmc26.3.jar",
-      "sha512": "033f85813b0bcafe848a55dd741b9b1a30685dcdf774a922507bf63716b16bfd0fc12856ffc4ca3c76a36f6dc73310a7dfdc4b6dc9e35c21a4482627b1d30b85",
-      "size": 921530,
+      "versionId": "W9og9eYF",
+      "version": "mc26.3-0.26.6-fabric",
+      "fileName": "lithium-fabric-0.26.6+mc26.3.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/W9og9eYF/lithium-fabric-0.26.6%2Bmc26.3.jar",
+      "sha512": "4c607a6088867b424d3b1ada329dc073090c617f85ca4eb8311bf415e57a499d4c0b02d6fbe3a54cadbe57b36cca6e16871371982dc4316bf37075fa95558403",
+      "size": 924614,
       "license": "LGPL-3.0-only",
       "sourceUrl": "https://github.com/caffeinemc/lithium-fabric",
       "projectUrl": "https://modrinth.com/mod/lithium"
@@ -352,12 +352,12 @@
       "projectSlug": "modernfix-mvus",
       "name": "ModernFix-mVUS",
       "modId": "modernfix",
-      "versionId": "pa9cAfYg",
-      "version": "5.27.20-build.2",
-      "fileName": "modernfix-5.27.20-build.2.jar",
-      "url": "https://cdn.modrinth.com/data/TjSm1wrD/versions/pa9cAfYg/modernfix-5.27.20-build.2.jar",
-      "sha512": "b586434056107aac4ef86e9351d66170dac65a45a1e5f8bd48fb931b3012ab2431b16476eb9c256773339e2b4c60f6f3e90a4709180f700b2aea59ff607f4243",
-      "size": 1168784,
+      "versionId": "ZZxMH54x",
+      "version": "5.27.21-build.1",
+      "fileName": "modernfix-5.27.21-build.1.jar",
+      "url": "https://cdn.modrinth.com/data/TjSm1wrD/versions/ZZxMH54x/modernfix-5.27.21-build.1.jar",
+      "sha512": "fc1c157eebaf269b887083b8054d61f765cebfd04a7ef562b37364789024eb3f7d232a0f627802b9022bc987e92cc7a4e5f6e73f77483bcc63be59ecba72b2b7",
+      "size": 1180570,
       "license": "LGPL-3.0-only",
       "sourceUrl": "https://github.com/coredex-source/ModernFix---mVUS",
       "projectUrl": "https://modrinth.com/mod/modernfix-mvus"
@@ -367,12 +367,12 @@
       "projectSlug": "modmenu",
       "name": "Mod Menu",
       "modId": "modmenu",
-      "versionId": "kyy7dbrZ",
-      "version": "21.0.0",
-      "fileName": "modmenu-21.0.0.jar",
-      "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/kyy7dbrZ/modmenu-21.0.0.jar",
-      "sha512": "588c0c557963f4778572ee81bfafc190b332c26d5926c5fe7e3e1614dcf8e14f58e3bc80a97694521dd05907e9753a7c8575048ea769e4dbf40a3db74a4e2606",
-      "size": 856779,
+      "versionId": "Gu63yAGP",
+      "version": "21.0.2",
+      "fileName": "modmenu-21.0.2.jar",
+      "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/Gu63yAGP/modmenu-21.0.2.jar",
+      "sha512": "981670d772d33c463f817d7c93b2197ff3aad482a891795c12ce1d58f9415df436844f6ac8ebad48c15ec450e52c35964dd303aef8bcd53ff773104e0760688d",
+      "size": 864098,
       "license": "MIT",
       "sourceUrl": "https://github.com/TerraformersMC/ModMenu",
       "projectUrl": "https://modrinth.com/mod/modmenu"
@@ -487,12 +487,12 @@
       "projectSlug": "resourcify",
       "name": "Resourcify",
       "modId": "resourcify",
-      "versionId": "fRxNdO2e",
-      "version": "1.8.7",
-      "fileName": "Resourcify (26.3-fabric)-1.8.7.jar",
-      "url": "https://cdn.modrinth.com/data/RLzHAoZe/versions/fRxNdO2e/Resourcify%20%2826.3-fabric%29-1.8.7.jar",
-      "sha512": "994744e136ae942f40b8556f94e428b248092396606761e93947b8fbc814257e4ada17af5bd6dba189592f7f3c5641a205f08abe90be4fd39731dd69dd0e4e75",
-      "size": 2858616,
+      "versionId": "jOSph1PB",
+      "version": "1.8.8",
+      "fileName": "Resourcify (26.3-fabric)-1.8.8.jar",
+      "url": "https://cdn.modrinth.com/data/RLzHAoZe/versions/jOSph1PB/Resourcify%20%2826.3-fabric%29-1.8.8.jar",
+      "sha512": "2250e0c1be501e9f5ad0f79aac790342cf2b4bab5e82d552745c6c2560892813b6119aba88cab4c790a89650e05f3153dbf12a835ed5f12322176d65b68e24cc",
+      "size": 2894627,
       "license": "LGPL-3.0-only",
       "sourceUrl": "https://github.com/DeDiamondPro/Resourcify",
       "projectUrl": "https://modrinth.com/mod/resourcify"
@@ -547,12 +547,12 @@
       "projectSlug": "tcdcommons",
       "name": "TCDCommons API",
       "modId": "tcdcommons",
-      "versionId": "gXEcThmZ",
-      "version": "5.9.1+fn-26.3",
-      "fileName": "tcdcommons-5.9.1+fn-26.3.jar",
-      "url": "https://cdn.modrinth.com/data/Eldc1g37/versions/gXEcThmZ/tcdcommons-5.9.1%2Bfn-26.3.jar",
-      "sha512": "cbbdf096305acbbba2072b4ef15cb31925f221f84339af779a82c482c2cf433be2a495e3fc3061d5f3e1094542551d4e07ebf2a723b61f4778f88107d3e7aeab",
-      "size": 525668,
+      "versionId": "Ux3EBNKE",
+      "version": "5.10.0+fn-26.3",
+      "fileName": "tcdcommons-5.10.0+fn-26.3.jar",
+      "url": "https://cdn.modrinth.com/data/Eldc1g37/versions/Ux3EBNKE/tcdcommons-5.10.0%2Bfn-26.3.jar",
+      "sha512": "cfd1dd623551c9a9205bf0aaa992294d6357e64e449678fd4e47e1555db92b8ba4b975c20b0265c454fb4016aaf85b7d16203ac02d5dbd874c0dbdf8eb1166ed",
+      "size": 542496,
       "license": "LicenseRef-TCDCommons-API-License",
       "sourceUrl": "https://github.com/TheCSDev/tcdcommons",
       "projectUrl": "https://modrinth.com/mod/tcdcommons"
@@ -607,12 +607,12 @@
       "projectSlug": "xaeros-minimap",
       "name": "Xaero's Minimap",
       "modId": "xaerominimap",
-      "versionId": "MfxfgXaO",
-      "version": "fabric-26.3-26.6.2",
-      "fileName": "xaerominimap-fabric-26.3-26.6.2.jar",
-      "url": "https://cdn.modrinth.com/data/1bokaNcj/versions/MfxfgXaO/xaerominimap-fabric-26.3-26.6.2.jar",
-      "sha512": "edf57b80cfe0e0fe229728a6babc3b25c364c07a0406bcdb3a21f73fc225b98954c68ff456c7b1af3182c48512f29d47238ddc501dbfd5eaca0a4609fddcc280",
-      "size": 2233189,
+      "versionId": "nlWMQvIZ",
+      "version": "fabric-26.3-26.6.3",
+      "fileName": "xaerominimap-fabric-26.3-26.6.3.jar",
+      "url": "https://cdn.modrinth.com/data/1bokaNcj/versions/nlWMQvIZ/xaerominimap-fabric-26.3-26.6.3.jar",
+      "sha512": "e1d2c59576032afb0dbff284d5af99d2641964430f8540e7f49dfb393cad18769546e38d6a7d5e3387cd54e81a6a4b405a0837affceb06cb9e883481f6899710",
+      "size": 2233178,
       "license": "LicenseRef-All-Rights-Reserved",
       "sourceUrl": null,
       "projectUrl": "https://modrinth.com/mod/xaeros-minimap"
@@ -622,12 +622,12 @@
       "projectSlug": "xaeros-world-map",
       "name": "Xaero's World Map",
       "modId": "xaeroworldmap",
-      "versionId": "VM8lNSSM",
-      "version": "fabric-26.3-1.47.2",
-      "fileName": "xaeroworldmap-fabric-26.3-1.47.2.jar",
-      "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/VM8lNSSM/xaeroworldmap-fabric-26.3-1.47.2.jar",
-      "sha512": "cac3c0fb3121ddebc7f073571dcbce5f1811ca001ea94ef03c1da667e8a3413144f570c4b593f632358eff98fa138631ed7907fd1bd5da7d43c037ea782125fb",
-      "size": 1488669,
+      "versionId": "WcnIWnOg",
+      "version": "fabric-26.3-1.47.3",
+      "fileName": "xaeroworldmap-fabric-26.3-1.47.3.jar",
+      "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/WcnIWnOg/xaeroworldmap-fabric-26.3-1.47.3.jar",
+      "sha512": "2ee42557b724817008e82161cc91ea103e7900301b7065ecd39d01e9c68f5726d0c7a58d7feec1170e39e4d3e0c617170c5c8232bb0c49d7c0bfae771d6a4815",
+      "size": 1488742,
       "license": "LicenseRef-All-Rights-Reserved",
       "sourceUrl": null,
       "projectUrl": "https://modrinth.com/mod/xaeros-world-map"
@@ -654,11 +654,13 @@
       "14c61af2088b80b465f06edd3b3005038fa5be1c95a2161ce712c8da408a358038b7cd7ae4acf3198f6d47c693e4fdf65d646dac7e124f7cdd7f32bbc0dcd0ce"
     ],
     "balm": [
-      "20932c46420edbb18112410008cab41e52d05598e2dc15837753cd065807f79c69c109eceba5228f1c832bf0230698226e74f098e01f4964750a3f52dc787650"
+      "20932c46420edbb18112410008cab41e52d05598e2dc15837753cd065807f79c69c109eceba5228f1c832bf0230698226e74f098e01f4964750a3f52dc787650",
+      "aaf07f5b94f7015c87df7b242f3f45f0729fb3f72d887745ad5c5ceb31eb071e425254009158774101676d6480f31c832dd60860d79da5b661cc10b84241c319"
     ],
     "betterstats": [
       "7edb8d61555bf5f5bb4aab4316ae30dd0e91816a04e4064f60e81a802f350641d4042a613ab04a9575c28caaca6c474cb72e58bb6f18f0924749a53a9e9537b7",
-      "f4352c27f3c60e0bd93d5f3bb7ab2d7078164332933fe1d03cec4e8b795cc484458fbe4651eda10aade89dc20226beaf27d935d891b3f3e648fc07e44fee68ab"
+      "f4352c27f3c60e0bd93d5f3bb7ab2d7078164332933fe1d03cec4e8b795cc484458fbe4651eda10aade89dc20226beaf27d935d891b3f3e648fc07e44fee68ab",
+      "ef81dcf6ffb9b50fe953fc95c122d5373e310a279ee78f2ad53dd5c790720705d32a1120cdaedb0813f8af44978b37f8385e8f89cf73e8d05bce5d14c9d75d7a"
     ],
     "c2me": [
       "bb741d118c88ea6d9577fed1affacc1f1f0a7b725a619ee933437cc5e403c8f1474a708ab9bd402d154efde3ce66ef4d83ed950c0cf4f7dc656e525837239226"
@@ -672,17 +674,21 @@
     "collective": [
       "b006643721cfd47a30072d58fdb3e0dcc8136c3437e6a7d2c114250b4b34484f7541bd046373d2fd1ad9f929a2ff40b850e42d96cf2d9cabe6c9faa793519b5a",
       "04582ade5e58506550b872a4c29cc5b7c9d2ffec9021e00bdb01ece1e5cf458cfec968198536b7d53e8756012ed69b908ee7c1d244892b5ad91e36ac9a7400e5",
-      "6e85b85aa43af9e0835468216f9af8b5c0f01acd869d345bff5dd04a192d01d8e68b6f87135ec72a9176be58f7035b555175f15031fed10b38554bda05a87d59"
+      "6e85b85aa43af9e0835468216f9af8b5c0f01acd869d345bff5dd04a192d01d8e68b6f87135ec72a9176be58f7035b555175f15031fed10b38554bda05a87d59",
+      "4427b9faecd50b4e0b7ff08a20bdab49263e915a828addf6bd5d30f918a6fcc9a07f75084034db56febeb5554f9b8c133da0b06f28510fe0980ec36f697644ad"
     ],
     "euphoria_patcher": [
-      "683d3b1d4c123247b1b0745683c7788ed0b30daeeb30d2e7f8b4d66193c7c7a0d228813fe47d83138af381423e37a9377dd7fd2e0818803b1e380d30ec4ad2e6"
+      "683d3b1d4c123247b1b0745683c7788ed0b30daeeb30d2e7f8b4d66193c7c7a0d228813fe47d83138af381423e37a9377dd7fd2e0818803b1e380d30ec4ad2e6",
+      "bcc256f7e5f786da0c115be52a54184c752985887993602f8d2a9a5da3cde8a7d7eb7a069e681586850f97ffc10fc6d408b2657f0a4ce390a2ec24056c294522"
     ],
     "fabric-api": [
       "ed6b2586d6fde11fde8472f5a527c51e99b67026e46f94d4bfd85e7e28ce5ee299173ee16ad576ceb51f39f98d30a811086a6deb1a86a524859cc16e12da109d",
-      "0a4b8a14e847b71567b557b43d906c2167fa263eeeef37454a821ba286996e3da1616dc2d9647736d28a250d5ecf400541cae808359b29a62324a8a6f2ad5e30"
+      "0a4b8a14e847b71567b557b43d906c2167fa263eeeef37454a821ba286996e3da1616dc2d9647736d28a250d5ecf400541cae808359b29a62324a8a6f2ad5e30",
+      "fb686a9fa923248328107a12498229d6951e316257f18b7d0e4cbd6885ba447ed50a44076a8a5ba47cfe2043b329db3587ab000aeab1face26b2587a5d4ba6b5"
     ],
     "fabric-language-kotlin": [
-      "91404f87774466ce8604aafea791d8cc97b603bc310dce17c8188f94f7783cca6dc14fc726ce871ca317bfe9033c199d8d858d51284106a00754e952147703b8"
+      "91404f87774466ce8604aafea791d8cc97b603bc310dce17c8188f94f7783cca6dc14fc726ce871ca317bfe9033c199d8d858d51284106a00754e952147703b8",
+      "7fb475c4a7e7bdf8d0aca4b5798a58a354c51443d5b1fbde3e8cf34dfbf7191ef4238b5f07d08ec9490ec180b371624523326c3ad45d4ed2b2be541de9407e5d"
     ],
     "flashback": [
       "80d194d117352942ebf2bc96914e5f0f550ab857204cda5b362459110ea22a38332825ecebf5ee3fc54d4f01c72279c0a06e45f26e26b62c49015e208167242e"
@@ -705,11 +711,18 @@
     ],
     "lithium": [
       "4d7fee66132eedc71feab9390b92c95d7058edbdad0fecfac1d836a2950b97a7ca463afbede61c7ef361ce65e1f927ab9e89dde5bf2e0e0ce486afb5c5dbee40",
-      "2ca92fb530135d2baddf0ba4cc4f93976234876a38c4aa02b487b2552400f005afcfbeebf5373fb4396fe2020537a42d7597b8da5a52b904355ef51d5fef07ad"
+      "2ca92fb530135d2baddf0ba4cc4f93976234876a38c4aa02b487b2552400f005afcfbeebf5373fb4396fe2020537a42d7597b8da5a52b904355ef51d5fef07ad",
+      "033f85813b0bcafe848a55dd741b9b1a30685dcdf774a922507bf63716b16bfd0fc12856ffc4ca3c76a36f6dc73310a7dfdc4b6dc9e35c21a4482627b1d30b85"
     ],
     "mezz_config": [
       "5b02eae5d29d47051867beffbb4fb72b9c182437b3b2928266cb1c574619be99431ebca4a7045f4aa6d61ce6f5665b17b0059e59cd5fb5d343d9f4f70d1ec1ce",
       "cf0957c09bd0af1be7627cf68d1ceaad92bcb06c529ab85db5c26ae8a4950b236b7c62e5d096fc1b82c718578519b674b0970f8843c2d2178c14f3e63c28fd06"
+    ],
+    "modernfix": [
+      "b586434056107aac4ef86e9351d66170dac65a45a1e5f8bd48fb931b3012ab2431b16476eb9c256773339e2b4c60f6f3e90a4709180f700b2aea59ff607f4243"
+    ],
+    "modmenu": [
+      "588c0c557963f4778572ee81bfafc190b332c26d5926c5fe7e3e1614dcf8e14f58e3bc80a97694521dd05907e9753a7c8575048ea769e4dbf40a3db74a4e2606"
     ],
     "moreculling": [
       "9a2e90e65a4ed7d0e332f5c951d603be1d4d60c92b1cd1886483892fcea1330c8c656c29181e6367bd32101b7492d732d93634377bc1bfc04276bdf90664d6c8",
@@ -725,12 +738,16 @@
     "obe": [
       "8aa584fcf0c3d30bfed54ef147bdfa54b270fa52f4f911c6ac9c532b745d7fcfeb19d31bc5deb1ee10b73aef0f62ccb95977bc4de86a06e3a9fa39c0763e3d2c"
     ],
+    "resourcify": [
+      "994744e136ae942f40b8556f94e428b248092396606761e93947b8fbc814257e4ada17af5bd6dba189592f7f3c5641a205f08abe90be4fd39731dd69dd0e4e75"
+    ],
     "skinlayers3d": [
       "5217aac8fc55952d5837932fbad3eb2d8a2211a57ff602db9be7a0e2678ea90f11cc5c37d4e44abee835f7831508af770c1ba6334dd2933290fe6699978f4118"
     ],
     "tcdcommons": [
       "39adb15641f7ac8e6d54bcb2c1ee135e403266f3942f51d030949b612f1f6c5a56052d30f9c30ae33c091471fe4c94d7ae8d8613d61a986417259a9a5029854d",
-      "adc5b07d91700fe27d2b3c7a482e2fed968705ccf1af69bfecb37895265872740f0766d340549e4f92ff6a75143ec9a621cba64d4a81a31e0e041a73fe37fd81"
+      "adc5b07d91700fe27d2b3c7a482e2fed968705ccf1af69bfecb37895265872740f0766d340549e4f92ff6a75143ec9a621cba64d4a81a31e0e041a73fe37fd81",
+      "cbbdf096305acbbba2072b4ef15cb31925f221f84339af779a82c482c2cf433be2a495e3fc3061d5f3e1094542551d4e07ebf2a723b61f4778f88107d3e7aeab"
     ],
     "viafabricplus": [
       "6d17337a833ebd6ab8dba31820196569fdda7ac2164f60bd1d05072c858a2840355d08d524decffe7d50bb4f95f489bcf4b0a114fb00fb0bc0d1be455f2c2afa",
@@ -740,10 +757,12 @@
       "414eb51967305fe7740d34016bc8e3e4e2fa1590e1278ad06bcdfa0687f65007b825d345dc09f79a992704a51ec93baf01fe727e0bbc32fdf506828b5a65d85a"
     ],
     "xaerominimap": [
-      "86de35d7c6ae10441d9a1e7f14656a87dc3cfa17487b122ea5bfa6f322b56bfa1b96662903a36f2ff0e0d579644474510c4463ea21dea8223b8931d6dbf64e61"
+      "86de35d7c6ae10441d9a1e7f14656a87dc3cfa17487b122ea5bfa6f322b56bfa1b96662903a36f2ff0e0d579644474510c4463ea21dea8223b8931d6dbf64e61",
+      "edf57b80cfe0e0fe229728a6babc3b25c364c07a0406bcdb3a21f73fc225b98954c68ff456c7b1af3182c48512f29d47238ddc501dbfd5eaca0a4609fddcc280"
     ],
     "xaeroworldmap": [
-      "7f77d9bbede1669373293134167378729170c36ab0eb3d28383f517d208de5d465fd3ef1ae32dfc043bac5e3d5f951797db1fa874c1d85375be5c52c3c859d61"
+      "7f77d9bbede1669373293134167378729170c36ab0eb3d28383f517d208de5d465fd3ef1ae32dfc043bac5e3d5f951797db1fa874c1d85375be5c52c3c859d61",
+      "cac3c0fb3121ddebc7f073571dcbce5f1811ca001ea94ef03c1da667e8a3413144f570c4b593f632358eff98fa138631ed7907fd1bd5da7d43c037ea782125fb"
     ]
   },
   "retired": [

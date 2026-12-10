@@ -76,7 +76,7 @@ public final class LadsTitleScreen189 {
         placed.add(fullscreenButton);
         placed.add(languageButton);
         placed.add(layoutToggle);
-        placed.add(panoramaButton);
+        if (panoramaButton.visible) placed.add(panoramaButton);
         if (updateButton.visible) placed.add(updateButton);
         return placed;
     }

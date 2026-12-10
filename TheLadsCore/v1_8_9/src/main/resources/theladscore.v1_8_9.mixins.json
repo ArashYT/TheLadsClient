@@ -13,6 +13,7 @@
     "MinecraftSessionAccessor189",
     "ForgeSkyBlendCacheMixin",
     "LongHashMapHashMixin",
+    "RegionRenderCacheBoundsMixin189",
     "SplashProgressIoniumMixin",
     "AbstractClientPlayerMixin",
     "EntityRendererAccessor",

@@ -377,6 +377,7 @@ public final class QaProbe1201 {
             case "hotbar" -> { needWorld(mc); mc.player.getInventory().selected = Math.max(0, Math.min(8, Integer.parseInt(arg(s, 1)) - 1)); }
             case "look" -> { needWorld(mc); mc.player.setYRot(Float.parseFloat(arg(s, 1))); mc.player.setXRot(Float.parseFloat(arg(s, 2))); }
             case "heap" -> com.thelads.core.client.qa.QaHeap.histogram(arg(s, 1), gameDir.resolve("lads-qa")); // heap <tag>: live-object class histogram after a full GC (soak)
+            case "heapdump" -> com.thelads.core.client.qa.QaHeap.heapDump(arg(s, 1), gameDir.resolve("lads-qa")); // heapdump <tag>: live-object .hprof (GC-root paths)
             case "jfr" -> com.thelads.core.client.qa.QaHeap.jfr(arg(s, 1), arg(s, 2), gameDir.resolve("lads-qa")); // jfr start|stop <tag>
             case "fps" -> com.thelads.core.client.qa.QaHeap.fps(arg(s, 1), s.length > 2 ? s[2] : "fps"); // fps start|stop [tag]: average FPS in between
             case "sweep" -> { // every module and option toggled and read back, then the Anti-Ban gate; sweep [filter|gate]; later steps wait for it

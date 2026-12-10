@@ -108,5 +108,6 @@ public abstract class LadsApiPacketListenerMixin {
     private void lads$onClose(CallbackInfo ci) {
         LadsApiClient.reset();
         WorldEditCUI.clear();
+        com.thelads.core.v1_20_1.compat.FabricPlaySession1201.end((ClientPacketListener) (Object) this);
     }
 }
