@@ -833,7 +833,7 @@ try
         var fabric = new CmlLib.Core.ModLoaders.FabricMC.FabricInstaller(http);
         // 1.20.1: the pinned pack's Kotlin, JEI, TLib, Effectual, MRU and OBE need Fabric Loader >= 0.19.5 (ProfileService requires it too since 1.8.5).
         // Loader 0.16.10 has no -Dfabric.noGui (it opens its error window on the owner's screen when a mod is incompatible), so older loaders are refused.
-        string loaderVersion = Env("LADS_VERIFY_LOADER") ?? "0.19.5";
+        string loaderVersion = Env("LADS_VERIFY_LOADER") ?? GameVersionPolicy.DefaultFabricLoader(version); // 26.4: 0.20.1
         if (Version.Parse(loaderVersion) < new Version(0, 19, 5)) throw new ArgumentException($"LADS_VERIFY_LOADER {loaderVersion}: QA games need Fabric Loader 0.19.5 or newer (older loaders ignore -Dfabric.noGui and can open an error window on the owner's screen).");
         if (!Regex.IsMatch(loaderVersion, @"\A[0-9]+\.[0-9]+\.[0-9]+\z")) throw new ArgumentException("LADS_VERIFY_LOADER must look like 0.19.5.");
         id = await fabric.Install(version, loaderVersion, path);
@@ -1880,7 +1880,7 @@ static string InventoryTable(ModInventory inventory)
 sealed record QaCapabilities(bool SharedCreate, bool RenderScale, bool Welcome, bool Version133, bool Version134, bool Replay,
     bool RequestedFeatures, string[] TitleProbes, string[] WorldProbes)
 {
-    public static readonly string[] Supported = ["1.8.9", "1.20.1", "26.3"];
+    public static readonly string[] Supported = ["1.8.9", "1.20.1", "26.3", "26.4"];
 
     public bool Forge { get; init; }
     /// <summary>1.20.1: a Fabric Core with only QaProbe1201 (title, QA world, script, screenshots), none of the 26.x probes, snapshots or shared-content reports.</summary>
@@ -1890,7 +1890,7 @@ sealed record QaCapabilities(bool SharedCreate, bool RenderScale, bool Welcome, 
 
     public static QaCapabilities For(string version) => version == "1.20.1"
         ? new(false, false, false, false, false, false, false, [], ["Lads world capture END:"]) { Minimal = true }
-        : version == "26.3"
+        : version is "26.3" or "26.4" // 26.4 (default since 12-09): v26_4 is the 26.3 Core ported, same probes
         ? new(true, true, true, true, GraphicsRenderer.SupportsVulkan(version), true, true,
             ["Lads raised title probe END:", "Lads native reconnect probe END:", "Lads background policy probe END:", "Lads native SignalLoss probe END:", "Lads narrator probe END:"],
             ["Lads native feature probe END:", "Lads food probe END:",
