@@ -38,7 +38,8 @@ public static class VersionSwitch
     public static string? TakeRequest(string gameDirectory, Action<string> log) => TakeRequest(gameDirectory, log, out _);
 
     /// <summary>As above; <paramref name="server"/> is the "host[:port]" the game asked to be joined once that version has started
-    /// (the Lads Network moving a wrong-version player to the latest), or null.</summary>
+    /// (the Lads Network moving a wrong-version player to the latest), or null.
+    /// A request with a server always lands on <see cref="GameVersionPolicy.DefaultMinecraftVersion"/>, because an old Core jar still asks for 26.3 there.</summary>
     public static string? TakeRequest(string gameDirectory, Action<string> log, out string? server)
     {
         server = null;
@@ -60,6 +61,11 @@ public static class VersionSwitch
         }
         TryDelete(file);
         log($"[Launcher] Version switch requested to: {version}");
+        if (server != null && version != GameVersionPolicy.DefaultMinecraftVersion)
+        {
+            log($"[Launcher] Network move asked for {version}; using {GameVersionPolicy.DefaultMinecraftVersion}.");
+            version = GameVersionPolicy.DefaultMinecraftVersion;
+        }
         string? refusal = GameVersionPolicy.IsComingNever(version) ? GameVersionPolicy.ComingNeverMessage
             : GameVersionPolicy.IsPaused(version) ? GameVersionPolicy.PausedMessage
             : ProfileTools.PlayableVersions.Contains(version) ? null

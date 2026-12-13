@@ -38,6 +38,8 @@ import java.util.List;
 
 @Mixin(TitleScreen.class)
 public abstract class TitleScreenMixin extends Screen {
+    @Unique private boolean ladsMouseSeen;
+    @Unique private int ladsLastMouseX, ladsLastMouseY;
     @Unique private List<AbstractWidget> ladsTitleWidgets = new ArrayList<>();
     @Unique private TitleNoir.Layout ladsNoirLayout;
     @Unique private boolean ladsLegacy;
@@ -317,10 +319,25 @@ public abstract class TitleScreenMixin extends Screen {
         }
     }
 
+    /** A button clicked earlier keeps keyboard focus after its screen closes, and focus draws as hover: drop it once the mouse moves. */
+    @Unique
+    private void ladsDropStaleFocus(int mouseX, int mouseY) {
+        boolean moved = ladsMouseSeen && (mouseX != ladsLastMouseX || mouseY != ladsLastMouseY);
+        ladsMouseSeen = true;
+        ladsLastMouseX = mouseX;
+        ladsLastMouseY = mouseY;
+        if (!moved || com.thelads.core.client.title.TitleOverlay.capturingText()) return;
+        var focused = getFocused();
+        if (focused == null || focused instanceof net.minecraft.client.gui.components.EditBox) return;
+        setFocused(null);
+        clearFocus();
+    }
+
     @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V",
         at = @At("HEAD"), cancellable = true, require = 1)
     private void ladsRenderTitle(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         if (!ladsCustomTitle) return;
+        ladsDropStaleFocus(mouseX, mouseY);
         long now = System.nanoTime();
         ladsEnsureTitleLayout();
         if (com.thelads.core.client.title.PanoramaPicker.update()) ladsApplyPanorama();
