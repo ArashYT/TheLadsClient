@@ -49,10 +49,25 @@ public class VersionSwitchTests
         using var dir = new TestDirectory();
         Request(dir.Path, """{"version":"26.3","server":" mc.arashyt.ca ","requested":"2026-11-20T04:40:48Z"}""");
 
-        Assert.Equal("26.3", VersionSwitch.TakeRequest(dir.Path, _ => { }, out var server));
+        Assert.Equal(GameVersionPolicy.DefaultMinecraftVersion, VersionSwitch.TakeRequest(dir.Path, _ => { }, out var server));
         Assert.Equal("mc.arashyt.ca", server);
 
         Request(dir.Path, """{"version":"26.3","server":"bad host"}""");
+        Assert.Equal("26.3", VersionSwitch.TakeRequest(dir.Path, _ => { }, out server));
+        Assert.Null(server);
+    }
+
+    [Fact]
+    public void NetworkMoveAlwaysLandsOnTheDefaultVersion()
+    {
+        using var dir = new TestDirectory();
+        var log = new List<string>();
+        Request(dir.Path, """{"version":"26.3","server":"mc.arashyt.ca"}""");
+        Assert.Equal(GameVersionPolicy.DefaultMinecraftVersion, VersionSwitch.TakeRequest(dir.Path, log.Add, out var server));
+        Assert.Equal("mc.arashyt.ca", server);
+        Assert.Contains(log, line => line.Contains("Network move asked for 26.3"));
+
+        Request(dir.Path, """{"version":"26.3"}""");
         Assert.Equal("26.3", VersionSwitch.TakeRequest(dir.Path, _ => { }, out server));
         Assert.Null(server);
     }

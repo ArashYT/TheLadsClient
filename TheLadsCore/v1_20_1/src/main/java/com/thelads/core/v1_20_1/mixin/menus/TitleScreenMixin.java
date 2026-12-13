@@ -55,6 +55,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(TitleScreen.class)
 public abstract class TitleScreenMixin extends Screen {
     @Shadow @Final private PanoramaRenderer panorama;
+    @Unique private boolean ladsMouseSeen;
+    @Unique private int ladsLastMouseX, ladsLastMouseY;
     @Unique private List<AbstractWidget> ladsTitleWidgets = new ArrayList<>();
     @Unique private TitleNoir.Layout ladsNoirLayout;
     @Unique private List<net.minecraft.util.FormattedCharSequence> ladsTooltip;
@@ -340,10 +342,24 @@ public abstract class TitleScreenMixin extends Screen {
             || key.equals("modmenu.title") || key.equals("fml.menu.mods");
     }
 
+    /** A button clicked earlier keeps keyboard focus after its screen closes, and focus draws as hover: drop it once the mouse moves. */
+    @Unique
+    private void ladsDropStaleFocus(int mouseX, int mouseY) {
+        boolean moved = ladsMouseSeen && (mouseX != ladsLastMouseX || mouseY != ladsLastMouseY);
+        ladsMouseSeen = true;
+        ladsLastMouseX = mouseX;
+        ladsLastMouseY = mouseY;
+        if (!moved || com.thelads.core.client.title.TitleOverlay.capturingText()) return;
+        var focused = getFocused();
+        if (focused == null || focused instanceof net.minecraft.client.gui.components.EditBox) return;
+        setFocused(null);
+    }
+
     @Inject(method = "render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V",
         at = @At("HEAD"), cancellable = true, require = 1)
     private void ladsRenderTitle(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         if (!ladsCustomTitle) return;
+        ladsDropStaleFocus(mouseX, mouseY);
         long now = System.nanoTime();
         ladsEnsureTitleLayout();
         if (com.thelads.core.client.title.PanoramaPicker.update()) ladsApplyPanorama();
