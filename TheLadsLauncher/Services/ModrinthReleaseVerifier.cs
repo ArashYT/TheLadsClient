@@ -10,10 +10,12 @@ using System.Threading.Tasks;
 namespace TheLadsLauncher.Services;
 
 /// <summary>Resolve pinned releases through Modrinth before downloading a missing jar.
-/// Existing verified cache entries remain usable offline; an API failure never selects a different game version.</summary>
+/// Existing verified cache entries remain usable offline; an API failure never selects a different game version.
+/// False = Modrinth's API is down or busy while its downloads may still work: the caller may go on, because the pinned URL, size and
+/// SHA-512 already decide which bytes are accepted. An answer that contradicts the pin always throws.</summary>
 public static class ModrinthReleaseVerifier
 {
-    public static async Task VerifyAsync(HttpClient client, ClientModInstaller.Entry entry,
+    public static async Task<bool> VerifyAsync(HttpClient client, ClientModInstaller.Entry entry,
         string minecraftVersion, CancellationToken cancellationToken)
     {
         if (!Regex.IsMatch(entry.VersionId, "^[a-zA-Z0-9]+$") || !Regex.IsMatch(entry.ProjectId, "^[a-zA-Z0-9]+$"))
@@ -21,7 +23,12 @@ public static class ModrinthReleaseVerifier
         using var request = new HttpRequestMessage(HttpMethod.Get,
             "https://api.modrinth.com/v2/version/" + entry.VersionId);
         request.Headers.UserAgent.ParseAdd(LauncherHttp.UserAgent);
-        using var response = await client.SendAsync(request, cancellationToken);
+        HttpResponseMessage response;
+        try { response = await client.SendAsync(request, cancellationToken); }
+        catch (Exception ex) when (ex is HttpRequestException || ex is OperationCanceledException && !cancellationToken.IsCancellationRequested)
+        { return false; }
+        using var _ = response;
+        if ((int)response.StatusCode is >= 500 or 429) return false;
         response.EnsureSuccessStatusCode();
         using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(cancellationToken));
         var release = document.RootElement;
@@ -37,5 +44,6 @@ public static class ModrinthReleaseVerifier
             && file.GetProperty("filename").GetString() == entry.FileName).Count();
         if (matches != 1)
             throw new InvalidDataException($"Modrinth metadata changed for {entry.Name}. Update the client pack before retrying.");
+        return true;
     }
 }

@@ -324,12 +324,13 @@ public static class ClientModInstaller
                 Rename(jar, want == true ? jar.Path[..^DisabledSuffix.Length] : jar.Path + DisabledSuffix, jar.Id!, false);
             }
 
+            var askModrinth = manifest.ResolveThroughApi; // Off for the rest of this install once its API did not answer.
             using (var slots = new SemaphoreSlim(4))
                 await Task.WhenAll(pending.Select(async item =>
                 {
                     await slots.WaitAsync(cancellationToken);
-                    try { await Download(game, cache, item.Entry, client, status, cancellationToken,
-                        manifest.ResolveThroughApi, minecraftVersion); }
+                    try { if (!await Download(game, cache, item.Entry, client, status, cancellationToken,
+                        askModrinth, minecraftVersion)) askModrinth = false; }
                     finally { slots.Release(); }
                 }));
 
@@ -587,7 +588,8 @@ public static class ClientModInstaller
         return candidate;
     }
 
-    private static async Task Download(string game, string cache, Entry entry, HttpClient client,
+    // False = downloaded (pinned hash checked), but Modrinth's API could not be asked about the release.
+    private static async Task<bool> Download(string game, string cache, Entry entry, HttpClient client,
         Action<string>? status, CancellationToken token, bool resolveThroughApi, string minecraftVersion)
     {
         var cached = SafeChild(game, Path.Combine(cache, entry.Sha512 + ".jar"));
@@ -597,11 +599,11 @@ public static class ClientModInstaller
                 throw new InvalidDataException($"Cached file '{cached}' is damaged. Move it aside and retry; it was preserved.");
             if (ReadMod(cached, minecraftVersion, token)?.Id != entry.ModId)
                 throw new InvalidDataException($"Wrong mod cached for {entry.Name}.");
-            return;
+            return true;
         }
         status?.Invoke($"Downloading {entry.Name} {entry.Version}...");
-        if (resolveThroughApi)
-            await ModrinthReleaseVerifier.VerifyAsync(client, entry, minecraftVersion, token);
+        var answered = !resolveThroughApi
+            || await ModrinthReleaseVerifier.VerifyAsync(client, entry, minecraftVersion, token);
         var temp = SafeChild(game, cached + "." + Guid.NewGuid().ToString("N") + ".tmp");
         var created = false;
         try
@@ -634,6 +636,7 @@ public static class ClientModInstaller
             // Never overwrite even an unexpected cache file created during the download.
             File.Move(SafeChild(game, temp), SafeChild(game, cached));
             created = false;
+            return answered;
         }
         finally { if (created) Cleanup(game, temp, null); }
     }

@@ -338,6 +338,24 @@ public sealed class ClientModInstallerTests : IDisposable
         Assert.Empty(RetiredFiles()); Assert.False(File.Exists(Managed("nextmod")));
     }
 
+    // Modrinth's version API answered 500 for hours on 2026-12-15 while its CDN worked: nobody could install a missing mod.
+    [Theory]
+    [InlineData(HttpStatusCode.InternalServerError, 1)]
+    [InlineData(HttpStatusCode.TooManyRequests, 1)]
+    [InlineData(HttpStatusCode.NotFound, 0)]
+    public async Task PinnedModInstallsWhileModrinthsApiIsDown(HttpStatusCode api, int installed)
+    {
+        var jar = FabricJar("testmod"); WritePins(("testmod", jar));
+        var path = Path.Combine(root, "game-mods", "26.3", "client-mods.json");
+        File.WriteAllText(path, JsonSerializer.Serialize(
+            JsonSerializer.Deserialize<ClientModInstaller.Manifest>(File.ReadAllText(path))! with { ResolveThroughApi = true }));
+        using var client = new HttpClient(new ScriptedHandler(request => request.RequestUri!.Host == "api.modrinth.com"
+            ? new(api) : new(HttpStatusCode.OK) { Content = new ByteArrayContent(jar) }));
+        if (installed == 1) await Install(client);
+        else await Assert.ThrowsAsync<HttpRequestException>(() => Install(client));
+        Assert.Equal(installed == 1, File.Exists(Managed("testmod")));
+    }
+
     private sealed class InterruptedStream(byte[] bytes, Action interrupt) : Stream
     {
         private bool read;
