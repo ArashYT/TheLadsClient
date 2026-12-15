@@ -37,12 +37,12 @@
       "projectSlug": "balm",
       "name": "Balm",
       "modId": "balm",
-      "versionId": "yipULy8m",
-      "version": "26.4.0.1+fabric-26.4",
-      "fileName": "balm-fabric-26.4-26.4.0.1.jar",
-      "url": "https://cdn.modrinth.com/data/MBAkmtvl/versions/yipULy8m/balm-fabric-26.4-26.4.0.1.jar",
-      "sha512": "eae1c7c61e2ebe4cec2c8264acedb1fb0e53884cc673165d7f25a815b7497e6e369e396e16245aa85ce026acdc640fab8cc9a799fcc0bcacc75a788764458a71",
-      "size": 1253067,
+      "versionId": "B4Tv0yfy",
+      "version": "26.4.0.3+fabric-26.4",
+      "fileName": "balm-fabric-26.4-26.4.0.3.jar",
+      "url": "https://cdn.modrinth.com/data/MBAkmtvl/versions/B4Tv0yfy/balm-fabric-26.4-26.4.0.3.jar",
+      "sha512": "1602d61dfe2183e63b9d9221af0d3a52e9999d9883f1271aa12251b824ade496277cdbb90c30ee189552db657f0eb980d71c3d9248800286cab6f7ef65f19aff",
+      "size": 1255057,
       "license": "LicenseRef-All-Rights-Reserved",
       "sourceUrl": "https://github.com/TwelveIterations/Balm",
       "projectUrl": "https://modrinth.com/mod/balm"
@@ -112,12 +112,12 @@
       "projectSlug": "fabric-api",
       "name": "Fabric API",
       "modId": "fabric-api",
-      "versionId": "6dNjdXKe",
-      "version": "0.169.2+26.4",
-      "fileName": "fabric-api-0.169.2+26.4.jar",
-      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/6dNjdXKe/fabric-api-0.169.2%2B26.4.jar",
-      "sha512": "50d2cff72a6ddeae4c29bf627a5725b9215325f375af92d5f8ce6e2fe1a19be5f4b446e40fefb0271f48e16faab28b10cb1504e9c8d4dbf46273512089a27035",
-      "size": 1838438,
+      "versionId": "7GNp109z",
+      "version": "0.169.4+26.4",
+      "fileName": "fabric-api-0.169.4+26.4.jar",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/7GNp109z/fabric-api-0.169.4%2B26.4.jar",
+      "sha512": "2fedf0a73f9cee4470fd84c3e6b39413f0a04d84d7a490ea47670747fb026d42d58fae04dd45113ce86e4f6f22fa52bf850d999af68e4260d3df8bde6ddc7dbb",
+      "size": 1839181,
       "license": "Apache-2.0",
       "sourceUrl": "https://github.com/FabricMC/fabric-api",
       "projectUrl": "https://modrinth.com/mod/fabric-api"
@@ -393,6 +393,13 @@
       "projectUrl": "https://modrinth.com/mod/yacl"
     }
   ],
-  "published": {},
+  "published": {
+    "balm": [
+      "eae1c7c61e2ebe4cec2c8264acedb1fb0e53884cc673165d7f25a815b7497e6e369e396e16245aa85ce026acdc640fab8cc9a799fcc0bcacc75a788764458a71"
+    ],
+    "fabric-api": [
+      "50d2cff72a6ddeae4c29bf627a5725b9215325f375af92d5f8ce6e2fe1a19be5f4b446e40fefb0271f48e16faab28b10cb1504e9c8d4dbf46273512089a27035"
+    ]
+  },
   "retired": []
 }
