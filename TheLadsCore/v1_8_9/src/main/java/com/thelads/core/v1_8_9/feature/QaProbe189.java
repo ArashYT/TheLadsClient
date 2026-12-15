@@ -248,6 +248,9 @@ public final class QaProbe189 {
             case "heap": // heap <tag>: live-object class histogram after a full GC (soak)
                 com.thelads.core.client.qa.QaHeap.histogram(arg(s, 1), gameDir.resolve("lads-qa"));
                 break;
+            case "heapdump": // heapdump <tag>: live-object .hprof (GC-root paths)
+                com.thelads.core.client.qa.QaHeap.heapDump(arg(s, 1), gameDir.resolve("lads-qa"));
+                break;
             case "jfr": // jfr start|stop <tag>
                 com.thelads.core.client.qa.QaHeap.jfr(arg(s, 1), arg(s, 2), gameDir.resolve("lads-qa"));
                 break;
