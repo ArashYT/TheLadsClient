@@ -2,6 +2,7 @@ package com.thelads.core.v1_8_9.feature;
 
 import com.thelads.core.client.ladsapi.LadsApiQa;
 import com.thelads.core.client.qa.QaProgress;
+import com.thelads.core.client.gui.LadsSettingsScreen;
 import com.thelads.core.v1_8_9.gui.LadsSettingsScreen189;
 import java.io.File;
 import java.io.IOException;
@@ -301,6 +302,20 @@ public final class QaProbe189 {
                 LadsSettingsScreen189 screen = new LadsSettingsScreen189(mc.currentScreen);
                 mc.displayGuiScreen(screen);
                 if (s.length > 1) screen.openModule(rest(s, 1));
+                break;
+            }
+            case "settingsclick": { // a left click on that control of the open Lads settings screen, as on 26.x (never through the OS mouse)
+                LadsSettingsScreen ui = ((LadsSettingsScreen189) mc.currentScreen).ui();
+                String id = rest(s, 1);
+                LadsSettingsScreen.Rect rect = ui.controlBounds(id);
+                if (rect == null) {
+                    for (String cid : ui.controlIds()) if (cid.startsWith(id)) { id = cid; rect = ui.controlBounds(cid); break; }
+                }
+                if (rect == null) throw new IllegalStateException("settingsclick: no control " + id + " in " + ui.controlIds());
+                int x = rect.x() + rect.width() / 2, y = rect.y() + rect.height() / 2;
+                ui.mouseClicked(x, y, 0);
+                ui.mouseReleased(x, y, 0);
+                LOGGER.info("Lads qa settingsclick: {} at {},{}", id, x, y);
                 break;
             }
             case "modrow":
