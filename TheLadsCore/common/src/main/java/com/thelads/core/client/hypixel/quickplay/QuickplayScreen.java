@@ -14,6 +14,8 @@ import java.util.Locale;
  */
 public final class QuickplayScreen {
     private static final String WARNING_LONG = "§cQuickplay only works on Hypixel (mc.hypixel.net)", WARNING_SHORT = "§cHypixel only";
+    private static final String HINT_LONG = "§8[Left Click] Join Game   [Right Click] Toggle Favorite   [1-9] Quick Favorites   [Esc] Exit",
+        HINT_SHORT = "§8[Click] Join   [Right Click] Favorite   [Esc] Exit";
     private Runnable onClose;
     private QuickplayCategory selectedCategory = QuickplayCategory.BEDWARS;
     private String searchQuery = "";
@@ -28,6 +30,16 @@ public final class QuickplayScreen {
         if (onClose != null) onClose.run();
     }
 
+    /** A low window (the default size at GUI scale 2 is 240 high) gives the dialog the room its ten category rows need. */
+    static int dialogHeight(int screenHeight) {
+        return Math.min(340, screenHeight - (screenHeight < 380 ? 12 : 40));
+    }
+
+    /** What is left for the categories and modes under the header (28), favorites (32), search (22), their gaps and the hint line. */
+    static int contentHeight(int dialogHeight) {
+        return dialogHeight - 100 - 28;
+    }
+
     public void render(LadsGraphics g, int mouseX, int mouseY) {
         int sw = g.getScaledWidth();
         int sh = g.getScaledHeight();
@@ -37,7 +49,7 @@ public final class QuickplayScreen {
 
         // Main modal dialog bounds
         int dialogW = Math.min(520, sw - 40);
-        int dialogH = Math.min(340, sh - 40);
+        int dialogH = dialogHeight(sh);
         int dialogX = (sw - dialogW) / 2;
         int dialogY = (sh - dialogH) / 2;
 
@@ -84,6 +96,7 @@ public final class QuickplayScreen {
         MenuGraphics.round(g, favX, currentY, favW, favH, LadsPalette.CARD);
 
         List<String> favIds = QuickplayModule.getFavorites();
+        String hovered = null;
         int slotW = (favW - 8) / 9;
         for (int i = 0; i < 9; i++) {
             int slotX = favX + 4 + i * slotW;
@@ -105,8 +118,9 @@ public final class QuickplayScreen {
                 // Item icon
                 g.drawItemIcon(favMode.iconKey(), slotX + boxW - 19, slotY + 5);
                 // Name
-                String trimmedName = MenuGraphics.fit(g, favMode.name(), boxW - 24);
-                g.drawText(trimmedName, slotX + 12, slotY + 9, hover ? LadsPalette.ACCENT : LadsPalette.TEXT);
+                int nameW = boxW - 32;
+                if (nameW >= 24) g.drawText(MenuGraphics.fit(g, favMode.name(), nameW), slotX + 12, slotY + 9, hover ? LadsPalette.ACCENT : LadsPalette.TEXT);
+                if (hover) hovered = favMode.name() + "  " + favMode.command();
             } else {
                 g.drawCenteredText("§8+", slotX + boxW / 2, slotY + 9, LadsPalette.DISABLED);
             }
@@ -138,7 +152,7 @@ public final class QuickplayScreen {
         // Left Sidebar: Categories
         int sideW = 125;
         int sideX = dialogX + 10;
-        int contentH = dialogY + dialogH - currentY - 28;
+        int contentH = contentHeight(dialogH);
         MenuGraphics.round(g, sideX, currentY, sideW, contentH, LadsPalette.CARD);
 
         QuickplayCategory[] categories = QuickplayCategory.values();
@@ -152,11 +166,13 @@ public final class QuickplayScreen {
             int catColor = selected ? LadsPalette.PRIMARY : (hover ? LadsPalette.HOVER : LadsPalette.CARD);
             MenuGraphics.round(g, sideX + 2, catY + 1, sideW - 4, catBtnH - 2, catColor);
 
-            // Category item icon
-            g.drawItemIcon(cat.getIconKey(), sideX + 6, catY + (catBtnH - 16) / 2);
+            // Category item icon (16 high: left out where rows are lower, they would cover each other)
+            boolean icon = catBtnH >= 16;
+            if (icon) g.drawItemIcon(cat.getIconKey(), sideX + 6, catY + (catBtnH - 16) / 2);
             // Category label
             int textCol = selected ? 0xFFFFFFFF : (hover ? LadsPalette.ACCENT : LadsPalette.TEXT);
-            g.drawText(MenuGraphics.fit(g, cat.getDisplayName(), sideW - 28), sideX + 26, catY + (catBtnH - g.fontHeight()) / 2 + 1, textCol);
+            int textX = icon ? 26 : 8;
+            g.drawText(MenuGraphics.fit(g, cat.getDisplayName(), sideW - textX - 2), sideX + textX, catY + (catBtnH - g.fontHeight()) / 2 + 1, textCol);
         }
 
         // Center / Main Area: Modes Grid
@@ -229,7 +245,7 @@ public final class QuickplayScreen {
 
         // Footer instructions
         int footerY = dialogY + dialogH - 22;
-        String hint = "§8[Left Click] Join Game   [Right Click] Toggle Favorite   [1-9] Quick Favorites   [Esc] Exit";
+        String hint = hovered != null ? MenuGraphics.fit(g, hovered, dialogW - 16) : g.textWidth(HINT_LONG) <= dialogW - 16 ? HINT_LONG : HINT_SHORT;
         g.drawCenteredText(hint, dialogX + dialogW / 2, footerY + 6, LadsPalette.MUTED);
     }
 
@@ -255,7 +271,7 @@ public final class QuickplayScreen {
 
     public void handleMouseClick(int mouseX, int mouseY, int button, int screenWidth, int screenHeight) {
         int dialogW = Math.min(520, screenWidth - 40);
-        int dialogH = Math.min(340, screenHeight - 40);
+        int dialogH = dialogHeight(screenHeight);
         int dialogX = (screenWidth - dialogW) / 2;
         int dialogY = (screenHeight - dialogH) / 2;
 
@@ -316,7 +332,7 @@ public final class QuickplayScreen {
         // Left Sidebar: Categories
         int sideW = 125;
         int sideX = dialogX + 10;
-        int contentH = dialogY + dialogH - currentY - 28;
+        int contentH = contentHeight(dialogH);
         if (mouseX >= sideX && mouseX <= sideX + sideW && mouseY >= currentY && mouseY <= currentY + contentH) {
             QuickplayCategory[] categories = QuickplayCategory.values();
             int catBtnH = contentH / categories.length;
