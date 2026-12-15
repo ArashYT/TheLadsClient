@@ -121,7 +121,7 @@ def apply(game, specs):
     for spec in specs:
         mod_id, _, version_id = spec.partition('=')
         mod = next(m for m in manifest['mods'] if m['modId'] == mod_id)
-        version = api('version/' + version_id) if version_id else newest(mod, game)[1]
+        version = next(iter(api(f'versions?ids=%5B%22{version_id}%22%5D') or []), None) if version_id else newest(mod, game)[1]
         if not version:
             print(game, mod_id, 'has no newer build')
             continue
