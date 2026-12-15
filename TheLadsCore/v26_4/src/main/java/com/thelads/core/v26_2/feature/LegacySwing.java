@@ -5,7 +5,7 @@ import com.thelads.core.client.OldAnimations;
  * Reference: https://www.youtube.com/watch?v=kTVpIkeOod4 */
 public final class LegacySwing {
     private LegacySwing() {}
-    /** swingArm HEAD (LegacySwingMixin): Legacy Swing in place of vanilla's swing; false leaves vanilla's. */
+    /** swingArmWithItem HEAD (LegacySwingMixin): Legacy Swing in place of vanilla's swing; false leaves vanilla's. */
     public static boolean apply(PoseStack pose,float progress,int side){
         if(!NativeQualityOfLife.enabled("LegacySwing")||progress<=0)return false;
         OldAnimations.legacySwing(NativeOldAnimations.sink(pose),side,progress);

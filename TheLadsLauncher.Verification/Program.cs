@@ -780,8 +780,9 @@ try
         var packFiles = JsonNode.Parse(await File.ReadAllTextAsync(Path.Combine(packSource, "game-mods", version, "client-mods.json"), ct))!["mods"]!.AsArray()
             .Select(mod => mod!["fileName"]!.GetValue<string>());
         QaShared.RememberModJars(version, Path.Combine(directory, "mods"), packFiles);
-        foreach (var line in QaShared.RemoveMods(Path.Combine(directory, "mods"), Env("LADS_VERIFY_REMOVE_MODS"))) { Console.WriteLine(line); summary.Add(line); }
     }
+    // Every mode: with --title it was silently ignored.
+    foreach (var line in QaShared.RemoveMods(Path.Combine(directory, "mods"), Env("LADS_VERIFY_REMOVE_MODS"))) { Console.WriteLine(line); summary.Add(line); }
     foreach (var line in QaShared.AddMods(Path.Combine(directory, "mods"), Env("LADS_VERIFY_ADD_MODS"))) { Console.WriteLine(line); summary.Add(line); }
     if (Env("LADS_VERIFY_V133") == "1")
     {
