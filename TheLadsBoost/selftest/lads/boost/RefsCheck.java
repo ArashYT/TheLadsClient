@@ -13,6 +13,7 @@ public final class RefsCheck {
     public static void main(String[] a) {
         check("MixinExtras generated", "com/llamalad7/mixinextras/ref/generated/Foo", true);
         check("Mixin synthetic Args", "org/spongepowered/asm/synthetic/args/Args$1", true);
+        check("Mixin merged member", "lads$status_$md$3f2a9c$12", true);
         check("Mixin anonymous inner", "net/minecraft/client/renderer/MovingBlockFeatureRenderer$Anonymous$3f2a9c1d5b7e4a60", true);
         check("plain class", "net/minecraft/client/renderer/MovingBlockFeatureRenderer$1", false);
         check("short input", "", false);

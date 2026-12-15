@@ -19,10 +19,10 @@ namespace TheLadsLauncher.Services;
 public static class StartupBoost
 {
     /// <summary>SHA-256 of boost/lads-boost.jar. Update together with the jar (StartupBoostTests checks they match).</summary>
-    public const string JarSha256 = "4A8E2D07A756CB8799E976961E35EA69E2BA50767E7B77C08D091544469064D4";
+    public const string JarSha256 = "42D02411A5341126C16B97B411CBE4162EF3B2683E667E1BF0515CFD46A01F99";
 
-    /// <summary>LBC4 index header magic written by BoostHooks.</summary>
-    public const int CacheMagic = 0x4C424334;
+    /// <summary>LBC5 index header magic written by BoostHooks.</summary>
+    public const int CacheMagic = 0x4C424335;
 
     /// <summary>Fabric (Knot) and 1.8.9 Forge on RetroFuturaBootstrap: the two class loaders the agent knows how to patch.</summary>
     private static readonly HashSet<string> Versions = new(StringComparer.Ordinal) { "26.4", "26.3", "1.20.1", "1.8.9" };
@@ -55,7 +55,7 @@ public static class StartupBoost
             ? null
             : Path.Combine(baseDirectory, "boost-seeds", minecraftVersion);
 
-    /// <summary>Returns the first valid LBC4 seed directory (bundled first, then shared local seed), or null if none.</summary>
+    /// <summary>Returns the first valid LBC5 seed directory (bundled first, then shared local seed), or null if none.</summary>
     public static string? ResolveSeedDirectory(string? bundleRoot, string? baseDirectory, string? minecraftVersion)
     {
         if (!SeedingEnabled() || !Supports(minecraftVersion)) return null;
@@ -67,7 +67,7 @@ public static class StartupBoost
     }
 
     /// <summary>
-    /// Validates that <paramref name="dir"/> holds a clean, readable LBC4 cache (no pending crash guard, valid magic,
+    /// Validates that <paramref name="dir"/> holds a clean, readable LBC5 cache (no pending crash guard, valid magic,
     /// referenced cache-*.dat exists with exact expected length).
     /// </summary>
     public static bool IsValidCacheDir(string? dir, out string? dataFile, out long dataLen)
@@ -112,7 +112,7 @@ public static class StartupBoost
     }
 
     /// <summary>
-    /// Seeds <c>&lt;gameDirectory&gt;/.lads-boost</c> at install/update time from a bundled or shared LBC4 seed when
+    /// Seeds <c>&lt;gameDirectory&gt;/.lads-boost</c> at install/update time from a bundled or shared LBC5 seed when
     /// no valid local cache exists yet. Never overwrites a healthy local cache and never leaves a <c>pending</c> guard.
     /// Returns true if a seed was copied into place.
     /// </summary>
@@ -146,7 +146,7 @@ public static class StartupBoost
     }
 
     /// <summary>
-    /// After a clean game exit, promotes a healthy local LBC4 cache to <c>&lt;baseDirectory&gt;/boost-seeds/&lt;mcVer&gt;</c>
+    /// After a clean game exit, promotes a healthy local LBC5 cache to <c>&lt;baseDirectory&gt;/boost-seeds/&lt;mcVer&gt;</c>
     /// so subsequent fresh profiles or post-update launches start warm.
     /// </summary>
     public static bool PromoteToSharedSeed(string? baseDirectory, string? gameDirectory,

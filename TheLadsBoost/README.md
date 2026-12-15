@@ -60,14 +60,16 @@ Self-test: `powershell -File selftest/run.ps1` (plain JVM, fake KnotClassDelegat
 
 ## Key (SHA-256, any change -> cache and order ignored and rebuilt)
 
-java.version + java.vm.version; every `java.class.path` entry (path,size,mtime; this includes the fabric-loader jar and
-the game jar when on the class path); `fabric.gameJarPath[.client]` if set; every file under the mods dir(s)
-(path,size,mtime); files directly in `<gameDir>/config` ending `mixins.properties` or containing `mixin`;
-`lads.boost.salt`; agent version (`agent=4`).
+java.version + java.vm.version; files directly in `<gameDir>/config` ending `mixins.properties` or containing `mixin`;
+`lads.boost.salt`; agent version (`agent=8`, bump when cache semantics change); plus the content (file name, sha256) of every
+class-path entry, game jar and `.jar`/`.zip` under the mods dir(s). Path, size and mtime only save the hashing.
 
-## Files (format LBC2)
+Any added, removed, changed or disabled jar drops the whole cache, and a seed is used only for the same jar set. Until
+`agent=7` the classes of "untouched" jars were kept; mixed with new ones they crashed 26.3 and 26.4 (1.15.1, 2026-12).
 
-`cache.idx`: magic, key, name of the data file, its length, then per entry name/offset/length/CRC32. The data file
+## Files (format LBC5)
+
+`cache.idx`: magic, key, name of the data file, its length, the jar list, then per entry name/offset/length/CRC32. The data file
 (`cache-<millis>.dat`) is memory-mapped read-only, not read into the heap. Each entry's CRC is checked when it is served;
 a bad entry goes the original path and is rewritten at the next flush. A truncated data file or broken index -> rebuild.
 Each flush writes a new data file + index (`*.tmp`, atomic rename); older data files are deleted (or at the next start,
@@ -95,8 +97,9 @@ there at the next start (crash/kill before the flush), the cache and order are d
 * RFB: `rfb$parent` child-delegated classes never reach `runRfbTransformers` and are not stored.
 
 ## Measured notes (cyrax-pc, MC 26.3)
-- Cache key hashes mod config file contents (mods rewrite mtimes every launch) and carries `agent=2`.
-- Classes whose bytes reference `/generated/` (MixinExtras LocalRefImpl) are not cached (`skippedGenerated`).
+- Cache key hashes mod config file contents (mods rewrite mtimes every launch).
+- Classes whose bytes reference `/generated/` (MixinExtras LocalRefImpl), `asm/synthetic/`, `$Anonymous$` or `_$md$` (Mixin names
+  with a per-run number) are not cached (`skippedGenerated`).
 - `prepare=lazy` fails (`MixinTargetAlreadyLoadedException`); use eager.
 - Preload with 2+ threads and no cache deadlocks (MixinTransformer monitor vs Knot class locks); hence `preloadCachedOnly=true` default.
 - Original System.err is captured, since MC replaces it with log4j.

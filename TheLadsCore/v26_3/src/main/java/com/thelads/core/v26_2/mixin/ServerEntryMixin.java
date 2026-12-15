@@ -64,15 +64,21 @@ abstract class ServerEntryMixin {
 
     @Unique
     private String lads$versionText() {
-        String version = ChatFormatting.stripFormatting(serverData.version.getString());
+        String version = serverData.version == null ? null : ChatFormatting.stripFormatting(serverData.version.getString());
         return lads$version() == ServerListEntryUi.Version.NONE || version == null ? "" : version;
+    }
+
+    /** The player count; null until a ping answers on rows another mod or screen already marked as pinged. */
+    @Unique
+    private Component lads$status() {
+        return serverData.status == null ? Component.empty() : serverData.status;
     }
 
     /** {name, version} widths on the first line. */
     @Unique
     private int[] lads$firstLine() {
         Font font = minecraft.font;
-        return ServerListEntryUi.firstLine(lads$self().getContentWidth(), font.width(serverData.name), font.width(lads$versionText()), font.width(serverData.status), lads$pinned());
+        return ServerListEntryUi.firstLine(lads$self().getContentWidth(), font.width(serverData.name), font.width(lads$versionText()), font.width(lads$status()), lads$pinned());
     }
 
     /** The button's label on this row, null when it shows none. */
@@ -96,7 +102,7 @@ abstract class ServerEntryMixin {
     /** Vanilla's red version replaces the player count on a mismatch: the count stays, the version has its own place. */
     @ModifyExpressionValue(method = "extractContent", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/chat/MutableComponent;withStyle(Lnet/minecraft/ChatFormatting;)Lnet/minecraft/network/chat/MutableComponent;"))
     private MutableComponent ladsCountStays(MutableComponent redVersion) {
-        return serverData.status.copy();
+        return lads$status().copy();
     }
 
     @Inject(method = "extractContent", at = @At("HEAD"))
@@ -134,7 +140,7 @@ abstract class ServerEntryMixin {
         ServerListEntryUi.Version version = lads$version();
         if (version == ServerListEntryUi.Version.NONE) return;
         String full = lads$versionText(), shown = ServerListEntryUi.clip(full, lads$firstLine()[1], font::width);
-        int right = self.getContentX() + ServerListEntryUi.versionRight(self.getContentWidth(), font.width(serverData.status)), x = right - font.width(shown), y = self.getContentY() + 1;
+        int right = self.getContentX() + ServerListEntryUi.versionRight(self.getContentWidth(), font.width(lads$status())), x = right - font.width(shown), y = self.getContentY() + 1;
         graphics.text(font, shown, x, y, version == ServerListEntryUi.Version.MUTED ? ServerListEntryUi.VERSION_MUTED : ServerListEntryUi.VERSION_RED);
         if (shown.length() < full.length() && mouseX >= x && mouseX <= right && mouseY >= y && mouseY <= y + 8) graphics.setTooltipForNextFrame(Component.literal(full), mouseX, mouseY);
         String label = lads$buttonLabel();
