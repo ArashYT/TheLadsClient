@@ -85,7 +85,7 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
         if (ladsColumnsButton == null) return;
         int columns = ServerListColumns.fit(ServerListColumns.wanted(), width);
         ladsColumnsButton.visible = ServerListColumns.most(width) > 1;
-        ladsColumnsButton.setMessage(Component.literal("    Columns: " + columns));
+        ladsColumnsButton.setMessage(Component.literal((ladsColumnsButton.getWidth() < 84 ? "    " : "    Columns: ") + columns));
         ladsColumnsButton.setTooltip(Tooltip.create(Component.literal("Server list columns: " + columns + ". Click to change.")));
     }
 
@@ -132,6 +132,9 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
             ladsDiscoverButton.setPosition(8, 8);
             ladsColumnsButton.setPosition(128, 8);
         }
+        // Icon and number only where the whole label would cover the centred title
+        int columnsWidth = ladsColumnsButton.getX() + 84 > width / 2 - minecraft.font.width(title) / 2 - 4 ? 36 : 84;
+        if (ladsColumnsButton.getWidth() != columnsWidth) { ladsColumnsButton.setWidth(columnsWidth); ladsUpdateColumns(); }
     }
 
     @Unique
