@@ -21,6 +21,15 @@ static class QaShared
 
     public static string? Env(string name) => Environment.GetEnvironmentVariable(name) is { Length: > 0 } v ? v.Trim() : null;
 
+    /// <summary>
+    /// LADS_VERIFY_BOOST_JAR=&lt;lads-boost.jar&gt;: the startup agent, with the arguments the launcher gives it (GameSession strips
+    /// JAVA_TOOL_OPTIONS, so it cannot come in that way). Its cache: LADS_VERIFY_BOOST_DIR, else &lt;game folder&gt;\.lads-boost, with debug.log.
+    /// </summary>
+    public static string[] BoostArguments(string gameDirectory) => Env("LADS_VERIFY_BOOST_JAR") is not { } jar ? []
+        : ["-javaagent:" + (File.Exists(jar) ? jar : throw new FileNotFoundException("LADS_VERIFY_BOOST_JAR", jar)),
+           "-Dlads.boost.dir=" + (Env("LADS_VERIFY_BOOST_DIR") ?? Path.Combine(gameDirectory, ".lads-boost")),
+           "-Dlads.boost.debug=true", "-Dlads.boost.flushAfterSec=45"];
+
     /// <summary>Where the slots and the cache live: LADS_QA_SHARED_ROOT, else the owner's "The Lads Client Dev" folder.</summary>
     public static string Root => Path.GetFullPath(Env("LADS_QA_SHARED_ROOT") ?? (Directory.Exists(DevDirectory) ? DevDirectory : Path.Combine(Path.GetTempPath(), "lads-qa-shared")));
     public static string CacheRoot => Path.Combine(Root, ".qa-cache");
