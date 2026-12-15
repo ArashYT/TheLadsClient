@@ -44,6 +44,12 @@ final class ServerListQa26 {
         switch (s[1]) {
             case "multiplayer" -> mc.setScreenAndShow(new JoinMultiplayerScreen(mc.gui.screen()));
             case "seed" -> seed(mc, s);
+            case "nostatus" -> { // nostatus <row>: a row marked as pinged before any answer, as live crash reports show: drawn without a player count or version
+                ServerData data = ((ServerSelectionList.OnlineServerEntry) servers(mc).children().get(Integer.parseInt(s[2]))).getServerData();
+                data.status = null;
+                data.version = null;
+                data.setState(ServerData.State.PINGING);
+            }
             case "columns" -> {
                 ((SliderOption) ModuleManager.getInstance().getModule(ServerListDrag.NAME).getOption(ServerListColumns.OPTION)).setValue(Integer.parseInt(s[2]));
                 // The control and the rows show the choice after a relayout.
