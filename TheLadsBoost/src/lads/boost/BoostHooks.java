@@ -199,11 +199,18 @@ public final class BoostHooks {
     static Path gameDir() {
         String g = System.getProperty("lads.boost.gameDir");
         if (g == null) g = System.getProperty("fabric.gameDir");
-        if (g == null) {
-            String[] a = System.getProperty("sun.java.command", "").split(" ");
-            for (int i = 0; i < a.length - 1; i++) if (a[i].equals("--gameDir")) { g = a[i + 1]; break; }
-        }
+        if (g == null) g = gameDirOf(System.getProperty("sun.java.command", ""));
         return Paths.get(g != null ? g : System.getProperty("user.dir")).toAbsolutePath();
+    }
+
+    /** The command line comes unquoted, so a folder with a space ("C:\\Users\\Jane Doe\\...") runs up to the next option. */
+    static String gameDirOf(String command) {
+        int at = command.indexOf(" --gameDir ");
+        if (at < 0) return null;
+        String rest = command.substring(at + " --gameDir ".length());
+        int end = rest.indexOf(" --");
+        rest = (end < 0 ? rest : rest.substring(0, end)).trim();
+        return rest.isEmpty() ? null : rest;
     }
 
     // ---------------------------------------------------------------- key
@@ -354,9 +361,10 @@ public final class BoostHooks {
             if (seed != null && seed.manifest != null) memos.add(seed.manifest);
             currentManifest = JarManifest.scan(game, memos);
         } catch (Throwable t) {
-            cache = null; keyOk = false;
-            log("jar manifest scan failed, rebuilding: " + t);
-            return "corrupt";
+            // Without the list of mods nobody can tell whether a cache still fits: no cache this run.
+            cache = null; keyOk = false; cacheOn = false;
+            log("jar list failed, cache off: " + t);
+            return "no jar list";
         }
 
         if (usable(local)) {

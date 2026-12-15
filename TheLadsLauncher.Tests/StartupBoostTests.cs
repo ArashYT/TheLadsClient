@@ -64,11 +64,12 @@ public class StartupBoostTests
     public void Arguments_OnlyForSupportedVersions(string? version, bool expected)
     {
         var args = StartupBoost.Arguments(new LauncherSettings(), @"C:\game", version, ShippedJar(), out _);
-        Assert.Equal(expected, args.Length == 2);
+        Assert.Equal(expected, args.Length == 3);
         if (expected)
         {
             Assert.Equal("-javaagent:" + ShippedJar(), args[0]);
             Assert.Equal(@"-Dlads.boost.dir=C:\game\.lads-boost", args[1]);
+            Assert.Equal(@"-Dlads.boost.gameDir=C:\game", args[2]);
         }
     }
 

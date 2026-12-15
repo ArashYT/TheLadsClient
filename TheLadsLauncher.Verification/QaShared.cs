@@ -28,6 +28,7 @@ static class QaShared
     public static string[] BoostArguments(string gameDirectory) => Env("LADS_VERIFY_BOOST_JAR") is not { } jar ? []
         : ["-javaagent:" + (File.Exists(jar) ? jar : throw new FileNotFoundException("LADS_VERIFY_BOOST_JAR", jar)),
            "-Dlads.boost.dir=" + (Env("LADS_VERIFY_BOOST_DIR") ?? Path.Combine(gameDirectory, ".lads-boost")),
+           "-Dlads.boost.gameDir=" + gameDirectory,
            "-Dlads.boost.debug=true", "-Dlads.boost.flushAfterSec=45"];
 
     /// <summary>Where the slots and the cache live: LADS_QA_SHARED_ROOT, else the owner's "The Lads Client Dev" folder.</summary>

@@ -19,7 +19,7 @@ namespace TheLadsLauncher.Services;
 public static class StartupBoost
 {
     /// <summary>SHA-256 of boost/lads-boost.jar. Update together with the jar (StartupBoostTests checks they match).</summary>
-    public const string JarSha256 = "42D02411A5341126C16B97B411CBE4162EF3B2683E667E1BF0515CFD46A01F99";
+    public const string JarSha256 = "69346D57DCAE2387CF44746A697FF487EDC984CAA8F3B517132577413220C031";
 
     /// <summary>LBC5 index header magic written by BoostHooks.</summary>
     public const int CacheMagic = 0x4C424335;
@@ -232,10 +232,11 @@ public static class StartupBoost
             skipped = hash == null ? "agent jar missing" : "agent jar does not match its known hash";
             return Array.Empty<string>();
         }
-        var args = new List<string>(4)
+        var args = new List<string>(5)
         {
             "-javaagent:" + jarPath,
             "-Dlads.boost.dir=" + Path.Combine(gameDirectory, ".lads-boost"),
+            "-Dlads.boost.gameDir=" + gameDirectory,
         };
         if (!PerJarEnabled())
         {

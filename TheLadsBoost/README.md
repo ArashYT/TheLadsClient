@@ -46,7 +46,7 @@ Self-test: `powershell -File selftest/run.ps1` (plain JVM, fake KnotClassDelegat
 | `lads.boost` | true | `false` = agent does nothing |
 | `lads.boost.cache` | true | use/write the class cache |
 | `lads.boost.dir` | `<gameDir>/.lads-boost` | data dir: `cache.idx`, `cache-<millis>.dat`, `order.txt`, `pending`, `debug.log` |
-| `lads.boost.gameDir` | `fabric.gameDir`, else `--gameDir` in `sun.java.command`, else cwd | game dir |
+| `lads.boost.gameDir` | `fabric.gameDir`, else `--gameDir` in `sun.java.command` (spaces allowed), else cwd; the launcher always sets it. No mods found there = no cache | game dir |
 | `lads.boost.mods` | `<gameDir>/mods` | mods dir (walked recursively); `fabric.modsFolder` and `fabric.addMods` are also hashed |
 | `lads.boost.salt` | empty | extra key input; change to force a rebuild |
 | `lads.boost.prepare` | eager | `eager`: the first transformable class after transformers are initialised always runs the original path (Mixin prepares configs at the normal moment), then cache. `lazy`: serve from cache at once |

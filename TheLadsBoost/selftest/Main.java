@@ -13,7 +13,7 @@ public class Main {
         int preinit = Integer.parseInt(a[0]), missing = Integer.parseInt(a[1]);
         int late = Integer.getInteger("fake.lateConfig", -1);
         boolean perJarSim = Boolean.getBoolean("fake.perJar");
-        Path gameDir = Paths.get(System.getProperty("lads.boost.gameDir", ".")).toAbsolutePath().normalize();
+        Path gameDir = Paths.get(System.getProperty("lads.boost.gameDir", System.getProperty("fake.gameDir", "."))).toAbsolutePath().normalize();
         AtomicInteger clCalls = new AtomicInteger();
         ClassLoader cl = new ClassLoader(null) {
             @Override public Class<?> loadClass(String n, boolean r) throws ClassNotFoundException {

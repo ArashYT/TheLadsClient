@@ -16,7 +16,7 @@ import java.util.*;
  */
 final class JarManifest {
     static final class JarInfo {
-        final String name; // kind:file name
+        final String name; // kind:file name, mods with their folder under mods/ (loaders skip some subfolders)
         final String absPath;
         final long size;
         final long mtime;
@@ -82,6 +82,8 @@ final class JarManifest {
             for (String e : am.split(File.pathSeparator)) if (!e.isEmpty()) modRoots.add(Paths.get(e));
         }
         for (Path r : modRoots) collectRoot(found, r, "MOD");
+        // The Lads Client always has mods, so none means the wrong folder: adding a mod would go unseen.
+        if (found.values().stream().noneMatch(v -> "MOD".equals(v[0]))) throw new IOException("no mods found in " + modRoots);
 
         // Sort deterministically by normalized path so two manifests compare by position
         List<Map.Entry<String, Object[]>> entries = new ArrayList<>(found.entrySet());
@@ -91,7 +93,8 @@ final class JarManifest {
         for (Map.Entry<String, Object[]> en : entries) {
             String kind = (String) en.getValue()[0];
             Path p = (Path) en.getValue()[1];
-            JarInfo info = inspectEntry(kind, p, memoByPath.get(en.getKey()));
+            String rel = en.getValue().length > 2 ? (String) en.getValue()[2] : null;
+            JarInfo info = inspectEntry(kind, p, rel, memoByPath.get(en.getKey()));
             if (info != null) list.add(info);
         }
         return new JarManifest(list);
@@ -135,7 +138,7 @@ final class JarManifest {
             @Override public FileVisitResult visitFile(Path f, BasicFileAttributes a) {
                 Path fn = f.toAbsolutePath().normalize();
                 if (!isArchive(fn)) return FileVisitResult.CONTINUE; // the loaders read nothing else (a.jar.disabled, notes)
-                out.put(normPathKey(fn.toString()), new Object[] {kind, fn});
+                out.put(normPathKey(fn.toString()), new Object[] {kind, fn, norm.relativize(fn).toString().replace('\\', '/')});
                 return FileVisitResult.CONTINUE;
             }
         });
@@ -146,7 +149,7 @@ final class JarManifest {
         return n.endsWith(".jar") || n.endsWith(".zip");
     }
 
-    private static JarInfo inspectEntry(String kind, Path p, JarInfo memo) throws Exception {
+    private static JarInfo inspectEntry(String kind, Path p, String rel, JarInfo memo) throws Exception {
         BasicFileAttributes attrs;
         try {
             attrs = Files.readAttributes(p, BasicFileAttributes.class);
@@ -172,7 +175,7 @@ final class JarManifest {
 
         long size = attrs.size();
         long mtime = attrs.lastModifiedTime().toMillis();
-        String name = kind + ":" + p.getFileName();
+        String name = kind + ":" + (rel != null ? rel : p.getFileName().toString());
         if (memo != null && memo.size == size && memo.mtime == mtime && abs.equalsIgnoreCase(memo.absPath) && memo.name.equals(name)) return memo;
         return new JarInfo(name, abs, size, mtime, sha256File(p));
     }

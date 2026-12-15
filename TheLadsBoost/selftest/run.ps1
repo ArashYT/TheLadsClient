@@ -133,6 +133,30 @@ Write-Zip "$pjGame2\mods\d.jar" @{ "fabric.mod.json" = '{"schemaVersion":1,"id":
 $pj6 = RunPj "pj6 seed from another mod set" $pjGame2 "$t\pj-boost-seeded2" @("-Dlads.boost.seedDir=$pjBoost")
 Check "pj6 seed with other mods is ignored" ($pj6.Orig -eq 2000 -and $pj6.Out -match 'hits=0 ' -and $pj6.Sha -eq $pj1.Sha)
 
+# The game folder comes from the command line when no property names it, and it may contain spaces (C:\Users\Jane Doe\...).
+# Cut at the space, the mods folder was never found: players who added a mod got the old classes and a crash (1.15.1).
+$spGame = "$t\sp game dir"
+Copy-Item -Recurse -Force $pjGame $spGame
+function RunSp($label, $gdir, $bdir) {
+  $out = & $java -javaagent:$agent "-Dlads.boost.dir=$bdir" "-Dfake.gameDir=$gdir" "-Dfabric.gameJarPath=$gdir\mc.jar" "-Dfake.perJar=true" "-Dlads.boost.flushAfterSec=600" "-Dlads.boost.preloadSafeSupers=false" -cp "$t\classes;$asm" Main 0 0 --username Qa --gameDir $gdir --assetsDir "$t\assets" 2>&1
+  Write-Host "--- $label"; $out | ForEach-Object { Write-Host "  $_" }
+  $r = ($out | Where-Object { $_ -like "RESULT*" }) -join ""
+  return [pscustomobject]@{ Out = ($out -join "`n"); Orig = [int]([regex]::Match($r, 'orig=(\d+)').Groups[1].Value); Sha = [regex]::Match($r, 'sha=(\w+)').Groups[1].Value }
+}
+$null = RunSp "sp1 cold, folder with spaces" $spGame "$t\sp-boost"
+$sp2 = RunSp "sp2 warm" $spGame "$t\sp-boost"
+Check "folder with spaces: warm start uses the cache" ($sp2.Orig -eq 1 -and $sp2.Sha -eq $pj1.Sha)
+Write-Zip "$spGame\mods\e.jar" @{ "fabric.mod.json" = '{"schemaVersion":1,"id":"mode","version":"1.0"}' }
+$sp3 = RunSp "sp3 mod added" $spGame "$t\sp-boost"
+Check "folder with spaces: added mod: full rebuild" (Stale $sp3)
+New-Item -ItemType Directory -Force "$spGame\mods\old" | Out-Null
+Move-Item "$spGame\mods\e.jar" "$spGame\mods\old\e.jar"
+$sp4 = RunSp "sp4 mod moved to a subfolder" $spGame "$t\sp-boost"
+Check "mod moved into a subfolder: full rebuild" (Stale $sp4)
+# no mods folder = not the game folder: nothing is read from or written to a cache
+$sp5 = RunSp "sp5 wrong game folder" "$t\nowhere" "$t\sp-boost"
+Check "no mods found: cache off, same bytes" ($sp5.Out -match 'cache off' -and $sp5.Orig -eq 2000 -and $sp5.Out -match 'stored=0' -and $sp5.Sha -eq $pj1.Sha)
+
 # mapped generation file, old generations swept
 $r6c = Run "run6c warm again" @()
 Check "data file mapped, one generation left" ($r6c.Out -match 'mapped=\d{3,}' -and @(Get-ChildItem "$t\boost" -Filter 'cache*.dat*').Count -eq 1)
