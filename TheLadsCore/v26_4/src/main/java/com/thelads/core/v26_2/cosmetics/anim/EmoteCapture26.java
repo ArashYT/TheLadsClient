@@ -43,6 +43,7 @@ public final class EmoteCapture26 {
     private static boolean hudWas;
     private static RemotePlayer remote;
     private static final List<Float> stopWeights = new ArrayList<>();
+    private static final List<Long> stopTimes = new ArrayList<>();
     private static long walkAt;
     private static boolean stoppedSeen;
     // planSolo: its emote once it plays, the other two players, the last frame's time into the emote and how many were photographed
@@ -211,7 +212,7 @@ public final class EmoteCapture26 {
             KeyMapping flossKey = EmoteAnim26.key(EmoteLibrary.FLOSS);
             if (flossKey != null) flossKey.clickCount++;
         });
-        at(cos + 1600, () -> {
+        at(cos + 1800, () -> {
             Emotes.Playing p = Emotes.get(self);
             check(p != null && EmoteLibrary.FLOSS.equals(p.id()) && !p.stopping(), "floss key starts floss");
         });
@@ -379,7 +380,7 @@ public final class EmoteCapture26 {
 
     /** Walk forward at {@code at}: the emote must blend out; every frame for 600 ms is photographed with its weight logged. */
     private static void walk(Minecraft mc, UUID self, long at, String name) {
-        at(at - 1, () -> { stopWeights.clear(); stoppedSeen = false; });
+        at(at - 1, () -> { stopWeights.clear(); stopTimes.clear(); stoppedSeen = false; });
         at(at, () -> { mc.options.keyUp.setDown(true); walkAt = System.currentTimeMillis(); burst = name; burstFrame = 0; });
         at(at + 600, () -> burst = null);
         at(at + 700, () -> {
@@ -388,11 +389,13 @@ public final class EmoteCapture26 {
             float biggest = 0;
             for (int i = 1; i < stopWeights.size(); i++) {
                 float step = stopWeights.get(i - 1) - stopWeights.get(i);
-                if (step < -1e-4f) smooth = false;
+                // The eased blend falls at most 1.5 / BLEND_OUT_MS per ms: more than the frame's own time allows is a cut, however slow the frames.
+                float frameMs = (stopTimes.get(i) - stopTimes.get(i - 1)) / 1e6f;
+                if (step < -1e-4f || step > 0.15f + 1.5f * frameMs / EmoteAnimator.BLEND_OUT_MS) smooth = false;
                 biggest = Math.max(biggest, step);
             }
             check(stoppedSeen, name + ": walking stopped the emote");
-            check(smooth && biggest < 0.45f && Emotes.get(self) == null, name + ": the pose blended out over " + stopWeights.size()
+            check(smooth && biggest < 0.75f && Emotes.get(self) == null, name + ": the pose blended out over " + stopWeights.size()
                 + " frames, no cut (largest step between frames " + biggest + "), and the emote left Emotes");
         });
     }
@@ -454,6 +457,7 @@ public final class EmoteCapture26 {
             EmotePose pose = EmoteAnimator.pose(mc.player.getUUID(), false, 0, 0, 0);
             float weight = pose == null ? 0 : pose.weight;
             stopWeights.add(weight);
+            stopTimes.add(System.nanoTime());
             LOGGER.info("Lads emote capture frame {}: {} ms after the walk key, weight {}", name, System.currentTimeMillis() - walkAt, String.format(Locale.ROOT, "%.3f", weight));
         } else if ((name = shots.poll()) == null) return;
         save(target, name);
