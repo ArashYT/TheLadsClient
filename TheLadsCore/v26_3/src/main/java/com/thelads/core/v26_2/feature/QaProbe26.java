@@ -454,7 +454,7 @@ public final class QaProbe26 {
                 mc.getProfileKeyPairManager().getClass().getSimpleName(), mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getSimpleName(),
                 mc.gui.screen() instanceof com.thelads.core.v26_2.gui.AccountSwitcherScreen26 a ? a.ui().getStatusMessage() : "");
             case "spworld" -> {
-                String w = "qa_b1_sp";
+                String w = "qa_b1_sp_263";
                 if (Files.exists(gameDir.resolve("saves").resolve(w).resolve("level.dat"))) {
                     mc.createWorldOpenFlows().openWorld(w, () -> {});
                 } else {
@@ -468,7 +468,7 @@ public final class QaProbe26 {
             }
             case "world" -> {}
             case "rmspworld" -> {
-                Path sp = gameDir.resolve("saves").resolve("qa_b1_sp");
+                Path sp = gameDir.resolve("saves").resolve("qa_b1_sp_263");
                 if (Files.exists(sp)) {
                     try (var stream = Files.walk(sp)) {
                         for (Path p : stream.sorted(java.util.Comparator.reverseOrder()).toList()) Files.deleteIfExists(p);
