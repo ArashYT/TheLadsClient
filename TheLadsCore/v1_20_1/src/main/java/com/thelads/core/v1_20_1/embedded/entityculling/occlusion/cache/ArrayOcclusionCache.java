@@ -10,25 +10,30 @@ public class ArrayOcclusionCache implements OcclusionCache {
     private int positionKey;
     private int entry;
     private int offset;
-    // Lads: bounds of the entries written since the last reset; reset zeroes only those (every other entry is still 0).
-    private int dirtyLo = Integer.MAX_VALUE;
-    private int dirtyHi = -1;
+    // Lads: the entries written since the last reset; reset zeroes only those (every other entry is still 0).
+    // More than fit in the list: reset zeroes everything.
+    private final int[] written;
+    private int writtenCount;
 
     public ArrayOcclusionCache(int reach) {
         this.reachX2 = reach * 2;
         this.cache = new byte[(reachX2 * reachX2 * reachX2) / 4];
+        this.written = new int[cache.length / 16];
     }
 
     @Override
     public void resetCache() {
-        if (dirtyHi >= dirtyLo) Arrays.fill(cache, dirtyLo, dirtyHi + 1, (byte) 0);
-        dirtyLo = Integer.MAX_VALUE;
-        dirtyHi = -1;
+        if (writtenCount > written.length) Arrays.fill(cache, (byte) 0);
+        else for (int i = 0; i < writtenCount; i++) cache[written[i]] = 0;
+        writtenCount = 0;
     }
 
-    private void dirty() {
-        if (entry < dirtyLo) dirtyLo = entry;
-        if (entry > dirtyHi) dirtyHi = entry;
+    private void write(int bit) {
+        if (cache[entry] == 0 && writtenCount <= written.length) {
+            if (writtenCount < written.length) written[writtenCount] = entry;
+            writtenCount++;
+        }
+        cache[entry] |= bit;
     }
 
     @Override
@@ -36,8 +41,7 @@ public class ArrayOcclusionCache implements OcclusionCache {
         positionKey = x + y * reachX2 + z * reachX2 * reachX2;
         entry = positionKey / 4;
         offset = (positionKey % 4) * 2;
-        cache[entry] |= 1 << offset;
-        dirty();
+        write(1 << offset);
     }
 
     @Override
@@ -45,8 +49,7 @@ public class ArrayOcclusionCache implements OcclusionCache {
         positionKey = x + y * reachX2 + z * reachX2 * reachX2;
         entry = positionKey / 4;
         offset = (positionKey % 4) * 2;
-        cache[entry] |= 1 << offset + 1;
-        dirty();
+        write(1 << offset + 1);
     }
 
     @Override
@@ -59,14 +62,12 @@ public class ArrayOcclusionCache implements OcclusionCache {
 
     @Override
     public void setLastVisible() {
-        cache[entry] |= 1 << offset;
-        dirty();
+        write(1 << offset);
     }
 
     @Override
     public void setLastHidden() {
-        cache[entry] |= 1 << offset + 1;
-        dirty();
+        write(1 << offset + 1);
     }
 
 }
