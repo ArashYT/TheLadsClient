@@ -80,6 +80,8 @@ public class ServerDiscoveryScreen189 extends GuiScreen {
 
     public ServerDiscoveryScreen189(GuiScreen parent) {
         this.parent = parent;
+        // Forge answers a ping only after this; GuiMultiplayer does it, every other way in must too.
+        if (!(parent instanceof net.minecraft.client.gui.GuiMultiplayer)) net.minecraftforge.fml.client.FMLClientHandler.instance().setupServerList();
         loadKnownServers();
     }
 
