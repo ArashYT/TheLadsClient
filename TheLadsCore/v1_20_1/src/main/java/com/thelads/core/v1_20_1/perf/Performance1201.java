@@ -65,9 +65,8 @@ public final class Performance1201 {
      * them again with Forge-aware detection, so Zero SMP (Embeddium, Forge jars) shows the right status.
      */
     private static void integrations() {
-        String renderer = ModPresence1201.loaded("sodium") ? "sodium" : ModPresence1201.loaded("embeddium") ? "embeddium" : "rubidium";
-        ModuleSupport.registerExternal("Performance", renderer.equals("sodium") ? "Sodium" : renderer.equals("embeddium") ? "Embeddium" : "Rubidium",
-            renderer, ModPresence1201.loaded("sodium", "embeddium", "rubidium"));
+        com.thelads.core.modules.PerformanceManagerModule.register(com.thelads.core.modules.PerformanceManagerModule.TEXT_WIDTH_CACHING,
+            com.thelads.core.modules.PerformanceManagerModule.ASYNC_CHAT);
         ModuleSupport.registerExternal("JEI (Just Enough Items)", "Just Enough Items", "jei", ModPresence1201.loaded("jei"));
         ModuleSupport.registerExternal("XaeroWorldmap", "Xaero's World Map", "xaeroworldmap", ModPresence1201.loaded("xaeroworldmap"));
         ModuleSupport.registerExternal("FerriteCore", "FerriteCore", "ferritecore", ModPresence1201.loaded("ferritecore"));

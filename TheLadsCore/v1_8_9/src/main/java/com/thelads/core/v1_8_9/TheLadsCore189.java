@@ -44,7 +44,7 @@ public class TheLadsCore189 {
     private static final Logger LOGGER = LogManager.getLogger("TheLadsCore-1.8.9");
     /** Built on third-party mods The Lads Client does not ship for 1.8.9: listed as unavailable with that reason. */
     public static final String[][] MOD_BACKED = {
-        {"Performance", "Sodium"}, {"Lithium", "Lithium"}, {"FerriteCore", "FerriteCore"},
+        {"Lithium", "Lithium"}, {"FerriteCore", "FerriteCore"},
         {"ScalableLux", "ScalableLux"}, {"Exordium", "Exordium"},
         {"NotEnoughAnimations", "Not Enough Animations"}, {"BetterStats", "Better Statistics Screen"},
         {"JEI (Just Enough Items)", "Just Enough Items"}, {"XaeroWorldmap", "Xaero's World Map"},
@@ -270,6 +270,7 @@ public class TheLadsCore189 {
         ModuleSupport.registerBuiltIn(NativeHud.MODULES);
         ModuleSupport.registerBuiltIn(GAMEPLAY_MODULES);
         ModuleSupport.registerBuiltInRestart("Jasione");
+        com.thelads.core.modules.PerformanceManagerModule.register(com.thelads.core.modules.PerformanceManagerModule.PARALLAX_FIX);
         for (String[] module : MOD_BACKED)
             ModuleSupport.registerUnavailable(module[0], "Built on " + module[1] + ", which The Lads Client does not include for Minecraft 1.8.9.");
         ModuleSupport.registerUnavailable("DisableNarrator", "Minecraft 1.8.9 has no narrator.");
