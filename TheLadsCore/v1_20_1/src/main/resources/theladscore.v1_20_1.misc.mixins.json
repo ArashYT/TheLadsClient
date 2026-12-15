@@ -16,6 +16,7 @@
     "DynamicLightsExplosionMixin",
     "SodiumDynamicLightsMixin",
     "EuphoriaClipboardMixin",
+    "EuphoriaUpdateCheckMixin",
     "MahouClipShaderCloseMixin",
     "TcdcPayloadReleaseMixin",
     "QuarkBackButtonMixin",
