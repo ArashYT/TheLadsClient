@@ -506,8 +506,7 @@ public final class QaProbe189 {
                 mc.shutdown();
                 break;
             default:
-                LOGGER.warn("Lads 1.8.9 qa: unknown step '{}'", verb);
-                break;
+                throw new IllegalArgumentException("unknown step '" + verb + "'");
         }
     }
 

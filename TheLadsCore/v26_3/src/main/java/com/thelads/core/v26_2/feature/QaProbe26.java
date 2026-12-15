@@ -366,6 +366,15 @@ public final class QaProbe26 {
                 qaClick(mc, at[0], at[1]);
             }
             case "titlekey" -> com.thelads.core.client.title.TitleOverlay.keyPressed(Integer.parseInt(arg(s, 1))); // titlekey <GLFW code>: a key for the open title list (264 Down, 257 Enter)
+            case "keypress" -> { // keypress <InputConstants code, an SDL scancode>: a press and release through the keyboard handler, as a real key (43 Tab, 41 Esc, 77 End)
+                var ev = new net.minecraft.client.input.KeyEvent(Integer.parseInt(arg(s, 1)), 0, 0);
+                mc.keyboardHandler.keyPress(mc.getWindow().handle(), 1, ev);
+                mc.keyboardHandler.keyPress(mc.getWindow().handle(), 0, ev);
+            }
+            case "focus" -> { // log the open screen's focused element
+                var f = mc.gui.screen().getFocused();
+                LOGGER.info("Lads qa focus: {}", f == null ? "none" : f.getClass().getSimpleName() + (f instanceof net.minecraft.client.gui.components.AbstractWidget w ? " '" + w.getMessage().getString() + "'" : ""));
+            }
             case "widgets" -> { // log every widget of the open screen: class, label, x y w h in GUI pixels
                 var scr = mc.gui.screen();
                 LOGGER.info("Lads qa widgets: screen={} gui={}x{} scale={} window={}x{}", scr.getClass().getSimpleName(), scr.width, scr.height, mc.getWindow().getGuiScale(), mc.getWindow().getWidth(), mc.getWindow().getHeight());
@@ -474,7 +483,7 @@ public final class QaProbe26 {
                 LOGGER.info("Lads qa script END: {} passed, {} failed", passed + 1, failedSteps);
                 mc.stop();
             }
-            default -> LOGGER.warn("Lads 26.3 qa: unknown step '{}'", verb);
+            default -> throw new IllegalArgumentException("unknown step '" + verb + "'");
         }
     }
 
