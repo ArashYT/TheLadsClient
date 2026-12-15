@@ -292,6 +292,15 @@ public final class QaProbe26 {
                     mc.setScreenAndShow(screen);
                     if (s.length > 2) screen.openModule(rest(s, 2));
                 }
+                else if ("language".equals(target)) mc.setScreenAndShow(new net.minecraft.client.gui.screens.options.LanguageSelectScreen(mc.gui.screen(), mc.options, mc.getLanguageManager()));
+                else if ("sounds".equals(target)) mc.setScreenAndShow(new net.minecraft.client.gui.screens.options.SoundOptionsScreen(mc.gui.screen(), mc.options));
+                else if ("skin".equals(target)) mc.setScreenAndShow(new net.minecraft.client.gui.screens.options.SkinCustomizationScreen(mc.gui.screen(), mc.options));
+                else if ("packs".equals(target)) mc.setScreenAndShow(new net.minecraft.client.gui.screens.packs.PackSelectionScreen(mc.getResourcePackRepository(), mc.options::updateResourcePacks,
+                    mc.getResourcePackDirectory(), net.minecraft.network.chat.Component.translatable("resourcePack.title")));
+                else if ("createworld".equals(target)) net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.openFresh(mc, () -> mc.gui.setScreen(new TitleScreen()));
+                else if ("mods".equals(target)) mc.setScreenAndShow((net.minecraft.client.gui.screens.Screen) Class.forName("com.terraformersmc.modmenu.gui.ModsScreen")
+                    .getConstructor(net.minecraft.client.gui.screens.Screen.class).newInstance(mc.gui.screen()));
+                else throw new IllegalArgumentException("unknown screen '" + target + "'");
             }
             case "disconnect" -> {
                 if (mc.level != null) {
