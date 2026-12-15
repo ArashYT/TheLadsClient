@@ -67,16 +67,10 @@ abstract class ServerEntryMixin {
         return lads$version() == ServerListEntryUi.Version.NONE || version == null ? "" : version;
     }
 
-    /** The player count; null until a ping answers on rows another mod or screen already marked as pinged. */
-    @Unique
-    private Component lads$status() {
-        return serverData.status == null ? Component.empty() : serverData.status;
-    }
-
     @Unique
     private int[] lads$firstLine() {
         Font font = minecraft.font;
-        return ServerListEntryUi.firstLine(ladsWidth, font.width(serverData.name), font.width(lads$versionText()), font.width(lads$status()), lads$pinned());
+        return ServerListEntryUi.firstLine(ladsWidth, font.width(serverData.name), font.width(lads$versionText()), font.width(serverData.status), lads$pinned());
     }
 
     /** The button's label on this row, null when it shows none. */
@@ -91,12 +85,15 @@ abstract class ServerEntryMixin {
         ladsWidth = width;
         ladsNameRight = -1;
         ladsNameY = -1;
+        // Vanilla draws both with no null check; a row another mod or screen marked as pinged has neither until the answer.
+        if (serverData.status == null) serverData.status = Component.empty();
+        if (serverData.version == null) serverData.version = Component.empty();
     }
 
     /** Vanilla's red version replaces the player count on a mismatch: the count stays, the version has its own place. */
     @ModifyExpressionValue(require = 0, method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/chat/MutableComponent;withStyle(Lnet/minecraft/ChatFormatting;)Lnet/minecraft/network/chat/MutableComponent;"))
     private MutableComponent ladsCountStays(MutableComponent redVersion) {
-        return lads$status().copy();
+        return serverData.status.copy();
     }
 
     @WrapOperation(require = 0, method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;drawString(Lnet/minecraft/client/gui/Font;Ljava/lang/String;IIIZ)I"))
@@ -127,7 +124,7 @@ abstract class ServerEntryMixin {
         ServerListEntryUi.Version version = lads$version();
         if (version == ServerListEntryUi.Version.NONE) return;
         String full = lads$versionText(), shown = ServerListEntryUi.clip(full, lads$firstLine()[1], font::width);
-        int right = left + ServerListEntryUi.versionRight(width, font.width(lads$status())), x = right - font.width(shown), y = top + 1;
+        int right = left + ServerListEntryUi.versionRight(width, font.width(serverData.status)), x = right - font.width(shown), y = top + 1;
         graphics.drawString(font, shown, x, y, version == ServerListEntryUi.Version.MUTED ? ServerListEntryUi.VERSION_MUTED : ServerListEntryUi.VERSION_RED, false);
         if (shown.length() < full.length() && mouseX >= x && mouseX <= right && mouseY >= y && mouseY <= y + 8) screen.setToolTip(List.of(Component.literal(full)));
         String label = lads$buttonLabel();
