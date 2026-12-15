@@ -97,12 +97,12 @@
       "projectSlug": "euphoria-patches",
       "name": "Euphoria Patches",
       "modId": "euphoria_patcher",
-      "versionId": "95ETxglB",
-      "version": "1.11.6-r5.10.1-fabric",
-      "fileName": "EuphoriaPatcher-1.11.6-r5.10.1-fabric.jar",
-      "url": "https://cdn.modrinth.com/data/4H6sumDB/versions/95ETxglB/EuphoriaPatcher-1.11.6-r5.10.1-fabric.jar",
-      "sha512": "25f9fa443b0cce7a7aa967a01c6cdb2e34edd8789ad438f1621244fd7c1f9b6c95017b0c7aed4dd25264605d236c0d51049987d6c996f078d7b93752afbd8608",
-      "size": 4196731,
+      "versionId": "RLCsf0fB",
+      "version": "1.11.7-r5.10.1-fabric",
+      "fileName": "EuphoriaPatcher-1.11.7-r5.10.1-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/4H6sumDB/versions/RLCsf0fB/EuphoriaPatcher-1.11.7-r5.10.1-fabric.jar",
+      "sha512": "a7b13a640d19082bc3684e562ce519a2ce9a84e6b67668c775f0aefd77fb0ff049bdd48a6cfea7277a7bc6e7ef4cd7e949fc029a77cdf65ce7532eaad786d8bb",
+      "size": 4196051,
       "license": "MPL-2.0",
       "sourceUrl": "https://github.com/EuphoriaPatches/EuphoriaPatcher",
       "projectUrl": "https://modrinth.com/mod/euphoria-patches"
@@ -187,12 +187,12 @@
       "projectSlug": "iris",
       "name": "Iris Shaders",
       "modId": "iris",
-      "versionId": "azsy2hvt",
-      "version": "1.12.3+26.4-fabric",
-      "fileName": "iris-fabric-1.12.3+mc26.4.jar",
-      "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/azsy2hvt/iris-fabric-1.12.3%2Bmc26.4.jar",
-      "sha512": "e97e70bcd206ae34c3552eec8c85eb8806c42c9edd593ef3b8118e58f3a10ccd5e9e0a14cc439d32c8ddbec5b4f66a203aea750ca9671fceb213cf631550fc32",
-      "size": 3335338,
+      "versionId": "ZPKMScvh",
+      "version": "1.12.4+26.4-fabric",
+      "fileName": "iris-fabric-1.12.4+mc26.4.jar",
+      "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/ZPKMScvh/iris-fabric-1.12.4%2Bmc26.4.jar",
+      "sha512": "fa6d570ea23344e18ae9411fa6d15a6bd5271dead1a246ea6a65160555b399d05da444d4ee44a3f2eb1a08af4f327e38c621c57247b296deda3ed36ff7619cae",
+      "size": 3346045,
       "license": "LGPL-3.0-only",
       "sourceUrl": "https://github.com/IrisShaders/Iris",
       "projectUrl": "https://modrinth.com/mod/iris"
@@ -247,12 +247,12 @@
       "projectSlug": "reeses-sodium-options",
       "name": "Reese's Sodium Options",
       "modId": "reeses-sodium-options",
-      "versionId": "QIrPDbOw",
-      "version": "mc26.4-2.2.7+fabric",
-      "fileName": "reeses-sodium-options-fabric-2.2.7+mc26.4.jar",
-      "url": "https://cdn.modrinth.com/data/Bh37bMuy/versions/QIrPDbOw/reeses-sodium-options-fabric-2.2.7%2Bmc26.4.jar",
-      "sha512": "06b8ec4814889c692c8b29e8b41215a52a8eba0b8dc24cb2786c067554197d18efbdb2a88744a4e7693c4795556e812a2496e7a08ed7d1347f8a0032b3dec3c9",
-      "size": 251032,
+      "versionId": "Yswi3f0r",
+      "version": "mc26.4-2.2.9+fabric",
+      "fileName": "reeses-sodium-options-fabric-2.2.9+mc26.4.jar",
+      "url": "https://cdn.modrinth.com/data/Bh37bMuy/versions/Yswi3f0r/reeses-sodium-options-fabric-2.2.9%2Bmc26.4.jar",
+      "sha512": "498a89b4135723721b315533414d7bf2518b11466752e95a4889af06212a80ffeda4d2eca2ccd5105221d5592ae2892d300b4d13f8ea1dfdc7bc9569a58294df",
+      "size": 251176,
       "license": "MIT",
       "sourceUrl": "https://github.com/FlashyReese/reeses-sodium-options",
       "projectUrl": "https://modrinth.com/mod/reeses-sodium-options"
@@ -292,12 +292,12 @@
       "projectSlug": "simple-voice-chat",
       "name": "Simple Voice Chat",
       "modId": "voicechat",
-      "versionId": "w85ffdYQ",
-      "version": "fabric-2.6.27+26.4",
-      "fileName": "voicechat-fabric-2.6.27+26.4.jar",
-      "url": "https://cdn.modrinth.com/data/9eGKb6K1/versions/w85ffdYQ/voicechat-fabric-2.6.27%2B26.4.jar",
-      "sha512": "941148742d9689781725619297e8c98d1175f574644b87f2b7eebb02c67fab9d159b3eac492aa036ddb01bbc137a68c177693dc9b63b136357bb87649b7f5191",
-      "size": 5642201,
+      "versionId": "jIagR3Ed",
+      "version": "fabric-2.6.28+26.4",
+      "fileName": "voicechat-fabric-2.6.28+26.4.jar",
+      "url": "https://cdn.modrinth.com/data/9eGKb6K1/versions/jIagR3Ed/voicechat-fabric-2.6.28%2B26.4.jar",
+      "sha512": "ad8445b4b1215b0c9ed72387d625da5f341555aced7c4f58863a868c6dd2817e8f49288f0f992e693498ff9684eac1bfa8fcdd6c26b41cb1f641c19b46490469",
+      "size": 5642394,
       "license": "LicenseRef-All-Rights-Reserved",
       "sourceUrl": "https://github.com/henkelmax/simple-voice-chat",
       "projectUrl": "https://modrinth.com/mod/simple-voice-chat"
@@ -367,12 +367,12 @@
       "projectSlug": "xaeros-world-map",
       "name": "Xaero's World Map",
       "modId": "xaeroworldmap",
-      "versionId": "jFwer8LR",
-      "version": "fabric-26.4-1.47.3",
-      "fileName": "xaeroworldmap-fabric-26.4-1.47.3.jar",
-      "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/jFwer8LR/xaeroworldmap-fabric-26.4-1.47.3.jar",
-      "sha512": "dbf7430cbc00c4c5ac8b1b812a9f8a18a213f1b6bb084cedcb9bbf16bdcc1accfa3c6ca57edb90dd7ae2b4f5fffdf8b6ae9aec0d91afe317b534715de7556468",
-      "size": 1478696,
+      "versionId": "sWIT96Fv",
+      "version": "fabric-26.4-1.47.4",
+      "fileName": "xaeroworldmap-fabric-26.4-1.47.4.jar",
+      "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/sWIT96Fv/xaeroworldmap-fabric-26.4-1.47.4.jar",
+      "sha512": "776fbf66658cda49d550bc793c293c55135eeb727daa0ebd87f9a3815a137872d32c9739ba2a9afb6b88916454cc052f3006ec36f504f804e6a115fc9cc2fc55",
+      "size": 1478823,
       "license": "LicenseRef-All-Rights-Reserved",
       "sourceUrl": null,
       "projectUrl": "https://modrinth.com/mod/xaeros-world-map"
@@ -397,8 +397,23 @@
     "balm": [
       "eae1c7c61e2ebe4cec2c8264acedb1fb0e53884cc673165d7f25a815b7497e6e369e396e16245aa85ce026acdc640fab8cc9a799fcc0bcacc75a788764458a71"
     ],
+    "euphoria_patcher": [
+      "25f9fa443b0cce7a7aa967a01c6cdb2e34edd8789ad438f1621244fd7c1f9b6c95017b0c7aed4dd25264605d236c0d51049987d6c996f078d7b93752afbd8608"
+    ],
     "fabric-api": [
       "50d2cff72a6ddeae4c29bf627a5725b9215325f375af92d5f8ce6e2fe1a19be5f4b446e40fefb0271f48e16faab28b10cb1504e9c8d4dbf46273512089a27035"
+    ],
+    "iris": [
+      "e97e70bcd206ae34c3552eec8c85eb8806c42c9edd593ef3b8118e58f3a10ccd5e9e0a14cc439d32c8ddbec5b4f66a203aea750ca9671fceb213cf631550fc32"
+    ],
+    "reeses-sodium-options": [
+      "06b8ec4814889c692c8b29e8b41215a52a8eba0b8dc24cb2786c067554197d18efbdb2a88744a4e7693c4795556e812a2496e7a08ed7d1347f8a0032b3dec3c9"
+    ],
+    "voicechat": [
+      "941148742d9689781725619297e8c98d1175f574644b87f2b7eebb02c67fab9d159b3eac492aa036ddb01bbc137a68c177693dc9b63b136357bb87649b7f5191"
+    ],
+    "xaeroworldmap": [
+      "dbf7430cbc00c4c5ac8b1b812a9f8a18a213f1b6bb084cedcb9bbf16bdcc1accfa3c6ca57edb90dd7ae2b4f5fffdf8b6ae9aec0d91afe317b534715de7556468"
     ]
   },
   "retired": []
