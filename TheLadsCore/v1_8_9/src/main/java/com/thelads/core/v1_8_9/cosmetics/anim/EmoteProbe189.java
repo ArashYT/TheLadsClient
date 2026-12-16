@@ -67,8 +67,7 @@ public final class EmoteProbe189 {
             chainAll = !all && System.getenv("LADS_QA_EMOTE_ALL") != null; // LADS_QA_EMOTE_ALL=1: the full plan, then planAll
             if (all) planAll(mc, 0); else plan(mc);
         }
-        long now = System.currentTimeMillis() - startedAt;
-        while (!STEPS.isEmpty() && STEPS.firstKey() <= now) for (Runnable step : STEPS.pollFirstEntry().getValue()) step.run();
+        while (!STEPS.isEmpty() && STEPS.firstKey() <= System.currentTimeMillis() - startedAt) for (Runnable step : STEPS.pollFirstEntry().getValue()) step.run();
         if (walkAt > 0) {
             Emotes.Playing p = Emotes.get(mc.thePlayer.getUniqueID());
             if (p != null && p.stopping()) stoppedSeen = true;
@@ -297,6 +296,7 @@ public final class EmoteProbe189 {
             at(b, () -> { EmotePose pose = EmoteAnimator.pose(self, false, 0, 0, 0); snap[1] = com.thelads.core.client.cosmetics.anim.EmoteQaLog.snapshot(pose); LOG.info("Lads emote capture pose {} b: {}", id, com.thelads.core.client.cosmetics.anim.EmoteQaLog.line(pose)); });
             shot(b + 5, "all-emote-" + tag + "-b");
             at(b + 100, () -> {
+                startedAt += Math.max(0, System.currentTimeMillis() - startedAt - (b + 100)); // a slow shot made this step late: the checks below keep their distance to the key press
                 double moved = com.thelads.core.client.cosmetics.anim.EmoteQaLog.distance(snap[0], snap[1]);
                 check(snap[0] != null && snap[1] != null && moved > 0.05, e.name + " animates: the pose moved " + String.format(Locale.ROOT, "%.2f", moved) + " rad between 25% and 75% of its loop");
                 if (EmoteAnim189.key(id) != null) KeyBinding.onTick(qaKey); else Emotes.stopLocal(self);

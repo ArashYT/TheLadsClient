@@ -209,7 +209,8 @@ public class ServerDiscoveryScreen extends Screen {
                             byte[] bytes = in.readAllBytes();
                             if (bytes.length > 0) {
                                 try (NativeImage test = NativeImage.read(bytes)) {
-                                    if (test.getWidth() == 64 && test.getHeight() == 64) {
+                                    // Its answer for a server it does not know is a grass block: never over the server's own icon.
+                                    if (data.getIconBytes() == null && test.getWidth() == 64 && test.getHeight() == 64) {
                                         ICON_BYTES_CACHE.put(key, bytes);
                                         data.setIconBytes(bytes);
                                         uploadedFavicons.remove(key);
