@@ -163,6 +163,7 @@
     "DeltaTrackerCapMixin",
     "HudScopeMixin",
     "GuiTextRenderStateAccessor",
+    "GraphicsMouseAccessor",
     "ChatTextShadowMixin",
     "VoiceChatHudMixin",
     "VoiceChatHudMixin$Group",

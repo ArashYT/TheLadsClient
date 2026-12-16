@@ -380,7 +380,7 @@ public final class QaProbe26 {
                 var scr = mc.gui.screen();
                 LOGGER.info("Lads qa widgets: screen={} gui={}x{} scale={} window={}x{}", scr.getClass().getSimpleName(), scr.width, scr.height, mc.getWindow().getGuiScale(), mc.getWindow().getWidth(), mc.getWindow().getHeight());
                 for (var c : scr.children()) if (c instanceof net.minecraft.client.gui.components.AbstractWidget w)
-                    LOGGER.info("Lads qa widget: {} '{}' x={} y={} w={} h={} active={}", w.getClass().getSimpleName(), w.getMessage().getString(), w.getX(), w.getY(), w.getWidth(), w.getHeight(), w.active);
+                    LOGGER.info("Lads qa widget: {} '{}' x={} y={} w={} h={} active={} hovered={}", w.getClass().getSimpleName(), w.getMessage().getString(), w.getX(), w.getY(), w.getWidth(), w.getHeight(), w.active, w.isHovered());
             }
             case "toast" -> { // toast <title>|<notice>: the policy toast as the rules notice shows it
                 String[] parts = rest(s, 1).split("\\|", 2);

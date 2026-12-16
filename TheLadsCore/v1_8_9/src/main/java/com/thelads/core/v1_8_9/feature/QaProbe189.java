@@ -388,6 +388,12 @@ public final class QaProbe189 {
                 }
                 break;
             }
+            case "gui": { // the GUI scale, 0 = auto
+                mc.gameSettings.guiScale = Integer.parseInt(arg(s, 1));
+                net.minecraft.client.gui.ScaledResolution r = new net.minecraft.client.gui.ScaledResolution(mc);
+                if (mc.currentScreen != null) mc.currentScreen.onResize(mc, r.getScaledWidth(), r.getScaledHeight());
+                break;
+            }
             case "wintitle": {
                 final String disp = org.lwjgl.opengl.Display.getTitle();
                 new Thread(new Runnable() {
