@@ -146,7 +146,7 @@ public final class NativeRequestProbe {
     }
     private static int swing()throws Exception{
         var module=NativeQualityOfLife.module("LegacySwing");boolean enabled=module.isEnabled();long modified=module.getLastModified();
-        var method=net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer.class.getDeclaredMethod("swingArm",float.class,com.mojang.blaze3d.vertex.PoseStack.class,int.class,net.minecraft.world.entity.HumanoidArm.class);method.setAccessible(true);
+        var method=net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer.class.getDeclaredMethod("swingArmWithItem",float.class,com.mojang.blaze3d.vertex.PoseStack.class,int.class,net.minecraft.world.entity.HumanoidArm.class);method.setAccessible(true);
         Object renderer=Minecraft.getInstance().gameRenderer.firstPersonHandsAndItemsRenderer;
         try{
             module.setEnabled(false);var vanilla=new com.mojang.blaze3d.vertex.PoseStack();method.invoke(renderer,.5F,vanilla,1,net.minecraft.world.entity.HumanoidArm.RIGHT);

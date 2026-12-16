@@ -64,7 +64,7 @@ abstract class ServerEntryMixin {
 
     @Unique
     private String lads$versionText() {
-        String version = ChatFormatting.stripFormatting(serverData.version.getString());
+        String version = serverData.version == null ? null : ChatFormatting.stripFormatting(serverData.version.getString());
         return lads$version() == ServerListEntryUi.Version.NONE || version == null ? "" : version;
     }
 
@@ -103,6 +103,9 @@ abstract class ServerEntryMixin {
     private void ladsResetNamePos(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick, CallbackInfo ci) {
         ladsNameRight = -1;
         ladsNameY = -1;
+        // Vanilla draws both with no null check; a row another mod or screen marked as pinged has neither until the answer.
+        if (serverData.status == null) serverData.status = Component.empty();
+        if (serverData.version == null) serverData.version = Component.empty();
     }
 
     @WrapOperation(method = "extractContent", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;text(Lnet/minecraft/client/gui/Font;Ljava/lang/String;III)V"))

@@ -183,6 +183,27 @@ public sealed class ClientModInstallerTests : IDisposable
         Assert.Equal(bytes, File.ReadAllBytes(Destination)); Assert.Equal(own, File.ReadAllBytes(disabled));
     }
 
+    [Fact] public async Task AnUpdateKeepsOneOlderGenerationInTheCacheAndEveryFileThatIsNotLads()
+    {
+        var versions = Enumerable.Range(1, 4).Select(v => Jar("testmod", v.ToString())).ToList();
+        string Sha(byte[] jar) => Convert.ToHexString(SHA512.HashData(jar));
+        var own = Path.Combine(Cache, "previous-testmod-" + new string('a', 32) + ".jar");
+        var other = Path.Combine(Cache, "my-backup.jar");
+        for (var i = 0; i < versions.Count; i++)
+        {
+            var entry = Manifest(versions[i]);
+            File.WriteAllText(Path.Combine(root, "game-mods", "26.3", "client-mods.json"), JsonSerializer.Serialize(
+                new ClientModInstaller.Manifest("26.3", new() {entry}) {Published = new() {["testmod"] = versions.Take(i).Select(Sha).ToList()}}));
+            using var client = new HttpClient(new Handler(versions[i])); await Install(client);
+            if (i == 0) { File.WriteAllBytes(own, [1, 2, 3]); File.WriteAllBytes(other, versions[0]); }
+        }
+        Assert.Equal(versions[3], File.ReadAllBytes(Destination));
+        Assert.Equal(new[] {own, other, Path.Combine(Cache, Sha(versions[3]) + ".jar")}.Order(),
+            Directory.GetFiles(Cache, "*.jar").Where(f => f == own || !Path.GetFileName(f).StartsWith("previous-")).Order());
+        Assert.Equal(versions[2], File.ReadAllBytes(Assert.Single(Directory.GetFiles(Cache, "previous-testmod-*.jar"), f => f != own)));
+        Assert.Equal(new byte[] {1, 2, 3}, File.ReadAllBytes(own));
+    }
+
     [Fact] public async Task ManagedDisabledDuplicateGoesToBackupAndTheRequestedCopyStays()
     {
         var bytes = Jar("testmod"); Manifest(bytes); Directory.CreateDirectory(Mods);
@@ -315,6 +336,24 @@ public sealed class ClientModInstallerTests : IDisposable
         await Assert.ThrowsAsync<HttpRequestException>(() => Install(failed));
         Assert.Equal(old, File.ReadAllBytes(Destination)); Assert.Equal(receipt, File.ReadAllBytes(Receipt));
         Assert.Empty(RetiredFiles()); Assert.False(File.Exists(Managed("nextmod")));
+    }
+
+    // Modrinth's version API answered 500 for hours on 2026-12-15 while its CDN worked: nobody could install a missing mod.
+    [Theory]
+    [InlineData(HttpStatusCode.InternalServerError, 1)]
+    [InlineData(HttpStatusCode.TooManyRequests, 1)]
+    [InlineData(HttpStatusCode.NotFound, 0)]
+    public async Task PinnedModInstallsWhileModrinthsApiIsDown(HttpStatusCode api, int installed)
+    {
+        var jar = FabricJar("testmod"); WritePins(("testmod", jar));
+        var path = Path.Combine(root, "game-mods", "26.3", "client-mods.json");
+        File.WriteAllText(path, JsonSerializer.Serialize(
+            JsonSerializer.Deserialize<ClientModInstaller.Manifest>(File.ReadAllText(path))! with { ResolveThroughApi = true }));
+        using var client = new HttpClient(new ScriptedHandler(request => request.RequestUri!.Host == "api.modrinth.com"
+            ? new(api) : new(HttpStatusCode.OK) { Content = new ByteArrayContent(jar) }));
+        if (installed == 1) await Install(client);
+        else await Assert.ThrowsAsync<HttpRequestException>(() => Install(client));
+        Assert.Equal(installed == 1, File.Exists(Managed("testmod")));
     }
 
     private sealed class InterruptedStream(byte[] bytes, Action interrupt) : Stream

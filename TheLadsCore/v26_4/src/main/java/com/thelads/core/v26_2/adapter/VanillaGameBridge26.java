@@ -837,12 +837,30 @@ public class VanillaGameBridge26 implements LadsGameBridge {
         return cachedSoupCount;
     }
 
+    private boolean inWorld;
+
+    /** Per-tick HUD caches are keyed by the player, and a HUD that is off or a title screen never replaces it: without this the last world stays in memory. */
+    private void forgetWorld() {
+        if (!inWorld) return;
+        inWorld = false;
+        armorPlayer = null;
+        scoreboardPlayer = null;
+        scoreboardSnapshot = null;
+        potionPlayer = null;
+        // vanilla's encoded-item cache keeps the registries of the last worlds as keys; it refills by itself
+        net.minecraft.core.component.DataComponents.ENCODER_CACHE.cache.invalidateAll();
+    }
+
     @Override
     public void tickClient() {
         com.thelads.core.client.LadsNetwork.tick(this);
         var mc = Minecraft.getInstance();
         var player = mc.player;
-        if (player == null || mc.level == null) return;
+        if (player == null || mc.level == null) {
+            forgetWorld();
+            return;
+        }
+        inWorld = true;
         int currentTick = player.tickCount;
 
         // 1. Air swing detection (attack key pressed with no entity under crosshair)

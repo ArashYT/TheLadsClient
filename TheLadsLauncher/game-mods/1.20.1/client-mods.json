@@ -97,12 +97,12 @@
       "projectSlug": "cloth-config",
       "name": "Cloth Config API",
       "modId": "cloth-config",
-      "versionId": "2xQdCMyG",
-      "version": "11.1.136+fabric",
-      "fileName": "cloth-config-11.1.136-fabric.jar",
-      "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/2xQdCMyG/cloth-config-11.1.136-fabric.jar",
-      "sha512": "2da85c071c854223cc30c8e46794391b77e53f28ecdbbde59dc83b3dbbdfc74be9e68da9ed464e7f98b4361033899ba4f681ebff1f35edc2c60e599a59796f1c",
-      "size": 1172214,
+      "versionId": "skiAGc3N",
+      "version": "11.1.165+fabric",
+      "fileName": "cloth-config-11.1.165-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/skiAGc3N/cloth-config-11.1.165-fabric.jar",
+      "sha512": "b4bd3750e2e677041a7a6578a99439709aaa8a30e9ca722f950bacdb16784b0851372bd8a3979e1ad19d1dfbfa64d5fa8b32bb612a0f4d8a9b9193e966252a9c",
+      "size": 1173023,
       "license": "LGPL-3.0-only",
       "sourceUrl": "https://github.com/shedaniel/ClothConfig/",
       "projectUrl": "https://modrinth.com/mod/cloth-config"
@@ -157,12 +157,12 @@
       "projectSlug": "euphoria-patches",
       "name": "Euphoria Patches",
       "modId": "euphoria_patcher",
-      "versionId": "95ETxglB",
-      "version": "1.11.6-r5.10.1-fabric",
-      "fileName": "EuphoriaPatcher-1.11.6-r5.10.1-fabric.jar",
-      "url": "https://cdn.modrinth.com/data/4H6sumDB/versions/95ETxglB/EuphoriaPatcher-1.11.6-r5.10.1-fabric.jar",
-      "sha512": "25f9fa443b0cce7a7aa967a01c6cdb2e34edd8789ad438f1621244fd7c1f9b6c95017b0c7aed4dd25264605d236c0d51049987d6c996f078d7b93752afbd8608",
-      "size": 4196731,
+      "versionId": "RLCsf0fB",
+      "version": "1.11.7-r5.10.1-fabric",
+      "fileName": "EuphoriaPatcher-1.11.7-r5.10.1-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/4H6sumDB/versions/RLCsf0fB/EuphoriaPatcher-1.11.7-r5.10.1-fabric.jar",
+      "sha512": "a7b13a640d19082bc3684e562ce519a2ce9a84e6b67668c775f0aefd77fb0ff049bdd48a6cfea7277a7bc6e7ef4cd7e949fc029a77cdf65ce7532eaad786d8bb",
+      "size": 4196051,
       "license": "MPL-2.0",
       "sourceUrl": "https://github.com/EuphoriaPatches/EuphoriaPatcher",
       "projectUrl": "https://modrinth.com/mod/euphoria-patches"
@@ -262,12 +262,12 @@
       "projectSlug": "ixeris",
       "name": "Ixeris",
       "modId": "ixeris",
-      "versionId": "utl2WclQ",
-      "version": "4.6.11+1.20.1-fabric",
-      "fileName": "Ixeris-4.6.11+1.20.1-fabric.jar",
-      "url": "https://cdn.modrinth.com/data/p8RJPJIC/versions/utl2WclQ/Ixeris-4.6.11%2B1.20.1-fabric.jar",
-      "sha512": "00c28f5b718f7a30f5cd46c3fcadb46676fbadd6ad79e3fa7067d0cf6d739120aa99fcd475c2c9de9e1c26039a5487f2dfd16e313afb98030c2ab7bc420b03e8",
-      "size": 785368,
+      "versionId": "BZVakb80",
+      "version": "4.7.0+1.20.1-fabric",
+      "fileName": "Ixeris-4.7.0+1.20.1-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/p8RJPJIC/versions/BZVakb80/Ixeris-4.7.0%2B1.20.1-fabric.jar",
+      "sha512": "2940e2b6b686fe0fae591edf8747b2a4f17cd4abfa903a9e393e0e8676a7b3d62869db77a605eba72b8faf8489bb388af4d41d7fb485721eda25fcf2829ad4a9",
+      "size": 785884,
       "license": "LGPL-3.0-only",
       "sourceUrl": "https://github.com/decce6/Ixeris",
       "projectUrl": "https://modrinth.com/mod/ixeris"
@@ -681,6 +681,9 @@
     }
   ],
   "published": {
+    "cloth-config": [
+      "2da85c071c854223cc30c8e46794391b77e53f28ecdbbde59dc83b3dbbdfc74be9e68da9ed464e7f98b4361033899ba4f681ebff1f35edc2c60e599a59796f1c"
+    ],
     "collective": [
       "c751a429f042e6d6ee5338fdaf136f154c924809b39ff8efa5042f8702b6839e7836a165f1b803b7071f303838ecc36d27c608e567ad7b00c2ee154d599292f8",
       "28345a26c883fe4079582c5af4069dd4082294dd3cd1f32c65ace8687d6bf3e147803eb7b3cc1ba07014ef4811dbb45c9e29b34310e61ade883c1eeaa67558ff",
@@ -688,7 +691,8 @@
     ],
     "euphoria_patcher": [
       "683d3b1d4c123247b1b0745683c7788ed0b30daeeb30d2e7f8b4d66193c7c7a0d228813fe47d83138af381423e37a9377dd7fd2e0818803b1e380d30ec4ad2e6",
-      "bcc256f7e5f786da0c115be52a54184c752985887993602f8d2a9a5da3cde8a7d7eb7a069e681586850f97ffc10fc6d408b2657f0a4ce390a2ec24056c294522"
+      "bcc256f7e5f786da0c115be52a54184c752985887993602f8d2a9a5da3cde8a7d7eb7a069e681586850f97ffc10fc6d408b2657f0a4ce390a2ec24056c294522",
+      "25f9fa443b0cce7a7aa967a01c6cdb2e34edd8789ad438f1621244fd7c1f9b6c95017b0c7aed4dd25264605d236c0d51049987d6c996f078d7b93752afbd8608"
     ],
     "fabric-api": [
       "de9da2344043b3e9ef9fb7dbfff5f2577b06000c4f73f2a37959a80123141169084cece19133bd299b45feaaa4648bdaca2ea085684888cc8c55cc9134a477ca"
@@ -701,7 +705,8 @@
       "954a664c97e9a3d52a8a5be2404cc6ba5c5df31edbf412b71301e62cb2a50d7e817d4570bd9665c08cf752d8dd0876430185be99a2bc74b3fc910d6695e74f63"
     ],
     "ixeris": [
-      "a50c5d0ba2052975dd50605f68a72ab7320b6fc91e4efc61a80dc5bf0226506d845e9e4c93f10d712742000edbc68177d70176812f9dbe8e93c31178678d5271"
+      "a50c5d0ba2052975dd50605f68a72ab7320b6fc91e4efc61a80dc5bf0226506d845e9e4c93f10d712742000edbc68177d70176812f9dbe8e93c31178678d5271",
+      "00c28f5b718f7a30f5cd46c3fcadb46676fbadd6ad79e3fa7067d0cf6d739120aa99fcd475c2c9de9e1c26039a5487f2dfd16e313afb98030c2ab7bc420b03e8"
     ],
     "mezz_config": [
       "2739b62fcf4730545c331e7c01ed446ccbe968fff16b77c42da457541685dce6bde56b11730615486aba4f1cb62c7008021d49230ef3c89c6757f85f1cdff302"

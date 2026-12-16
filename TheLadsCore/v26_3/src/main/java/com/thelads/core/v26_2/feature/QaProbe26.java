@@ -258,6 +258,7 @@ public final class QaProbe26 {
             case "bar" -> com.thelads.core.client.qa.QaProgress.hide("off".equals(arg(s, 1))); // bar on|off: the QA progress bar over the top of the screen
             case "hudedit" -> { hudEdit = true; HudLayoutCapture.scriptShots = true; } // the HUD editor's wheel and drags at several window sizes (HudEditorQa); needs the QA world
             case "heap" -> com.thelads.core.client.qa.QaHeap.histogram(arg(s, 1), gameDir.resolve("lads-qa")); // heap <tag>: live-object class histogram after a full GC (soak)
+            case "heapdump" -> com.thelads.core.client.qa.QaHeap.heapDump(arg(s, 1), gameDir.resolve("lads-qa")); // heapdump <tag>: live-object .hprof (GC-root paths)
             case "jfr" -> com.thelads.core.client.qa.QaHeap.jfr(arg(s, 1), arg(s, 2), gameDir.resolve("lads-qa")); // jfr start|stop <tag>
             case "fps" -> com.thelads.core.client.qa.QaHeap.fps(arg(s, 1), s.length > 2 ? s[2] : "fps"); // fps start|stop [tag]: average FPS in between
             case "sweep" -> { sweepHooks(); com.thelads.core.client.qa.FeatureSweepQa.start(rest(s, 1)); sweep = true; } // every module and option toggled and read back, then the Anti-Ban gate; sweep [filter|gate]
@@ -292,6 +293,15 @@ public final class QaProbe26 {
                     mc.setScreenAndShow(screen);
                     if (s.length > 2) screen.openModule(rest(s, 2));
                 }
+                else if ("language".equals(target)) mc.setScreenAndShow(new net.minecraft.client.gui.screens.options.LanguageSelectScreen(mc.gui.screen(), mc.options, mc.getLanguageManager()));
+                else if ("sounds".equals(target)) mc.setScreenAndShow(new net.minecraft.client.gui.screens.options.SoundOptionsScreen(mc.gui.screen(), mc.options));
+                else if ("skin".equals(target)) mc.setScreenAndShow(new net.minecraft.client.gui.screens.options.SkinCustomizationScreen(mc.gui.screen(), mc.options));
+                else if ("packs".equals(target)) mc.setScreenAndShow(new net.minecraft.client.gui.screens.packs.PackSelectionScreen(mc.getResourcePackRepository(), mc.options::updateResourcePacks,
+                    mc.getResourcePackDirectory(), net.minecraft.network.chat.Component.translatable("resourcePack.title")));
+                else if ("createworld".equals(target)) net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.openFresh(mc, () -> mc.gui.setScreen(new TitleScreen()));
+                else if ("mods".equals(target)) mc.setScreenAndShow((net.minecraft.client.gui.screens.Screen) Class.forName("com.terraformersmc.modmenu.gui.ModsScreen")
+                    .getConstructor(net.minecraft.client.gui.screens.Screen.class).newInstance(mc.gui.screen()));
+                else throw new IllegalArgumentException("unknown screen '" + target + "'");
             }
             case "disconnect" -> {
                 if (mc.level != null) {
@@ -357,6 +367,15 @@ public final class QaProbe26 {
                 qaClick(mc, at[0], at[1]);
             }
             case "titlekey" -> com.thelads.core.client.title.TitleOverlay.keyPressed(Integer.parseInt(arg(s, 1))); // titlekey <GLFW code>: a key for the open title list (264 Down, 257 Enter)
+            case "keypress" -> { // keypress <InputConstants code, an SDL scancode>: a press and release through the keyboard handler, as a real key (43 Tab, 41 Esc, 77 End)
+                var ev = new net.minecraft.client.input.KeyEvent(Integer.parseInt(arg(s, 1)), 0, 0);
+                mc.keyboardHandler.keyPress(mc.getWindow().handle(), 1, ev);
+                mc.keyboardHandler.keyPress(mc.getWindow().handle(), 0, ev);
+            }
+            case "focus" -> { // log the open screen's focused element
+                var f = mc.gui.screen().getFocused();
+                LOGGER.info("Lads qa focus: {}", f == null ? "none" : f.getClass().getSimpleName() + (f instanceof net.minecraft.client.gui.components.AbstractWidget w ? " '" + w.getMessage().getString() + "'" : ""));
+            }
             case "widgets" -> { // log every widget of the open screen: class, label, x y w h in GUI pixels
                 var scr = mc.gui.screen();
                 LOGGER.info("Lads qa widgets: screen={} gui={}x{} scale={} window={}x{}", scr.getClass().getSimpleName(), scr.width, scr.height, mc.getWindow().getGuiScale(), mc.getWindow().getWidth(), mc.getWindow().getHeight());
@@ -435,7 +454,7 @@ public final class QaProbe26 {
                 mc.getProfileKeyPairManager().getClass().getSimpleName(), mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getSimpleName(),
                 mc.gui.screen() instanceof com.thelads.core.v26_2.gui.AccountSwitcherScreen26 a ? a.ui().getStatusMessage() : "");
             case "spworld" -> {
-                String w = "qa_b1_sp";
+                String w = "qa_b1_sp_263";
                 if (Files.exists(gameDir.resolve("saves").resolve(w).resolve("level.dat"))) {
                     mc.createWorldOpenFlows().openWorld(w, () -> {});
                 } else {
@@ -449,7 +468,7 @@ public final class QaProbe26 {
             }
             case "world" -> {}
             case "rmspworld" -> {
-                Path sp = gameDir.resolve("saves").resolve("qa_b1_sp");
+                Path sp = gameDir.resolve("saves").resolve("qa_b1_sp_263");
                 if (Files.exists(sp)) {
                     try (var stream = Files.walk(sp)) {
                         for (Path p : stream.sorted(java.util.Comparator.reverseOrder()).toList()) Files.deleteIfExists(p);
@@ -465,7 +484,7 @@ public final class QaProbe26 {
                 LOGGER.info("Lads qa script END: {} passed, {} failed", passed + 1, failedSteps);
                 mc.stop();
             }
-            default -> LOGGER.warn("Lads 26.3 qa: unknown step '{}'", verb);
+            default -> throw new IllegalArgumentException("unknown step '" + verb + "'");
         }
     }
 

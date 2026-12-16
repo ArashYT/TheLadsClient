@@ -38,6 +38,12 @@ final class ServerListQa1201 {
         switch (s[1]) {
             case "multiplayer" -> mc.setScreen(new JoinMultiplayerScreen(mc.screen));
             case "seed" -> seed(mc, s);
+            case "nostatus" -> { // nostatus <row>: a row marked as pinged before any answer, as live crash reports show: drawn without a player count or version
+                ServerData data = ((ServerSelectionList.OnlineServerEntry) list(mc.screen).children().get(Integer.parseInt(s[2]))).getServerData();
+                data.status = null;
+                data.version = null;
+                data.pinged = true;
+            }
             case "columns" -> {
                 ((SliderOption) ModuleManager.getInstance().getModule(ServerListDrag.NAME).getOption(ServerListColumns.OPTION)).setValue(Integer.parseInt(s[2]));
                 if (mc.screen != null) mc.screen.resize(mc, mc.screen.width, mc.screen.height);

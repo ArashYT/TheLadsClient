@@ -873,6 +873,7 @@ public final class CoreProbe {
             "Keep Cursor Position", "Link Preview", "Low Latency", "MLG Cobweb", "Mumble Link", "Player LOD", "Quick Reconnect", "Run Timer",
             "Schematic Visualizer", "Scrollable Tooltips", "Server HUD", "Server HUD 2", "Server HUD 3", "Server HUD 4",
             "Server Notification Actions", "SkyBlock Suite", "Sound Filters", "Sound Volumes", "WorldEdit CUI"));
+        expected.add(com.thelads.core.modules.PerformanceManagerModule.NAME);
         expected.remove("TitleScreen"); // settings-only (ModuleSupport.SETTINGS_ONLY): not a built-in row in the catalog
         java.util.Set<String> missing = new java.util.TreeSet<>(expected), extra = new java.util.TreeSet<>(builtInNames);
         missing.removeAll(builtInNames);

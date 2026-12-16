@@ -63,7 +63,7 @@ public class DungeonMapHudElement extends HudElement {
 
         if (!g.canDrawMap()) {
             g.drawCenteredText("Not available", dx + w / 2, mapY + mapSize / 2 - 6, 0xFFAAAAAA, shadow);
-            g.drawCenteredText("on 26.3", dx + w / 2, mapY + mapSize / 2 + 5, 0xFFAAAAAA, shadow);
+            g.drawCenteredText("on this version", dx + w / 2, mapY + mapSize / 2 + 5, 0xFFAAAAAA, shadow);
             return;
         }
 

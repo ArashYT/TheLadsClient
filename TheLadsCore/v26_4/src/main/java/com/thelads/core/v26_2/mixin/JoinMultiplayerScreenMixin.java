@@ -109,7 +109,7 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
         if (ladsColumnsButton == null) return;
         int columns = ServerListColumns.fit(ServerListColumns.wanted(), width);
         ladsColumnsButton.setVisible(ServerListColumns.most(width) > 1);
-        ladsColumnsButton.setMessage(Component.literal("    Columns: " + columns));
+        ladsColumnsButton.setMessage(Component.literal((ladsColumnsButton.getWidth() < 84 ? "    " : "    Columns: ") + columns));
         ladsColumnsButton.setTooltip(Tooltip.create(Component.literal("Server list columns: " + columns + ". Click to change.")));
     }
 
@@ -130,6 +130,9 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
                 ladsFriendsButton.setWidth(Math.max(54, Math.min(76, cover - 4 - fx)));
             }
         }
+        // Icon and number only where the whole label would cover the centred title
+        int columnsWidth = ladsColumnsButton.getX() + 84 > width / 2 - minecraft.font.width(title) / 2 - 4 ? 36 : 84;
+        if (ladsColumnsButton.getWidth() != columnsWidth) { ladsColumnsButton.setWidth(columnsWidth); ladsUpdateColumns(); }
     }
 
     /** The x of another button on Discover's spot (ViaFabricPlus' default), else -1. */

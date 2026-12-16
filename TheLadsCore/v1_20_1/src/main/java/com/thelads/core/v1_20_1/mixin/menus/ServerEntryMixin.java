@@ -63,7 +63,7 @@ abstract class ServerEntryMixin {
 
     @Unique
     private String lads$versionText() {
-        String version = ChatFormatting.stripFormatting(serverData.version.getString());
+        String version = serverData.version == null ? null : ChatFormatting.stripFormatting(serverData.version.getString());
         return lads$version() == ServerListEntryUi.Version.NONE || version == null ? "" : version;
     }
 
@@ -85,6 +85,9 @@ abstract class ServerEntryMixin {
         ladsWidth = width;
         ladsNameRight = -1;
         ladsNameY = -1;
+        // Vanilla draws both with no null check; a row another mod or screen marked as pinged has neither until the answer.
+        if (serverData.status == null) serverData.status = Component.empty();
+        if (serverData.version == null) serverData.version = Component.empty();
     }
 
     /** Vanilla's red version replaces the player count on a mismatch: the count stays, the version has its own place. */

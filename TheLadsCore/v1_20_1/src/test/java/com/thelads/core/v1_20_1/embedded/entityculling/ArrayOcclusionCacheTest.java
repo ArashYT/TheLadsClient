@@ -15,7 +15,7 @@ class ArrayOcclusionCacheTest {
         int[] model = new int[size * size * size];
         Random random = new Random(42);
         for (int round = 0; round < 2000; round++) {
-            if (random.nextInt(8) == 0) {
+            if (random.nextInt(round < 1000 ? 8 : 300) == 0) { // the long runs write more entries than the list holds (64)
                 cache.resetCache();
                 java.util.Arrays.fill(model, 0);
             }

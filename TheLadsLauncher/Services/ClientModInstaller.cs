@@ -324,12 +324,13 @@ public static class ClientModInstaller
                 Rename(jar, want == true ? jar.Path[..^DisabledSuffix.Length] : jar.Path + DisabledSuffix, jar.Id!, false);
             }
 
+            var askModrinth = manifest.ResolveThroughApi; // Off for the rest of this install once its API did not answer.
             using (var slots = new SemaphoreSlim(4))
                 await Task.WhenAll(pending.Select(async item =>
                 {
                     await slots.WaitAsync(cancellationToken);
-                    try { await Download(game, cache, item.Entry, client, status, cancellationToken,
-                        manifest.ResolveThroughApi, minecraftVersion); }
+                    try { if (!await Download(game, cache, item.Entry, client, status, cancellationToken,
+                        askModrinth, minecraftVersion)) askModrinth = false; }
                     finally { slots.Release(); }
                 }));
 
@@ -420,7 +421,9 @@ public static class ClientModInstaller
             foreach (var directory in retiredDirectories) Directory.CreateDirectory(directory);
             // There is no portable atomic rename of multiple files. Finish or roll back this bounded
             // commit before observing cancellation; never leave a cancelled install with a stale receipt.
+            var oldBackups = Directory.GetFiles(cache, "*.jar");
             await Commit(game, cache, changes, status);
+            if (packShipped) await PruneCache(game, oldBackups, manifest, published);
 
             // Essential cache cleanup: if Lads-installed Essential was retired and not kept, clean up downloaded stage jars
             // in <gameDir>\essential\loader (leaving user config/onboarding/screenshots intact).
@@ -585,7 +588,8 @@ public static class ClientModInstaller
         return candidate;
     }
 
-    private static async Task Download(string game, string cache, Entry entry, HttpClient client,
+    // False = downloaded (pinned hash checked), but Modrinth's API could not be asked about the release.
+    private static async Task<bool> Download(string game, string cache, Entry entry, HttpClient client,
         Action<string>? status, CancellationToken token, bool resolveThroughApi, string minecraftVersion)
     {
         var cached = SafeChild(game, Path.Combine(cache, entry.Sha512 + ".jar"));
@@ -595,11 +599,11 @@ public static class ClientModInstaller
                 throw new InvalidDataException($"Cached file '{cached}' is damaged. Move it aside and retry; it was preserved.");
             if (ReadMod(cached, minecraftVersion, token)?.Id != entry.ModId)
                 throw new InvalidDataException($"Wrong mod cached for {entry.Name}.");
-            return;
+            return true;
         }
         status?.Invoke($"Downloading {entry.Name} {entry.Version}...");
-        if (resolveThroughApi)
-            await ModrinthReleaseVerifier.VerifyAsync(client, entry, minecraftVersion, token);
+        var answered = !resolveThroughApi
+            || await ModrinthReleaseVerifier.VerifyAsync(client, entry, minecraftVersion, token);
         var temp = SafeChild(game, cached + "." + Guid.NewGuid().ToString("N") + ".tmp");
         var created = false;
         try
@@ -632,6 +636,7 @@ public static class ClientModInstaller
             // Never overwrite even an unexpected cache file created during the download.
             File.Move(SafeChild(game, temp), SafeChild(game, cached));
             created = false;
+            return answered;
         }
         finally { if (created) Cleanup(game, temp, null); }
     }
@@ -709,6 +714,27 @@ public static class ClientModInstaller
                     $"Original files are preserved in '{cache}'. Close Minecraft and restore those backups before retrying.",
                     new AggregateException(errors));
             throw;
+        }
+    }
+
+    /// <summary>After an update: deletes the downloads no current pin uses and the backups of earlier updates (this update's own
+    /// backups stay), so the cache holds one older generation instead of every jar ever shipped. Only bytes Lads published go.</summary>
+    private static async Task PruneCache(string game, string[] jars, Manifest manifest, Dictionary<string, HashSet<string>> published)
+    {
+        var pins = manifest.Mods.Select(m => m.Sha512).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var jar in jars)
+        {
+            var name = Path.GetFileNameWithoutExtension(jar);
+            try
+            {
+                if (ValidHash(name) ? pins.Contains(name)
+                    : !(Regex.Match(name, "^(?:previous|duplicate)-(.+)-[a-f0-9]{32}$") is { Success: true } backup
+                        && published.TryGetValue(backup.Groups[1].Value, out var hashes)
+                        && hashes.Contains(await HashAsync(game, jar, CancellationToken.None))))
+                    continue;
+                File.Delete(SafeChild(game, jar));
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // In use: the next update tries again.
         }
     }
 

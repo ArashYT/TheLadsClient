@@ -780,8 +780,9 @@ try
         var packFiles = JsonNode.Parse(await File.ReadAllTextAsync(Path.Combine(packSource, "game-mods", version, "client-mods.json"), ct))!["mods"]!.AsArray()
             .Select(mod => mod!["fileName"]!.GetValue<string>());
         QaShared.RememberModJars(version, Path.Combine(directory, "mods"), packFiles);
-        foreach (var line in QaShared.RemoveMods(Path.Combine(directory, "mods"), Env("LADS_VERIFY_REMOVE_MODS"))) { Console.WriteLine(line); summary.Add(line); }
     }
+    // Every mode: with --title it was silently ignored.
+    foreach (var line in QaShared.RemoveMods(Path.Combine(directory, "mods"), Env("LADS_VERIFY_REMOVE_MODS"))) { Console.WriteLine(line); summary.Add(line); }
     foreach (var line in QaShared.AddMods(Path.Combine(directory, "mods"), Env("LADS_VERIFY_ADD_MODS"))) { Console.WriteLine(line); summary.Add(line); }
     if (Env("LADS_VERIFY_V133") == "1")
     {
@@ -944,7 +945,7 @@ try
         AddJvm("-Dthelads.qaScript=" + scriptFile);
         CopyIfExists(scriptFile, Path.Combine(evidence, "qa-script.txt"));
     }
-    // QA keeps JAVA_TOOL_OPTIONS: the JFR perf recipe passes its recording flags there (players never get it, GameSession strips it).
+    foreach (var boost in QaShared.BoostArguments(directory)) AddJvm(boost);
     // Two real frames of the Lads loading screen (startup), saved to the sandbox's screenshots folder.
     if (titleVerification) AddJvm("-Dthelads.verifyLoadingScreen=true");
     if (fastQuitPhase != null) AddJvm("-Dthelads.verifyFastQuit=" + fastQuitPhase);

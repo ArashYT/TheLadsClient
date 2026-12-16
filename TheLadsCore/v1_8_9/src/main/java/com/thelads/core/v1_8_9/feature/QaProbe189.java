@@ -2,6 +2,7 @@ package com.thelads.core.v1_8_9.feature;
 
 import com.thelads.core.client.ladsapi.LadsApiQa;
 import com.thelads.core.client.qa.QaProgress;
+import com.thelads.core.client.gui.LadsSettingsScreen;
 import com.thelads.core.v1_8_9.gui.LadsSettingsScreen189;
 import java.io.File;
 import java.io.IOException;
@@ -247,6 +248,9 @@ public final class QaProbe189 {
             case "heap": // heap <tag>: live-object class histogram after a full GC (soak)
                 com.thelads.core.client.qa.QaHeap.histogram(arg(s, 1), gameDir.resolve("lads-qa"));
                 break;
+            case "heapdump": // heapdump <tag>: live-object .hprof (GC-root paths)
+                com.thelads.core.client.qa.QaHeap.heapDump(arg(s, 1), gameDir.resolve("lads-qa"));
+                break;
             case "jfr": // jfr start|stop <tag>
                 com.thelads.core.client.qa.QaHeap.jfr(arg(s, 1), arg(s, 2), gameDir.resolve("lads-qa"));
                 break;
@@ -301,6 +305,20 @@ public final class QaProbe189 {
                 LadsSettingsScreen189 screen = new LadsSettingsScreen189(mc.currentScreen);
                 mc.displayGuiScreen(screen);
                 if (s.length > 1) screen.openModule(rest(s, 1));
+                break;
+            }
+            case "settingsclick": { // a left click on that control of the open Lads settings screen, as on 26.x (never through the OS mouse)
+                LadsSettingsScreen ui = ((LadsSettingsScreen189) mc.currentScreen).ui();
+                String id = rest(s, 1);
+                LadsSettingsScreen.Rect rect = ui.controlBounds(id);
+                if (rect == null) {
+                    for (String cid : ui.controlIds()) if (cid.startsWith(id)) { id = cid; rect = ui.controlBounds(cid); break; }
+                }
+                if (rect == null) throw new IllegalStateException("settingsclick: no control " + id + " in " + ui.controlIds());
+                int x = rect.x() + rect.width() / 2, y = rect.y() + rect.height() / 2;
+                ui.mouseClicked(x, y, 0);
+                ui.mouseReleased(x, y, 0);
+                LOGGER.info("Lads qa settingsclick: {} at {},{}", id, x, y);
                 break;
             }
             case "modrow":
@@ -422,6 +440,23 @@ public final class QaProbe189 {
                 break;
             }
             case "look": mc.thePlayer.rotationYaw = Float.parseFloat(arg(s, 1)); mc.thePlayer.rotationPitch = Float.parseFloat(arg(s, 2)); break;
+            case "bind": { // bind <part of the key binding's name> <one character>, as on the other versions
+                net.minecraft.client.settings.KeyBinding found = null;
+                for (net.minecraft.client.settings.KeyBinding k : mc.gameSettings.keyBindings)
+                    if (k.getKeyDescription().toLowerCase(Locale.ROOT).contains(arg(s, 1).toLowerCase(Locale.ROOT))) { found = k; break; }
+                if (found == null) throw new IllegalArgumentException("bind: no key binding named like '" + arg(s, 1) + "'");
+                found.setKeyCode(keyCode(arg(s, 2)));
+                net.minecraft.client.settings.KeyBinding.resetKeyBindingArrayAndHash();
+                LOGGER.info("Lads qa bind: {} -> {}", found.getKeyDescription(), org.lwjgl.input.Keyboard.getKeyName(found.getKeyCode()));
+                break;
+            }
+            case "key": { // key <one character>: what the game does with a real press (LWJGL 2 has no synthetic keyboard events)
+                int code = keyCode(arg(s, 1));
+                net.minecraft.client.settings.KeyBinding.setKeyBindState(code, true);
+                net.minecraft.client.settings.KeyBinding.onTick(code);
+                net.minecraft.client.settings.KeyBinding.setKeyBindState(code, false);
+                break;
+            }
             case "lookat": { // face the fake player
                 if (qaFake == null) throw new IllegalStateException("no fake player");
                 double dx = qaFake.posX - mc.thePlayer.posX, dz = qaFake.posZ - mc.thePlayer.posZ;
@@ -506,8 +541,7 @@ public final class QaProbe189 {
                 mc.shutdown();
                 break;
             default:
-                LOGGER.warn("Lads 1.8.9 qa: unknown step '{}'", verb);
-                break;
+                throw new IllegalArgumentException("unknown step '" + verb + "'");
         }
     }
 
@@ -536,6 +570,12 @@ public final class QaProbe189 {
         if (v.endsWith("ms")) return Math.max(1, Integer.parseInt(v.substring(0, v.length() - 2)) / 50);
         if (v.endsWith("s")) return Math.max(1, (int) Math.round(Double.parseDouble(v.substring(0, v.length() - 1)) * 20));
         return Math.max(1, Integer.parseInt(v));
+    }
+
+    private static int keyCode(String name) {
+        int code = org.lwjgl.input.Keyboard.getKeyIndex(name.toUpperCase(Locale.ROOT));
+        if (code == org.lwjgl.input.Keyboard.KEY_NONE) throw new IllegalArgumentException("no key named '" + name + "'");
+        return code;
     }
 
     private static String arg(String[] s, int i) {

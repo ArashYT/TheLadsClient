@@ -54,7 +54,7 @@ $r4 = Run "run4 cachedOnly + 2 threads" @("-Dlads.boost.preloadCachedOnly=true",
 Check "run4 preload ran with 2 threads" ($r4.Out -match 'preload done' -and $r4.Out -notmatch 'DISABLED')
 
 # key change: legacy mode (-Dlads.boost.perJar=false) invalidates on mtime touch;
-# default per-jar mode keeps identical-content mtime touch warm, invalidates only changed jars, and supports seedDir.
+# the default mode compares jar contents: a touched file stays warm, any added, changed or disabled jar drops everything; seedDir works.
 $null = Run "run5a legacy warm build" @("-Dlads.boost.perJar=false")
 (Get-Item "$t\game\mods\a.jar").LastWriteTime = (Get-Date).AddMinutes(-7)
 $r5 = Run "run5 mods file touched (legacy perJar=false)" @("-Dlads.boost.perJar=false")
@@ -67,7 +67,7 @@ Set-Content "$t\game\config\foo.mixins.properties" "x=2"
 $r6b = Run "run6b mixin config changed" @()
 Check "mixin config change -> env key mismatch" ($r6b.Out -match 'key mismatch')
 
-# per-jar partial invalidation + seedDir tests with real zip jars
+# jar set + seedDir tests with real zip jars
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 function Write-Zip([string]$path, [hashtable]$entries) {
@@ -106,17 +106,21 @@ Check "pj1 cold stored=2000" ($pj1.Orig -eq 2000 -and $pj1.Out -match 'stored=20
 (Get-Item "$pjGame\mods\a.jar").LastWriteTime = (Get-Date).AddMinutes(-15)
 $pj2 = RunPj "pj2 mtime-only touch" $pjGame $pjBoost @()
 Check "pj2 mtime-only touch stays warm (orig==1)" ($pj2.Orig -eq 1 -and $pj2.Sha -eq $pj1.Sha)
-# Modify non-mixin a.jar content -> only mod.a (400 classes) invalidated, mod.b + mod.m + net.minecraft stay warm!
+# Any jar change drops the whole cache: classes of other jars can depend on it (mixin plugins, enum extensions, injected
+# interfaces). Kept classes crashed 26.4 and 26.3 for players who added a mod (1.15.1).
+function Stale($r) { $r.Out -match '\(stale, key mismatch' -and $r.Orig -eq 2000 -and $r.Out -match 'hits=0 ' -and $r.Sha -eq $pj1.Sha }
 Write-Zip "$pjGame\mods\a.jar" @{ "fabric.mod.json" = '{"schemaVersion":1,"id":"moda","version":"1.1"}'; "data.txt" = "a-v2" }
-$pj3 = RunPj "pj3 non-mixin jar changed" $pjGame $pjBoost @()
-Check "pj3 non-mixin jar change keeps other jars + MC warm (orig=400, hits=1600)" ($pj3.Out -match 'partial\(1600/2000\)' -and $pj3.Orig -eq 400 -and $pj3.Out -match 'hits=1600 ' -and $pj3.Sha -eq $pj1.Sha)
-# Modify mixin jar m.jar (accessWidener targeting MC) -> mod.m (200) + net.minecraft (801) invalidated, mod.a (400) + mod.b (599) stay warm!
-Write-Zip "$pjGame\mods\m.jar" @{
-  "fabric.mod.json" = '{"schemaVersion":1,"id":"modm","version":"1.1","accessWidener":"modm.accesswidener"}'
-  "modm.accesswidener" = "accessWidener v2 named`naccessible class net/minecraft/client/Minecraft`naccessible class net/minecraft/world/level/Level`n"
-}
-$pj4 = RunPj "pj4 mixin jar changed" $pjGame $pjBoost @()
-Check "pj4 mixin jar change drops m+MC, keeps a+b warm (hits=998, orig=1002)" ($pj4.Out -match 'partial\(999/2000\)' -and $pj4.Orig -eq 1002 -and $pj4.Out -match 'hits=998 ' -and $pj4.Sha -eq $pj1.Sha)
+$pj3 = RunPj "pj3 jar changed" $pjGame $pjBoost @()
+Check "pj3 changed jar: full rebuild" (Stale $pj3)
+Write-Zip "$pjGame\mods\c.jar" @{ "fabric.mod.json" = '{"schemaVersion":1,"id":"modc","version":"1.0"}' }
+$pj4 = RunPj "pj4 jar added" $pjGame $pjBoost @()
+Check "pj4 added jar: full rebuild" (Stale $pj4)
+Rename-Item "$pjGame\mods\c.jar" "c.jar.disabled"
+$pj4b = RunPj "pj4b jar disabled" $pjGame $pjBoost @()
+Check "pj4b disabled jar: full rebuild" (Stale $pj4b)
+Set-Content "$pjGame\mods\notes.txt" "not a mod"
+$pj4c = RunPj "pj4c other file in mods" $pjGame $pjBoost @()
+Check "pj4c a file no loader reads stays warm" ($pj4c.Orig -eq 1 -and $pj4c.Sha -eq $pj1.Sha)
 # Seed-dir reuse from a brand new profile path with different file mtimes -> full warm hit from seed!
 $pjGame2 = "$t\pj-game-seeded"
 $pjBoost2 = "$t\pj-boost-seeded"
@@ -124,23 +128,34 @@ Copy-Item -Recurse -Force $pjGame $pjGame2
 Get-ChildItem $pjGame2 -Recurse -File | ForEach-Object { $_.LastWriteTime = (Get-Date).AddHours(-3) }
 $pj5 = RunPj "pj5 seeded fresh profile" $pjGame2 $pjBoost2 @("-Dlads.boost.seedDir=$pjBoost")
 Check "pj5 seedDir gives warm hit across different paths/mtimes (orig==1, hits==1999)" ($pj5.Out -match 'seeded\(2000\)' -and $pj5.Orig -eq 1 -and $pj5.Out -match 'hits=1999 ' -and $pj5.Sha -eq $pj1.Sha -and (Test-Path "$pjBoost2\cache.idx"))
-# Regression check: without fabric.gameJarPath set, MC classes use virtual MC id and stay warm on non-mixin jar change!
-$pjGameNoProp = "$t\pj-game-noprop"
-$pjBoostNoProp = "$t\pj-boost-noprop"
-New-Item -ItemType Directory -Force "$pjGameNoProp\mods", "$pjGameNoProp\config" | Out-Null
-Write-Zip "$pjGameNoProp\mods\a.jar" @{ "fabric.mod.json" = '{"schemaVersion":1,"id":"moda","version":"1.0"}'; "data.txt" = "a-v1" }
-Write-Zip "$pjGameNoProp\mods\b.jar" @{ "fabric.mod.json" = '{"schemaVersion":1,"id":"modb","version":"1.0"}'; "data.txt" = "b-v1" }
-Write-Zip "$pjGameNoProp\mods\m.jar" @{ "fabric.mod.json" = '{"schemaVersion":1,"id":"modm","version":"1.0","accessWidener":"modm.accesswidener"}'; "modm.accesswidener" = "accessWidener v2 named`naccessible class net/minecraft/client/Minecraft`n" }
-function RunPjNoGameProp($label, $gdir, $bdir) {
-  $out = & $java -javaagent:$agent "-Dlads.boost.dir=$bdir" "-Dlads.boost.gameDir=$gdir" "-Dfake.perJar=true" "-Dlads.boost.flushAfterSec=600" "-Dlads.boost.preloadSafeSupers=false" -cp "$t\classes;$asm" Main 0 0 2>&1
+# A seed made with other mods is never used
+Write-Zip "$pjGame2\mods\d.jar" @{ "fabric.mod.json" = '{"schemaVersion":1,"id":"modd","version":"1.0"}' }
+$pj6 = RunPj "pj6 seed from another mod set" $pjGame2 "$t\pj-boost-seeded2" @("-Dlads.boost.seedDir=$pjBoost")
+Check "pj6 seed with other mods is ignored" ($pj6.Orig -eq 2000 -and $pj6.Out -match 'hits=0 ' -and $pj6.Sha -eq $pj1.Sha)
+
+# The game folder comes from the command line when no property names it, and it may contain spaces (C:\Users\Jane Doe\...).
+# Cut at the space, the mods folder was never found: players who added a mod got the old classes and a crash (1.15.1).
+$spGame = "$t\sp game dir"
+Copy-Item -Recurse -Force $pjGame $spGame
+function RunSp($label, $gdir, $bdir) {
+  $out = & $java -javaagent:$agent "-Dlads.boost.dir=$bdir" "-Dfake.gameDir=$gdir" "-Dfabric.gameJarPath=$gdir\mc.jar" "-Dfake.perJar=true" "-Dlads.boost.flushAfterSec=600" "-Dlads.boost.preloadSafeSupers=false" -cp "$t\classes;$asm" Main 0 0 --username Qa --gameDir $gdir --assetsDir "$t\assets" 2>&1
   Write-Host "--- $label"; $out | ForEach-Object { Write-Host "  $_" }
   $r = ($out | Where-Object { $_ -like "RESULT*" }) -join ""
   return [pscustomobject]@{ Out = ($out -join "`n"); Orig = [int]([regex]::Match($r, 'orig=(\d+)').Groups[1].Value); Sha = [regex]::Match($r, 'sha=(\w+)').Groups[1].Value }
 }
-$pj6a = RunPjNoGameProp "pj6a cold without fabric.gameJarPath" $pjGameNoProp $pjBoostNoProp
-Write-Zip "$pjGameNoProp\mods\a.jar" @{ "fabric.mod.json" = '{"schemaVersion":1,"id":"moda","version":"1.1"}'; "data.txt" = "a-v2" }
-$pj6b = RunPjNoGameProp "pj6b non-mixin change keeps MC + mixin jars warm without fabric.gameJarPath" $pjGameNoProp $pjBoostNoProp
-Check "pj6 MC stays warm via virtual id when fabric.gameJarPath unset (partial 1600/2000, hits=1600)" ($pj6b.Out -match 'partial\(1600/2000\)' -and $pj6b.Orig -eq 400 -and $pj6b.Out -match 'hits=1600 ' -and $pj6b.Sha -eq $pj6a.Sha)
+$null = RunSp "sp1 cold, folder with spaces" $spGame "$t\sp-boost"
+$sp2 = RunSp "sp2 warm" $spGame "$t\sp-boost"
+Check "folder with spaces: warm start uses the cache" ($sp2.Orig -eq 1 -and $sp2.Sha -eq $pj1.Sha)
+Write-Zip "$spGame\mods\e.jar" @{ "fabric.mod.json" = '{"schemaVersion":1,"id":"mode","version":"1.0"}' }
+$sp3 = RunSp "sp3 mod added" $spGame "$t\sp-boost"
+Check "folder with spaces: added mod: full rebuild" (Stale $sp3)
+New-Item -ItemType Directory -Force "$spGame\mods\old" | Out-Null
+Move-Item "$spGame\mods\e.jar" "$spGame\mods\old\e.jar"
+$sp4 = RunSp "sp4 mod moved to a subfolder" $spGame "$t\sp-boost"
+Check "mod moved into a subfolder: full rebuild" (Stale $sp4)
+# no mods folder = not the game folder: nothing is read from or written to a cache
+$sp5 = RunSp "sp5 wrong game folder" "$t\nowhere" "$t\sp-boost"
+Check "no mods found: cache off, same bytes" ($sp5.Out -match 'cache off' -and $sp5.Orig -eq 2000 -and $sp5.Out -match 'stored=0' -and $sp5.Sha -eq $pj1.Sha)
 
 # mapped generation file, old generations swept
 $r6c = Run "run6c warm again" @()
@@ -213,7 +228,7 @@ if ($jdk17Dir) {
   Check "agent loads on Java 17" ($LASTEXITCODE -eq 0 -and ($r17 -join "") -notmatch 'UnsupportedClassVersion|ASSERTION' -and ($r17 -join "") -match 'LadsBoost\] init')
 } else { Write-Host "FAIL no JDK 17 to check the agent on"; $fail++ }
 
-# cache must not replay classes that name Mixin-generated classes (generated/, asm/synthetic/, $Anonymous$)
+# cache must not replay classes that name Mixin-generated classes or members (generated/, asm/synthetic/, $Anonymous$, _$md$)
 & $java -cp "$t\classes;$agent" lads.boost.RefsCheck
 if ($LASTEXITCODE) { $fail++ ; Write-Host "FAIL RefsCheck" }
 

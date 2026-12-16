@@ -19,7 +19,7 @@ public sealed class ExternalLaunchTests
         string data = Path.Combine(dir.Path, "data");
         FakeVersion(data, "26.3");
         var java = new FakeJava(dir.Path);
-        var status = new List<string>();
+        var status = new System.Collections.Concurrent.ConcurrentQueue<string>(); // the progress callbacks come from several threads
 
         string external = Seed(Path.Combine(dir.Path, "curseforge", "Instances", "Pack"));
         var before = Snapshot(external);
@@ -28,7 +28,7 @@ public sealed class ExternalLaunchTests
             Id = "external-test", Name = "Pack", McVersion = "26.3", Loader = "vanilla", Directory = external, ExternalGameDirectory = external,
             MaxRamMb = 3072, MinRamMb = 768, JvmArguments = new[] { "-Xss4m", "-Dpack.flag=on" }
         };
-        using (var process = await ModpackLauncher.PrepareAsync(data, ext, Session(), Settings(), java, new HttpClient(), status.Add, CancellationToken.None))
+        using (var process = await ModpackLauncher.PrepareAsync(data, ext, Session(), Settings(), java, new HttpClient(), status.Enqueue, CancellationToken.None))
         {
             string args = Args(process);
             Assert.Contains("-Xmx3072m", args);
