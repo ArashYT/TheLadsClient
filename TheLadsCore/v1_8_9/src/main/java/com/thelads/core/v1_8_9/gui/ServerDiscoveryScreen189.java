@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.thelads.core.client.ServerListEntryUi;
 import com.thelads.core.client.gui.LadsPalette;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
@@ -59,7 +60,6 @@ public class ServerDiscoveryScreen189 extends GuiScreen {
     private static final Map<String, ResourceLocation> ICON_LOCATIONS = new ConcurrentHashMap<>();
     /** The icon each server sent itself, as decoded last. It replaces the icon service's, which is a grass block for a server it does not know. */
     private static final Map<String, String> OWN_ICONS = new ConcurrentHashMap<>();
-    private static final Set<String> PENDING_PINGS = Collections.synchronizedSet(new HashSet<>());
     private static final Set<String> PENDING_ICON_FETCH = Collections.synchronizedSet(new HashSet<>());
     private static final ResourceLocation UNKNOWN_SERVER = new ResourceLocation("textures/misc/unknown_server.png");
     private static final ExecutorService PING_EXECUTOR = Executors.newCachedThreadPool(r -> {
@@ -73,6 +73,8 @@ public class ServerDiscoveryScreen189 extends GuiScreen {
     private final List<ServerInfo> filteredServers = new ArrayList<>();
     private final Set<String> savedAddresses = new HashSet<>();
     private final Set<String> failedIconFetch = ConcurrentHashMap.newKeySet();
+    /** The servers this screen asked already: one ping each time it is opened. Never by the MOTD, which a cancelled ping leaves on "Pinging...". */
+    private final Set<String> asked = ConcurrentHashMap.newKeySet();
     private final OldServerPinger pinger = new OldServerPinger();
 
     private GuiTextField searchBox;
@@ -184,10 +186,8 @@ public class ServerDiscoveryScreen189 extends GuiScreen {
         if (own != null && !own.equals(OWN_ICONS.put(key, own))) decodeIconB64(key, own);
 
         // Native OldServerPinger query
-        if (!PENDING_PINGS.contains(key) && (!data.field_78841_f || data.serverMOTD == null)) {
-            data.field_78841_f = true;
+        if (asked.add(key)) {
             data.pingToServer = -2L;
-            PENDING_PINGS.add(key);
             PING_EXECUTOR.submit(() -> {
                 try {
                     pinger.ping(data);
@@ -197,8 +197,6 @@ public class ServerDiscoveryScreen189 extends GuiScreen {
                 } catch (Exception e) {
                     data.pingToServer = -1L;
                     data.serverMOTD = "\u00a7cCan't connect to server.";
-                } finally {
-                    PENDING_PINGS.remove(key);
                 }
             });
         }
@@ -396,6 +394,7 @@ public class ServerDiscoveryScreen189 extends GuiScreen {
         try {
             pinger.clearPendingNetworks();
         } catch (Exception ignored) {}
+        asked.clear();
         failedIconFetch.clear();
         super.onGuiClosed();
     }
@@ -477,11 +476,11 @@ public class ServerDiscoveryScreen189 extends GuiScreen {
                 if (lines.size() > 1) {
                     fontRendererObj.drawString(lines.get(1), textX, itemY + 29, 0xFFA0A1AA);
                 } else if (!server.description.isEmpty()) {
-                    fontRendererObj.drawString(server.description, textX, itemY + 29, 0xFF70727D);
+                    fontRendererObj.drawString(ServerListEntryUi.clip(server.description, textMaxW, fontRendererObj::getStringWidth), textX, itemY + 29, 0xFF70727D);
                 }
             } else {
                 if (!server.description.isEmpty()) {
-                    fontRendererObj.drawString(server.description, textX, itemY + 17, 0xFFA0A1AA);
+                    fontRendererObj.drawString(ServerListEntryUi.clip(server.description, textMaxW, fontRendererObj::getStringWidth), textX, itemY + 17, 0xFFA0A1AA);
                 }
                 long animTick = (System.currentTimeMillis() / 360L) % 4L;
                 String dots = animTick == 0 ? "" : animTick == 1 ? "." : animTick == 2 ? ".." : "...";
