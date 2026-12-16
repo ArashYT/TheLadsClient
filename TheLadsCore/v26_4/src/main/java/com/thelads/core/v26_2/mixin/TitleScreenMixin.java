@@ -359,8 +359,13 @@ public abstract class TitleScreenMixin extends Screen {
             }
             extractPanorama(graphics);
         }
+        // Widgets and tooltips take the mouse from the graphics: give them the canvas position, not the GUI one.
+        var mouse = (GraphicsMouseAccessor) graphics;
+        int rawMouseX = mouse.lads$rawMouseX(), rawMouseY = mouse.lads$rawMouseY();
         graphics.pose().pushMatrix();
         try {
+            mouse.lads$setMouseX(scaledMouseX);
+            mouse.lads$setMouseY(scaledMouseY);
             graphics.pose().scale(matrixScale, matrixScale);
 
             var adapter = new GuiGraphicsExtractorLadsAdapter(graphics, font);
@@ -385,6 +390,8 @@ public abstract class TitleScreenMixin extends Screen {
             TitleScreenTheme.flushTooltips(ladsLayoutWidth, ladsLayoutHeight, () -> graphics.extractDeferredElements());
         } finally {
             graphics.pose().popMatrix();
+            mouse.lads$setMouseX(rawMouseX);
+            mouse.lads$setMouseY(rawMouseY);
         }
         ci.cancel();
     }

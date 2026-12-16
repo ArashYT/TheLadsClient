@@ -380,6 +380,13 @@ public final class QaProbe1201 {
                 var f = mc.screen.getFocused();
                 LOGGER.info("Lads qa focus: {}", f == null ? "none" : f instanceof net.minecraft.client.gui.components.AbstractWidget w ? "'" + w.getMessage().getString() + "'" : f.getClass().getSimpleName());
             }
+            case "gui" -> { mc.options.guiScale().set(Integer.parseInt(arg(s, 1))); mc.resizeDisplay(); } // the GUI scale, 0 = auto
+            case "widgets" -> { // as on 26.x: every widget of the open screen, and which one is hovered
+                var win = mc.getWindow();
+                LOGGER.info("Lads qa widgets: screen={} gui={}x{} scale={} window={}x{}", mc.screen.getClass().getSimpleName(), mc.screen.width, mc.screen.height, win.getGuiScale(), win.getWidth(), win.getHeight());
+                for (var c : mc.screen.children()) if (c instanceof net.minecraft.client.gui.components.AbstractWidget w)
+                    LOGGER.info("Lads qa widget: {} '{}' x={} y={} w={} h={} active={} hovered={}", w.getClass().getSimpleName(), w.getMessage().getString(), w.getX(), w.getY(), w.getWidth(), w.getHeight(), w.active, w.isHovered());
+            }
             case "press" -> pressButton(mc, rest(s, 1));
             case "key" -> pressKey(mc, arg(s, 1));
             case "hold" -> hold(mc, arg(s, 1), !"off".equalsIgnoreCase(s.length > 2 ? s[2] : "on"));
