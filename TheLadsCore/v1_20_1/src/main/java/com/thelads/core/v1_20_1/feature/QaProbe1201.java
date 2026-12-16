@@ -370,6 +370,16 @@ public final class QaProbe1201 {
             case "chat" -> { needWorld(mc); mc.player.connection.sendChat(rest(s, 1)); }
             case "shot" -> { pendingShot = arg(s, 1); waitTicks = 3; }
             case "screen" -> openScreen(mc, arg(s, 1).toLowerCase(Locale.ROOT));
+            case "pointer" -> { // pointer x y: where a real mouse would be, in window pixels
+                var mouse = (com.thelads.core.v1_20_1.game.misc.mixin.MouseAccess1201) mc.mouseHandler;
+                mouse.lads$xpos(Double.parseDouble(arg(s, 1)));
+                mouse.lads$ypos(Double.parseDouble(arg(s, 2)));
+            }
+            case "keypress" -> mc.keyboardHandler.keyPress(mc.getWindow().getWindow(), Integer.parseInt(arg(s, 1)), 0, 1, 0); // keypress <GLFW code>: 258 Tab
+            case "focus" -> { // log the open screen's focused element
+                var f = mc.screen.getFocused();
+                LOGGER.info("Lads qa focus: {}", f == null ? "none" : f instanceof net.minecraft.client.gui.components.AbstractWidget w ? "'" + w.getMessage().getString() + "'" : f.getClass().getSimpleName());
+            }
             case "press" -> pressButton(mc, rest(s, 1));
             case "key" -> pressKey(mc, arg(s, 1));
             case "hold" -> hold(mc, arg(s, 1), !"off".equalsIgnoreCase(s.length > 2 ? s[2] : "on"));
