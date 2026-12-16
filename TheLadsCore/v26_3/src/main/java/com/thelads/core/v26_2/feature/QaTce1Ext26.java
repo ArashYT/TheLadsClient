@@ -82,7 +82,7 @@ final class QaTce1Ext26 {
                 LOGGER.info("Lads qa mapzero: map {} left half cleared", s[1]);
             }
             case "safety" -> { // safety <module> <address> | safety <module>: on the server the game is on now (also after a transfer)
-                if (s.length == 2) LOGGER.info("Lads qa safety now: {} on {} -> {}", s[1], com.thelads.core.client.LadsGameBridge.get().getServerAddress(), com.thelads.core.client.HypixelSafetyManager.blockOf(s[1]));
+                if (s.length == 2) LOGGER.info("Lads qa safety now: {} on {} -> {}", s[1], com.thelads.core.client.bridge.LadsGameBridge.get().getServerAddress(), com.thelads.core.client.HypixelSafetyManager.blockOf(s[1]));
                 else LOGGER.info("Lads qa safety: {} on {} -> allowed={}", s[1], s[2], com.thelads.core.client.HypixelSafetyManager.isAllowedOn(s[1], s[2]));
             }
             case "fakemove" -> { // fakemove <dx> <dz>: the fake player to that offset from the local player, same facing
