@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.NativeImage;
+import com.thelads.core.client.ServerListEntryUi;
 import com.thelads.core.client.gui.LadsPalette;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -29,6 +30,8 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * Clean curated server discovery matching The Lads Launcher Servers tab,
@@ -39,7 +42,12 @@ public class ServerDiscoveryScreen extends Screen {
 
     private static final Map<String, ServerData> SERVER_DATA_CACHE = new ConcurrentHashMap<>();
     private static final Map<String, byte[]> ICON_BYTES_CACHE = new ConcurrentHashMap<>();
-    private static final Set<String> PENDING_PINGS = Collections.synchronizedSet(new HashSet<>());
+    /** Resolving a server's name can block for seconds: off the render thread, as the game's own server list does. */
+    private static final ExecutorService PING_EXECUTOR = Executors.newCachedThreadPool(r -> {
+        Thread t = new Thread(r, "LadsServerPinger");
+        t.setDaemon(true);
+        return t;
+    });
     private static final Set<String> PENDING_ICON_FETCH = Collections.synchronizedSet(new HashSet<>());
 
     private final Screen parent;
@@ -49,6 +57,8 @@ public class ServerDiscoveryScreen extends Screen {
     private final Map<String, FaviconTexture> faviconCache = new HashMap<>();
     private final Set<String> uploadedFavicons = ConcurrentHashMap.newKeySet();
     private final Set<String> failedIconFetch = ConcurrentHashMap.newKeySet();
+    /** The servers this screen asked already: one ping each time it is opened. Never by the MOTD, which a cancelled ping leaves on "Pinging...". */
+    private final Set<String> asked = ConcurrentHashMap.newKeySet();
     private ServerStatusPinger pinger;
 
     private EditBox searchBox;
@@ -106,10 +116,7 @@ public class ServerDiscoveryScreen extends Screen {
 
     @Override
     protected void init() {
-        if (pinger != null) {
-            pinger.removeAll();
-        }
-        pinger = new ServerStatusPinger();
+        if (pinger == null) pinger = new ServerStatusPinger(); // a resize keeps the pings under way
         refreshSaved();
 
         int contentW = Math.min(width - 40, 520);
@@ -176,21 +183,20 @@ public class ServerDiscoveryScreen extends Screen {
         }
 
         // Native ServerStatusPinger query
-        if (pinger != null && !PENDING_PINGS.contains(key) && (data.state() == ServerData.State.INITIAL || data.motd == null)) {
-            PENDING_PINGS.add(key);
-            try {
-                pinger.pingServer(data, () -> {
-                    PENDING_PINGS.remove(key);
-                    if (data.getIconBytes() != null) {
-                        ICON_BYTES_CACHE.put(key, data.getIconBytes());
-                        uploadedFavicons.remove(key);
-                    }
-                }, () -> {
-                    PENDING_PINGS.remove(key);
-                }, EventLoopGroupHolder.remote(false));
-            } catch (Exception e) {
-                PENDING_PINGS.remove(key);
-            }
+        if (pinger != null && asked.add(key)) {
+            ServerStatusPinger p = pinger;
+            PING_EXECUTOR.submit(() -> {
+                try {
+                    p.pingServer(data, () -> {
+                        if (data.getIconBytes() != null) {
+                            ICON_BYTES_CACHE.put(key, data.getIconBytes());
+                            uploadedFavicons.remove(key);
+                        }
+                    }, () -> {}, EventLoopGroupHolder.remote(false));
+                } catch (Exception e) {
+                    data.motd = Component.translatable("multiplayer.status.cannot_connect");
+                }
+            });
         }
 
         // Fast fallback CDN icon fetch
@@ -408,11 +414,11 @@ public class ServerDiscoveryScreen extends Screen {
                 if (lines.size() > 1) {
                     g.text(font, lines.get(1), textX, itemY + 29, 0xFFA0A1AA, false);
                 } else if (!server.description().isEmpty()) {
-                    g.text(font, server.description(), textX, itemY + 29, 0xFF70727D, false);
+                    g.text(font, ServerListEntryUi.clip(server.description(), textMaxW, font::width), textX, itemY + 29, 0xFF70727D, false);
                 }
             } else {
                 if (!server.description().isEmpty()) {
-                    g.text(font, server.description(), textX, itemY + 17, 0xFFA0A1AA, false);
+                    g.text(font, ServerListEntryUi.clip(server.description(), textMaxW, font::width), textX, itemY + 17, 0xFFA0A1AA, false);
                 }
                 long animTick = (System.currentTimeMillis() / 360L) % 4L;
                 String dots = animTick == 0 ? "" : animTick == 1 ? "." : animTick == 2 ? ".." : "...";

@@ -87,8 +87,9 @@ public class MicrosoftClientConfigurationTests
         string path = Path.Combine(dir.Path, "settings.json");
         new LauncherSettings { AllowMultiInstance = true }.SaveTo(path);
         var held = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
-        var release = Task.Run(async () => { await Task.Delay(150); held.Dispose(); });
+        var release = new Thread(() => { Thread.Sleep(150); held.Dispose(); }); // not the thread pool: a busy CI machine starts its work too late
+        release.Start();
         Assert.True(LauncherSettings.LoadFrom(path).AllowMultiInstance);
-        release.Wait(); // the lock must be gone before the folder is deleted
+        release.Join(); // the lock must be gone before the folder is deleted
     }
 }
