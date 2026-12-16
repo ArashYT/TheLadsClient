@@ -466,6 +466,8 @@ class TitleScreenThemeTest {
                     out.writeByte(json.length);
                     out.write(json);
                     out.flush();
+                    socket.shutdownOutput();
+                    while (socket.getInputStream().read() >= 0) {} // closing with unread bytes resets the connection
                 } catch (java.io.IOException ignored) {}
             });
             replies.start();
