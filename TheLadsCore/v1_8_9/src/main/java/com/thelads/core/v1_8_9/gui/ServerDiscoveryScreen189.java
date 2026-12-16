@@ -82,6 +82,8 @@ public class ServerDiscoveryScreen189 extends GuiScreen {
         this.parent = parent;
         // Forge answers a ping only after this; GuiMultiplayer does it, every other way in must too.
         if (!(parent instanceof net.minecraft.client.gui.GuiMultiplayer)) net.minecraftforge.fml.client.FMLClientHandler.instance().setupServerList();
+        // As in ServerListEntryNormalMixin: load the event loop before two pings can race for it ("Can't connect to server.").
+        net.minecraft.network.NetworkManager.CLIENT_NIO_EVENTLOOP.getValue();
         loadKnownServers();
     }
 
