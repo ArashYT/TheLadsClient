@@ -254,6 +254,9 @@ public final class QaProbe189 {
             case "jfr": // jfr start|stop <tag>
                 com.thelads.core.client.qa.QaHeap.jfr(arg(s, 1), arg(s, 2), gameDir.resolve("lads-qa"));
                 break;
+            case "safety": // safety <module or option gate> <address>
+                LOGGER.info("Lads qa safety: {} on {} -> allowed={}", s[1], s[2], com.thelads.core.client.HypixelSafetyManager.isAllowedOn(s[1], s[2]));
+                break;
             case "fps": // fps start|stop [tag]: average FPS in between
                 com.thelads.core.client.qa.QaHeap.fps(arg(s, 1), s.length > 2 ? s[2] : "fps");
                 break;

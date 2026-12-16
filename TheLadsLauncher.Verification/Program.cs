@@ -952,7 +952,7 @@ try
     if (fastQuitPhase == "baseline") AddJvm("-Dlads.fastquit=false");
     // LADS_VERIFY_EXTRA_JVM="-Dlads.ixeris=false;-Dlads.reflex=false": the built-ins' kill switches (and nothing else) for a QA run.
     foreach (var extra in (Env("LADS_VERIFY_EXTRA_JVM") ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-        AddJvm(Regex.IsMatch(extra, @"\A-Dlads\.[a-z0-9.]{1,40}=[A-Za-z0-9._-]{1,40}\z") ? extra : throw new ArgumentException("LADS_VERIFY_EXTRA_JVM takes only -Dlads.<name>=<value> flags, not '" + extra + "'."));
+        AddJvm(Regex.IsMatch(extra, @"\A-Dlads\.[A-Za-z0-9.]{1,40}=[A-Za-z0-9._-]{1,40}\z") ? extra : throw new ArgumentException("LADS_VERIFY_EXTRA_JVM takes only -Dlads.<name>=<value> flags, not '" + extra + "'."));
     if (addServerVerification) AddJvm("-Dthelads.verifyAddServer=true");
     if (packsVerification) AddJvm("-Dthelads.verifyPacks=" + Env("LADS_VERIFY_PACKS"));
     if (ebeVerification)
