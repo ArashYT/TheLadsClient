@@ -57,6 +57,8 @@ public class ServerDiscoveryScreen189 extends GuiScreen {
     private static final Map<String, ServerData> SERVER_DATA_CACHE = new ConcurrentHashMap<>();
     private static final Map<String, BufferedImage> PENDING_IMAGES = new ConcurrentHashMap<>();
     private static final Map<String, ResourceLocation> ICON_LOCATIONS = new ConcurrentHashMap<>();
+    /** The icon each server sent itself, as decoded last. It replaces the icon service's, which is a grass block for a server it does not know. */
+    private static final Map<String, String> OWN_ICONS = new ConcurrentHashMap<>();
     private static final Set<String> PENDING_PINGS = Collections.synchronizedSet(new HashSet<>());
     private static final Set<String> PENDING_ICON_FETCH = Collections.synchronizedSet(new HashSet<>());
     private static final ResourceLocation UNKNOWN_SERVER = new ResourceLocation("textures/misc/unknown_server.png");
@@ -82,6 +84,8 @@ public class ServerDiscoveryScreen189 extends GuiScreen {
         this.parent = parent;
         // Forge answers a ping only after this; GuiMultiplayer does it, every other way in must too.
         if (!(parent instanceof net.minecraft.client.gui.GuiMultiplayer)) net.minecraftforge.fml.client.FMLClientHandler.instance().setupServerList();
+        // As in ServerListEntryNormalMixin: load the event loop before two pings can race for it ("Can't connect to server.").
+        net.minecraft.network.NetworkManager.CLIENT_NIO_EVENTLOOP.getValue();
         loadKnownServers();
     }
 
@@ -176,9 +180,8 @@ public class ServerDiscoveryScreen189 extends GuiScreen {
         String key = server.address.trim().toLowerCase(Locale.ROOT);
         ServerData data = SERVER_DATA_CACHE.computeIfAbsent(key, k -> new ServerData(server.name, server.address, false));
 
-        if (data.getBase64EncodedIconData() != null && !ICON_LOCATIONS.containsKey(key) && !PENDING_IMAGES.containsKey(key)) {
-            decodeIconB64(key, data.getBase64EncodedIconData());
-        }
+        String own = data.getBase64EncodedIconData();
+        if (own != null && !own.equals(OWN_ICONS.put(key, own))) decodeIconB64(key, own);
 
         // Native OldServerPinger query
         if (!PENDING_PINGS.contains(key) && (!data.field_78841_f || data.serverMOTD == null)) {
@@ -188,9 +191,6 @@ public class ServerDiscoveryScreen189 extends GuiScreen {
             PING_EXECUTOR.submit(() -> {
                 try {
                     pinger.ping(data);
-                    if (data.getBase64EncodedIconData() != null) {
-                        decodeIconB64(key, data.getBase64EncodedIconData());
-                    }
                 } catch (UnknownHostException e) {
                     data.pingToServer = -1L;
                     data.serverMOTD = "\u00a7cCan't resolve hostname";
@@ -217,7 +217,7 @@ public class ServerDiscoveryScreen189 extends GuiScreen {
                     if (conn.getResponseCode() == 200) {
                         try (InputStream in = conn.getInputStream()) {
                             BufferedImage img = ImageIO.read(in);
-                            if (img != null && img.getWidth() > 0 && img.getHeight() > 0) {
+                            if (data.getBase64EncodedIconData() == null && img != null && img.getWidth() > 0 && img.getHeight() > 0) {
                                 PENDING_IMAGES.put(key, img);
                                 success = true;
                             }
@@ -442,15 +442,14 @@ public class ServerDiscoveryScreen189 extends GuiScreen {
             int iconY = itemY + (itemH - 32) / 2;
 
             ResourceLocation loc = ICON_LOCATIONS.get(key);
-            if (loc == null) {
-                BufferedImage img = PENDING_IMAGES.remove(key);
-                if (img != null && mc != null) {
-                    try {
-                        DynamicTexture dynTex = new DynamicTexture(img);
-                        loc = mc.getTextureManager().getDynamicTextureLocation("lads_srv_" + key.replaceAll("[^a-zA-Z0-9_]", "_"), dynTex);
-                        ICON_LOCATIONS.put(key, loc);
-                    } catch (Exception ignored) {}
-                }
+            BufferedImage img = PENDING_IMAGES.remove(key);
+            if (img != null && mc != null) {
+                try {
+                    DynamicTexture dynTex = new DynamicTexture(img);
+                    loc = mc.getTextureManager().getDynamicTextureLocation("lads_srv_" + key.replaceAll("[^a-zA-Z0-9_]", "_"), dynTex);
+                    ResourceLocation old = ICON_LOCATIONS.put(key, loc);
+                    if (old != null) mc.getTextureManager().deleteTexture(old);
+                } catch (Exception ignored) {}
             }
 
             drawRect(iconX - 1, iconY - 1, iconX + 33, iconY + 33, 0x33000000);
