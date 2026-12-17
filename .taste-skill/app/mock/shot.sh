@@ -1,0 +1,2 @@
+cd "$(dirname "$0")"; mkdir -p out; W=$(pwd -W)
+for d in ${*:-1 2 3 4 5}; do "/c/Program Files/Google/Chrome/Application/chrome.exe" --headless=new --disable-gpu --hide-scrollbars --allow-file-access-from-files --force-device-scale-factor=3 --window-size=640,360 --user-data-dir="$W/prof" --virtual-time-budget=3000 --screenshot="$W/out/menu-$d.png" "file:///$W/index.html?d=$d" 2>&1 | grep -iE "written|error" | tail -1; done
