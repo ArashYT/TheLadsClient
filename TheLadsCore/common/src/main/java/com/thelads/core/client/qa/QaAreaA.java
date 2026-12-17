@@ -297,13 +297,13 @@ public final class QaAreaA {
             default -> {
                 ui.openModule(what);
                 Object detail = field(ui, "detail");
-                if (what.startsWith("page:") && !com.thelads.core.client.gui.ModuleGroups.CATEGORIES.contains(what.substring(5))) {
-                    log("NOT TESTABLE", row, "no '" + what.substring(5) + "' tab in the Lads settings; tabs are " + com.thelads.core.client.gui.ModuleGroups.CATEGORIES);
+                if (what.startsWith("page:") && com.thelads.core.client.gui.ModuleGroups.tabFor(what.substring(5)) == null) {
+                    log("NOT TESTABLE", row, "no '" + what.substring(5) + "' tab in the Lads settings; tabs are " + com.thelads.core.client.gui.ModuleGroups.TABS);
                     return;
                 }
-                if (what.startsWith("page:")) ok = ui.getCurrentCategory().equals(what.substring(5)) ? "" : "category is " + ui.getCurrentCategory();
+                if (what.startsWith("page:")) ok = ui.getCurrentCategory().equals(com.thelads.core.client.gui.ModuleGroups.tabFor(what.substring(5))) ? "" : "category is " + ui.getCurrentCategory();
                 else if (what.startsWith("search:")) ok = ui.getSearchQuery().equals(what.substring(7)) ? "" : "search reads '" + ui.getSearchQuery() + "'";
-                else if (what.startsWith("open:")) ok = ui.getCurrentCategory().equals(what.substring(5, what.indexOf('/'))) ? "" : "category is " + ui.getCurrentCategory();
+                else if (what.startsWith("open:")) ok = ui.getCurrentCategory().equals(com.thelads.core.client.gui.ModuleGroups.tabFor(what.substring(5, what.indexOf('/')))) ? "" : "category is " + ui.getCurrentCategory();
                 else ok = detail != null ? "" : "no module page opened for '" + what + "'";
             }
         }

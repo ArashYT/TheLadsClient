@@ -1,5 +1,6 @@
 package com.thelads.core.client.gui;
 
+import com.thelads.core.client.bridge.LadsGraphics;
 import java.util.List;
 import static com.thelads.core.client.gui.MenuGraphics.*;
 

@@ -1,5 +1,6 @@
 package com.thelads.core.client.gui;
 
+import com.thelads.core.client.bridge.LadsGraphics;
 import com.thelads.core.client.title.TitleScreenTheme;
 import com.thelads.core.config.Module;
 import java.util.List;
@@ -62,7 +63,7 @@ final class MenuChrome {
             LadsSettingsScreen.Rect r = new LadsSettingsScreen.Rect(cx - 3, cy - 3, tw + 6, rowH);
             boolean selected = tab.equals(s.tab()) && !s.searching() && !s.favoritesOnly();
             float hover = s.hover(id, r.contains(mx, my) || s.focused(id));
-            if (s.focused(id)) outline(g, r.x, r.y, r.width, r.height, LadsPalette.TILE_OUTLINE);
+            if (s.focused(id)) outline(g, r.x(), r.y(), r.width(), r.height(), LadsPalette.TILE_OUTLINE);
             g.drawText(label, cx, cy, selected ? TEXT : mix(MUTED, TEXT, hover * .7f));
             if (selected) g.fill(cx, cy + g.fontHeight() + 1, cx + tw, cy + g.fontHeight() + 2, TEXT);
             s.add(id, tab, r, () -> s.selectTab(tab), true);
@@ -77,8 +78,8 @@ final class MenuChrome {
     static void textButton(LadsSettingsScreen s, LadsGraphics g, String id, String label, String icon, int x, int y, int h, Runnable action, int mx, int my, boolean selected) {
         LadsSettingsScreen.Rect r = new LadsSettingsScreen.Rect(x - 2, y, buttonWidth(g, label), h);
         float hover = s.hover(id, r.contains(mx, my) || s.focused(id));
-        if (hover > .01f || selected) round(g, r.x, r.y, r.width, r.height, mix(LadsPalette.TILE_OFF, LadsPalette.MENU_SELECTED, selected ? 1 : hover), 4);
-        if (s.focused(id)) outline(g, r.x - 1, r.y - 1, r.width + 2, r.height + 2, LadsPalette.TILE_OUTLINE);
+        if (hover > .01f || selected) round(g, r.x(), r.y(), r.width(), r.height(), mix(LadsPalette.TILE_OFF, LadsPalette.MENU_SELECTED, selected ? 1 : hover), 4);
+        if (s.focused(id)) outline(g, r.x() - 1, r.y() - 1, r.width() + 2, r.height() + 2, LadsPalette.TILE_OUTLINE);
         int color = selected ? TEXT : mix(MUTED, TEXT, hover);
         TitleScreenTheme.icon(g, icon, x + 1, y + (h - 9) / 2, 9, color);
         g.drawText(label, x + 14, textY(g, y, h), color);

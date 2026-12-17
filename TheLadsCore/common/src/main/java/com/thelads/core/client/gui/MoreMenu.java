@@ -1,5 +1,6 @@
 package com.thelads.core.client.gui;
 
+import com.thelads.core.client.bridge.LadsGraphics;
 import com.thelads.core.config.HudSettings;
 import java.util.ArrayList;
 import java.util.List;
