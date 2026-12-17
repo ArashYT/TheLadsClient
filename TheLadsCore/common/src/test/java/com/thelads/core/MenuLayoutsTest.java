@@ -551,7 +551,13 @@ class MenuLayoutsTest {
             String editorFps = where("FPS"), editorCps = where("CPS");
             var editorCpsBox = editor.boundsFor("CPS");
             // Reset and do it through the drawer.
-            hudRestore(); hudFixture(); dock();
+            for (var el : com.thelads.core.client.hud.HudManager.getInstance().getElements()) {
+                boolean f = "FPS".equals(el.getModuleName()); int y = f ? 100 : 120;
+                el.setPosition(300, y); HudSettings.getInstance().setPosition(el.getModuleName(), 300, y);
+            }
+            HudSettings.getInstance().setAnchor("FPS", null);
+            HudSettings.getInstance().setAnchor("CPS", new HudSettings.Anchor(300, 120, "FPS",
+                new HudSettings.Axis(0, 0, 0, 60), new HudSettings.Axis(2, 0, 0, 20)));
             var menu = drawer(true, g);
             assertEquals("", menu.qaHud("press:FPS"));
             HudGroupLayout.Rect last = null;
