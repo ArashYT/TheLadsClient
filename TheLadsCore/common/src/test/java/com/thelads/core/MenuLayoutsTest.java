@@ -4,7 +4,7 @@ import com.thelads.core.client.HypixelSafetyManager;
 import com.thelads.core.client.bridge.DefaultGameBridge;
 import com.thelads.core.client.bridge.LadsGameBridge;
 import com.thelads.core.client.gui.DraggableHudScreen;
-import com.thelads.core.client.gui.HudGroupLayout;
+import com.thelads.core.client.hud.HudGroupLayout;
 import com.thelads.core.client.gui.LadsSettingsScreen;
 import com.thelads.core.client.gui.MenuLayout;
 import com.thelads.core.client.gui.ModuleGroups;
