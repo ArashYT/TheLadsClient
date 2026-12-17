@@ -545,6 +545,7 @@ class MenuLayoutsTest {
             var fb = editor.boundsFor("FPS");
             editor.mouseClicked(editor.screenX(fb.x() + 1), editor.screenY(fb.y() + 1), 0, 0);
             editor.mouseDragged(editor.screenX(fb.x() + 1 + 40), editor.screenY(fb.y() + 1 + 25), 0);
+            editor.render(g, -1, -1);
             editor.mouseReleased(editor.screenX(fb.x() + 1 + 40), editor.screenY(fb.y() + 1 + 25), 0, 0);
             editor.render(g, -1, -1);
             String editorFps = where("FPS"), editorCps = where("CPS");
