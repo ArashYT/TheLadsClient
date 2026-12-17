@@ -15,6 +15,10 @@ public final class LadsPalette {
     public static final int MUTED = 0xFFC1A6AB;
     public static final int DISABLED = 0xFF795A62;
     /** Module cards: on = green, off = red (white text on both); the glow tints the edge, hover fill and halo. */
+    /** The modules menu (Tiles and Quiet List). */
+    public static final int MENU_DIM = 0xD9080506, MENU_PANEL = 0xFF0D0A0B, MENU_LINE = 0xFF2C2327, MENU_FIELD = 0xFF2A2125,
+        MENU_SELECTED = 0xFF2A2125, MENU_ROW_HOVER = 0xFF1F181B, MENU_MUTED = 0xFFA8979C, MENU_DIM_TEXT = 0xFF75666B,
+        TILE_ON = 0xFF30262A, TILE_OFF = 0xFF151012, TILE_OUTLINE = 0xFF7D6B71, MENU_ON = 0xFF4CCB75, SWITCH_OFF = 0xFF453A3E, SWITCH_KNOB_OFF = 0xFFB9A9AE;
     public static final int CARD_ON = 0xFF1C5A2E, CARD_ON_GLOW = 0xFF5DF08A, CARD_OFF = 0xFF5E1A21, CARD_OFF_GLOW = ACCENT;
     private LadsPalette() {}
 }

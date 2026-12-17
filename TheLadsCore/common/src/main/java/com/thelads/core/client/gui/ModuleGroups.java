@@ -99,4 +99,24 @@ public final class ModuleGroups {
         FLIPPED.clear();
         for (String key : keys) FLIPPED.add(key);
     }
+
+    /** The modules menu's tabs. Yours lists what is on (favorites first); the other seven each hold one or more categories. */
+    public static final String YOURS = "Yours";
+    public static final List<String> TABS = List.of(YOURS, HUD, "Combat", "World", "Items", "Controls", "Sound", "Game");
+    private static final Map<String, String> TAB_OF = Map.ofEntries(Map.entry(HOME, YOURS), Map.entry(ALL, ALL), Map.entry(HUD, HUD),
+        Map.entry("Combat", "Combat"), Map.entry("Visuals", "World"), Map.entry("Inventory", "Items"), Map.entry("Camera & Input", "Controls"),
+        Map.entry("Sound", "Sound"), Map.entry(CLIENT, "Game"), Map.entry(PERFORMANCE, "Game"), Map.entry(SERVER, "Game"), Map.entry(HYPIXEL, "Game"));
+    private static final Map<String, String> TAB_SHORT = Map.of("Controls", "Keys", "Combat", "PvP");
+    /** The tab a category's modules show in (Home is Yours; All stays the All view). */
+    public static String tabOf(String category) { return TAB_OF.getOrDefault(category, "Game"); }
+    /** A tab from a tab or an old category name, in any case ("page:Visuals" opens World); null for neither. */
+    public static String tabFor(String name) {
+        if (name == null) return null;
+        for (String tab : TABS) if (tab.equalsIgnoreCase(name.trim())) return tab;
+        if (ALL.equalsIgnoreCase(name.trim())) return ALL;
+        for (String category : CATEGORIES) if (category.equalsIgnoreCase(name.trim())) return tabOf(category);
+        return null;
+    }
+    /** A tab's label where the tab row is short of room. */
+    public static String shortTab(String tab) { return TAB_SHORT.getOrDefault(tab, tab); }
 }
