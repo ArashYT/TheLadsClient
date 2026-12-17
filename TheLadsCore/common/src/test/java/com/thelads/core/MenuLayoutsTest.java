@@ -149,7 +149,8 @@ class MenuLayoutsTest {
         Module fps = ModuleManager.getInstance().getModule("FPS"); fps.setEnabled(false);
         var menu = new LadsSettingsScreen(); var g = graphics(640, 360);
         menu.openModule("page:HUD"); g.render(menu);
-        var sw = menu.controlBounds("card:FPS"), row = menu.controlBounds("detail:FPS");
+        var sw = menu.controlBounds("card:FPS");
+        var row = menu.controlBounds("detail:FPS");
         assertNotNull(sw); assertNotNull(row);
         assertTrue(sw.width() < row.width(), "the switch is a small part of the row");
         click(menu, "card:FPS", 0);
