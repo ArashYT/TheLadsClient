@@ -34,3 +34,12 @@ can give it high-level instructions without naming files yourself.
 ## Build prerequisites
 - Java/Gradle for the mod (wrapper included: `gradlew.bat`).
 - .NET SDK for the launcher.
+
+## Patch Note Media Rule (PERMANENT, owner 2026-12-17)
+
+Every patch note shows what changed when it can be seen: a before/after picture, or a short 60 fps clip (before/after or of the new thing). Internal-only fixes need none.
+
+- Capture real gameplay on a QA PC (QA PC rule). Look at the frames before publishing.
+- Client releases: make `x.mp4` (60 fps, Discord) plus animated `x.webp` (60 fps, GitHub; GIF cannot do 60 fps). Push both to the `patch-media` branch under `<version>/`, copy the png/mp4 to `C:\Servers\TheLadsBot\releases\images\<version>\`.
+- In `docs/releases/<version>.md` put each on its own line: `![caption](https://raw.githubusercontent.com/ArashYT/TheLadsClient/patch-media/<version>/x.webp)`. GitHub shows it; the bot posts the matching local file (mp4 instead of webp) under the #changelog post. Both must exist BEFORE the note reaches `TheLadsBot\releases\`.
+- Server notes: `![caption](images/<note-stem>/1.png)` as before (mp4 works too).
