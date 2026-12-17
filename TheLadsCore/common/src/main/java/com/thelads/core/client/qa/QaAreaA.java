@@ -294,6 +294,13 @@ public final class QaAreaA {
             case "@colors" -> { ui.openGlobalColors(); ok = ((com.thelads.core.client.gui.ColorPicker) field(ui, "colorPicker")).isOpen() ? "" : "global colour picker did not open"; }
             case "@hub" -> { ui.openNetworkHub(); ok = ui.networkHub().isOpen() ? "" : "network hub dialog did not open"; }
             case "@hudfps" -> { ui.openHudFpsDialog(); ok = ui.hudFpsDialogRects().isEmpty() ? "HUD fps dialog has no rectangles" : ""; }
+            // The modules-menu layout (saved like a click in More would) and the More popup itself.
+            case "@layout:tiles", "@layout:list" -> {
+                com.thelads.core.client.gui.MenuLayout want = com.thelads.core.client.gui.MenuLayout.parse(what.substring(8));
+                com.thelads.core.client.gui.MenuLayout.set(want); com.thelads.core.config.ConfigManager.save();
+                ok = com.thelads.core.client.gui.MenuLayout.current() == want ? "" : "layout is " + com.thelads.core.client.gui.MenuLayout.current();
+            }
+            case "@more" -> { ui.openMore(); ok = ui.isMoreOpen() ? "" : "More did not open"; }
             default -> {
                 ui.openModule(what);
                 Object detail = field(ui, "detail");

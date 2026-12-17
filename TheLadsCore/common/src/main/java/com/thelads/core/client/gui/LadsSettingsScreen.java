@@ -2232,6 +2232,7 @@ public final class LadsSettingsScreen {
     public void openGlobalColors(){colorPicker.openGlobal();}
     public void openDisplayActions(){if(detail!=null)actions.open(detail.getOptions().stream().filter(o->o instanceof PlayerActionOption).map(o->(PlayerActionOption)o).toList(),()->changed(detail));}
     public void openModule(String name) {
+        moreOpen = false; // a page, search or module opened from outside closes the More popup
         // QA scripts reach the catalog's pages with "settings page:HUD", "settings open:HUD/PvP" and "settings search:chroma".
         if (name.startsWith("page:")) { category(name.substring(5)); return; }
         if (name.startsWith("search:")) { setSearchQuery(name.substring(7)); return; }
