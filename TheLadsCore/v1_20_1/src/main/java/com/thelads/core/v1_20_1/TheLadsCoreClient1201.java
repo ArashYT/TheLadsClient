@@ -63,7 +63,7 @@ public class TheLadsCoreClient1201 implements ClientModInitializer {
             "Day", "Time", "XP", "Potion Effects", "Zoom", com.thelads.core.modules.ToggleSprintModule.NAME,
             "Fullbright", "TitleScreen", "CPS", "Keystrokes",
             "Biome", "ArmorHUD", "Direction", "Health", "Hunger", "Scoreboard", "TexturePacks",
-            "Autohide", "BossBar", "RawInput", "LegacySwing", "DiscordRPC", SocialState.MODULE,
+            "Autohide", "BossBar", "LegacySwing", "DiscordRPC", SocialState.MODULE,
             "Clock", "Stopwatch", "ItemCounter", "ReachDisplay", "ServerAddress", "PortalCoordinates",
             "Voice Chat", "Voice Chat Group",
             // Gameplay & Visuals
@@ -74,7 +74,7 @@ public class TheLadsCoreClient1201 implements ClientModInitializer {
             "BorderlessFullscreen", "DisableNarrator", "Raised", "FarBlockEntities",
             "SignalLoss", "Flashback Settings", "ShulkerBoxUtils",
             "TabList", "EnhancedTooltips", "EnhancedToolbars", "PingView",
-            "Performance", "Exordium", "BetterResolution", "ClientTools",
+            "Performance", "Exordium", "BetterResolution",
             "ScalableLux", "ModernAdvancements", "Resourcify", "Minimap",
             // In-pack modular enhancements
             "DynamicFPS", "SkinLayers", "NotEnoughAnimations", "BetterF3", "BetterStats",

@@ -3,7 +3,7 @@ package com.thelads.core.client.qa;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
-import com.thelads.core.client.ClientTools;
+import com.thelads.core.client.Stopwatch;
 import com.thelads.core.client.HypixelSafetyManager;
 import com.thelads.core.client.bridge.LadsGameBridge;
 import com.thelads.core.client.util.FileDialogs;
@@ -264,7 +264,7 @@ public final class FeatureSweepQa {
             before[1] = values(module);
             before[2] = action.getLabel();
             before[3] = clipboard.get();
-            before[4] = ClientTools.STOPWATCH.running() + "/" + ClientTools.STOPWATCH.millis();
+            before[4] = Stopwatch.SHARED.running() + "/" + Stopwatch.SHARED.millis();
             FileDialogs.qaAnswer = (title, folder) -> {
                 asked.add(title);
                 return folder ? qaFolder() : title.toLowerCase(Locale.ROOT).contains("picture") ? qaPicture() : null;
@@ -283,7 +283,7 @@ public final class FeatureSweepQa {
             if (!action.getLabel().equals(before[2])) effects.add("label '" + before[2] + "' -> '" + action.getLabel() + "'");
             String clip = clipboard.get();
             if (!Objects.equals(clip, before[3])) effects.add("clipboard '" + clip + "'");
-            String watch = ClientTools.STOPWATCH.running() + "/" + ClientTools.STOPWATCH.millis();
+            String watch = Stopwatch.SHARED.running() + "/" + Stopwatch.SHARED.millis();
             if (!before[4].split("/")[0].equals(watch.split("/")[0]) || Long.parseLong(watch.split("/")[1]) < Long.parseLong(before[4].split("/")[1]))
                 effects.add("stopwatch " + before[4] + " -> " + watch);
             LOGGER.info(PREFIX + "ACTION {}: {}", row, effects.isEmpty() ? "ran, nothing outside changed" : String.join(", ", effects));

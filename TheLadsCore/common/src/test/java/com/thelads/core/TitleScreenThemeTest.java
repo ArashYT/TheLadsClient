@@ -514,11 +514,15 @@ class TitleScreenThemeTest {
         var screen = new com.thelads.core.client.gui.LadsSettingsScreen();
         var g = new LadsGraphicsTest.MockGraphics();
         screen.render(g, 0, 0);
+        // Both buttons live in More since the menu got its Tiles / Quiet List layouts.
+        screen.openMore();
+        screen.render(g, 0, 0);
         var importBtn = screen.controlBounds("client-import");
         var networkBtn = screen.controlBounds("lads-network");
         assertNotNull(importBtn, "Import from client button must remain visible");
         assertNotNull(networkBtn, "Lads Network button must render beside Import from client");
-        assertTrue(importBtn.x() + importBtn.width() <= networkBtn.x(), "Import and Lads Network buttons must not overlap");
+        assertTrue(importBtn.x() + importBtn.width() <= networkBtn.x() || networkBtn.x() + networkBtn.width() <= importBtn.x()
+            || importBtn.y() + importBtn.height() <= networkBtn.y() || networkBtn.y() + networkBtn.height() <= importBtn.y(), "Import and Lads Network buttons must not overlap");
 
         screen.mouseClicked(networkBtn.x() + 4, networkBtn.y() + 4, 0);
         assertTrue(screen.networkHub().isOpen());

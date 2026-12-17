@@ -22,6 +22,7 @@ class ParticleCoreTest {
     private final ParticleCoreModule core = (ParticleCoreModule) com.thelads.core.config.ModuleManager.getInstance().getModule(ParticleCore.MODULE);
 
     @AfterEach void restore() {
+        com.thelads.core.client.ladsapi.ServerPolicy.qaBlock();
         core.rates.reset(); core.hideOwn.set(false); core.hideOthers.set(false); core.limit.set(false); core.weatherCulling.set(true); core.setEnabled(true);
         ParticleCore.standDown(false); ParticleCore.worldChanged(); ParticleCore.resetStats(); ParticleCore.refresh();
     }
@@ -109,10 +110,10 @@ class ParticleCoreTest {
         assertTrue(ParticleCore.allowSpawn("flame", false, 0, 1));
         assertFalse(ParticleCore.culling());
         ParticleCore.standDown(false);
-        core.setEnabled(false); ParticleCore.refresh();
+        com.thelads.core.client.ladsapi.ServerPolicy.qaBlock(ParticleCore.MODULE); ParticleCore.refresh();
         assertTrue(ParticleCore.allowSpawn("flame", false, 0, 1));
         assertFalse(ParticleCore.optimized());
-        core.setEnabled(true); ParticleCore.refresh();
+        com.thelads.core.client.ladsapi.ServerPolicy.qaBlock(); ParticleCore.refresh();
         assertFalse(ParticleCore.allowSpawn("flame", false, 0, 1));
         assertTrue(ParticleCore.culling());
         assertTrue(ParticleCore.optimized());
@@ -125,10 +126,10 @@ class ParticleCoreTest {
         ParticleCore.refresh();
         assertFalse(ParticleCore.weatherCulling(), "disabled via option");
         core.weatherCulling.set(true);
-        core.setEnabled(false);
+        com.thelads.core.client.ladsapi.ServerPolicy.qaBlock(ParticleCore.MODULE);
         ParticleCore.refresh();
         assertFalse(ParticleCore.weatherCulling(), "disabled when module is off");
-        core.setEnabled(true);
+        com.thelads.core.client.ladsapi.ServerPolicy.qaBlock();
         ParticleCore.standDown(true);
         assertFalse(ParticleCore.weatherCulling(), "disabled when standing down");
         ParticleCore.standDown(false);

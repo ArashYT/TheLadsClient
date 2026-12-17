@@ -21,7 +21,7 @@ public class BedWarsHeightHudElement extends TextHudElement {
     @Override
     public boolean isAvailable() {
         if (editor) return true;
-        if (!HypixelSafetyManager.isHypixel()) return false;
+        if (!HypixelSafetyManager.isHypixel() || !HypixelMods.isBedWarsHeightEnabled()) return false;
         String[] loc = HypixelMods.location();
         return loc != null && "BEDWARS".equalsIgnoreCase(loc[0]);
     }

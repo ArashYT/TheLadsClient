@@ -183,8 +183,8 @@ public class TheLadsCore189 {
     public static final String[] GAMEPLAY_MODULES = {
         "FarBlockEntities", "EnhancedTooltips", "Clumps", "SignalLoss", "AppleSkin", BetterResolutionModule.NAME, "BetterScreenshots", "EnhancedToolbars",
         "Fullbright", com.thelads.core.modules.ToggleSprintModule.NAME, "Zoom", "LegacySwing",
-        "VerticalBobbing", com.thelads.core.client.DamageTilt.MODULE, "ClientTools", "SmoothHotbar", "TitleScreen", "ResourcePacks",
-        "RawInput", "BorderlessFullscreen",
+        "VerticalBobbing", com.thelads.core.client.DamageTilt.MODULE, "SmoothHotbar", "TitleScreen", "ResourcePacks",
+        "BorderlessFullscreen",
         // DynamicFPS189 through MinecraftMixin's frame limit and render skip and SoundHandlerAccessor189 (1.9.11; was UnfocusedFpsCap).
         com.thelads.core.v1_8_9.feature.DynamicFPS189.NAME,
         // Raised189: Forge's overlay events and the GuiIngame, GuiIngameForge and GuiNewChat mixins.

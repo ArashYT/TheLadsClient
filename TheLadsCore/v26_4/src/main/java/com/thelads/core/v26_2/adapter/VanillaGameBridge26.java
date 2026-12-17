@@ -540,7 +540,7 @@ public class VanillaGameBridge26 implements LadsGameBridge {
         if (server == null) return "Unknown";
         return com.thelads.core.client.HypixelSafetyManager.effectiveServerAddress(server.ip);
     }
-    @Override public String getItemCountText(int selection) { return com.thelads.core.v26_2.feature.NativeClientTools.itemCount(selection); }
+    @Override public String getItemCountText(int selection) { return com.thelads.core.v26_2.feature.NativeHudInfo.itemCount(selection); }
 
     @Override
     public int getHeldItemBlockCount() {
@@ -571,7 +571,7 @@ public class VanillaGameBridge26 implements LadsGameBridge {
         }
         return total;
     }
-    @Override public String getRecentReachText() { return com.thelads.core.v26_2.feature.NativeClientTools.reachText(); }
+    @Override public String getRecentReachText() { return com.thelads.core.v26_2.feature.NativeHudInfo.reachText(); }
 
     @Override
     public boolean isHudHidden() {

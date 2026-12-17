@@ -13,7 +13,7 @@ import com.thelads.core.v1_20_1.hud.Raised1201;
 import com.thelads.core.v1_20_1.hud.chat.ChatFeatures1201;
 import com.thelads.core.v1_20_1.hud.chat.ChatTweaks1201;
 import com.thelads.core.v1_20_1.hud.chat.NativeChatHeads1201;
-import com.thelads.core.v1_20_1.hud.chat.NativeClientTools1201;
+import com.thelads.core.v1_20_1.hud.chat.NativeHudInfo1201;
 import com.thelads.core.v1_20_1.hud.chat.NativeNicknames1201;
 import java.util.List;
 import net.minecraft.client.GuiMessage;
@@ -39,7 +39,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * The Chat module on 1.20.1 (the 26.3 ClientToolsChatMixin): size, line backgrounds, the newest message's slide and fade,
+ * The Chat module on 1.20.1 (the 26.3 ChatTweaksMixin26): size, line backgrounds, the newest message's slide and fade,
  * timestamps, Raised, Infinite History and Text Shadow; and the parity-1023 tweaks (ChatTweaks1201): Compact Chat, tab and search
  * filters, mentions and profanity, Translate Chat, Chat Peek, Toggle Chat and History per Server. Display only: signed packets,
  * signatures and report logs stay intact.
@@ -206,7 +206,7 @@ public abstract class ChatComponentMixin implements ChatTweaks1201.Access {
             repeat = ChatTweaks.repeat(plain, now);
         }
         ladsPending = ChatTweaks1201.translate(plain);
-        Component message = NativeClientTools1201.timestamp(ChatTweaks1201.incoming(renamed, plain, repeat));
+        Component message = NativeHudInfo1201.timestamp(ChatTweaks1201.incoming(renamed, plain, repeat));
         NativeChatHeads1201.prepare(message);
         return message;
     }

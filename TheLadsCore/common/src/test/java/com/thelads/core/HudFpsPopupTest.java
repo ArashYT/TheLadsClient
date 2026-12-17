@@ -57,7 +57,7 @@ class HudFpsPopupTest {
         ui.openHudFpsDialog();
         g.frame(ui, -1, -1);
         assertTrue(g.texts.stream().anyMatch(t -> t.text().equals("GLOBAL HUD FRAME RATE CAP") && t.depth() == 1), "the popup's title is drawn in a layer");
-        assertTrue(g.texts.stream().filter(t -> t.depth() == 0).anyMatch(t -> t.text().equals("THE LADS")), "the screen under it stays in the background");
+        assertTrue(g.texts.stream().filter(t -> t.depth() == 0).anyMatch(t -> t.text().equals("The Lads")), "the screen under it stays in the background");
         assertTrue(g.texts.stream().filter(t -> t.depth() == 0).noneMatch(t -> t.text().startsWith("Current HUD Rate")), "the popup's own text is never in the background");
     }
 
@@ -92,28 +92,30 @@ class HudFpsPopupTest {
         }
     }
 
-    /** 1.9.11: HUD FPS, Backgrounds, Text Shadow, Colors and Done stay on screen, apart, and clear of "THE LADS" down to 320 GUI px. */
+    /** HUD FPS, Backgrounds, Text Shadow and Colors moved from the header into More: they stay on screen and apart down to 320 GUI px. */
     @Test void headerButtonsStayOnScreenAndClearOfTheTitleAtEveryWindowSize() {
         HudSettings.getInstance().setHudFpsCapEnabled(true);
         HudSettings.getInstance().setHudFpsLimit(60); // "60 (Recommended)": the widest label
-        String[] ids = {"global-hud-fps", "global-backgrounds", "global-text-shadow", "global-colors", "close"};
+        String[] ids = {"global-hud-fps", "global-backgrounds", "global-text-shadow", "global-colors"};
         for (int[] size : new int[][] {{320, 240}, {360, 240}, {427, 240}, {472, 250}, {640, 360}, {960, 540}}) {
             var ui = new LadsSettingsScreen();
             var g = new Screen();
             g.w = size[0]; g.h = size[1];
             g.frame(ui, -1, -1);
             String at = " at " + size[0] + "x" + size[1];
+            assertNotNull(ui.controlBounds("close"), "the menu keeps a close button" + at);
+            assertNotNull(ui.controlBounds("more"), "the menu keeps a More button" + at);
+            ui.openMore();
+            g.frame(ui, -1, -1);
             var rects = new ArrayList<LadsSettingsScreen.Rect>();
             for (String id : ids) { var r = ui.controlBounds(id); assertNotNull(r, id + at); rects.add(r); }
             for (int i = 0; i < rects.size(); i++) {
                 var r = rects.get(i);
-                assertTrue(r.x() >= 0 && r.x() + r.width() <= size[0], ids[i] + " " + r + " is on screen" + at);
+                assertTrue(r.x() >= 0 && r.x() + r.width() <= size[0] && r.y() >= 0 && r.y() + r.height() <= size[1], ids[i] + " " + r + " is on screen" + at);
                 for (int j = i + 1; j < rects.size(); j++) {
                     var o = rects.get(j);
-                    assertTrue(r.x() + r.width() <= o.x() || o.x() + o.width() <= r.x(), ids[i] + " and " + ids[j] + " overlap" + at);
+                    assertTrue(r.x() + r.width() <= o.x() || o.x() + o.width() <= r.x() || r.y() + r.height() <= o.y() || o.y() + o.height() <= r.y(), ids[i] + " and " + ids[j] + " overlap" + at);
                 }
-                for (var t : g.texts) if (t.text().equals("THE LADS"))
-                    assertTrue(t.x() + g.textWidth(t.text()) <= r.x(), "THE LADS runs into " + ids[i] + " " + r + at);
             }
         }
     }

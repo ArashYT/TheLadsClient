@@ -21,6 +21,18 @@ public class HudManager {
     public static volatile java.util.function.Consumer<LadsGraphics> afterRender;
     /** Where each HUD was last drawn, in the Lads HUD's units (QA and tests). */
     private final java.util.Map<String, HudGroupLayout.Rect> lastPlaced = new java.util.HashMap<>();
+    /** HUDs held by a drag in the live drawer: the game leaves them out (the drag draws them at the pointer). Expires on its own if the drag stops reporting. */
+    private final java.util.Set<String> held = new java.util.HashSet<>();
+    private long heldKeepAlive;
+    public synchronized void hold(java.util.Collection<String> names) { held.clear(); held.addAll(names); heldKeepAlive = System.nanoTime(); }
+    /** The drag calls this every frame it runs; without it the hold lapses after a moment (menu replaced, world left). */
+    public synchronized void keepHeld() { if (!held.isEmpty()) heldKeepAlive = System.nanoTime(); }
+    public synchronized void releaseHeld() { held.clear(); }
+    public synchronized boolean isHeld(String name) {
+        if (held.isEmpty()) return false;
+        if (System.nanoTime() - heldKeepAlive > 400_000_000L) { held.clear(); return false; }
+        return held.contains(name);
+    }
     /** The last capped Lads HUD build, replayed on the frames between builds (see HudFrameCap). */
     private final List<java.util.function.Consumer<LadsGraphics>> cachedHud = new ArrayList<>();
     private int hudFrameCount = 0;
@@ -237,6 +249,7 @@ public class HudManager {
         element.placed(g, at);
         lastPlaced.put(element.getModuleName(), at);
         String name = element.getModuleName();
+        if (name != null && isHeld(name)) return;
         if (covered(at)) {
             if (name != null) coverMoved |= covered.add(name);
             return;

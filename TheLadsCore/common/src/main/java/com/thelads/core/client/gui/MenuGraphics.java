@@ -17,6 +17,19 @@ public final class MenuGraphics {
             result |= Math.round(((from >>> shift) & 255) * (1 - t) + ((to >>> shift) & 255) * t) << shift;
         return result;
     }
+    /** A rounded box with corners up to radius px (round() stops at 4): one fill per corner row plus the middle. */
+    public static void round(LadsGraphics g, int x, int y, int w, int h, int color, int radius) {
+        if (w <= 0 || h <= 0 || (color >>> 24) == 0) return;
+        int r = Math.min(radius, Math.min(w, h) / 2);
+        if (r <= 4) { round(g, x, y, w, h, color); return; }
+        for (int i = 0; i < r; i++) {
+            double dy = r - i - .5;
+            int inset = (int)Math.round(r - Math.sqrt(r * r - dy * dy));
+            g.fill(x + inset, y + i, x + w - inset, y + i + 1, color);
+            g.fill(x + inset, y + h - i - 1, x + w - inset, y + h - i, color);
+        }
+        g.fill(x, y + r, x + w, y + h - r, color);
+    }
     public static void round(LadsGraphics g, int x, int y, int w, int h, int color) {
         if (w <= 0 || h <= 0 || (color >>> 24) == 0) return;
         int r = Math.min(4, Math.min(w, h) / 2);

@@ -16,7 +16,13 @@ public final class ClientImportQa {
     public static void step(LadsSettingsScreen menu, String[] s) {
         ClientImportDialog dialog = menu.clientImportDialog();
         switch (s[1]) {
-            case "open" -> click(menu, menu.controlBounds("client-import"), "the catalog's import button");
+            // The import button lives in the More popup: "import113 more" clicks More, a later "import113 open" clicks Import.
+            case "more" -> click(menu, menu.controlBounds("more"), "the More button");
+            case "open" -> {
+                Rect rect = menu.controlBounds("client-import");
+                if (rect == null && !menu.isMoreOpen()) throw new IllegalStateException("not drawn: the import button is in More; run 'import113 more' first");
+                click(menu, rect, "More's import button");
+            }
             case "click" -> {
                 String label = String.join(" ", java.util.Arrays.copyOfRange(s, 2, s.length));
                 click(menu, dialog.hitBounds(label), label);

@@ -35,7 +35,7 @@ public class ConfigManager {
     /** Marks the 1.9.11 one-time Better F3 override (apply1911BetterF3Override). */
     public static final String F3_1911_FLAG = "betterF31911Applied";
     /** Marks the 1.9.12 one-time Keystrokes Clean look override (apply1912KeystrokesOverride). */
-    private static final String MENU_FOLDS = "menuFolds";
+    private static final String MENU_FOLDS = "menuFolds", MENU_LAYOUT = "menuLayout";
     public static final String KEYSTROKES_1912_FLAG = "keystrokesStyleMigrated";
     /** Marks the 1.9.14 one-time Keystrokes Clean follow global override (apply1914KeystrokesOverride). */
     public static final String KEYSTROKES_1914_FLAG = "keystrokesCleanGlobalMigrated";
@@ -172,6 +172,7 @@ public class ConfigManager {
         JsonArray folds = new JsonArray();
         ModuleGroups.flipped().stream().sorted().forEach(folds::add);
         json.add(MENU_FOLDS, folds);
+        json.addProperty(MENU_LAYOUT, com.thelads.core.client.gui.MenuLayout.current().key());
         json.addProperty(SkinLayersLodMigration.FLAG, true); // marks the 1.9.2 migration of 3D Skin Layers LOD 14 -> 8
         json.addProperty(PRESET_197_FLAG, true); // marks the 1.9.7 one-time preset override
         JsonArray emoteKeys = new JsonArray();
@@ -213,12 +214,16 @@ public class ConfigManager {
             folds.forEach(key -> { if (key.isJsonPrimitive()) keys.add(key.getAsString()); });
             ModuleGroups.setFlipped(keys);
         }
+        // The menu's layout is the player's own, outside the "hud" block that share codes carry; a snapshot without it keeps the current one.
+        if (json.get(MENU_LAYOUT) instanceof com.google.gson.JsonPrimitive layout)
+            com.thelads.core.client.gui.MenuLayout.set(com.thelads.core.client.gui.MenuLayout.parse(layout.getAsString()));
         if (json.get(EMOTE_KEYS_FLAG) instanceof JsonArray emoteKeys) emoteKeys.forEach(version -> { if (version.isJsonPrimitive()) emoteKeysResolved.add(version.getAsString()); });
         if (!bool(json.get(SkinLayersLodMigration.FLAG))) {
             SkinLayersLodMigration.migrate(null);
         }
         if (json.get("modules") instanceof JsonObject modulesJson) {
             migrateChat(modulesJson);
+            migrateHeightLimit(modulesJson);
             migrateChatHeads(modulesJson);
             migrateDynamicLights(modulesJson);
             migrateDiscord(modulesJson);
@@ -628,17 +633,26 @@ public class ConfigManager {
         }
     }
 
-    /** 1.4.5 moved ClientTools "Chat timestamps" and the HideChatIndicators module into Chat options; keeps whatever the user had. */
+    /** Bed Wars Height Limit became an option of HYPIXEL Mods; keeps the on/off the player had. */
+    static void migrateHeightLimit(JsonObject modules) {
+        JsonElement old = legacy(modules, "Bed Wars Height Limit", "enabled");
+        if (old == null) return;
+        if (!(modules.get("HYPIXEL Mods") instanceof JsonObject)) modules.add("HYPIXEL Mods", new JsonObject());
+        JsonObject hypixel = modules.getAsJsonObject("HYPIXEL Mods");
+        if (!(hypixel.get("options") instanceof JsonObject)) hypixel.add("options", new JsonObject());
+        JsonObject options = hypixel.getAsJsonObject("options");
+        if (!options.has("Bed Wars Height Limit")) options.add("Bed Wars Height Limit", old);
+    }
+
+    /** 1.4.5 moved the HideChatIndicators module into a Chat option; keeps whatever the user had. */
     static void migrateChat(JsonObject modules) {
-        JsonElement stamps = legacy(modules, "ClientTools", "options", "Chat timestamps");
         JsonElement indicators = legacy(modules, "HideChatIndicators", "enabled");
-        if (stamps == null && indicators == null) return;
+        if (indicators == null) return;
         if (!(modules.get("Chat") instanceof JsonObject)) modules.add("Chat", new JsonObject());
         JsonObject chat = modules.getAsJsonObject("Chat");
         if (!(chat.get("options") instanceof JsonObject)) chat.add("options", new JsonObject());
         JsonObject options = chat.getAsJsonObject("options");
-        if (stamps != null && !options.has("Timestamps")) options.add("Timestamps", stamps);
-        if (indicators != null && !options.has("Hide Signing Indicators")) options.add("Hide Signing Indicators", indicators);
+        if (!options.has("Hide Signing Indicators")) options.add("Hide Signing Indicators", indicators);
     }
 
     /**
@@ -780,7 +794,7 @@ public class ConfigManager {
         }
         if (json.get("modules") instanceof JsonObject modules) {
             if (!modules.has(ToggleSprintModule.NAME) && (modules.has("ToggleSprint") || modules.has("ToggleSneak"))) return true;
-            if (legacy(modules, "ClientTools", "options", "Chat timestamps") != null || legacy(modules, "HideChatIndicators", "enabled") != null) return true;
+            if (legacy(modules, "HideChatIndicators", "enabled") != null) return true;
             if (modules.has("Chat Heads") || modules.has("ParticleBudget") || modules.has("RenderScale") || modules.has("UnfocusedFpsCap")) return true;
             if (modules.has("ToggleNametags") && !modules.has("Nametags")) return true;
             if (modules.get("DiscordRPC") instanceof JsonObject discord && discord.get("options") instanceof JsonObject opts && opts.has("Share activity")) return true;

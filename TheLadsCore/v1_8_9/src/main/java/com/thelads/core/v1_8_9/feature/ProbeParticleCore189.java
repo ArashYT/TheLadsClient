@@ -108,7 +108,7 @@ final class ProbeParticleCore189 {
                     EX[i] = Math.cos(angle) * radius; EZ[i] = Math.sin(angle) * radius;
                 }
                 MinecraftForge.EVENT_BUS.register(FRAMES);
-                module.setEnabled(false); ParticleCore.refresh();
+                com.thelads.core.client.ladsapi.ServerPolicy.qaBlock(ParticleCore.MODULE); ParticleCore.refresh();
                 ParticleCore.timing = true;
                 look(mc, -90);
                 feeding = true;
@@ -142,7 +142,7 @@ final class ProbeParticleCore189 {
                 feeding = false;
                 look(mc, -90);
                 mc.effectRenderer.clearEffects(mc.theWorld);
-                module.setEnabled(true); ParticleCore.refresh();
+                com.thelads.core.client.ladsapi.ServerPolicy.qaBlock(); ParticleCore.refresh();
                 seq = 5;
                 return retry(10);
             }
