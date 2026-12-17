@@ -93,7 +93,7 @@ public sealed class ReleaseNotesWindow : Window
                     panel.Children.Add(new TextBlock { Text = heading, FontSize = 14, FontWeight = FontWeight.Bold, Foreground = Brush("#F5B8BE"), Margin = new Thickness(0, panel.Children.Count == 0 ? 0 : 12, 0, 2) });
                 continue;
             }
-            if (skipping || line.Length == 0 || line.StartsWith("# ", StringComparison.Ordinal)) continue;
+            if (skipping || line.Length == 0 || line.StartsWith("# ", StringComparison.Ordinal) || line.StartsWith("![", StringComparison.Ordinal)) continue; // ![pictures] show on GitHub and Discord
             bool bullet = line.StartsWith("- ", StringComparison.Ordinal) || line.StartsWith("* ", StringComparison.Ordinal);
             var text = Formatted(bullet ? line[2..] : line);
             if (!bullet) { panel.Children.Add(text); continue; }
