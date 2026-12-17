@@ -257,10 +257,23 @@ public final class LadsSettingsScreen {
         renderScroll = (int)Math.round(displayedScroll);
         if (hoverStates.size() > 1024) hoverStates.clear();
         width = g.getScaledWidth(); height = g.getScaledHeight(); controls.clear(); tipModule = null; tipRow = null; tipOption = null; tipOptionRule = null; gameView = null;
-        g.fill(0, 0, width, height, BG);
-        // The side bar's rows shrink to 18 px to fit twelve categories and four shortcuts in 356 GUI px.
-        int pad = width < 450 ? 10 : 20, side = width >= 530 && height >= 356 ? 118 : 0;
-        g.fill(0, 0, width, 2, ACCENT);
+        // The running world shows dimmed behind the menu; without one (title screen) the backdrop is solid.
+        g.fill(0, 0, width, height, worldLoaded.getAsBoolean() ? LadsPalette.MENU_DIM : 0xFF080506);
+        // While More is open, nothing under it highlights or reacts.
+        int lx = moreOpen ? -100000 : mouseX, ly = moreOpen ? -100000 : mouseY;
+        if (!modsView && detail == null) {
+            if (MenuLayout.current() == MenuLayout.LIST) MenuList.render(this, g, lx, ly); else MenuTiles.render(this, g, lx, ly);
+        } else {
+            int pad = width < 450 ? 10 : 20, x = pad, w = width - 2 * pad;
+            pageHeader(g, pad, lx, ly);
+            if (modsView) renderMods(g, x, w, lx, ly); else renderDetails(g, x, w, lx, ly);
+            g.drawText(fit(g, notice.isEmpty() ? "Ctrl+F search / Tab navigate / Esc back" : notice, w), x, height - 15, LadsPalette.MENU_MUTED);
+            // The icons' credit (Flaticon licence), right of the hint while no notice is showing and there is room for both.
+            if (notice.isEmpty() && g.textWidth(ICON_CREDIT) + 190 <= w) g.drawText(ICON_CREDIT, x + w - g.textWidth(ICON_CREDIT), height - 15, LadsPalette.MENU_MUTED);
+        }
+        if (moreOpen) { controls.clear(); tipModule = null; tipRow = null; tipOption = null; MoreMenu.render(this, g, mouseX, mouseY); }
+        if (false) {
+        int pad = 0, side = 0;
         String fpsBtnLabel = "HUD FPS: " + (HudSettings.getInstance().isHudFpsCapEnabled() ? HudSettings.formatFpsLimit(HudSettings.getInstance().getHudFpsLimit()) : "Off");
         int fpsBtnW = Math.max(78, g.textWidth(fpsBtnLabel) + 14);
         // Backgrounds and Text Shadow sit left of Colors; short labels only when the window is too narrow for the full ones.
@@ -368,137 +381,81 @@ public final class LadsSettingsScreen {
         }
         void dismiss() { dismissed = true; }
     }
-    private void renderCatalog(LadsGraphics g, int x, int w, boolean compact, int mx, int my) {
-        boolean dense = height < 230;
-        int top = 42;
-        if (compact) {
-            // Two rows of six, with short labels.
-            int perRow = CATEGORIES.size() / 2, cell = (w - (perRow - 1) * 4) / perRow, cellH = dense ? 16 : 18;
-            for (int i = 0; i < CATEGORIES.size(); i++) {
-                String cat = CATEGORIES.get(i);
-                button(g, "category:" + cat, ModuleGroups.shortLabel(cat), new Rect(x + (i % perRow) * (cell + 4), top + (i / perRow) * (cellH + 2), cell, cellH), () -> category(cat), true, mx, my, cat.equals(currentCategory));
-            }
-            top += 2 * (cellH + 2) + (dense ? 2 : 4);
+    // ---- The modules menu. The layouts (MenuTiles, MenuList) and More (MoreMenu) draw through the package-private methods below;
+    // this class keeps the state, the controls and the one toggle path with the server checks. ----
+    /** One module, or a bundle's modules, as a layout shows it. toggle() is the only switch: it runs the server checks first. */
+    record Entry(String key, String title, Module icon, List<Module> members, boolean on, boolean live, boolean blocked, boolean settingsOnly,
+                 String status, int statusColor, String narration, Runnable toggle, Runnable settings) {
+        String description() {
+            return members.size() > 1 ? members.stream().map(Module::getName).collect(java.util.stream.Collectors.joining(", ")) : members.get(0).getDescription();
         }
-        int filterW = w >= 360 ? 78 : 54;
-        Rect search = new Rect(x, top, w - filterW * 2 - 12, 24);
-        button(g, "search", editingSearch ? inputDisplay() : searchQuery.isEmpty() ? "Search modules and settings..." : searchQuery, search, this::startSearch, true, mx, my, editingSearch);
-        button(g, "enabled", "Enabled", new Rect(search.x + search.width + 6, top, filterW, 24), () -> { enabledOnly = !enabledOnly; invalidate(); }, true, mx, my, enabledOnly);
-        button(g, "favorites", "Favorites", new Rect(x + w - filterW, top, filterW, 24), () -> { favoritesOnly = !favoritesOnly; invalidate(); }, true, mx, my, favoritesOnly);
-        top += dense ? 27 : 33;
-        List<Module> modules = getFilteredModules();
-        // Reachable in every layout: the side bar's buttons are gone in the compact one, and at the narrowest the short label takes the count's place.
-        int importX = x + g.textWidth(modules.size() + " MODULES") + 8;
-        int actionX = importX;
-        if (importX + 110 < x + w - (compact ? 223 : 164)) {
-            g.drawText(modules.size() + " MODULES", x, top, MUTED);
-            button(g, "client-import", "Import from client", new Rect(importX, top - 4, 110, 18), clientImport::open, true, mx, my, false);
-            actionX += 116;
-        } else {
-            button(g, "client-import", "Import", new Rect(x, top - 4, 48, 18), clientImport::open, true, mx, my, false);
-            actionX = x + 54;
-        }
-        int rightLimit = x + w - (compact ? 223 : (currentCategory.equals("HUD") && !modsView ? (w >= 400 ? 278 : (w >= 280 ? 164 : 4)) : 4));
-        if (com.thelads.core.client.LadsNetwork.titleButton() && actionX + 86 <= rightLimit) {
-            button(g, "lads-network", "Lads Network", new Rect(actionX, top - 4, 86, 18), this::openNetworkHub, true, mx, my, networkHub.isOpen());
-        }
-        if (compact) {
-            button(g, "installed-mods", "Installed mods", new Rect(x + w - 219, top - 4, 84, 18), this::openMods, true, mx, my, false);
-            button(g, "hud", "HUD", new Rect(x + w - 131, top - 4, 39, 18), () -> leave(onOpenHudEditor), true, mx, my, false);
-            button(g, "packs", "Packs", new Rect(x + w - 87, top - 4, 39, 18), () -> leave(onOpenResourcePacks), true, mx, my, false);
-            button(g, "video", "Video", new Rect(x + w - 43, top - 4, 43, 18), () -> leave(onOpenVideoSettings), true, mx, my, false);
-        }
-        if (currentCategory.equals("HUD") && !modsView && !compact && w >= 280) { // compact: the header already has HUD FPS, and this row has the shortcuts
-            String fpsStatus = "HUD FPS: " + (HudSettings.getInstance().isHudFpsCapEnabled() ? HudSettings.formatFpsLimit(HudSettings.getInstance().getHudFpsLimit()) : "Off");
-            button(g, "cat-hud-fps", fpsStatus, new Rect(x + w - 160, top - 4, 158, 18), this::openHudFpsDialog, true, mx, my, HudSettings.getInstance().isHudFpsCapEnabled());
-            if (w >= 400) { // the Lads HUD's own GUI scale (HudScale): Auto follows vanilla's; also in the HUD editor
-                int chosen = HudSettings.getInstance().getHudScale(), vanilla = g.guiScale();
-                String scale = "HUD scale: " + (chosen == 0 ? "Auto" : String.valueOf(com.thelads.core.client.hud.HudScale.of(g)));
-                button(g, "cat-hud-scale", scale, new Rect(x + w - 274, top - 4, 110, 18), () -> {
-                    int next = HudSettings.getInstance().getHudScale() + 1;
-                    HudSettings.getInstance().setHudScale(next > com.thelads.core.client.hud.HudScale.max(width * vanilla, height * vanilla) ? 0 : next);
-                    ConfigManager.save();
-                }, vanilla > 0, mx, my, chosen != 0);
-            }
-        }
-        top += dense ? 17 : 22;
-        viewport = new Rect(x, top, w, Math.max(20, height - top - 28));
-        List<Line> lines = catalogLines(modules);
-        int cols = w >= 640 ? 3 : w >= 300 ? 2 : 1, gap = 4;
-        // Rows: state pip, name, star and gear; the description is the hover tooltip and the row itself toggles.
-        int rowH = dense ? 20 : 22, foldH = dense ? 18 : 20, rowW = (w - (cols - 1) * gap - 6) / cols;
-        int y = top - renderScroll, col = 0;
-        g.enableScissor(x - 2, top - 2, x + w, top + viewport.height + 2); // 2 px for the hover halo
-        for (Line line : lines) {
-            if (line instanceof Row row) {
-                if (y + rowH > top && y < top + viewport.height) {
-                    if (row.members().size() > 1) bundleRow(g, row, x + col * (rowW + gap), y, rowW, rowH, mx, my);
-                    else moduleRow(g, row.members().get(0), x + col * (rowW + gap), y, rowW, rowH, mx, my);
-                }
-                if (++col == cols) { col = 0; y += rowH + gap; }
-                continue;
-            }
-            if (col > 0) { col = 0; y += rowH + gap; }
-            int lineH = line instanceof Fold ? foldH : line instanceof Hit ? rowH : 13;
-            if (y + lineH > top && y < top + viewport.height) {
-                if (line instanceof Fold fold) foldRow(g, fold, x, y, w - 6, lineH, mx, my);
-                else if (line instanceof Hit hit) hitRow(g, hit, x, y, w - 6, lineH, mx, my);
-                else g.drawText(fit(g, line instanceof Heading heading ? heading.text() : ((Hint)line).text(), w - 6), x, y + 3, MUTED);
-            }
-            y += lineH + gap;
-        }
-        if (col > 0) y += rowH + gap;
-        maxScroll = Math.max(0, y + renderScroll - gap - top - viewport.height);
-        scrollOffset = Math.min(scrollOffset, maxScroll);
-        if (lines.isEmpty()) {
-            g.drawText("No matching modules", x + 12, top + 18, TEXT);
-            g.drawText("Try another search or filter.", x + 12, top + 34, MUTED);
-        }
-        g.disableScissor(); scrollbar(g);
     }
-    /** What the page lists: filtering shows flat rows and the settings it found; otherwise Home, or the category's fold-out groups. */
+    Entry entryOf(Row row) { return row.members().size() > 1 ? bundleEntry(row) : moduleEntry(row.members().get(0)); }
+    private Entry bundleEntry(Row row) {
+        List<Module> members = row.members(), switches = members.stream().filter(LadsSettingsScreen::switchable).toList();
+        long on = members.stream().filter(Module::isEnabled).count();
+        return new Entry(row.title(), row.title(), members.get(0), members, on > 0, !switches.isEmpty(), switches.isEmpty(), false,
+            switches.isEmpty() ? "Locked" : "", ACCENT, row.title() + ", " + on + " of " + members.size() + " on", () -> {
+                // Only the members no server rule holds: a blocked one is never switched from here.
+                if (switches.isEmpty()) { openDetails(members.get(0)); return; }
+                boolean anyOn = switches.stream().anyMatch(Module::isEnabled);
+                for (Module m : switches) if (m.isEnabled() == anyOn) { m.toggle(); changed(m); }
+                onNarrate.accept(row.title() + (anyOn ? ", Off" : ", On"));
+            }, () -> openDetails(members.get(0)));
+    }
+    private Entry moduleEntry(Module m) {
+        ServerPolicy policy = ServerPolicy.active();
+        ModuleState serverState = policy != null ? policy.module(m.getName()) : ModuleState.INHERIT;
+        String serverName = (policy != null && !policy.serverName().isEmpty()) ? policy.serverName() : "server";
+        boolean refuses = policy != null && policy.refusesChanges();
+        boolean serverBlocked = serverState == ModuleState.BLOCK;
+        boolean serverForcedOn = serverState == ModuleState.ON && !refuses;
+        boolean blocked = serverBlocked || m.isBlockedByServer();
+        boolean toggleable = !serverBlocked && !serverForcedOn && !blocked && ModuleSupport.isToggleable(m.getName());
+        boolean on = serverForcedOn || (toggleable && m.isEnabled());
+        boolean settingsOnly = ModuleSupport.isSettingsOnly(m.getName());
+        boolean unknownRules = blocked && !serverBlocked && com.thelads.core.client.HypixelSafetyManager.blockOf(m.getName()) == com.thelads.core.client.HypixelSafetyManager.Block.UNKNOWN;
+        String status = serverBlocked ? ("Blocked by " + serverName)
+            : serverForcedOn ? ("Turned on by " + serverName)
+            : blocked ? (unknownRules ? "Unknown Rules" : "Server Block")
+            : (toggleable || settingsOnly ? "" : "Soon");
+        String narration = m.getName() + (serverBlocked ? (", Blocked by " + serverName) : serverForcedOn ? (", Turned on by " + serverName) : blocked ? (unknownRules ? ", Off, unknown server rules" : ", Blocked on this server") : (on ? ", On" : toggleable ? ", Off" : settingsOnly ? ", Settings" : ", Soon"));
+        Runnable toggle = () -> {
+            if (serverBlocked) {
+                notice = m.getName() + " is blocked by " + serverName + ".";
+                onNarrate.accept(notice);
+                openDetails(m);
+            } else if (serverForcedOn) {
+                notice = m.getName() + " is turned on by " + serverName + ".";
+                onNarrate.accept(notice);
+                openDetails(m);
+            } else if (m.isBlockedByServer()) { // ANTI-BAN: never on silently; only the red at-your-own-risk warning can turn it on
+                notice = com.thelads.core.client.HypixelSafetyManager.getBlockedNotice(m.getName());
+                openBypassWarning(m);
+            }
+            else if (ModuleSupport.isToggleable(m.getName())) { m.toggle(); changed(m); onNarrate.accept(m.getName() + (m.isEnabled() ? ", On" : ", Off")); }
+            else if (ModuleSupport.isSettingsOnly(m.getName())) openDetails(m);
+        };
+        return new Entry(m.getName(), ModuleGroups.label(m.getName()), m, List.of(m), on, toggleable || serverForcedOn, blocked, settingsOnly && !blocked,
+            status, blocked ? ACCENT : serverForcedOn ? 0xFF5DF08A : LadsPalette.MENU_MUTED, narration, toggle, () -> openDetails(m));
+    }
+    /** What the open tab lists: a search shows flat rows and the settings it found; Yours shows favorites first. */
+    List<Line> menuLines() { return catalogLines(getFilteredModules()); }
     private List<Line> catalogLines(List<Module> modules) {
         List<Line> lines = new ArrayList<>();
-        if (!searchQuery.isEmpty() || enabledOnly || favoritesOnly) {
+        if (!searchQuery.isEmpty() || favoritesOnly || enabledOnly) {
             lines.addAll(rows(modules, true));
             if (!optionHits.isEmpty()) { lines.add(new Heading("SETTINGS")); lines.addAll(optionHits); }
-        } else if (currentCategory.equals(ModuleGroups.HOME)) {
-            homeLines(lines, modules);
-        } else if (currentCategory.equals(ModuleGroups.ALL)) {
-            for (String category : CATEGORIES) fold(lines, "all/" + category, category, modules.stream().filter(m -> categoryOf(m).equals(category)).toList(), false);
-        } else {
-            List<ModuleGroups.Group> groups = ModuleGroups.groupsIn(currentCategory);
-            List<Module> other = modules.stream().filter(m -> !groups.contains(ModuleGroups.groupOf(m.getName()))).toList();
-            long used = groups.stream().filter(group -> modules.stream().anyMatch(m -> group.members().contains(m.getName()))).count() + (other.isEmpty() ? 0 : 1);
-            if (used <= 1) lines.addAll(rows(modules, true));
-            else {
-                // A category short enough to read at a glance starts open.
-                boolean open = modules.size() <= 14;
-                for (ModuleGroups.Group group : groups) fold(lines, group.key(), group.title(), modules.stream().filter(m -> group.members().contains(m.getName())).toList(), open);
-                fold(lines, currentCategory + "/" + ModuleGroups.OTHER, ModuleGroups.OTHER, other, open);
+        } else if (currentCategory.equals(ModuleGroups.YOURS)) {
+            lines.addAll(rows(modules.stream().filter(Module::isFavorite).toList(), true));
+            lines.addAll(rows(modules.stream().filter(m -> !m.isFavorite()).toList(), true));
+            if (lines.isEmpty()) {
+                lines.add(new Hint("Nothing on yet"));
+                lines.add(new Heading("POPULAR"));
+                lines.addAll(rows(ModuleGroups.POPULAR.stream().flatMap(name -> allVisible.stream().filter(m -> m.getName().equals(name))).toList(), false));
             }
-        }
+        } else lines.addAll(rows(modules, true));
         return lines;
-    }
-    private void homeLines(List<Line> lines, List<Module> modules) {
-        List<Module> favorites = modules.stream().filter(Module::isFavorite).toList();
-        List<Module> recent = modules.stream().filter(m -> !m.isFavorite() && m.getLastOpenedTime() > 0)
-            .sorted(Comparator.comparingLong(Module::getLastOpenedTime).reversed()).limit(RECENT_ROWS).toList();
-        if (!favorites.isEmpty()) { lines.add(new Heading("FAVORITES")); lines.addAll(rows(favorites, true)); }
-        if (!recent.isEmpty()) { lines.add(new Heading("RECENTLY USED")); lines.addAll(rows(recent, false)); }
-        if (favorites.isEmpty() && recent.isEmpty()) {
-            lines.add(new Hint("Star a module to keep it here. The ones you use most show up by themselves."));
-            lines.add(new Heading("POPULAR"));
-            lines.addAll(rows(ModuleGroups.POPULAR.stream().flatMap(name -> modules.stream().filter(m -> m.getName().equals(name))).toList(), false));
-        }
-        fold(lines, "home/on", "Turned on", modules.stream().filter(m -> ModuleSupport.isToggleable(m.getName()) && m.isEnabled()).toList(), false);
-    }
-    private void fold(List<Line> lines, String key, String title, List<Module> members, boolean byDefault) {
-        if (members.isEmpty()) return;
-        List<Module> switches = members.stream().filter(m -> ModuleSupport.isToggleable(m.getName())).toList();
-        boolean open = ModuleGroups.isOpen(key, byDefault);
-        lines.add(new Fold(key, title, open, (int)switches.stream().filter(Module::isEnabled).count(), switches.size()));
-        if (open) lines.addAll(rows(members, true));
     }
     /** A row per module; a bundle's modules share one when everything this game version has of the bundle is listed. */
     private static List<Row> rows(List<Module> modules, boolean sorted) {
@@ -524,128 +481,78 @@ public final class LadsSettingsScreen {
         ModuleState state = policy != null ? policy.module(m.getName()) : ModuleState.INHERIT;
         return state != ModuleState.BLOCK && !(state == ModuleState.ON && !policy.refusesChanges()) && !m.isBlockedByServer() && ModuleSupport.isToggleable(m.getName());
     }
-    private void foldRow(LadsGraphics g, Fold fold, int x, int y, int w, int h, int mx, int my) {
-        String id = "group:" + fold.key();
-        boolean focused = focusId.equals(id);
-        float hover = animate(id, new Rect(x, y, w, h).contains(mx, my) && viewport.contains(mx, my) || focused);
-        if (focused) round(g, x - 1, y - 1, w + 2, h + 2, TEXT);
-        round(g, x, y, w, h, mix(PANEL, LadsPalette.HOVER, hover));
-        int textY = y + (h - g.fontHeight()) / 2 + 1;
-        com.thelads.core.client.title.TitleScreenTheme.icon(g, fold.open() ? "angle-small-down" : "angle-right", x + 5, y + (h - 9) / 2, 9, MUTED);
-        String count = fold.total() == 0 ? "" : fold.on() == fold.total() ? fold.on() + " on" : fold.on() + " of " + fold.total() + " on";
-        g.drawText(count, x + w - 8 - g.textWidth(count), textY, fold.on() > 0 ? TEXT : MUTED);
-        g.drawText(fit(g, fold.title(), w - 34 - g.textWidth(count)), x + 18, textY, TEXT);
-        controls.add(new Control(id, fold.title() + (fold.open() ? ", open" : ", closed"), new Rect(x, y, w, h), () -> { ModuleGroups.toggle(fold.key()); dirty = true; }, true));
-    }
-    private void hitRow(LadsGraphics g, Hit hit, int x, int y, int w, int h, int mx, int my) {
+    void hitRow(LadsGraphics g, Hit hit, int x, int y, int w, int h, int mx, int my) {
         String id = "result:" + hit.module().getName() + "/" + hit.option().getName();
         String where = ModuleGroups.label(hit.module().getName());
         boolean focused = focusId.equals(id);
         float hover = animate(id, new Rect(x, y, w, h).contains(mx, my) && viewport.contains(mx, my) || focused);
-        if (focused) round(g, x - 1, y - 1, w + 2, h + 2, TEXT);
-        round(g, x, y, w, h, mix(CARD, LadsPalette.HOVER, hover));
+        if (focused) round(g, x - 1, y - 1, w + 2, h + 2, LadsPalette.TILE_OUTLINE);
+        round(g, x, y, w, h, mix(LadsPalette.TILE_OFF, LadsPalette.MENU_ROW_HOVER, hover));
         int textY = y + (h - g.fontHeight()) / 2 + 1, whereW = Math.min(g.textWidth(where), w / 2);
-        g.drawText(fit(g, where, whereW), x + w - 8 - whereW, textY, MUTED);
+        g.drawText(fit(g, where, whereW), x + w - 8 - whereW, textY, LadsPalette.MENU_MUTED);
         g.drawText(fit(g, hit.option().getName(), w - 24 - whereW), x + 8, textY, TEXT);
         controls.add(new Control(id, hit.option().getName() + " in " + where, new Rect(x, y, w, h), () -> { revealOption = hit.option(); openDetails(hit.module()); }, true));
-    }
-    /** The row's card: its state colour, a glow when hovered and an outline when focused. Returns the fill for what sits on it. */
-    private int rowCard(LadsGraphics g, String id, int cx, int cy, int rowW, int rowH, boolean on, boolean live, boolean blocked, int mx, int my) {
-        boolean hovered = new Rect(cx, cy, rowW, rowH).contains(mx, my) && viewport.contains(mx, my);
-        float hover = animate(id, hovered);
-        int base = blocked ? LadsPalette.CARD_OFF : !live ? CARD : on ? LadsPalette.CARD_ON : LadsPalette.CARD_OFF;
-        int glow = blocked || !live ? LadsPalette.DISABLED : on ? LadsPalette.CARD_ON_GLOW : LadsPalette.CARD_OFF_GLOW, fill = mix(base, glow, .14f * hover);
-        if (live && hover > 0) round(g, cx - 1, cy - 1, rowW + 2, rowH + 2, (int)(0x90 * hover) << 24 | glow & 0xFFFFFF);
-        if (focusId.equals(id)) round(g, cx - 1, cy - 1, rowW + 2, rowH + 2, TEXT);
-        round(g, cx, cy, rowW, rowH, mix(base, glow, .35f + .65f * hover));
-        round(g, cx + 1, cy + 1, rowW - 2, rowH - 2, fill);
-        return fill;
-    }
-    private void rowPip(LadsGraphics g, int cx, int cy, int rowH, boolean on, int fill) { // filled when on, so the state is not colour alone
-        round(g, cx + 7, cy + (rowH - 7) / 2, 7, 7, TEXT);
-        if (!on) round(g, cx + 8, cy + (rowH - 5) / 2, 5, 5, fill);
     }
     /** The module's own icon before its name. Returns where the name starts. */
     private static int rowIcon(LadsGraphics g, Module m, int x, int cy, int rowH, int color) {
         int cell = com.thelads.core.client.bridge.IconAtlas.cell("module:" + m.getName());
         return cell >= 0 && g.drawIcon(cell, x, cy + (rowH - ROW_ICON) / 2, ROW_ICON, color) ? x + ROW_ICON + 5 : x;
     }
-    /** The star and gear at a row's right end. Returns where the name must stop. */
-    private int rowChips(LadsGraphics g, String key, String label, int cx, int cy, int rowW, int rowH, boolean favorite, Runnable star, Runnable settings, int mx, int my) {
-        int chipW = rowH - 2, chipH = rowH - 4, gearX = cx + rowW - chipW - 2, starX = gearX - chipW - 2;
-        iconChip(g, "favorite:" + key, "Favorite " + label, "star", new Rect(starX, cy + 2, chipW, chipH), star, mx, my, favorite ? com.thelads.core.client.ServerListEntryUi.PIN_STAR_COLOR : MUTED);
-        iconChip(g, "detail:" + key, "Settings for " + label, "settings", new Rect(gearX, cy + 2, chipW, chipH), settings, mx, my, TEXT);
-        return starX - 4;
+    // Layout plumbing.
+    void hoverEntry(Entry e) { if (e.members().size() > 1) tipRow = new Row(e.title(), e.members()); else tipModule = e.members().get(0); }
+    void add(String id, String label, Rect r, Runnable action, Runnable secondary) { controls.add(new Control(id, label, r, action, true, secondary)); }
+    void add(String id, String label, Rect r, Runnable action, boolean enabled) { controls.add(new Control(id, label, r, action, enabled, null)); }
+    float hover(String id, boolean active) { return animate(id, active); }
+    boolean focused(String id) { return focusId.equals(id); }
+    void viewport(Rect r) { viewport = r; }
+    int scroll() { return renderScroll; }
+    boolean scrollable() { return maxScroll > 0; }
+    void contentHeight(int h) { maxScroll = Math.max(0, h - viewport.height); scrollOffset = Math.min(scrollOffset, maxScroll); }
+    void drawScrollbar(LadsGraphics g) { scrollbar(g); }
+    String tab() { return currentCategory; }
+    void selectTab(String tab) { category(tab); }
+    int tabCount(String tab) { getFilteredModules(); return tabCounts.getOrDefault(tab, 0); }
+    int moduleTotal() { getFilteredModules(); return allVisible.size(); }
+    boolean searching() { return !searchQuery.isEmpty(); }
+    boolean editingSearch() { return editingSearch && !modsView && editingOption == null && !editingKbSearch; }
+    String searchText(LadsGraphics g, int w) { return editingSearch() ? inputWindow(g, w) : searchQuery; }
+    void beginSearch() { startSearch(); }
+    boolean favoritesOnly() { return favoritesOnly; }
+    String notice() { return notice; }
+    void moveHud() { leave(onOpenHudEditor); }
+    static String iconCredit() { return ICON_CREDIT; }
+    // More's actions: a choice that opens something closes More first.
+    public void openMore() { if (!finish()) return; moreOpen = true; focusId = ""; tip.dismiss(); }
+    public boolean isMoreOpen() { return moreOpen; }
+    void closeMore() { moreOpen = false; focusId = "more"; }
+    void moreLayout(MenuLayout layout) {
+        MenuLayout.set(layout); ConfigManager.save(); moreOpen = false; focusId = "more"; scrollOffset = 0; displayedScroll = 0; renderScroll = 0;
+        onNarrate.accept("Layout: " + layout.label());
     }
-    private void bundleRow(LadsGraphics g, Row row, int cx, int cy, int rowW, int rowH, int mx, int my) {
-        String id = "card:" + row.title();
-        List<Module> members = row.members(), switches = members.stream().filter(LadsSettingsScreen::switchable).toList();
-        long on = members.stream().filter(Module::isEnabled).count();
-        if (new Rect(cx, cy, rowW, rowH).contains(mx, my) && viewport.contains(mx, my)) tipRow = row;
-        int fill = rowCard(g, id, cx, cy, rowW, rowH, on > 0, !switches.isEmpty(), switches.isEmpty(), mx, my);
-        rowPip(g, cx, cy, rowH, on > 0, fill);
-        boolean favorite = members.stream().allMatch(Module::isFavorite);
-        int nameEnd = rowChips(g, row.title(), row.title(), cx, cy, rowW, rowH, favorite,
-            () -> { for (Module m : members) { m.setFavorite(!favorite); changed(m); } }, () -> openDetails(members.get(0)), mx, my);
-        String count = on + "/" + members.size();
-        int textY = cy + (rowH - g.fontHeight()) / 2 + 1;
-        g.drawText(count, nameEnd - g.textWidth(count), textY, MUTED);
-        int nameX = rowIcon(g, members.get(0), cx + 19, cy, rowH, TEXT);
-        g.drawText(fit(g, row.title(), nameEnd - g.textWidth(count) - 4 - nameX), nameX, textY, TEXT);
-        // Added after the star and gear so those win the click.
-        controls.add(new Control(id, row.title() + ", " + on + " of " + members.size() + " on", new Rect(cx, cy, rowW, rowH), () -> {
-            if (switches.isEmpty()) { openDetails(members.get(0)); return; }
-            boolean anyOn = switches.stream().anyMatch(Module::isEnabled);
-            for (Module m : switches) if (m.isEnabled() == anyOn) { m.toggle(); changed(m); }
-            onNarrate.accept(row.title() + (anyOn ? ", Off" : ", On"));
-        }, true));
+    void moreColors() { moreOpen = false; colorPicker.openGlobal(); }
+    void moreHudFps() { moreOpen = false; openHudFpsDialog(); }
+    void moreHudScale(int vanilla) {
+        int next = HudSettings.getInstance().getHudScale() + 1;
+        HudSettings.getInstance().setHudScale(next > com.thelads.core.client.hud.HudScale.max(width * vanilla, height * vanilla) ? 0 : next);
+        ConfigManager.save();
     }
-    private void moduleRow(LadsGraphics g, Module m, int cx, int cy, int cardW, int cardH, int mx, int my) {
-        String id = "card:" + m.getName();
-        ServerPolicy policy = ServerPolicy.active();
-        ModuleState serverState = policy != null ? policy.module(m.getName()) : ModuleState.INHERIT;
-        String serverName = (policy != null && !policy.serverName().isEmpty()) ? policy.serverName() : "server";
-        boolean refuses = policy != null && policy.refusesChanges();
-
-        boolean serverBlocked = serverState == ModuleState.BLOCK;
-        boolean serverForcedOn = serverState == ModuleState.ON && !refuses;
-        boolean blocked = serverBlocked || m.isBlockedByServer();
-        boolean toggleable = !serverBlocked && !serverForcedOn && !blocked && ModuleSupport.isToggleable(m.getName());
-        boolean on = serverForcedOn || (toggleable && m.isEnabled());
-        if (new Rect(cx, cy, cardW, cardH).contains(mx, my) && viewport.contains(mx, my)) tipModule = m;
-        int fill = rowCard(g, id, cx, cy, cardW, cardH, on, toggleable || serverForcedOn, blocked, mx, my);
-        boolean settingsOnly = ModuleSupport.isSettingsOnly(m.getName());
-        boolean unknownRules = blocked && !serverBlocked && com.thelads.core.client.HypixelSafetyManager.blockOf(m.getName()) == com.thelads.core.client.HypixelSafetyManager.Block.UNKNOWN;
-        String soon = serverBlocked ? ("Blocked by " + serverName)
-            : serverForcedOn ? ("Turned on by " + serverName)
-            : blocked ? (unknownRules ? "Unknown Rules" : "Server Block")
-            : (toggleable || settingsOnly ? "" : "Soon");
-        if (toggleable) rowPip(g, cx, cy, cardH, on, fill);
-        String title = ModuleGroups.label(m.getName());
-        int nameEnd = rowChips(g, m.getName(), title, cx, cy, cardW, cardH, m.isFavorite(), () -> { m.setFavorite(!m.isFavorite()); changed(m); }, () -> openDetails(m), mx, my);
-        int textY = cy + (cardH - g.fontHeight()) / 2 + 1, soonW = Math.min(g.textWidth(soon), (nameEnd - cx) / 2);
-        if (!toggleable) g.drawText(fit(g, soon, soonW), nameEnd - soonW, textY, blocked ? ACCENT : serverForcedOn ? 0xFF5DF08A : MUTED);
-        int nameColor = toggleable || settingsOnly || serverForcedOn ? TEXT : MUTED, nameX = rowIcon(g, m, cx + 19, cy, cardH, nameColor);
-        g.drawText(fit(g, title, nameEnd - nameX - (toggleable ? 0 : soonW + 4)), nameX, textY, nameColor);
-        // Added after the star and gear so those win the click.
-        String accessibilityLabel = m.getName() + (serverBlocked ? (", Blocked by " + serverName) : serverForcedOn ? (", Turned on by " + serverName) : blocked ? (unknownRules ? ", Off, unknown server rules" : ", Blocked on this server") : (on ? ", On" : toggleable ? ", Off" : settingsOnly ? ", Settings" : ", Soon"));
-        controls.add(new Control(id, accessibilityLabel, new Rect(cx, cy, cardW, cardH), () -> {
-            if (serverBlocked) {
-                notice = m.getName() + " is blocked by " + serverName + ".";
-                onNarrate.accept(notice);
-                openDetails(m);
-            } else if (serverForcedOn) {
-                notice = m.getName() + " is turned on by " + serverName + ".";
-                onNarrate.accept(notice);
-                openDetails(m);
-            } else if (m.isBlockedByServer()) { // its details hold the notice and the Bypass button
-                notice = com.thelads.core.client.HypixelSafetyManager.getBlockedNotice(m.getName());
-                onNarrate.accept(notice);
-                openDetails(m);
-            }
-            else if (ModuleSupport.isToggleable(m.getName())) { m.toggle(); changed(m); onNarrate.accept(m.getName() + (m.isEnabled() ? ", On" : ", Off")); }
-            else if (ModuleSupport.isSettingsOnly(m.getName())) openDetails(m);
-        }, true));
+    void moreMods() { moreOpen = false; openMods(); }
+    void morePacks() { moreOpen = false; leave(onOpenResourcePacks); }
+    void moreVideo() { moreOpen = false; leave(onOpenVideoSettings); }
+    void moreNetwork() { moreOpen = false; openNetworkHub(); }
+    void moreImport() { moreOpen = false; clientImport.open(); }
+    void moreAll() { moreOpen = false; favoritesOnly = false; enabledOnly = false; category(ModuleGroups.ALL); }
+    void moreFavorites() { moreOpen = false; favoritesOnly = !favoritesOnly; if (favoritesOnly) searchQuery = ""; invalidate(); }
+    boolean hudFpsOpen() { return fpsDialogOpen; }
+    /** The header of a settings page and the installed mods view: logo, title, More and Done. */
+    private void pageHeader(LadsGraphics g, int pad, int mx, int my) {
+        int doneX = width - pad - 52, moreX = doneX - 6 - 52;
+        if (moreX >= pad + g.textWidth("The Lads") + 8) g.drawText("The Lads", pad, 15, ACCENT);
+        String title = modsView ? "Installed mods" : "Module settings";
+        int titleX = pad + g.textWidth("The Lads") + 12;
+        if (width >= 400) g.drawText(fit(g, title, moreX - 8 - titleX), titleX, 15, LadsPalette.MENU_MUTED);
+        button(g, "more", "More", new Rect(moreX, 8, 52, 23), this::openMore, true, mx, my, moreOpen);
+        button(g, "close", "Done", new Rect(doneX, 8, 52, 23), this::close, true, mx, my, false);
     }
     /** The big red at-your-own-risk warning; confirming keeps the module on for this server only. */
     private void openBypassWarning(Module m) {
