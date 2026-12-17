@@ -497,6 +497,12 @@ public final class LadsSettingsScreen {
         String[] p = op.split(":");
         if (p[0].equals("inline")) { openInline(p[1]); return inline != null ? "" : "no module " + p[1]; }
         if (p[0].equals("on")) { Module m = ModuleManager.getInstance().getModule(p[1]); if (m == null) return "no module " + p[1]; m.setEnabled(true); return ""; }
+        if (p[0].equals("put")) {
+            for (var e : com.thelads.core.client.hud.HudManager.getInstance().getElements()) if (p[1].equals(e.getModuleName())) {
+                int x = Integer.parseInt(p[2]), y = Integer.parseInt(p[3]); e.setPosition(x, y); HudSettings.getInstance().setPosition(p[1], x, y); return "";
+            }
+            return "no HUD element " + p[1];
+        }
         if (p[0].equals("scale")) { HudSettings.getInstance().setHudScale(Integer.parseInt(p[1])); return ""; }
         if (p[0].equals("release")) { mouseReleased(qaX, qaY, 0); return ""; }
         if (p[0].equals("move")) { qaX += Integer.parseInt(p[1]); qaY += Integer.parseInt(p[2]); mouseDragged(qaX, qaY, 0, 0, 0); return ""; }
