@@ -1,6 +1,7 @@
 package com.thelads.core.client.hud;
 
-import com.thelads.core.client.ClientTools;
+import com.thelads.core.client.HudText;
+import com.thelads.core.client.Stopwatch;
 import com.thelads.core.client.bridge.LadsGraphics;
 import com.thelads.core.config.ModuleSupport;
 import java.time.LocalTime;
@@ -36,11 +37,11 @@ public final class ToolsHudElement extends TextHudElement {
                 yield clockText;
             }
             case "Stopwatch" -> {
-                long second = ClientTools.STOPWATCH.millis() / 1000;
-                boolean running = ClientTools.STOPWATCH.running();
+                long second = Stopwatch.SHARED.millis() / 1000;
+                boolean running = Stopwatch.SHARED.running();
                 if (second != timerSecond || running != timerRunning) {
                     timerSecond = second; timerRunning = running;
-                    timerText = (running ? "Timer " : "Paused ") + ClientTools.duration(second * 1000);
+                    timerText = (running ? "Timer " : "Paused ") + HudText.duration(second * 1000);
                 }
                 yield timerText;
             }
@@ -68,7 +69,7 @@ public final class ToolsHudElement extends TextHudElement {
             case "ServerAddress" -> optBool("Hide address", false) ? "Server hidden" : (editor && ("Singleplayer".equals(game.getServerAddress()) || "Unknown".equalsIgnoreCase(game.getServerAddress()) || game.getServerAddress().isEmpty())) ? "mc.thelads.net"
                 : com.thelads.core.client.LadsNetwork.game() != null ? game.getServerAddress() + " - " + com.thelads.core.client.LadsNetwork.game() : game.getServerAddress();
             case "PortalCoordinates" -> {
-                String target = ClientTools.portal(game.getDimensionId(), game.getPlayerX(), game.getPlayerZ());
+                String target = HudText.portal(game.getDimensionId(), game.getPlayerX(), game.getPlayerZ());
                 yield target.isEmpty() ? (editor ? "Portal: X: 120, Z: -85" : "Portal: unavailable here") : target;
             }
             default -> "";

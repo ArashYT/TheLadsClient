@@ -7,7 +7,7 @@ import com.thelads.core.v1_20_1.hud.Mods1201;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 
 /**
- * Chat (module), Chat Heads, ClientTools (+ the Clock / Stopwatch / ItemCounter / ReachDisplay HUD feeds), Nicknames, Privacy,
+ * Chat (module), Chat Heads, the Clock / Stopwatch / ItemCounter / ReachDisplay HUD feeds, Nicknames, Privacy,
  * Narrator, SecureChatToast and FontMetrics (hud-chat group). Each feature owns a class here; the vanilla hooks are in {@code mixin}.
  */
 public final class ChatFeatures1201 {
@@ -21,10 +21,10 @@ public final class ChatFeatures1201 {
 
     public static void register() {
         NativeChatHeads1201.register();
-        NativeClientTools1201.register();
+        NativeHudInfo1201.register();
         ChatTweaks1201.register();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            NativeClientTools1201.tick();
+            NativeHudInfo1201.tick();
             NativeNarrator1201.tick();
         });
     }

@@ -38,7 +38,7 @@ public final class ParticleCore {
     private static double radius;
     private static int perTick;
     private static long seed = System.nanoTime() | 1;
-    private static final ClientTools.ParticleBudget BUDGET = new ClientTools.ParticleBudget();
+    private static final ParticleBudget BUDGET = new ParticleBudget();
 
     private ParticleCore() {}
 

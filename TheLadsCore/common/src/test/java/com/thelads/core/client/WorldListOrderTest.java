@@ -109,9 +109,8 @@ class WorldListOrderTest {
         assertTrue(WorldListOrder.canDrag("   "));
         assertFalse(WorldListOrder.canDrag("Survival"));
 
-        Module m = ModuleManager.getInstance().getModule(ServerListDrag.NAME);
-        m.setEnabled(false);
-        assertFalse(WorldListOrder.canDrag(""));
+        com.thelads.core.client.ladsapi.ServerPolicy.qaBlock(ServerListDrag.NAME);
+        try { assertFalse(WorldListOrder.canDrag("")); } finally { com.thelads.core.client.ladsapi.ServerPolicy.qaBlock(); }
     }
 
     @Test

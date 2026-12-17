@@ -120,8 +120,8 @@ final class Probe145 {
         } finally {
             helper.pumpInput = true;
         }
-        LOG.info("Lads 1.8.9 core probe: mouse: RawInput {}, {} JInput mice, raw live {}, frame pacing {}, window focused {}, mouse grabbed {}",
-            module("RawInput").isEnabled(), helper.mice == null ? "no scan of" : String.valueOf(helper.mice.size()), helper.rawLive,
+        LOG.info("Lads 1.8.9 core probe: mouse: Raw Input {}, {} JInput mice, raw live {}, frame pacing {}, window focused {}, mouse grabbed {}",
+            com.thelads.core.modules.ExtraModules.INPUT_OPTIMIZER.rawInput(), helper.mice == null ? "no scan of" : String.valueOf(helper.mice.size()), helper.rawLive,
             com.thelads.core.v1_8_9.input.InputLatency189.active(), Display.isActive(), Mouse.isGrabbed());
         check(helper.rawLive || (helper.deltaX == 37 && helper.deltaY == -11),
             "with Raw Input on and no JInput mouse moving, the camera turns by LWJGL's deltas (37, -11): " + helper.deltaX + ", " + helper.deltaY);

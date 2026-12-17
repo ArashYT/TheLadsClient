@@ -33,7 +33,7 @@ import net.minecraft.sounds.SoundEvents;
 /**
  * The parity-1023 chat and inventory tweaks on 26.3 (common ChatTweaks, InventoryTweaks, ChatTranslator, ChatServerHistory, Auto
  * Text): their keys (Chat Peek, Toggle Chat, Lock Slot, Auto Text 1-6, all unbound until set in Controls), the client tick, and the
- * message rewrites. Hooks: ClientToolsChatMixin (messages, layout, hide, history per server), ChatTweaksHudMixin26 (peek),
+ * message rewrites. Hooks: ChatTweaksMixin26 (messages, layout, hide, history per server), ChatTweaksHudMixin26 (peek),
  * ChatScreenTweaksMixin26 (tabs, search box, Shift+Enter, Shortcuts, long commands), InventoryTweaksMixin26 (search box, lock and
  * search overlays, Lock key, Armor Swap), MultiPlayerGameModeMixin (Slot Lock), KeyboardInputMixin (Inventory Move).
  */

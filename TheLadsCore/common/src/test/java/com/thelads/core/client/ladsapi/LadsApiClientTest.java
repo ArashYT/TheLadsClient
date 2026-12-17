@@ -180,14 +180,14 @@ class LadsApiClientTest {
     void testNeverControllableOptionsIgnored() {
         sendAndGetLastJson("{\"t\":\"hello\",\"v\":1,\"server\":\"Test\"}");
 
-        // ClientTools has action option "Copy coordinates" which has serverControl() == NEVER
+        // Session Stats has action option "Reset session" which has serverControl() == NEVER
         String policyJson = "{\"t\":\"policy\",\"rev\":4,\"unlisted\":\"inherit\","
-            + "\"options\":{\"ClientTools\":{\"Copy coordinates\":{\"value\":true}}}}";
+            + "\"options\":{\"Session Stats\":{\"Reset session\":{\"value\":true}}}}";
         JsonObject ack = sendAndGetLastJson(policyJson);
         assertNotNull(ack);
         var ignored = ack.get("ignored").getAsJsonArray();
         assertEquals(1, ignored.size());
-        assertEquals("ClientTools.Copy coordinates", ignored.get(0).getAsString());
+        assertEquals("Session Stats.Reset session", ignored.get(0).getAsString());
     }
 
     @Test

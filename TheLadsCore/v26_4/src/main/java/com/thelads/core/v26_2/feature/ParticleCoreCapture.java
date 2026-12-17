@@ -122,7 +122,7 @@ final class ParticleCoreCapture {
                 double angle = Math.toRadians(-52 + 104.0 * i / (EMITTERS - 1)), radius = 5 + (i % 4) * 1.5;
                 EX[i] = Math.cos(angle) * radius; EZ[i] = Math.sin(angle) * radius;
             }
-            module().setEnabled(false); ParticleCore.refresh();
+            com.thelads.core.client.ladsapi.ServerPolicy.qaBlock(ParticleCore.MODULE); ParticleCore.refresh();
             look(mc, -90);
             feeding = true;
             LOGGER.info("Lads particle core capture scene at ({}, {}, {})", px, py, pz);
@@ -147,7 +147,7 @@ final class ParticleCoreCapture {
                     if (shot != null && (name.equals("east-both") || name.equals("west-both") || name.equals("west-off") || name.equals("east-off")))
                         STEPS.add(mc -> { pendingShot = shot; return 2; });
                 }
-        STEPS.add(mc -> { feeding = false; look(mc, -90); mc.particleEngine.clearParticles(); module().setEnabled(true); ParticleCore.refresh(); return 10; });
+        STEPS.add(mc -> { feeding = false; look(mc, -90); mc.particleEngine.clearParticles(); com.thelads.core.client.ladsapi.ServerPolicy.qaBlock(); ParticleCore.refresh(); return 10; });
         STEPS.add(mc -> { functional(mc); return 1; });
         // The module's pages: its settings, then the rates editor with a few rates set, then searched.
         STEPS.add(mc -> {

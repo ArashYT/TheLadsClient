@@ -1,7 +1,8 @@
 package com.thelads.core.v26_2.feature;
 
 import com.thelads.core.config.*;
-import com.thelads.core.client.ClientTools;
+import com.thelads.core.client.HudText;
+import com.thelads.core.client.Stopwatch;
 import com.thelads.core.client.ParticleCore;
 import com.thelads.core.client.bridge.LadsGameBridge;
 import net.minecraft.client.Minecraft;
@@ -29,35 +30,23 @@ final class NativeImprovementsProbe {
         String clipboard = mc.keyboardHandler.getClipboard();
         var chat = mc.gui.hud.getChat(); var chatState = chat.storeState();
         try {
-            for (String name : List.of("Clock", "Stopwatch", "ItemCounter", "ReachDisplay", "ServerAddress", "PortalCoordinates", "ClientTools", ParticleCore.MODULE)) {
+            for (String name : List.of("Clock", "Stopwatch", "ItemCounter", "ReachDisplay", "ServerAddress", "PortalCoordinates", ParticleCore.MODULE)) {
                 require(ModuleSupport.isBuiltIn(name), name + " is connected");
                 NativeQualityOfLife.module(name).setEnabled(true);
             }
-            for (String key : List.of("key.thelads.copy_coordinates", "key.thelads.stopwatch", "key.thelads.stopwatch_reset"))
+            for (String key : List.of("key.thelads.stopwatch", "key.thelads.stopwatch_reset"))
                 require(Arrays.stream(mc.options.keyMappings).anyMatch(k -> k.getName().equals(key)), key + " registered in real controls");
-            NativeClientTools.tick();
-            ((ActionOption)NativeQualityOfLife.module("ClientTools").getOption("Copy coordinates")).run();
-            require(mc.keyboardHandler.getClipboard().contains("X: " + mc.player.blockPosition().getX()), "copy action writes coordinates to clipboard");
-            var watch = ClientTools.STOPWATCH;
+            NativeHudInfo.tick();
+            var watch = Stopwatch.SHARED;
             boolean running = watch.running();
             ((ActionOption)NativeQualityOfLife.module("Stopwatch").getOption("Start or pause")).run();
             require(watch.running() != running, "timer action toggles"); watch.toggle();
             for (int i = 0; i < inventory.getContainerSize(); i++) inventory.setItem(i, ItemStack.EMPTY);
             inventory.setItem(0, new ItemStack(Items.ARROW, 32)); inventory.setItem(1, new ItemStack(Items.TIPPED_ARROW, 5));
-            require(NativeClientTools.itemCount(1).equals("Arrows: 37"), "counter includes arrow variants");
+            require(NativeHudInfo.itemCount(1).equals("Arrows: 37"), "counter includes arrow variants");
             mc.player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, new ItemStack(Items.ARROW, 7));
-            NativeClientTools.itemCount(0);
-            require(NativeClientTools.itemCount(1).equals("Arrows: 44"), "counter includes offhand exactly once");
-            var weak = new ItemStack(Items.DIAMOND_SWORD); weak.setDamageValue(weak.getMaxDamage() - 1);
-            inventory.setItem(inventory.getSelectedSlot(), weak);
-            NativeClientTools.tick();
-            var overlay = net.minecraft.client.gui.Hud.class.getDeclaredField("overlayMessageString"); overlay.setAccessible(true);
-            require(((Component)overlay.get(mc.gui.hud)).getString().contains("Low durability"), "real action bar displays durability warning");
-            mc.gui.hud.setOverlayMessage(Component.literal("sentinel"), false); NativeClientTools.tick();
-            require(((Component)overlay.get(mc.gui.hud)).getString().equals("sentinel"), "durability warning does not spam each tick");
-            for (int i = 0; i < 36; i++) inventory.setItem(i, new ItemStack(Items.STONE, 64));
-            NativeClientTools.tick();
-            require(((Component)overlay.get(mc.gui.hud)).getString().contains("Inventory is full"), "full inventory transition reaches action bar");
+            NativeHudInfo.itemCount(0);
+            require(NativeHudInfo.itemCount(1).equals("Arrows: 44"), "counter includes offhand exactly once");
             NativeQualityOfLife.module("Chat").setEnabled(true);((BoolOption)NativeQualityOfLife.module("Chat").getOption("Timestamps")).set(true);
             var original = Component.literal("Styled QA").withStyle(net.minecraft.ChatFormatting.AQUA);
             var signature = new MessageSignature(new byte[256]); var tag = GuiMessageTag.system();
@@ -96,7 +85,7 @@ final class NativeImprovementsProbe {
                 require(bridge.getActiveResourcePacks().isEmpty(), "pack cache follows selection changes: no pack of the player's left");
             } finally { repository.setSelected(selected); }
             require(bridge.getServerAddress().equals("Singleplayer"), "local connection HUD label");
-            require(!ClientTools.portal(bridge.getDimensionId(), -1, -9).isBlank(), "dimension bridge supplies portal conversion");
+            require(!HudText.portal(bridge.getDimensionId(), -1, -9).isBlank(), "dimension bridge supplies portal conversion");
             double x = mc.player.getX(), y = mc.player.getY(), z = mc.player.getZ();
             var core = (com.thelads.core.modules.ParticleCoreModule) NativeQualityOfLife.module(ParticleCore.MODULE);
             core.limit.set(true); core.perTick.setValue(8); ParticleCore.refresh(); ParticleCore.worldChanged();
@@ -110,7 +99,7 @@ final class NativeImprovementsProbe {
             var location = mc.player.getEyePosition().add(0, 0, 2);
             mc.hitResult = new net.minecraft.world.phys.EntityHitResult(target, location);
             mc.gameMode.attack(mc.player, target);
-            require(NativeClientTools.reachText().equals("Reach: 2.00 blocks"), "real attack method records client hit distance");
+            require(NativeHudInfo.reachText().equals("Reach: 2.00 blocks"), "real attack method records client hit distance");
             org.slf4j.LoggerFactory.getLogger("TheLadsCore").info("Lads improvements probe END: {} passed, 0 failed", passed);
             return passed;
         } finally {
@@ -124,7 +113,7 @@ final class NativeImprovementsProbe {
         captureSettings = ConfigManager.toJson();
         for (var module : ModuleManager.getInstance().getModules()) if (module instanceof com.thelads.core.modules.HudModule) module.setEnabled(false);
         for (String name : List.of("Clock", "Stopwatch", "ItemCounter", "ReachDisplay", "ServerAddress", "PortalCoordinates")) NativeQualityOfLife.module(name).setEnabled(true);
-        if (!ClientTools.STOPWATCH.running()) ClientTools.STOPWATCH.toggle();
+        if (!Stopwatch.SHARED.running()) Stopwatch.SHARED.toggle();
         var mc = Minecraft.getInstance();
         var adapter = new com.thelads.core.v26_2.adapter.GuiGraphicsExtractorLadsAdapter(new net.minecraft.client.gui.GuiGraphicsExtractor(mc, new net.minecraft.client.renderer.state.gui.GuiRenderState(), 0, 0));
         Object before = adapter.textMetricsKey();

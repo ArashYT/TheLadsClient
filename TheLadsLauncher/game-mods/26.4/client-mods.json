@@ -303,6 +303,21 @@
       "projectUrl": "https://modrinth.com/mod/simple-voice-chat"
     },
     {
+      "projectId": "zV5r3pPn",
+      "projectSlug": "3dskinlayers",
+      "name": "3D Skin Layers",
+      "modId": "skinlayers3d",
+      "versionId": "FkP6Rsat",
+      "version": "1.12.0",
+      "fileName": "skinlayers3d-fabric-1.12.0-mc26.4.jar",
+      "url": "https://cdn.modrinth.com/data/zV5r3pPn/versions/FkP6Rsat/skinlayers3d-fabric-1.12.0-mc26.4.jar",
+      "sha512": "808a7ae614e520031173907ba07765061f780d340feee845aa32f27bcec6b91f176a2ccfba26a5286f19bb602d7b58c720bd827e4bf53a57262efe7b948ce538",
+      "size": 1897375,
+      "license": "LicenseRef-tr7zw-Protective-License",
+      "sourceUrl": "https://github.com/tr7zw/3d-skin-layers",
+      "projectUrl": "https://modrinth.com/mod/3dskinlayers"
+    },
+    {
       "projectId": "AANobbMI",
       "projectSlug": "sodium",
       "name": "Sodium",

@@ -38,6 +38,7 @@ public final class LadsSettingsScreen {
     }
     private record Control(String id, String label, Rect rect, Runnable action, boolean enabled) {}
     private String currentCategory = ModuleGroups.HOME, searchQuery = "", focusId = "", notice = "";
+    private static final int ROW_ICON = 12;
     private boolean enabledOnly, favoritesOnly, filterDirty = true, dirty;
     private boolean fpsDialogOpen, editingFps, draggingFpsSlider;
     private Rect fpsSliderTrack;
@@ -564,6 +565,11 @@ public final class LadsSettingsScreen {
         round(g, cx + 7, cy + (rowH - 7) / 2, 7, 7, TEXT);
         if (!on) round(g, cx + 8, cy + (rowH - 5) / 2, 5, 5, fill);
     }
+    /** The module's own icon before its name. Returns where the name starts. */
+    private static int rowIcon(LadsGraphics g, Module m, int x, int cy, int rowH, int color) {
+        int cell = com.thelads.core.client.bridge.IconAtlas.cell("module:" + m.getName());
+        return cell >= 0 && g.drawIcon(cell, x, cy + (rowH - ROW_ICON) / 2, ROW_ICON, color) ? x + ROW_ICON + 5 : x;
+    }
     /** The star and gear at a row's right end. Returns where the name must stop. */
     private int rowChips(LadsGraphics g, String key, String label, int cx, int cy, int rowW, int rowH, boolean favorite, Runnable star, Runnable settings, int mx, int my) {
         int chipW = rowH - 2, chipH = rowH - 4, gearX = cx + rowW - chipW - 2, starX = gearX - chipW - 2;
@@ -584,7 +590,8 @@ public final class LadsSettingsScreen {
         String count = on + "/" + members.size();
         int textY = cy + (rowH - g.fontHeight()) / 2 + 1;
         g.drawText(count, nameEnd - g.textWidth(count), textY, MUTED);
-        g.drawText(fit(g, row.title(), nameEnd - g.textWidth(count) - 4 - (cx + 20)), cx + 20, textY, TEXT);
+        int nameX = rowIcon(g, members.get(0), cx + 19, cy, rowH, TEXT);
+        g.drawText(fit(g, row.title(), nameEnd - g.textWidth(count) - 4 - nameX), nameX, textY, TEXT);
         // Added after the star and gear so those win the click.
         controls.add(new Control(id, row.title() + ", " + on + " of " + members.size() + " on", new Rect(cx, cy, rowW, rowH), () -> {
             if (switches.isEmpty()) { openDetails(members.get(0)); return; }
@@ -618,7 +625,8 @@ public final class LadsSettingsScreen {
         int nameEnd = rowChips(g, m.getName(), title, cx, cy, cardW, cardH, m.isFavorite(), () -> { m.setFavorite(!m.isFavorite()); changed(m); }, () -> openDetails(m), mx, my);
         int textY = cy + (cardH - g.fontHeight()) / 2 + 1, soonW = Math.min(g.textWidth(soon), (nameEnd - cx) / 2);
         if (!toggleable) g.drawText(fit(g, soon, soonW), nameEnd - soonW, textY, blocked ? ACCENT : serverForcedOn ? 0xFF5DF08A : MUTED);
-        g.drawText(fit(g, title, nameEnd - (cx + 20) - (toggleable ? 0 : soonW + 4)), cx + 20, textY, toggleable || settingsOnly || serverForcedOn ? TEXT : MUTED);
+        int nameColor = toggleable || settingsOnly || serverForcedOn ? TEXT : MUTED, nameX = rowIcon(g, m, cx + 19, cy, cardH, nameColor);
+        g.drawText(fit(g, title, nameEnd - nameX - (toggleable ? 0 : soonW + 4)), nameX, textY, nameColor);
         // Added after the star and gear so those win the click.
         String accessibilityLabel = m.getName() + (serverBlocked ? (", Blocked by " + serverName) : serverForcedOn ? (", Turned on by " + serverName) : blocked ? (unknownRules ? ", Off, unknown server rules" : ", Blocked on this server") : (on ? ", On" : toggleable ? ", Off" : settingsOnly ? ", Settings" : ", Soon"));
         controls.add(new Control(id, accessibilityLabel, new Rect(cx, cy, cardW, cardH), () -> {
@@ -697,7 +705,8 @@ public final class LadsSettingsScreen {
         button(g, "back", "Modules", new Rect(x, 43, 86, 22), this::back, true, mx, my, false);
         ModuleGroups.Bundle bundle = ModuleGroups.bundleOf(detail.getName());
         List<Module> tabs = bundle == null ? List.of() : bundleMembers(bundle);
-        g.drawText(fit(g, tabs.size() > 1 ? bundle.title() : ModuleGroups.label(detail.getName()), headerW - 102), x + 96, 51, TEXT);
+        int nameX = rowIcon(g, detail, x + 96, 43, 22, TEXT);
+        g.drawText(fit(g, tabs.size() > 1 ? bundle.title() : ModuleGroups.label(detail.getName()), x + headerW - 6 - nameX), nameX, 51, TEXT);
         int descriptionH = height < 230 ? 0 : MenuGraphics.wrap(g, detail.getDescription(), x, 76, headerW, 2, MUTED);
         int stateY = height < 230 ? 68 : 81 + descriptionH;
         if (tabs.size() > 1) {
@@ -2411,7 +2420,7 @@ public final class LadsSettingsScreen {
             .filter(m -> !query.isEmpty() || currentCategory.equals(ModuleGroups.HOME) || currentCategory.equals(ModuleGroups.ALL) || categoryOf(m).equals(currentCategory))
             .filter(m -> !enabledOnly || m.isEnabled())
             .filter(m -> !favoritesOnly || m.isFavorite())
-            .filter(m -> (m.getName() + " " + m.getDescription()).toLowerCase(Locale.ROOT).contains(query) || soundMatch(m, query))
+            .filter(m -> (m.getName() + " " + ModuleGroups.label(m.getName()) + " " + m.getDescription()).toLowerCase(Locale.ROOT).contains(query) || soundMatch(m, query))
             .sorted(Comparator.comparing(Module::getName, String.CASE_INSENSITIVE_ORDER)).toList();
         optionHits = query.length() < 2 ? List.of() : findOptions(query);
         ownershipRevision = ModuleSupport.revision(); filterDirty = false; return filtered;

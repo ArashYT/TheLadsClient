@@ -5,7 +5,7 @@ import com.thelads.core.client.ChatAnimation;
 import com.thelads.core.client.ChatServerHistory;
 import com.thelads.core.client.ChatTweaks;
 import com.thelads.core.v26_2.feature.ChatTweaks26;
-import com.thelads.core.v26_2.feature.NativeClientTools;
+import com.thelads.core.v26_2.feature.NativeHudInfo;
 import com.thelads.core.v26_2.feature.NativeNicknames;
 import com.thelads.core.v26_2.feature.NativeQualityOfLife;
 import com.thelads.core.v26_2.feature.survivaltweaks.NativeSurvivalTweaks;
@@ -33,7 +33,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * Chat, Toggle Chat and History per Server. Modifies display only: signed packets, signatures and report logs stay intact.
  */
 @Mixin(ChatComponent.class)
-public abstract class ClientToolsChatMixin implements ChatTweaks26.Access {
+public abstract class ChatTweaksMixin26 implements ChatTweaks26.Access {
     @Unique private static final String RENDER = "extractRenderState(Lnet/minecraft/client/gui/components/ChatComponent$ChatGraphicsAccess;IILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;)V";
     @Unique private static final String LINE = "Lnet/minecraft/client/gui/components/ChatComponent$LineConsumer;accept(Lnet/minecraft/client/multiplayer/chat/GuiMessage$Line;IF)V";
     @Unique private final ChatAnimation ladsAnimation = new ChatAnimation();
@@ -149,7 +149,7 @@ public abstract class ClientToolsChatMixin implements ChatTweaks26.Access {
         at = @At("HEAD"), argsOnly = true, ordinal = 0, require = 3)
     private Component ladsTimestamp(Component content) {
         ladsUnstamped = content;
-        return ladsStamped = NativeClientTools.timestamp(content);
+        return ladsStamped = NativeHudInfo.timestamp(content);
     }
 
     /**
@@ -174,7 +174,7 @@ public abstract class ClientToolsChatMixin implements ChatTweaks26.Access {
         }
         ladsPending = ChatTweaks26.translate(plain);
         Component message = ChatTweaks26.incoming(renamed, plain, repeat);
-        return stamped ? NativeClientTools.timestamp(message) : message;
+        return stamped ? NativeHudInfo.timestamp(message) : message;
     }
 
     @ModifyArg(method = "addMessage", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;addMessageToDisplayQueue(Lnet/minecraft/client/multiplayer/chat/GuiMessage;)V"), require = 1)

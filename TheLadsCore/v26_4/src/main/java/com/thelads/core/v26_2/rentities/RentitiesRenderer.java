@@ -141,6 +141,7 @@ public final class RentitiesRenderer {
     /** Called once at startup: cache folder, the Delete Mesh Cache button and the status line. */
     public static void init() {
         RentitiesMeshes.directory(new File(FabricLoader.getInstance().getConfigDir().toFile(), "theladscore/rentities"));
+        if ("false".equalsIgnoreCase(System.getProperty("lads.rentities"))) disable("started with -Dlads.rentities=false");
         RentitiesModule m = ExtraModules.RENTITIES;
         m.deleteCache.setAction(() -> {
             RentitiesMeshes.reset();
@@ -158,7 +159,6 @@ public final class RentitiesRenderer {
         if (!ExtraModules.RENTITIES.isEnabled()) return "Module off";
         long now = System.currentTimeMillis();
         if (now - cacheCountAt > 2000) { cacheCountAt = now; cacheCount = RentitiesMeshes.cachedFiles(); }
-        if (ExtraModules.RENTITIES.scanMode.get()) return "Scanning, " + cacheCount + " meshes saved (entities draw as vanilla)";
         return cacheCount + " meshes cached, " + lastEntities + " entities in " + lastDraws + " draws last frame";
     }
 
@@ -227,9 +227,8 @@ public final class RentitiesRenderer {
                 return false;
             }
             Model<S> model = (Model<S>) submit.model();
-            boolean scan = module.scanMode.get();
-            RentitiesMeshes.Entry entry = RentitiesMeshes.entry(model, scan);
-            if (scan || entry.mesh == null) {
+            RentitiesMeshes.Entry entry = RentitiesMeshes.entry(model, frame);
+            if (entry.mesh == null) {
                 statFallbacks++;
                 return false;
             }

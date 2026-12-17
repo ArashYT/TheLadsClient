@@ -64,7 +64,6 @@ class ParticleRatesEditorTest {
         screen.frame(ui);
         for (String option : List.of(ParticleCore.CULLING, ParticleCore.OPTIMIZED, ParticleCore.HIDE_OWN, ParticleCore.HIDE_OTHERS, ParticleCore.RATES))
             assertTrue(screen.showsStart(option), option + " is on the page");
-        assertEquals("Performance", LadsSettingsScreen.categoryOf(core));
         click(ui, ui.controlBounds("option:" + ParticleCore.HIDE_OWN), .5, 0);
         assertTrue(core.hideOwn.get(), "the switch toggles");
     }

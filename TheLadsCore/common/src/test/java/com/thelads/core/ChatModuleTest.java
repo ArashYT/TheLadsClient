@@ -12,16 +12,14 @@ class ChatModuleTest {
 
     private static boolean chat(String option){return ((BoolOption)ModuleManager.getInstance().getModule("Chat").getOption(option)).get();}
 
-    @Test void oldTimestampsAndIndicatorModuleMoveIntoChat(){
-        ConfigManager.applyJson(JsonParser.parseString("{\"modules\":{\"ClientTools\":{\"options\":{\"Chat timestamps\":true}},\"HideChatIndicators\":{\"enabled\":false},\"Chat\":{\"enabled\":true,\"options\":{\"Chat Width\":200}}}}").getAsJsonObject());
-        assertTrue(chat("Timestamps"));
+    @Test void oldIndicatorModuleMovesIntoChat(){
+        ConfigManager.applyJson(JsonParser.parseString("{\"modules\":{\"HideChatIndicators\":{\"enabled\":false},\"Chat\":{\"enabled\":true,\"options\":{\"Chat Width\":200}}}}").getAsJsonObject());
         assertFalse(chat("Hide Signing Indicators"));
         assertNull(ModuleManager.getInstance().getModule("HideChatIndicators"));
-        assertNull(ModuleManager.getInstance().getModule("ClientTools").getOption("Chat timestamps"));
     }
 
     @Test void savedChatOptionsWinOverLeftoverLegacyKeys(){
-        ConfigManager.applyJson(JsonParser.parseString("{\"modules\":{\"ClientTools\":{\"options\":{\"Chat timestamps\":true}},\"Chat\":{\"options\":{\"Timestamps\":false}}}}").getAsJsonObject());
+        ConfigManager.applyJson(JsonParser.parseString("{\"modules\":{\"Chat\":{\"options\":{\"Timestamps\":false}}}}").getAsJsonObject());
         assertFalse(chat("Timestamps"));
     }
 

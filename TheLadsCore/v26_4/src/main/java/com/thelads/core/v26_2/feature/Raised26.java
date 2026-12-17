@@ -21,7 +21,7 @@ import net.minecraft.resources.Identifier;
 import org.slf4j.LoggerFactory;
 
 /**
- * Raised on 26.x ({@link RaisedModule}): how far NativeHudMixin moves vanilla's hotbar group and action bar, and ClientToolsChatMixin
+ * Raised on 26.x ({@link RaisedModule}): how far NativeHudMixin moves vanilla's hotbar group and action bar, and ChatTweaksMixin26
  * the chat. Stands down while the Raised mod is installed.
  */
 public final class Raised26 {

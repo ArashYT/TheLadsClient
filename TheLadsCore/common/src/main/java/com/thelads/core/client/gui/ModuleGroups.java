@@ -28,19 +28,18 @@ public final class ModuleGroups {
 
     public static final List<Group> GROUPS = List.of(
         new Group(HUD, "Player", List.of("Health", "Hunger", "XP", "Hearts", "ArmorHUD", "Protection", "Potion Effects", "PotionCounter", "Paperdoll", "PlayerHead", "InventoryHUD", "DeathInfo", "HorseStats")),
-        new Group(HUD, "Position & Maps", List.of("Coordinates", "Direction", "CompassStrip", "Biome", "ViewAngles", "PortalCoordinates", "Speed", "BlockInfo", "BlockAbove", "Bed Wars Height Limit", "Minimap", "XaeroMinimap", "DungeonMap")),
+        new Group(HUD, "Position & Maps", List.of("Coordinates", "Direction", "CompassStrip", "Biome", "ViewAngles", "PortalCoordinates", "Speed", "BlockInfo", "BlockAbove", "BlockCounter", "Light Overlay", "Minimap", "XaeroMinimap", "DungeonMap")),
         new Group(HUD, "Time", List.of("Clock", "Stopwatch", "Day", "Time", "Playtime", "Session Stats", "SkyBlockTimers", "Cooldowns")),
         new Group(HUD, "System & Server", List.of("FPS", "TPS", "PingHUD", "Memory", "SystemResources", "ServerAddress", "PlayerCounter", "EntityCounter", "ShaderPack", "TexturePacks")),
         new Group(HUD, "PvP", List.of("Keystrokes", "CPS", "ReachDisplay", "ComboCounter", "PvPInfo", "HitIndicator", "DamageIndicator", "JumpReset", "TotemPopCounter", "MouseTrail")),
-        new Group(HUD, "Items", List.of("ItemCounter", "ItemTracker", "BlockCounter", "HeldItemLore")),
+        new Group(HUD, "Items", List.of("ItemCounter", "ItemTracker", "HeldItemLore")),
         new Group(HUD, "Game Screens", List.of("Chat", "Scoreboard", "TabList", "BossBar", "Action Bar", "Subtitles", "TitleTweaker", "ToastControl", "VanillaHUD", "Jade", "Autohide", "Lads Badge")),
         new Group(HUD, "Custom & Media", List.of("CustomText", "CustomShape", "CustomImage", "MediaPlayer", "Voice Chat", "Voice Chat Group")),
         new Group("Combat", "Feedback", List.of("KillBanner", "Hit Color", "Damage Tint", "Damage Tilt", "Totem Animation", "Hide Mob Deaths")),
-        new Group("Combat", "Prediction", List.of("Mace Optimizer", "Pearl Optimizer", "Sword Optimizer")),
         new Group("Combat", "Aim & Targets", List.of("Crosshair Tweaks", "Block Overlay", "Hitboxes", "Mob Overlay", "Mob Size", "Nametag Health")),
         new Group("Combat", "Animations", List.of("1.7 Animations", "LegacySwing", "NotEnoughAnimations")),
         new Group("Combat", "Game Modes", List.of("Bed Colors", "MLG Cobweb", "TNT Timer", "UHC Overlay")),
-        new Group("Visuals", "Light & Color", List.of("Fullbright", "ColorSaturation", "DynamicLights", "Light Overlay", "Glint Colorizer", "Dark Mode")),
+        new Group("Visuals", "Light & Color", List.of("Fullbright", "ColorSaturation", "DynamicLights", "Glint Colorizer", "Dark Mode")),
         new Group("Visuals", "World", List.of("Time Changer", "Weather Changer", "Fog Customizer", "Cloud Height", "Hide Clouds", "CustomSky", "HideFoliage", "ClearGlass", "ChunkAnimator", "Chunk Borders")),
         new Group("Visuals", "Screen Effects", List.of("MotionBlur", "MenuBlur", "Overlays", "Render Tweaks", "Raised")),
         new Group("Visuals", "Dropped Items", List.of("Item Physics", "Loot Beams", "Item Despawn", "Custom Item Textures")),
@@ -49,19 +48,20 @@ public final class ModuleGroups {
         new Group("Inventory", "Containers", List.of("Container QoL", "Container Sorting", "MouseTweaks", "ShulkerBoxUtils", "Ender Chest Peek", "Keep Cursor Position", "KeepUIOpen")),
         new Group("Inventory", "Tooltips & Info", List.of("EnhancedTooltips", "EnhancedToolbars", "Scrollable Tooltips", "AppleSkin", "NumericalEnchantments", "JEI (Just Enough Items)")),
         new Group("Camera & Input", "Camera", List.of("Zoom", "Custom FOV", "Freelook", "ViewModel", "AutoPerspective", "VerticalBobbing")),
-        new Group("Camera & Input", "Input", List.of("Toggle Sprint & Sneak", "ScrollTweaks", "RawInput", "Input Optimizer", "Low Latency", "SmoothHotbar", "Instant Hotbar", "Offhand Key", "Creative Fly Boost", "Auto Text")),
-        new Group("Sound", "Sound", List.of("Sound Volumes", "Sound Filters", "Audio Engine", "Combo Sounds", "Oof Mod", "DisableNarrator", "Mumble Link")),
-        new Group(CLIENT, "Menus & Window", List.of(TITLE_SCREEN, "BorderlessFullscreen", "GUI Scale", "ConfirmDisconnect", "Draggable Server List", "ResourcePacks", "Resourcify", "BetterF3", "BetterStats", "ModernAdvancements", "Link Preview", "Unlimited Command Length")),
-        new Group(CLIENT, "Tools", List.of("ClientTools", "SurvivalTweaks", "Breeding Timer", "Schematic Visualizer", "WorldEdit CUI", "BetterScreenshots", "Flashback Settings")),
-        new Group(CLIENT, "Files & Safety", List.of("AutoBackup", "LogPruner", "Crash Catcher")),
-        new Group(PERFORMANCE, PERFORMANCE, List.of("Performance", "DynamicFPS", "UnfocusedFpsCap", "Exordium", "BetterResolution", "ScalableLux", "Clumps", "FarBlockEntities", "EntityCulling", "Lithium", "FerriteCore", "Async", "Smooth Singleplayer", "Particle Core", "Threads", "Jasione", "OptiFine189", "Rentities")),
-        new Group(SERVER, SERVER, List.of("PingView", "AutoReconnect", "Quick Reconnect", "SignalLoss", "IgnorePacketErrors", "DiscordRPC", "Friends & Social", "Server Control", "Server Notification Actions", "XaeroWorldmap")),
+        new Group("Camera & Input", "Input", List.of("Toggle Sprint & Sneak", "ScrollTweaks", "Low Latency", "SmoothHotbar", "Offhand Key", "Creative Fly Boost", "Auto Text")),
+        new Group("Sound", "Sound", List.of("Sound Volumes", "Sound Filters", "Audio Engine", "Combo Sounds", "Oof Mod", "Mumble Link")),
+        new Group(CLIENT, "Menus & Window", List.of(TITLE_SCREEN, "GUI Scale", "ConfirmDisconnect", "Resourcify", "BetterF3", "BetterStats", "ModernAdvancements", "Link Preview", "Unlimited Command Length")),
+        new Group(CLIENT, "Tools", List.of("SurvivalTweaks", "Breeding Timer", "Schematic Visualizer", "WorldEdit CUI", "BetterScreenshots", "Flashback Settings")),
+        new Group(CLIENT, "Files & Safety", List.of("AutoBackup", "LogPruner")),
+        new Group(PERFORMANCE, PERFORMANCE, List.of("Performance", "DynamicFPS", "UnfocusedFpsCap", "Exordium", "BetterResolution", "ScalableLux", "FarBlockEntities", "EntityCulling", "Lithium", "FerriteCore", "Async", "Smooth Singleplayer", "Threads", "Jasione", "OptiFine189")),
+        new Group(SERVER, SERVER, List.of("PingView", "AutoReconnect", "Quick Reconnect", "SignalLoss", "IgnorePacketErrors", "DiscordRPC", "Server Control", "Server Notification Actions", "XaeroWorldmap")),
         new Group(HYPIXEL, HYPIXEL, List.of("HYPIXEL Mods", "Quickplay", "Nick Detector", "SkyBlock Suite")));
 
     public static final List<Bundle> BUNDLES = List.of(
         new Bundle("Damage Effects", List.of("Hit Color", "Damage Tint", "Damage Tilt")),
         new Bundle("Time & Weather", List.of("Time Changer", "Weather Changer")),
-        new Bundle("Old Animations", List.of("1.7 Animations", "LegacySwing")));
+        new Bundle("Old Animations", List.of("1.7 Animations", "LegacySwing")),
+        new Bundle("Block Info", List.of("BlockInfo", "BlockAbove", "BlockCounter", "Light Overlay")));
 
     private static final Map<String, Group> GROUP_OF = new HashMap<>();
     private static final Map<String, Bundle> BUNDLE_OF = new HashMap<>();
@@ -79,7 +79,9 @@ public final class ModuleGroups {
     public static String icon(String category) { return ICONS.get(category); }
     public static String shortLabel(String category) { return SHORT.getOrDefault(category, category); }
     /** What the player reads for a module whose saved name is not a word. */
-    public static String label(String module) { return TITLE_SCREEN.equals(module) ? "Title Screen" : module; }
+    public static String label(String module) {
+        return TITLE_SCREEN.equals(module) ? "Title Screen" : com.thelads.core.modules.SkinLayersModule.NAME.equals(module) ? "3D Skin Layers" : module;
+    }
     /** A module's category; null when no group lists it, and the caller decides by its own category. */
     public static String categoryOf(String module) {
         Group group = groupOf(module);
