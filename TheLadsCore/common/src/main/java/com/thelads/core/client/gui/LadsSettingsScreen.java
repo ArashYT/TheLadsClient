@@ -1991,7 +1991,7 @@ public final class LadsSettingsScreen {
         }
         refreshCapabilities();
         if (button != 0 && button != 1) return false;
-        if (button == 0 && maxScroll > 0) {
+        if (button == 0 && maxScroll > 0 && !moreOpen) {
             int hitW = 8;
             int trackX = viewport.x + viewport.width - hitW;
             if (x >= trackX && x <= viewport.x + viewport.width && y >= viewport.y && y <= viewport.y + viewport.height) {
