@@ -972,7 +972,7 @@ public final class LadsSettingsScreen {
             g.popPose();
             g.disableScissor();
 
-            g.drawCenteredText(fit(g, "Live HUD Preview Â· Real-time", boxW - 4), boxX + boxW / 2, y + h - 14, MUTED);
+            g.drawCenteredText(fit(g, "Live HUD Preview · Real-time", boxW - 4), boxX + boxW / 2, y + h - 14, MUTED);
         } else {
             int centerX = boxX + boxW / 2;
             int centerY = boxY + boxH / 2;
@@ -995,9 +995,9 @@ public final class LadsSettingsScreen {
                     boxX + 6, boxY + 6, boxW - 12, bannerH - 30, System.nanoTime() / 1e9);
                 g.disableScissor();
                 if (!drawn) g.drawCenteredText("KILL BANNER", centerX, boxY + bannerH / 2 - 4, ACCENT);
-                String caption = pick.style() == null ? "Base" : pick.style().displayName + " Â· " + pick.style().variantNames[pick.variant()];
-                if (pick.soundStyle() != pick.style()) caption += " Â· " + (pick.ownSounds() ? "Your" : pick.soundStyle() == null ? "Chime" : pick.soundStyle().displayName) + " sound";
-                if (banner.randomize.getIndex() != KillBannerModule.RANDOM_OFF) caption += " Â· Randomized";
+                String caption = pick.style() == null ? "Base" : pick.style().displayName + " · " + pick.style().variantNames[pick.variant()];
+                if (pick.soundStyle() != pick.style()) caption += " · " + (pick.ownSounds() ? "Your" : pick.soundStyle() == null ? "Chime" : pick.soundStyle().displayName) + " sound";
+                if (banner.randomize.getIndex() != KillBannerModule.RANDOM_OFF) caption += " · Randomized";
                 g.drawCenteredText(fit(g, caption, boxW - 8), centerX, boxY + bannerH - 18, TEXT);
                 if (varH > 0) {
                     g.fill(boxX + 6, boxY + bannerH + 1, boxX + boxW - 6, boxY + bannerH + 2, LadsPalette.BORDER);
@@ -1055,7 +1055,7 @@ public final class LadsSettingsScreen {
                 round(g, centerX - 50, centerY - 14, 100, 26, 0x80000000);
                 round(g, centerX - 50, centerY - 14, 100, 26, m.isEnabled() ? ACCENT : LadsPalette.BORDER);
                 g.drawCenteredText("[LAD] Steve", centerX, centerY - 10, ACCENT);
-                g.drawCenteredText("20 â¤ Â· 14m", centerX, centerY + 2, TEXT);
+                g.drawCenteredText("20 ❤ · 14m", centerX, centerY + 2, TEXT);
             } else if ("Hitboxes".equalsIgnoreCase(name)) {
                 round(g, centerX - 30, centerY - 35, 60, 70, 0x20FFFFFF);
                 g.fill(centerX - 30, centerY - 35, centerX + 30, centerY - 34, 0xFFFFFFFF);
@@ -1082,7 +1082,7 @@ public final class LadsSettingsScreen {
                 round(g, centerX - 60, centerY - 24, 120, 48, CARD);
                 round(g, centerX - 60, centerY - 24, 120, 48, 0xFF5865F2);
                 g.drawCenteredText("Playing The Lads", centerX, centerY - 14, 0xFF5865F2);
-                g.drawCenteredText("In-Game Â· Server", centerX, centerY, TEXT);
+                g.drawCenteredText("In-Game · Server", centerX, centerY, TEXT);
                 g.drawCenteredText("Rich Presence", centerX, centerY + 12, MUTED);
             } else if ("Chat".equalsIgnoreCase(name) || "ChatFilter".equalsIgnoreCase(name)) {
                 round(g, centerX - 65, centerY - 20, 130, 40, 0x80000000);
@@ -1408,10 +1408,10 @@ public final class LadsSettingsScreen {
             g.drawText("Restart required", stateX, y + 21, ACCENT);
             stateX += g.textWidth("Restart required  ");
         }
-        String state = ModInventoryModel.ownershipLabel(row) + " Â· " + (row.nativeModule() ? "" : row.id() + " Â· ") + modsModel.statusLabel(row)
-            + (row.nativeModule() ? row.available() ? row.requested() ? " Â· On" : " Â· Off" : ""
-                : (row.loaded() ? " Â· Loaded" : " Â· Not loaded") + (row.available() ? " Â· Next launch: " + (row.requested() ? "On" : "Off")
-                    : " Â· Not available for " + java.util.Objects.requireNonNullElse(modsModel.minecraftVersion(), "this version")));
+        String state = ModInventoryModel.ownershipLabel(row) + " · " + (row.nativeModule() ? "" : row.id() + " · ") + modsModel.statusLabel(row)
+            + (row.nativeModule() ? row.available() ? row.requested() ? " · On" : " · Off" : ""
+                : (row.loaded() ? " · Loaded" : " · Not loaded") + (row.available() ? " · Next launch: " + (row.requested() ? "On" : "Off")
+                    : " · Not available for " + java.util.Objects.requireNonNullElse(modsModel.minecraftVersion(), "this version")));
         g.drawText(fit(g, state, rx + rw - 8 - stateX), stateX, y + 21, MUTED);
         String extra = modExtraLine(row);
         if (extra != null) g.drawText(fit(g, extra, rw - 16), rx + 8, y + 33, MUTED);
