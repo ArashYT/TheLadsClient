@@ -202,7 +202,7 @@ class MenuLayoutsTest {
         assertTrue(menu.isModsViewOpen(), "Installed mods opens from More");
         menu = new LadsSettingsScreen(); g.render(menu); menu.openMore(); g.render(menu);
         click(menu, "client-import", 0);
-        assertTrue(menu.clientImportDialog().isOpen(), "Import from client opens from More");
+        assertTrue(menu.isClientImportOpen(), "Import from client opens from More");
         menu = new LadsSettingsScreen(); g.render(menu); menu.openMore(); g.render(menu);
         assertTrue(menu.keyPressed(256, 0)); assertFalse(menu.isMoreOpen(), "Esc closes More");
     }

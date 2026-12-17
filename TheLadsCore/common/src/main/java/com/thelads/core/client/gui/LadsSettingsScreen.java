@@ -243,6 +243,8 @@ public final class LadsSettingsScreen {
     /** The reset confirmation (QA reads its bounds and clicks them). */
     public ConfirmDialog confirmDialog() { return confirm; }
     /** The import dialog (QA reads its click targets and clicks them). */
+    /** True while the Import from client dialog is open (tests and QA). */
+    public boolean isClientImportOpen() { return clientImport.isOpen(); }
     ClientImportDialog clientImportDialog() { return clientImport; }
     /** The sound library (QA reads its bounds and clicks them). */
     public SoundLibraryDialog soundLibrary() { return library; }
