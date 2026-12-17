@@ -13,6 +13,7 @@ import com.thelads.core.config.Module;
 import com.google.gson.JsonObject;
 import java.io.File;
 import java.nio.file.*;
+import java.lang.reflect.Field;
 import java.util.*;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.io.TempDir;
@@ -268,9 +269,20 @@ class MenuLayoutsTest {
     private final Map<String, HudSettings.Anchor> anchorsBefore = new HashMap<>();
     private int saves;
     private boolean fpsWas;
+    private int hudScaleWas;
 
+    /** Where earlier test classes drew their HUDs: the drawer reads a HUD's box from there, so a left-over FPS would be dragged instead. */
+    private static void forgetDrawn(com.thelads.core.client.hud.HudManager hm) {
+        try {
+            Field f = com.thelads.core.client.hud.HudManager.class.getDeclaredField("lastPlaced"); f.setAccessible(true);
+            ((Map<?, ?>) f.get(hm)).clear();
+        } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+    }
     private void hudFixture() {
         var hm = com.thelads.core.client.hud.HudManager.getInstance();
+        forgetDrawn(hm);
+        hudScaleWas = HudSettings.getInstance().getHudScale();
+        HudSettings.getInstance().setHudScale(0);
         hudBefore = new ArrayList<>(hm.getElements());
         hm.getElements().clear();
         var el = new Hud("FPS"); el.setPosition(300, 100); hm.getElements().add(el);
@@ -286,6 +298,7 @@ class MenuLayoutsTest {
     private void hudRestore() {
         var hm = com.thelads.core.client.hud.HudManager.getInstance();
         hm.releaseHeld();
+        HudSettings.getInstance().setHudScale(hudScaleWas);
         if (hudBefore != null) { hm.getElements().clear(); hm.getElements().addAll(hudBefore); hudBefore = null; }
         HudSettings.getInstance().setLocked("FPS", false);
         HudSettings.getInstance().setAnchor("CPS", null);
@@ -364,6 +377,8 @@ class MenuLayoutsTest {
     }
 
     @Test void theAccordionOpensOneTabAtATimeAndFoldsOnASecondClick() {
+        // Your modules is the open tab: short, so the tab rows under it are on screen whatever other test classes switched on.
+        for (Module m : ModuleManager.getInstance().getModules()) { m.setEnabled(false); m.setFavorite(false); }
         var g = graphics(640, 360); var menu = drawer(false, g);
         String open = menu.getCurrentCategory();
         click(menu, "category:" + open, 0); g.render(menu);
