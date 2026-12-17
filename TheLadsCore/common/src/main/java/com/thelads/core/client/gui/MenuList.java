@@ -30,7 +30,7 @@ final class MenuList {
                 int ty = MenuChrome.textY(g, r.y(), r.height());
                 g.drawText(tab, r.x() + 8, ty, selected ? MenuChrome.TEXT : mix(MenuChrome.MUTED, MenuChrome.TEXT, hover * .7f));
                 String count = String.valueOf(s.tabCount(tab));
-                g.drawText(count, r.x() + r.width() - 8 - g.textWidth(count), ty, MenuChrome.MUTED);
+                g.drawText(count, r.x() + r.width() - 8 - g.textWidth(count), ty, LadsPalette.MENU_DIM_TEXT);
                 s.add(id, tab + ", " + count, r, () -> s.selectTab(tab), true);
             }
             MenuChrome.textButton(s, g, "hud", "Move HUD", "expand", px + 16, py + ph - 48, 16, s::moveHud, mx, my, false);
@@ -43,18 +43,18 @@ final class MenuList {
             if (titleW <= titleRoom) {
                 g.pushPose(); g.translate(cx, py + 16); g.scale(2, 2); g.drawText(title, 0, 0, MenuChrome.TEXT); g.popPose();
                 String on = MenuChrome.onCount(s, lines) + " on";
-                if (titleW + 6 + g.textWidth(on) <= titleRoom) g.drawText(on, cx + titleW + 6, py + 25, MenuChrome.MUTED);
+                if (titleW + 6 + g.textWidth(on) <= titleRoom) g.drawText(on, cx + titleW + 6, py + 25, LadsPalette.MENU_DIM_TEXT);
             } else g.drawText(fit(g, title, titleRoom), cx, py + 20, MenuChrome.TEXT);
-            MenuChrome.search(s, g, searchX, py + 14, searchW, 20, mx, my);
+            MenuChrome.search(s, g, searchX, py + 14, searchW, 20, LadsPalette.MENU_ROW_HOVER, mx, my);
             MenuChrome.close(s, g, closeX, py + 15, 18, mx, my);
             rowsY = py + 44; rowsBottom = py + ph - 8;
         } else {
             // Small windows: the rail becomes a tab row under the header, Move HUD and More go to the bottom.
             cx = px + 10; cw = pw - 20;
             int closeX = px + pw - 10 - 18, searchW = Math.min(150, closeX - 6 - cx), searchX = closeX - 6 - searchW;
-            if (searchX >= cx + g.textWidth(MenuChrome.LOGO) + 8) MenuChrome.logo(g, cx, py + 8, 18);
+            if (searchX >= cx + MenuChrome.logoWidth(g) + 8) MenuChrome.logo(g, cx, py + 8, 18);
             else { searchX = cx; searchW = closeX - 6 - cx; }
-            MenuChrome.search(s, g, searchX, py + 8, searchW, 18, mx, my);
+            MenuChrome.search(s, g, searchX, py + 8, searchW, 18, LadsPalette.MENU_ROW_HOVER, mx, my);
             MenuChrome.close(s, g, closeX, py + 8, 18, mx, my);
             int tabsY = py + 34;
             rowsY = tabsY + MenuChrome.tabs(s, g, cx, tabsY, cw, mx, my) + 4;
@@ -103,7 +103,7 @@ final class MenuList {
         if (s.focused(rowId)) MenuChrome.outline(g, row.x(), row.y(), row.width(), row.height(), LadsPalette.TILE_OUTLINE);
         if (s.focused(swId)) MenuChrome.outline(g, swX - 3, y + 2, 26, ROW - 4, LadsPalette.TILE_OUTLINE);
         int ty = MenuChrome.textY(g, y, ROW);
-        MenuChrome.moduleIcon(g, e.icon(), cx, y + (ROW - 12) / 2, 12, e.blocked() ? MenuChrome.ACCENT : e.on() ? MenuChrome.TEXT : MenuChrome.MUTED);
+        MenuChrome.moduleIcon(g, e.icon(), cx, y + (ROW - 12) / 2, 12, e.blocked() ? MenuChrome.ACCENT : e.on() ? MenuChrome.TEXT : LadsPalette.MENU_DIM_TEXT);
         int nameX = cx + 20, right = swX - 8;
         // Right side before the switch: a server state in its color, else "Settings >" while hovered.
         if (!e.status().isEmpty()) {
@@ -123,7 +123,7 @@ final class MenuList {
         boolean wide = right - nameX >= 200;
         int nameW = wide ? 92 : right - nameX;
         g.drawText(fit(g, e.title(), nameW), nameX, ty, e.blocked() ? MenuChrome.ACCENT : MenuChrome.TEXT);
-        if (wide) g.drawText(fit(g, e.description(), right - nameX - 101), nameX + 101, ty, MenuChrome.MUTED);
+        if (wide) g.drawText(fit(g, e.description(), right - nameX - 101), nameX + 101, ty, LadsPalette.MENU_DIM_TEXT);
         if (e.settingsOnly()) com.thelads.core.client.title.TitleScreenTheme.icon(g, "angle-right", swX + 11, y + (ROW - 9) / 2, 9, MenuChrome.MUTED);
         else MenuChrome.toggleSwitch(g, swX, y + (ROW - 10) / 2, e.on(), e.blocked());
         // The switch first: a click on it switches, anywhere else on the row opens settings.

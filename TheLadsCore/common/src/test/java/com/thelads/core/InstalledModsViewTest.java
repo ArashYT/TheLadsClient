@@ -39,8 +39,8 @@ class InstalledModsViewTest {
         Recorder() { width = 1400; height = 8000; } // wide cards: whole detail lines
         /** The column of the Installed mods grid at x: two once the panel is wide enough (LadsSettingsScreen.renderMods). */
         int column(int x) {
-            int pad = width < 450 ? 10 : 20, left = width >= 530 && height >= 340 ? 134 : pad, w = width - left - pad;
-            return w >= 440 ? (x - left) / ((w - 12) / 2 + 4) : 0;
+            int pad = width < 450 ? 10 : 20, w = width - 2 * pad;
+            return w >= 440 ? (x - pad) / ((w - 12) / 2 + 4) : 0;
         }
         @Override public void drawText(String text, int x, int y, int color, boolean shadow) {
             super.drawText(text, x, y, color, shadow); texts.add(new Text(text, x, y, false));
@@ -133,7 +133,7 @@ class InstalledModsViewTest {
         menu.keyPressed(256, 0);
         assertFalse(menu.isModsViewOpen());
         g.render(menu);
-        assertTrue(g.shows("MODS / MAKE IT YOURS"));
+        assertTrue(g.shows("Click: on or off") && menu.controlBounds("category:Yours") != null);
         assertEquals(List.of("FPS"), menu.visibleModuleNames(), "the native catalog stays native-only");
         assertFalse(Files.exists(dir.resolve(ModStateStore.FILE_NAME)), "browsing never writes requests");
         assertFalse(Files.exists(dir.resolve("config.json")), "browsing never rewrites module settings");

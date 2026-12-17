@@ -22,19 +22,28 @@ final class MenuChrome {
         g.fill(x + w - 1, y + 1, x + w, y + h - 1, color);
     }
 
-    /** "The Lads" in the accent color. Returns its width. */
+    /** Width of the badge + "The Lads" logo mark. */
+    static int logoWidth(LadsGraphics g) { return 17 + g.textWidth(LOGO); }
+
+    /** Badge icon + "The Lads" in the accent color. Returns its width. */
     static int logo(LadsGraphics g, int x, int y, int h) {
-        g.drawText(LOGO, x, textY(g, y, h), ACCENT);
-        return g.textWidth(LOGO);
+        int cell = com.thelads.core.client.bridge.IconAtlas.cell("module:Lads Badge");
+        if (cell >= 0) g.drawIcon(cell, x, y + (h - 12) / 2, 12, ACCENT);
+        g.drawText(LOGO, x + 17, textY(g, y, h), ACCENT);
+        return logoWidth(g);
     }
 
     /** The search field: click (or Ctrl+F) to type; it looks in every tab. */
     static void search(LadsSettingsScreen s, LadsGraphics g, int x, int y, int w, int h, int mx, int my) {
+        search(s, g, x, y, w, h, LadsPalette.MENU_FIELD, mx, my);
+    }
+
+    static void search(LadsSettingsScreen s, LadsGraphics g, int x, int y, int w, int h, int bg, int mx, int my) {
         LadsSettingsScreen.Rect r = new LadsSettingsScreen.Rect(x, y, w, h);
         boolean editing = s.editingSearch();
         float hover = s.hover("search", r.contains(mx, my) || s.focused("search"));
-        if (editing || s.focused("search")) round(g, x - 1, y - 1, w + 2, h + 2, LadsPalette.TILE_OUTLINE, 5);
-        round(g, x, y, w, h, mix(LadsPalette.MENU_FIELD, LadsPalette.MENU_LINE, hover * .6f), 5);
+        if (editing || s.focused("search")) round(g, x - 1, y - 1, w + 2, h + 2, LadsPalette.TILE_OUTLINE, 4);
+        round(g, x, y, w, h, mix(bg, LadsPalette.MENU_LINE, hover * .6f), 4);
         TitleScreenTheme.icon(g, "search", x + 6, y + (h - 9) / 2, 9, MUTED);
         String text = s.searchText(g, w - 26);
         if (text.isEmpty() && !editing) g.drawText(fit(g, "Search " + s.moduleTotal() + " modules", w - 26), x + 20, textY(g, y, h), MUTED);

@@ -17,13 +17,13 @@ final class MenuTiles {
         int side = W >= 560 ? 29 : W >= 400 ? 16 : 8, top = tall ? 20 : 8;
         int x = side, w = W - 2 * side;
         // Header: logo left, search and the close chip right.
-        int closeS = 18, searchW = Math.min(160, w - closeS - 6);
+        int closeS = tall ? 20 : 18, searchW = Math.min(160, w - closeS - 6);
         int searchX = x + w - closeS - 6 - searchW;
-        if (searchX >= x + g.textWidth(MenuChrome.LOGO) + 10) MenuChrome.logo(g, x, top, closeS);
+        if (searchX >= x + MenuChrome.logoWidth(g) + 10) MenuChrome.logo(g, x, top, closeS);
         else { searchW = w - closeS - 6; searchX = x; }
         MenuChrome.search(s, g, searchX, top, searchW, closeS, mx, my);
         MenuChrome.close(s, g, x + w - closeS, top, closeS, mx, my);
-        int tabsY = top + closeS + (tall ? 18 : 10);
+        int tabsY = top + closeS + (tall ? 16 : 10);
         int gridY = tabsY + MenuChrome.tabs(s, g, x, tabsY, w, mx, my) + (tall ? 15 : 6);
         int footH = 16, footY = H - (tall ? 28 : 20);
         // The scrollbar sits in the side margin when there is one, so the grid keeps its full width.
