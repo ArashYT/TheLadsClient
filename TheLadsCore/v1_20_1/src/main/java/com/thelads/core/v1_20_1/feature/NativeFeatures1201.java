@@ -107,12 +107,12 @@ public final class NativeFeatures1201 {
     private static Boolean rawApplied;
 
     /**
-     * RawInput: the module drives GLFW's raw mouse motion (the switch Minecraft 1.20.1 has under Mouse Settings). On keeps the pointer
+     * Raw Input (an Input Optimizer option): the option drives GLFW's raw mouse motion (the switch Minecraft 1.20.1 has under Mouse Settings). On keeps the pointer
      * raw, off applies Windows' pointer speed and acceleration, as 26.3's module does. Applied once at startup and when the module changes.
      */
     private static void rawInput(Minecraft mc) {
         if (mc.getWindow() == null) return;
-        boolean on = enabled("RawInput");
+        boolean on = com.thelads.core.modules.ExtraModules.INPUT_OPTIMIZER.rawInput();
         if (rawApplied != null && rawApplied == on) return;
         rawApplied = on;
         mc.getWindow().updateRawMouseInput(on);

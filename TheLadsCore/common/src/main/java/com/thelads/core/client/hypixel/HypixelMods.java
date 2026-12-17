@@ -39,6 +39,7 @@ public final class HypixelMods {
     public static final String LOW_BLOCK = LowBlockWarning.NAME;
     public static final String SILENT_LOBBY = SilentLobby.NAME;
     public static final String BW_EXTRAS = BedWarsExtras.NAME;
+    public static final String BW_HEIGHT = "Bed Wars Height Limit";
     public static final String REPLAY_WHEN = "Replay when", WAIT_PARTY = "Wait for party";
     static final long GAP = 1_500_000_000L, SECOND = 1_000_000_000L;
     private static final int MAX_QUEUED = 8;
@@ -97,6 +98,7 @@ public final class HypixelMods {
         m.addOption(new BoolOption(LOW_BLOCK, false));
         m.addOption(new SliderOption(LOW_BLOCK + ": Threshold", 16, 2, 64, 1));
         m.addOption(new BoolOption(SILENT_LOBBY, false));
+        m.addOption(new BoolOption(BW_HEIGHT, true));
         m.addOption(new BoolOption(BW_EXTRAS, false));
         m.addOption(new BoolOption(BW_EXTRAS + ": Hardcore Hearts", false));
         m.addOption(new BoolOption(BW_EXTRAS + ": Bed Alerts", false));
@@ -172,8 +174,7 @@ public final class HypixelMods {
     public static void setServerNameForTest(String server) { serverName = server; }
 
     public static boolean isBedWarsHeightEnabled() {
-        Module m = ModuleManager.getInstance().getModule("Bed Wars Height Limit");
-        return m != null && m.isEnabled() && HypixelSafetyManager.isHypixel();
+        return HypixelSafetyManager.isHypixel() && on(BW_HEIGHT);
     }
 
     public static boolean isSessionStatsEnabled() {

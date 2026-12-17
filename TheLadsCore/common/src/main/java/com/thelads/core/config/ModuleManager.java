@@ -46,15 +46,8 @@ public class ModuleManager {
         hud("ServerAddress", "Show the connected server address, or hide it while streaming.")
             .addOption(new BoolOption("Hide address", false));
         hud("PortalCoordinates", "Overworld / Nether destination X and Z. Negative coordinates round down.");
-        var tools = new Module("ClientTools", "Local coordinate copying, durability warnings and inventory alerts.");
-        tools.addOption(new ActionOption("Copy coordinates", "Copy coordinates"));
-        tools.addOption(new BoolOption("Low durability warning", true));
-        tools.addOption(new SliderOption("Durability percent", 10, 1, 50, 1));
-        tools.addOption(new BoolOption("Inventory full warning", true));
-        tools.setEnabled(true);
-        register(tools, Module.Category.MECHANIC);
         // Particle Core replaced ParticleBudget in 1.8.5; ConfigManager.migrateParticleBudget carries the old settings over.
-        register(new ParticleCoreModule(), Module.Category.MECHANIC);
+        registerAlwaysOn(new ParticleCoreModule(), Module.Category.MECHANIC);
         var culling = new Module("EntityCulling", "Skip drawing entities and block entities hidden behind solid blocks. Name tags still show through walls.");
         culling.setEnabled(true);
         registerHidden(culling, Module.Category.MECHANIC);
@@ -261,7 +254,7 @@ public class ModuleManager {
         crosshair.setEnabled(true);
         register(crosshair, Module.Category.MECHANIC);
 
-        // Every chat feature lives here; ConfigManager migrates the old ClientTools timestamps and HideChatIndicators.
+        // Every chat feature lives here; ConfigManager migrates the old HideChatIndicators.
         Module chatMod = new com.thelads.core.modules.ChatModule("Chat size, background, message animations, timestamps, signing indicators, screenshot links and Chat Heads (the sender's head before messages); stacking, tabs (Party/Guild/PM on Hypixel; Custom Tabs: Name=regex;Name=regex), search, keys, mentions, filter, Shortcuts (/l=/lobby;gg=Good game) and translation.");
         chatMod.addOption(new BoolOption("Chat Background", false));
         chatMod.addOption(new SliderOption("Chat Width", 320, 100, 600, 10));
@@ -317,9 +310,8 @@ public class ModuleManager {
         register(new DiscordRpcModule(), Module.Category.SERVER);
         Module social = new Module(com.thelads.core.client.social.SocialState.MODULE, "Friends, what they are playing, messages, invites and "
             + "joining each other's worlds peer to peer, through the Lads social server (never the game's connection). Your Minecraft name and "
-            + "UUID go to that server. Off: no connection to it at all.");
-        social.setEnabled(true);
-        register(social, Module.Category.SERVER);
+            + "UUID go to that server.");
+        registerAlwaysOn(social, Module.Category.SERVER);
         registerHidden(new com.thelads.core.modules.CosmeticsModule(), Module.Category.MECHANIC); // always on: the Cosmetics screen
         // 1.9.2: the Hypixel mods grouped into one.
         register(com.thelads.core.client.hypixel.HypixelMods.module(), Module.Category.HYPIXEL);
@@ -334,7 +326,8 @@ public class ModuleManager {
         sessionStats.addOption(resetSession);
 
         HudModule heightLimit = hud("Bed Wars Height Limit", "Hypixel Bed Wars only. Show remaining height to the map build limit.");
-        heightLimit.setEnabled(true);
+        heightLimit.alwaysOn(); // a part of HYPIXEL Mods now: its on/off is that module's option; this keeps the HUD element and its position
+        hiddenModuleNames.add(heightLimit.getName());
 
         Module sb = new Module("Scoreboard", "Resize, reposition and restyle the scoreboard sidebar.");
         sb.addOption(new SliderOption("Size", 100, 50, 150, 5));
@@ -394,16 +387,11 @@ public class ModuleManager {
         packs.addOption(new BoolOption(com.thelads.core.client.pack.PackMenuSettings.OPTION_IGNORE_INCOMPATIBLE, false));
         packs.addOption(new BoolOption(com.thelads.core.client.pack.PackMenuSettings.OPTION_NO_COMPAT_CHECK, true));
         packs.addOption(new BoolOption(com.thelads.core.client.pack.PackMenuSettings.OPTION_PROFILES, true)); // Profiles button: named pack sets
-        packs.setEnabled(true);
-        register(packs, Module.Category.MECHANIC);
+        registerAlwaysOn(packs, Module.Category.MECHANIC);
         register(com.thelads.core.client.KeepUiOpen.module(), Module.Category.MECHANIC);
 
         // 1.9.10: always on and out of the menu (owner); a saved "off" no longer switches it off.
-        Module disableNarrator = new Module("DisableNarrator", "Disables narrator.") {
-            @Override public void setEnabled(boolean enabled) { super.setEnabled(true); }
-        };
-        disableNarrator.setEnabled(true);
-        registerHidden(disableNarrator);
+        registerAlwaysOn(new Module("DisableNarrator", "Disables narrator."), Module.Category.ALL);
 
         Module serverControl = new Module("Server Control", "Server control permissions and notifications.") {
             @Override public void setEnabled(boolean enabled) { super.setEnabled(true); }
@@ -420,22 +408,16 @@ public class ModuleManager {
         decentScreenshot.setEnabled(true);
         register(decentScreenshot);
 
-        Module clumps = new ClumpsModule();
-        clumps.setEnabled(true);
-        register(clumps, Module.Category.MECHANIC);
+        registerAlwaysOn(new ClumpsModule(), Module.Category.MECHANIC);
         register(new SkinLayersModule(), Module.Category.MECHANIC);
         registerHidden(new Module("Lithium", "Optimize game logic, physics and world ticking."), Module.Category.MECHANIC);
         registerHidden(new Module("FerriteCore", "Reduce memory used by Minecraft's block and model data."), Module.Category.MECHANIC);
         registerHidden(new Module("XaeroMinimap", "Minimap, waypoints and navigation controls."), Module.Category.HUD);
         register(new ShulkerBoxUtilsModule(), Module.Category.MECHANIC);
         register(new MouseTweaksModule(), Module.Category.MECHANIC);
-        Module rawInput = new Module("RawInput", "Raw mouse input directly from hardware bypassing Windows acceleration.");
-        rawInput.setEnabled(true);
-        register(rawInput, Module.Category.MECHANIC);
         Module borderless = new Module("BorderlessFullscreen", "Borderless windowed fullscreen mode.");
         borderless.addOption(new BoolOption("True borderless", false));
-        borderless.setEnabled(true);
-        register(borderless, Module.Category.MECHANIC);
+        registerAlwaysOn(borderless, Module.Category.MECHANIC);
         register(new SurvivalTweaksModule(), Module.Category.MECHANIC);
         register(new StackRefillModule(), Module.Category.MECHANIC);
         // PvP camera and world visuals (parity-1023, all off by default; Freelook and Fog Customizer's see-through options are gated).
@@ -667,9 +649,8 @@ public class ModuleManager {
             "Hover an ender chest item to see what your ender chest held when you last closed it on this server."), Module.Category.MECHANIC);
         Module drag = new Module(com.thelads.core.client.ServerListDrag.NAME,
             "Drag saved servers and singleplayer worlds to reorder them, or arrange both lists into side-by-side columns; the new order is saved.");
-        drag.setEnabled(true);
         drag.addOption(new SliderOption(com.thelads.core.client.ServerListColumns.OPTION, 1, 1, com.thelads.core.client.ServerListColumns.MAX_COLUMNS, 1));
-        register(drag, Module.Category.MECHANIC);
+        registerAlwaysOn(drag, Module.Category.MECHANIC);
         // Parity 1.9.19 chat lane rows 20, 25, 28, 29, 33, 35, 36 (common client TooltipScroll, CrashCatcher, QuickReconnect, KeepCursor,
         // SoundVolumes, GuiScaleOverride, ChunkBorders; each version's Qol class hooks them). All visual only.
         Module tooltips = new Module(com.thelads.core.client.TooltipScroll.NAME, "Scroll tooltips taller than the screen with the mouse "
@@ -682,8 +663,7 @@ public class ModuleManager {
         Module crashes = new Module(com.thelads.core.client.CrashCatcher.NAME, "When the game would crash while you play in a world, leave "
             + "the world and show what crashed instead of closing the game. The crash report is still saved.");
         crashes.addOption(new SliderOption(com.thelads.core.client.CrashCatcher.LIMIT, 3, 1, 10, 1));
-        crashes.setEnabled(true);
-        register(crashes, Module.Category.MECHANIC);
+        registerAlwaysOn(crashes, Module.Category.MECHANIC);
         Module rejoin = new Module(com.thelads.core.client.QuickReconnect.NAME, "A Reconnect button when a server disconnects you, and "
             + "Direct Connect shows the typed server's MOTD, players and ping.");
         rejoin.addOption(new BoolOption(com.thelads.core.client.QuickReconnect.BUTTON, true));
@@ -716,7 +696,7 @@ public class ModuleManager {
         register(new BedColorsModule(), Module.Category.MECHANIC);
         register(new MlgCobwebModule(), Module.Category.MECHANIC);
         register(new com.thelads.core.modules.SmoothSingleplayerModule(), Module.Category.MECHANIC);
-        register(new com.thelads.core.modules.InstantHotbarModule(), Module.Category.MECHANIC);
+        registerAlwaysOn(new com.thelads.core.modules.InstantHotbarModule(), Module.Category.MECHANIC);
         register(new com.thelads.core.modules.OffhandKeyModule(), Module.Category.MECHANIC);
         com.thelads.core.modules.ExtraModules.registerAll(this);
         register(com.thelads.core.client.SoundFilters.createModule(), Module.Category.MECHANIC);
@@ -782,6 +762,12 @@ public class ModuleManager {
         if ("Server Control".equals(module.getName())) {
             com.thelads.core.client.ladsapi.ServerPolicy.bumpEpoch();
         }
+    }
+
+    /** Always on and out of the menu: setEnabled cannot turn it off (config, profile, reset, keybind). Server rules still apply in isEnabled(). */
+    public void registerAlwaysOn(Module module, Module.Category category) {
+        module.alwaysOn();
+        registerHidden(module, category);
     }
 
     private void registerHidden(Module module) {

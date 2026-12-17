@@ -91,8 +91,7 @@ public final class RawMouse189 extends MouseHelper {
     }
 
     private static boolean rawInputOn() {
-        Module module = ModuleManager.getInstance().getModule("RawInput");
-        return module != null && module.isEnabled();
+        return com.thelads.core.modules.ExtraModules.INPUT_OPTIMIZER.rawInput();
     }
 
     /** Summed relative motion of every JInput mouse since the last poll, or null without any. */

@@ -70,7 +70,7 @@ public final class NativeClumpsProbe {
             for (var slot : SLOTS) player.setItemSlot(slot,ItemStack.EMPTY);
             setEnabled(false);
             var first = spawn(level,position,5,owned); var second = spawn(level,position.add(.1,0,0),7,owned);
-            check(!((ExperienceOrbAccess) first).ladsClumps$canMerge(second), "disabled engine preserves vanilla unequal-value separation");
+            check(!((ExperienceOrbAccess) first).ladsClumps$canMerge(second), "engine blocked by a server rule preserves vanilla unequal-value separation");
             setEnabled(true);
             check(((ExperienceOrbAccess) first).ladsClumps$canMerge(second)
                     && !((ExperienceOrbAccess) first).ladsClumps$canMerge(first), "native merging accepts mixed values but not the same entity");
@@ -150,7 +150,7 @@ public final class NativeClumpsProbe {
             if (stateTouched) {
                 for (var slot:SLOTS) player.setItemSlot(slot,equipment.get(slot));
                 player.totalExperience=xp; player.experienceLevel=xpLevel; player.experienceProgress=progress; player.setScore(score); player.takeXpDelay=delay;
-                module.setEnabled(enabled); module.setLastModified(modified); NativeClumps.refresh();
+                com.thelads.core.client.ladsapi.ServerPolicy.qaBlock(); module.setLastModified(modified); NativeClumps.refresh();
             }
         }
     }
@@ -159,6 +159,6 @@ public final class NativeClumpsProbe {
         var orb=new ExperienceOrb(level,position,Vec3.ZERO,value); orb.setNoGravity(true); orb.addTag("lads_clumps_probe");
         owned.add(orb); if (!level.addFreshEntity(orb)) throw new IllegalStateException("Cannot spawn probe orb"); return orb;
     }
-    private static void setEnabled(boolean enabled) { NativeQualityOfLife.module("Clumps").setEnabled(enabled); NativeClumps.refresh(); }
+    private static void setEnabled(boolean enabled) { com.thelads.core.client.ladsapi.ServerPolicy.qaBlock(enabled ? new String[0] : new String[]{"Clumps"}); NativeClumps.refresh(); }
     private static void check(boolean value,String message) { if(!value) throw new IllegalStateException(message); passed++; }
 }

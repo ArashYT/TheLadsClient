@@ -21,6 +21,8 @@ public class Module {
     private volatile java.util.Map<String, Option> byName; // read from render/tick/worker threads; volatile publishes the built map
     private int indexed = -1;
     private Category category = Category.ALL;
+    /** Set by {@link #alwaysOn()}: setEnabled can no longer switch it off (config, profile, reset and keybind all go through setEnabled). */
+    private boolean alwaysOn;
 
     public Module(String name, String description) {
         this.name = name;
@@ -108,7 +110,20 @@ public class Module {
         return enabled;
     }
 
+    /** Makes this module permanently on and switches it on. Server rules (isBlockedByServer, LadsAPI) still turn it off in isEnabled(). */
+    public <T extends Module> T alwaysOn() {
+        alwaysOn = true;
+        setEnabled(true);
+        @SuppressWarnings("unchecked") T self = (T) this;
+        return self;
+    }
+
+    public boolean isAlwaysOn() {
+        return alwaysOn;
+    }
+
     public void setEnabled(boolean enabled) {
+        if (alwaysOn) enabled = true;
         if (this.enabled != enabled) {
             this.enabled = enabled;
             this.enabledCache = 0L;

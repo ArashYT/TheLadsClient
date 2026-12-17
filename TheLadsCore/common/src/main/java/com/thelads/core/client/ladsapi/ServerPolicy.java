@@ -66,6 +66,14 @@ public final class ServerPolicy {
         com.thelads.core.client.HypixelSafetyManager.bumpEpoch();
     }
 
+    /** QA probes only: a policy that blocks exactly these modules, as a server rule would; no names clears it. For checking the off path of an always-on module. */
+    public static void qaBlock(String... names) {
+        if (names.length == 0) { set(null); return; }
+        Map<String, ModuleState> blocked = new java.util.HashMap<>();
+        for (String name : names) blocked.put(name, ModuleState.BLOCK);
+        set(new ServerPolicy("QA", ModuleState.INHERIT, blocked, null, names.length, ""));
+    }
+
     /** The server's display name from its hello ("Lads SMP"). */
     public String serverName() {
         return serverName;

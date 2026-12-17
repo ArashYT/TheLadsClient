@@ -1,0 +1,120 @@
+<!doctype html><meta charset=utf8><title>The Lads modules menu</title>
+<style>
+@font-face{font-family:MC;src:url(mc.ttf)}
+:root{--g:#0d0a0b;--p:#151012;--r:#1f181b;--h:#2a2125;--l:#2c2327;--t:#fff1f1;--m:#a8979c;--d:#75666b;--a:#ff6666;--on:#4ccb75}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:640px;height:360px;overflow:hidden;background:#000}
+body{font:8px/10px MC;color:var(--t);-webkit-font-smoothing:none;position:relative}
+img{image-rendering:pixelated;display:block}
+.world{position:absolute;inset:0;background:url(world.jpg) center/cover}
+.dim{position:absolute;inset:0;background:#080506b8}
+.i{display:block;flex:none;width:12px;height:12px;background:currentColor;-webkit-mask:var(--s) center/contain no-repeat;mask:var(--s) center/contain no-repeat}
+.f{display:flex;align-items:center}.g{flex:1;min-width:0}.m{color:var(--m)}.d{color:var(--d)}
+.sw{flex:none;width:20px;height:10px;border-radius:5px;background:#453a3e;position:relative}.sw:after{content:"";position:absolute;left:2px;top:2px;width:6px;height:6px;border-radius:3px;background:#b9a9ae}
+.sw.on{background:var(--on)}.sw.on:after{left:12px;background:#fff}
+.srch{height:20px;background:var(--r);border-radius:4px;padding:0 8px;gap:6px;color:var(--m)}
+.cut{white-space:nowrap;overflow:hidden}
+h1{font:16px/18px MC;font-weight:400}
+.mark{color:var(--a)}
+.key{border:1px solid #4a3d42;border-radius:2px;padding:1px 4px 0;height:13px;color:var(--t)}
+.abs{position:absolute}
+.sl{height:4px;border-radius:2px;background:#453a3e;position:relative}.sl b{position:absolute;left:0;top:0;bottom:0;background:var(--t);border-radius:2px}.sl i{position:absolute;top:-3px;width:5px;height:10px;border-radius:2px;background:#fff}
+.hud{position:absolute;background:#00000070;padding:3px 5px;text-shadow:1px 1px #3f3f3f;white-space:nowrap}
+</style><body><script src=idx.js></script><script>
+const ic=(n,s=12,c='')=>{if(!(n in IDX))throw Error('no icon '+n);return `<span class=i style="width:${s}px;height:${s}px;--s:url(../../icons/cut/${String(IDX[n]).padStart(3,'0')}.png);${c?'color:'+c:''}"></span>`}
+const ui=(f,s=12,c='')=>`<span class=i style="width:${s}px;height:${s}px;--s:url(ui_${f}.png);${c?'color:'+c:''}"></span>`
+const sw=o=>`<span class="sw ${o?'on':''}"></span>`
+// registered name | label | what it does | on
+const M=(s)=>s.trim().split('\n').map(x=>{const[a,b,c,o]=x.split('|');return{id:a,n:b,d:c,on:o=='1'}})
+const HUD=M(`FPS|FPS|Frames per second|1
+PingHUD|Ping|Your delay to the server|1
+Coordinates|Coordinates|Where you are|1
+Keystrokes|Keystrokes|The keys you press|1
+CPS|CPS|Clicks per second|1
+ArmorHUD|Armor|What you wear and its durability|1
+Potion Effects|Potion Effects|Effects and the time left|1
+Minimap|Minimap|A small map in a corner|0
+Direction|Direction|Which way you face|0
+Clock|Clock|The real time|0
+Speed|Speed|How fast you move|0
+ItemCounter|Item Counter|Arrows, pearls, blocks left|0`)
+const COMBAT=M(`Crosshair Tweaks|Crosshair|Shape, size and color|1
+KillBanner|Kill Banner|A banner when you get a kill|1
+Hit Color|Damage Effects|Hit color, tint and screen tilt|1
+Hitboxes|Hitboxes|Outlines around players and mobs|0
+Block Overlay|Block Outline|The outline of the block you look at|1
+1.7 Animations|Old Animations|1.7 blocking and swinging|1
+Nametag Health|Nametag Health|Hearts next to a name|0
+Totem Animation|Totem Animation|Size and speed of the totem pop|0
+TNT Timer|TNT Timer|Seconds until TNT explodes|0
+Bed Colors|Bed Colors|Beds in their team color|0
+MLG Cobweb|MLG Cobweb|Where a cobweb will catch you|0
+UHC Overlay|UHC Overlay|Heads, apples and gold in view|0
+Mob Size|Mob Size|Bigger or smaller mobs|0`)
+const ALL=[...HUD,...COMBAT,...M(`Zoom|Zoom|Hold a key to look closer|1
+Fullbright|Fullbright|See in the dark|1
+Toggle Sprint & Sneak|Toggle Sprint|Sprint and sneak without holding|1
+SkinLayers|3D Skin Layers|Hats and jackets stand out|1
+Freelook|Freelook|Look around while you walk|0
+Custom FOV|Custom FOV|Your own field of view|0
+Time Changer|Time & Weather|Your own time and weather|0
+MotionBlur|Motion Blur|Blur when you turn|0
+Item Physics|Item Physics|Dropped items lie on the ground|0
+Dark Mode|Dark Mode|Dark chests and menus|0
+Wavy Capes|Wavy Capes|Capes move like cloth|1
+Nametags|Nametags|Size and look of names|0
+Fog Customizer|Fog|Distance and color of fog|0
+BlockInfo|Block Info|Tool, light and count of blocks|0
+StackRefill|Stack Refill|A new stack when one runs out|0
+Sound Volumes|Sound Volumes|A slider for each sound|1
+Quick Reconnect|Quick Reconnect|A button after a kick|1
+HYPIXEL Mods|Hypixel Mods|Bed Wars height limit and more|0
+Nick Detector|Nick Detector|Marks nicked players|0
+Quickplay|Quickplay|Jump straight into a game|0`)]
+const by=Object.fromEntries(ALL.map(m=>[m.id,m]))
+const CATS=[['Yours',15,'x'],['HUD',62],['Combat',16],['World',30],['Items',21],['Controls',14],['Sound',6],['Game',27]]
+const hearts=`<div class=abs style="left:229px;top:310px;display:flex">${'<div style="position:relative;width:8px;height:9px"><img src=container.png width=9 class=abs><img src=full.png width=9 class=abs></div>'.repeat(10)}</div><div class=abs style="left:330px;top:310px;display:flex">${'<img src=food_full.png width=9 style="margin-right:-1px">'.repeat(10)}</div><img class=abs src=hotbar.png style="left:229px;top:338px;width:182px"><img class=abs src=hotbar_selection.png style="left:228px;top:337px;width:24px"><img class=abs src=diamond_sword.png style="left:232px;top:341px;width:16px"><img class=abs src=golden_apple.png style="left:252px;top:341px;width:16px"><img class=abs src=ender_pearl.png style="left:272px;top:341px;width:16px">`
+const logo=`<span class="f mark" style="gap:5px">${ic('Lads Badge',12)}<span>The Lads</span></span>`
+const D={}
+// 1 Quiet list
+D[1]=()=>`<div class=world></div><div class=dim></div><div class=abs style="left:40px;top:22px;width:560px;height:316px;background:var(--g);border-radius:6px;overflow:hidden;display:flex">
+<div style="width:124px;padding:14px 8px 10px;display:flex;flex-direction:column;border-right:1px solid var(--l)"><div style="padding:0 8px 14px">${logo}</div>
+${CATS.map(([n,c],i)=>`<div class=f style="height:20px;padding:0 8px;border-radius:4px;${i==2?'background:var(--h)':'color:var(--m)'}"><span class=g>${n}</span><span class=d>${c}</span></div>`).join('')}
+<div class=g></div><div class="f m" style="height:20px;padding:0 8px;gap:7px">${ui('move',10)}Move HUD</div><div class="f m" style="height:20px;padding:0 8px;gap:7px">${ui('dots',10)}More</div></div>
+<div class=g style="padding:14px 14px 0"><div class=f style="height:20px;margin-bottom:10px"><div class="f g" style="gap:8px;align-items:baseline"><h1>Combat</h1><span class=d>5 on</span></div><div class="f srch" style="width:150px">${ui('search',9)}Search 176 modules</div></div>
+${COMBAT.map((m,i)=>`<div class=f style="height:21px;margin:0 -6px;padding:0 6px;gap:9px;border-radius:4px;${i==3?'background:var(--r)':''}">${ic(m.id,12,m.on?'var(--t)':'var(--d)')}<span style="width:92px">${m.n}</span><span class="g cut d">${m.d}</span>${i==3?`<span class="f m" style="gap:4px">Settings ${ui('right',7)}</span>`:''}${sw(m.on)}</div>`).join('')}</div></div>`
+// 2 Side by side
+D[2]=()=>{const grp=(t,a)=>`<div class=d style="padding:9px 12px 4px">${t}</div>`+a.map(m=>`<div class=f style="height:19px;padding:0 12px;gap:8px;${m.id=='Zoom'?'background:var(--h)':''}">${ic(m.id,11,m.on?'var(--t)':'var(--d)')}<span class="g cut" style="${m.on?'':'color:var(--m)'}">${m.n}</span>${m.on?'<span style="color:var(--on)">On</span>':''}</div>`).join('');
+const row=(a,b,c='')=>`<div class=f style="height:26px;border-top:1px solid var(--l)"><span style="width:118px">${a}</span><span class="g d">${c}</span>${b}</div>`
+return `<div class=abs style="inset:0;background:var(--g)"></div><div class=abs style="left:0;top:0;bottom:0;width:204px;background:var(--p);overflow:hidden"><div style="padding:12px 10px 4px"><div class=f style="height:14px;padding:0 2px;margin-bottom:9px"><span class=g>${logo}</span><span class="f m" style="gap:4px">All ${ui('down',7)}</span></div><div class="f srch">${ui('search',9)}Search 176 modules</div></div>
+${grp('Camera',['Zoom','Freelook','Custom FOV'].map(x=>by[x]))}${grp('World',['Fullbright','Time Changer','Fog Customizer','MotionBlur','Item Physics','Dark Mode'].map(x=>by[x]))}${grp('Players',['SkinLayers','Wavy Capes','Nametags'].map(x=>by[x]))}</div>
+<div class=abs style="left:204px;right:0;top:0;bottom:0;padding:18px 24px"><div class=f style="gap:10px">${ic('Zoom',22)}<div class=g><h1>Zoom</h1></div><span class=m>Reset</span>${sw(1)}</div><p class=m style="margin:7px 0 12px">Hold a key to look closer. Let go to come back.</p>
+<div style="height:132px;border-radius:4px;overflow:hidden;position:relative;background:url(world.jpg) 52% 43%/1560px"><div class=hud style="left:8px;bottom:8px;border-radius:3px">4.0x, as you will see it</div></div><div style="height:12px"></div>
+${row('Key',`<span class=key>C</span>`)}${row('How close',`<div class=sl style="width:110px;margin-right:12px"><b style="width:36%"></b><i style="left:35%"></i></div><span style="width:22px;text-align:right">4.0x</span>`)}${row('Scroll to zoom further',sw(1))}${row('Smooth movement',sw(1))}${row('Hide the hand',sw(0))}
+</div>`}
+// 3 Tiles
+D[3]=()=>{const t=['FPS','Keystrokes','CPS','ArmorHUD','Potion Effects','Coordinates','PingHUD','Minimap','Direction','Clock','Speed','ItemCounter','Scoreboard','Chat','BossBar','TabList','Stopwatch','Biome','Memory','Paperdoll','ComboCounter'].map(x=>by[x]||{id:x,n:{BossBar:'Boss Bar',TabList:'Tab List',ComboCounter:'Combo'}[x]||x,on:['Scoreboard','Chat'].includes(x)});
+const W=78,G=6;return `<div class=world></div><div class=dim style="background:#080506d9"></div><div class=abs style="left:29px;right:29px;top:20px"><div class=f style="height:20px;gap:0"><span class=g>${logo}</span><div class="f srch" style="width:160px;background:#2a2125">${ui('search',9)}Search 176 modules</div></div>
+<div class=f style="gap:18px;margin:16px 0 14px">${CATS.map(([n],i)=>`<span style="padding-bottom:4px;border-bottom:1px solid ${i==1?'var(--t)':'transparent'};${i==1?'':'color:var(--m)'}">${n}</span>`).join('')}</div>
+<div style="display:grid;grid-template-columns:repeat(7,${W}px);gap:${G}px">${t.map((m,i)=>`<div style="height:70px;border-radius:5px;background:${m.on?'#30262a':'#151012'};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;position:relative;${i==9?'outline:1px solid #7d6b71':''}">${ic(m.id,24,m.on?'var(--t)':'var(--d)')}<span style="${m.on?'':'color:var(--m)'}" class=cut>${m.n}</span>${m.on?'<span class=abs style="top:6px;right:6px;width:5px;height:5px;border-radius:3px;background:var(--on)"></span>':''}</div>`).join('')}</div></div>
+<div class="abs f m" style="left:29px;right:29px;bottom:14px;gap:16px"><span>Click: on or off</span><span>Right-click: settings</span><span class=g></span><span class=f style="gap:5px">${ui('move',9)}Move HUD</span><span class=f style="gap:5px">${ui('dots',9)}More</span></div>`}
+// 4 Yours first
+D[4]=()=>{const mine=['Zoom','Keystrokes','Fullbright','Crosshair Tweaks','Toggle Sprint & Sneak','KillBanner','FPS','ArmorHUD','Coordinates','Hit Color','CPS','SkinLayers','PingHUD','Wavy Capes'].map(x=>by[x]);const row=(m,add)=>`<div class=f style="height:22px;gap:9px;padding:0 2px;border-bottom:1px solid #2c232799">${ic(m.id,12,add?'var(--m)':'var(--t)')}<span class="g cut">${m.n}</span>${add?'<span class=m>Turn on</span>':sw(1)}</div>`
+return `<div class=world></div><div class=dim style="background:#080506d4"></div><div class=abs style="left:110px;width:420px;top:16px"><div class=f style="margin-bottom:12px"><span class=g>${logo}</span><span class="f m" style="gap:5px">${ui('move',9)}Move HUD</span><span style="width:16px"></span><span class=m>${ui('dots',10)}</span></div>
+<div class="f srch" style="height:28px;padding:0 10px;gap:8px;background:#2a2125">${ui('search',11)}<span class=g>What do you want to change?</span></div>
+<div class=f style="margin:14px 0 4px;gap:7px;align-items:baseline"><h1>Your modules</h1><span class=d>14 on</span></div><div style="display:grid;grid-template-columns:1fr 1fr;column-gap:24px">${mine.map(m=>row(m)).join('')}</div>
+<div class=m style="margin:12px 0 2px">You are on Hypixel</div><div style="display:grid;grid-template-columns:1fr 1fr;column-gap:24px">${['HYPIXEL Mods','Quickplay'].map(x=>row(by[x],1)).join('')}</div>
+<div class=f style="margin-top:12px;height:22px;justify-content:center;background:var(--t);color:#1a1013;border-radius:4px">Browse all 176 modules</div></div>`}
+// 5 Live drawer
+D[5]=()=>{const k=(t,x,y,w=18,on)=>`<div class=abs style="left:${x}px;top:${y}px;width:${w}px;height:18px;background:${on?'#ffffffa0':'#00000070'};color:${on?'#222':'#fff'};display:grid;place-items:center">${t}</div>`
+const cat=(n,c,o)=>`<div class=f style="height:22px;padding:0 14px;${o?'':'color:var(--m)'}"><span class=g>${n}</span><span class=d style="margin-right:7px">${c}</span>${ui(o?'down':'right',7,'var(--d)')}</div>`
+const li=(id,o)=>`<div class=f style="height:20px;padding:0 14px 0 14px;gap:8px;${o?'background:var(--h)':''}">${ic(id,11,by[id].on?'var(--t)':'var(--d)')}<span class="g cut" style="${by[id].on?'':'color:var(--m)'}">${by[id].n}</span>${sw(by[id].on)}</div>`
+const op=(a,b)=>`<div class=f style="height:18px;padding:0 14px 0 33px;background:#1f181b"><span class="g m">${a}</span>${b}</div>`
+return `<div class=world></div><div style="position:absolute;inset:0"><img class=abs src=crosshair.png style="left:400px;top:172px;width:15px;mix-blend-mode:difference"><div class=abs style="left:88px;top:0">${hearts}</div>
+<div class=hud style="left:212px;top:10px">144 FPS</div><div class=hud style="left:212px;top:28px">Ping: 24 ms</div><div class=hud style="left:212px;top:46px">X: 212<br>Y: 71<br>Z: -340</div>
+<div class=abs style="left:540px;top:230px;width:66px;height:84px;outline:1px solid #fff">${k('W',24,4,18,1)}${k('A',4,24)}${k('S',24,24)}${k('D',44,24,18,1)}${k('12 CPS',4,44,58)}<div class=abs style="left:4px;top:64px;width:58px;height:16px;background:#00000070;display:grid;place-items:center"><span style="width:26px;height:1px;background:#fff"></span></div>${[[-2,-2],[64,-2],[-2,82],[64,82]].map(([x,y])=>`<span class=abs style="left:${x}px;top:${y}px;width:4px;height:4px;background:#fff"></span>`).join('')}</div><div class=hud style="left:540px;top:212px;background:#0d0a0be0;border-radius:3px">Drag to move</div></div>
+<div class=abs style="left:0;top:0;bottom:0;width:200px;background:var(--g);overflow:hidden"><div style="padding:14px 14px 8px"><div class=f style="margin-bottom:11px"><span class=g>${logo}</span><span class=m>${ui('dots',10)}</span></div><div class="f srch">${ui('search',9)}Search 176 modules</div></div>
+${cat('HUD',62,1)}${li('FPS')}${li('PingHUD')}${li('Keystrokes',1)}${op('Size',`<div class=sl style="width:56px"><b style="width:50%"></b><i style="left:46%"></i></div>`)}${op('Show clicks',sw(1))}${op('Show space bar',sw(1))}${op('Color',`<span style="width:20px;height:10px;border-radius:2px;background:#fff"></span>`)}${li('CPS')}${li('Minimap')}<div class="f m" style="height:18px;padding:0 14px 0 33px">57 more</div>
+${cat('Combat',16)}${cat('World',30)}${cat('Items',21)}</div>`}
+document.body.insertAdjacentHTML('beforeend',D[new URLSearchParams(location.search).get('d')||1]())
+</script>

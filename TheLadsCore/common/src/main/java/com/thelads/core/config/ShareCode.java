@@ -412,6 +412,7 @@ public final class ShareCode {
         HypixelMods.OPENED_CHESTS,
         HypixelMods.LOW_BLOCK,
         HypixelMods.SILENT_LOBBY,
+        HypixelMods.BW_HEIGHT,
         HypixelMods.BW_EXTRAS
     );
 

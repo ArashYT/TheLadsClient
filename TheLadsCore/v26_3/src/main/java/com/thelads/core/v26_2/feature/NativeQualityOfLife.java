@@ -18,7 +18,7 @@ public final class NativeQualityOfLife {
     private NativeQualityOfLife() {}
 
     public static void register() {
-        ModuleSupport.registerBuiltIn("RawInput", "Autohide", "Jade", "LegacySwing", "BossBar", "DisableNarrator", "Chat", "BorderlessFullscreen",
+        ModuleSupport.registerBuiltIn("Autohide", "Jade", "LegacySwing", "BossBar", "DisableNarrator", "Chat", "BorderlessFullscreen",
             "SmoothHotbar", "Raised", com.thelads.core.client.DamageTilt.MODULE, "EnhancedTooltips",
             "Nametags", "SignalLoss", "DynamicFPS", "VerticalBobbing", "FarBlockEntities", "KillBanner", com.thelads.core.modules.ComboSoundsModule.NAME, "ShulkerBoxUtils", "DiscordRPC", com.thelads.core.client.social.SocialState.MODULE, "BetterResolution",
             com.thelads.core.modules.OldAnimationsModule.NAME, "ResourcePacks", com.thelads.core.client.KeepUiOpen.MODULE_NAME);
@@ -36,7 +36,7 @@ public final class NativeQualityOfLife {
             else ModuleSupport.registerUnavailable(voice, "Simple Voice Chat is not installed in this game.");
         // The Entity Culling switch is the 1.8.9 Core's own culling; 26.x culls hidden entities by itself, with no switch.
         ModuleSupport.registerUnavailable("EntityCulling", "Only for Minecraft 1.8.9: this version already skips drawing hidden entities by itself.");
-        NativeClientTools.register();
+        NativeHudInfo.register();
         NativeConnectionStatus.register();
         NativeReconnect.register();
         ConnectionTweaks.register();
@@ -46,7 +46,7 @@ public final class NativeQualityOfLife {
     }
 
     public static void tick() {
-        NativeClientTools.tick();
+        NativeHudInfo.tick();
         NativeStackRefill.tick();
         com.thelads.core.v26_2.feature.cartcam.MinecartCameraRotation.onEndClientTick(Minecraft.getInstance());
         NativeNarrator.tick();
@@ -70,11 +70,11 @@ public final class NativeQualityOfLife {
 
     private static Boolean rawApplied;
     /**
-     * RawInput: Minecraft 26.3 has no Raw Input switch; its mouse (SDL relative mode) is raw already. On keeps that; off applies
+     * Raw Input (an Input Optimizer option): Minecraft 26.3 has no Raw Input switch; its mouse (SDL relative mode) is raw already. On keeps that; off applies
      * Windows' pointer speed and acceleration, as vanilla's switch did when it was off.
      */
     private static void rawInput() {
-        boolean on = enabled("RawInput");
+        boolean on = com.thelads.core.modules.ExtraModules.INPUT_OPTIMIZER.rawInput();
         if (rawApplied != null && rawApplied == on) return;
         org.lwjgl.sdl.SDLHints.SDL_SetHint(org.lwjgl.sdl.SDLHints.SDL_HINT_MOUSE_RELATIVE_SYSTEM_SCALE, on ? "0" : "1");
         rawApplied = on;

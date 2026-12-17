@@ -501,40 +501,6 @@
       ]
     },
     {
-      "name": "ClientTools",
-      "category": "MECHANIC",
-      "neverForced": true,
-      "automation": false,
-      "options": [
-        {
-          "name": "Copy coordinates",
-          "type": "other",
-          "control": "NEVER"
-        },
-        {
-          "name": "Low durability warning",
-          "type": "bool",
-          "default": true,
-          "control": "NEVER"
-        },
-        {
-          "name": "Durability percent",
-          "type": "slider",
-          "default": 10,
-          "min": 1,
-          "max": 50,
-          "step": 1,
-          "control": "NEVER"
-        },
-        {
-          "name": "Inventory full warning",
-          "type": "bool",
-          "default": true,
-          "control": "NEVER"
-        }
-      ]
-    },
-    {
       "name": "Particle Core",
       "category": "MECHANIC",
       "neverForced": false,
@@ -5824,6 +5790,12 @@
           "control": "FULL"
         },
         {
+          "name": "Bed Wars Height Limit",
+          "type": "bool",
+          "default": true,
+          "control": "FULL"
+        },
+        {
           "name": "Bed Wars Extras",
           "type": "bool",
           "default": false,
@@ -7217,11 +7189,30 @@
       ]
     },
     {
-      "name": "RawInput",
+      "name": "Input Optimizer",
       "category": "MECHANIC",
-      "neverForced": false,
+      "neverForced": true,
       "automation": false,
-      "options": []
+      "options": [
+        {
+          "name": "Buffered Raw Mouse",
+          "type": "bool",
+          "default": true,
+          "control": "NEVER"
+        },
+        {
+          "name": "Late Input Poll",
+          "type": "bool",
+          "default": true,
+          "control": "NEVER"
+        },
+        {
+          "name": "Raw Mouse Input",
+          "type": "bool",
+          "default": true,
+          "control": "NEVER"
+        }
+      ]
     },
     {
       "name": "BorderlessFullscreen",

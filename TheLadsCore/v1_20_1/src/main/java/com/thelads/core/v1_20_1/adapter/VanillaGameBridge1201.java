@@ -547,7 +547,7 @@ public class VanillaGameBridge1201 implements LadsGameBridge {
     }
 
     @Override
-    public String getItemCountText(int selection) { return com.thelads.core.v1_20_1.hud.chat.NativeClientTools1201.itemCount(selection); }
+    public String getItemCountText(int selection) { return com.thelads.core.v1_20_1.hud.chat.NativeHudInfo1201.itemCount(selection); }
 
     @Override
     public int getHeldItemBlockCount() {
@@ -580,7 +580,7 @@ public class VanillaGameBridge1201 implements LadsGameBridge {
     }
 
     @Override
-    public String getRecentReachText() { return com.thelads.core.v1_20_1.hud.chat.NativeClientTools1201.reachText(); }
+    public String getRecentReachText() { return com.thelads.core.v1_20_1.hud.chat.NativeHudInfo1201.reachText(); }
 
     @Override
     public boolean hasPaperDollRenderer() { return com.thelads.core.v1_20_1.hud.overlay.PaperDoll1201.active(); }

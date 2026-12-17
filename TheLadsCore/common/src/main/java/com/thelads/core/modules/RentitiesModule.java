@@ -1,7 +1,6 @@
 package com.thelads.core.modules;
 
 import com.thelads.core.config.ActionOption;
-import com.thelads.core.config.BoolOption;
 import com.thelads.core.config.Module;
 
 /**
@@ -11,16 +10,13 @@ import com.thelads.core.config.Module;
 public final class RentitiesModule extends Module {
     public static final String NAME = "Rentities";
 
-    public final BoolOption scanMode;
     public final ActionOption deleteCache;
     /** Read-only status line: a button whose label is the live state, pressing it does nothing. */
     public final ActionOption status;
 
     public RentitiesModule() {
-        super(NAME, "Experimental: draws all entities of one model type in one instanced GPU call. Turn on Entity Scan Mode once and look at mobs to build the mesh cache, then turn it off. Needs an NVIDIA GPU.");
-        scanMode = addOption(new BoolOption("Entity Scan Mode", false));
+        super(NAME, "Experimental: draws all entities of one model type in one instanced GPU call. Each model's mesh is saved the first time it is seen. Needs an NVIDIA GPU. Always on; start the game with -Dlads.rentities=false to turn it off.");
         deleteCache = addOption(new ActionOption("Delete Mesh Cache", "Delete").confirm("Delete all saved Rentities meshes?"));
         status = addOption(new ActionOption("Status", "Not loaded"));
-        setEnabled(false);
     }
 }

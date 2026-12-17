@@ -13,7 +13,8 @@ class ModuleGroupsTest {
         Set<String> registered = new HashSet<>();
         for (Module module : ModuleManager.getInstance().getModules()) {
             registered.add(module.getName());
-            assertNotNull(ModuleGroups.groupOf(module.getName()), module.getName() + " would land in Other");
+            if (!ModuleManager.getInstance().isHiddenModule(module.getName()) || ModuleGroups.groupOf(module.getName()) != null)
+                assertNotNull(ModuleGroups.groupOf(module.getName()), module.getName() + " would land in Other");
         }
         for (ModuleGroups.Group group : ModuleGroups.GROUPS) {
             assertTrue(ModuleGroups.CATEGORIES.contains(group.category()), group.category());

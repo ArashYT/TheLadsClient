@@ -219,6 +219,7 @@ public class ConfigManager {
         }
         if (json.get("modules") instanceof JsonObject modulesJson) {
             migrateChat(modulesJson);
+            migrateHeightLimit(modulesJson);
             migrateChatHeads(modulesJson);
             migrateDynamicLights(modulesJson);
             migrateDiscord(modulesJson);
@@ -628,17 +629,26 @@ public class ConfigManager {
         }
     }
 
-    /** 1.4.5 moved ClientTools "Chat timestamps" and the HideChatIndicators module into Chat options; keeps whatever the user had. */
+    /** Bed Wars Height Limit became an option of HYPIXEL Mods; keeps the on/off the player had. */
+    static void migrateHeightLimit(JsonObject modules) {
+        JsonElement old = legacy(modules, "Bed Wars Height Limit", "enabled");
+        if (old == null) return;
+        if (!(modules.get("HYPIXEL Mods") instanceof JsonObject)) modules.add("HYPIXEL Mods", new JsonObject());
+        JsonObject hypixel = modules.getAsJsonObject("HYPIXEL Mods");
+        if (!(hypixel.get("options") instanceof JsonObject)) hypixel.add("options", new JsonObject());
+        JsonObject options = hypixel.getAsJsonObject("options");
+        if (!options.has("Bed Wars Height Limit")) options.add("Bed Wars Height Limit", old);
+    }
+
+    /** 1.4.5 moved the HideChatIndicators module into a Chat option; keeps whatever the user had. */
     static void migrateChat(JsonObject modules) {
-        JsonElement stamps = legacy(modules, "ClientTools", "options", "Chat timestamps");
         JsonElement indicators = legacy(modules, "HideChatIndicators", "enabled");
-        if (stamps == null && indicators == null) return;
+        if (indicators == null) return;
         if (!(modules.get("Chat") instanceof JsonObject)) modules.add("Chat", new JsonObject());
         JsonObject chat = modules.getAsJsonObject("Chat");
         if (!(chat.get("options") instanceof JsonObject)) chat.add("options", new JsonObject());
         JsonObject options = chat.getAsJsonObject("options");
-        if (stamps != null && !options.has("Timestamps")) options.add("Timestamps", stamps);
-        if (indicators != null && !options.has("Hide Signing Indicators")) options.add("Hide Signing Indicators", indicators);
+        if (!options.has("Hide Signing Indicators")) options.add("Hide Signing Indicators", indicators);
     }
 
     /**
@@ -780,7 +790,7 @@ public class ConfigManager {
         }
         if (json.get("modules") instanceof JsonObject modules) {
             if (!modules.has(ToggleSprintModule.NAME) && (modules.has("ToggleSprint") || modules.has("ToggleSneak"))) return true;
-            if (legacy(modules, "ClientTools", "options", "Chat timestamps") != null || legacy(modules, "HideChatIndicators", "enabled") != null) return true;
+            if (legacy(modules, "HideChatIndicators", "enabled") != null) return true;
             if (modules.has("Chat Heads") || modules.has("ParticleBudget") || modules.has("RenderScale") || modules.has("UnfocusedFpsCap")) return true;
             if (modules.has("ToggleNametags") && !modules.has("Nametags")) return true;
             if (modules.get("DiscordRPC") instanceof JsonObject discord && discord.get("options") instanceof JsonObject opts && opts.has("Share activity")) return true;

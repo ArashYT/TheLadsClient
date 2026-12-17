@@ -11,8 +11,9 @@ import org.joml.Matrix4f;
 import org.joml.Vector3fc;
 
 /**
- * Finds the mesh of each entity model: Entity Scan Mode extracts it from the model's cuboids and saves it under
- * config/theladscore/rentities/, normal mode only loads saved meshes (a model with no saved mesh is drawn by vanilla).
+ * Finds the mesh of each entity model: loads the saved one from config/theladscore/rentities/, or the first time a model is seen
+ * extracts it from the model's cuboids and saves it there. At most one mesh is built and saved per frame; a model waiting for its
+ * turn is drawn by vanilla meanwhile, as is one whose mesh could not be built.
  */
 final class RentitiesMeshes {
     /** Per Model instance: its parts in render order and its mesh, found once. */
@@ -26,7 +27,7 @@ final class RentitiesMeshes {
         final boolean[] hidden;
         RentitiesMesh mesh;
         boolean loadTried;
-        boolean scanned;
+        boolean buildTried;
 
         Entry(ModelPart[] parts, int[] parent, long signature, File file) {
             this.parts = parts;
@@ -42,12 +43,13 @@ final class RentitiesMeshes {
     private static final Map<Model<?>, Entry> ENTRIES = new WeakHashMap<>();
     private static File directory;
     private static int scanSaved;
+    private static long builtFrame = -1;
 
     static void directory(File dir) { directory = dir; }
 
     static File directory() { return directory; }
 
-    static Entry entry(Model<?> model, boolean scan) {
+    static Entry entry(Model<?> model, long frame) {
         Entry e = ENTRIES.get(model);
         if (e == null) {
             List<ModelPart> parts = new ArrayList<>();
@@ -61,19 +63,24 @@ final class RentitiesMeshes {
             e = new Entry(array, parent, sig, new File(directory, cls + "_" + Long.toHexString(sig) + ".bin"));
             ENTRIES.put(model, e);
         }
-        if (scan) {
-            if (!e.scanned) {
-                e.scanned = true;
-                try {
-                    extract(e).save(e.file);
-                    scanSaved++;
-                } catch (Exception ex) {
-                    RentitiesRenderer.warn("could not save " + e.file.getName() + ": " + ex);
-                }
-            }
-        } else if (e.mesh == null && !e.loadTried) {
+        if (e.mesh == null && !e.loadTried) {
             e.loadTried = true;
             e.mesh = RentitiesMesh.load(e.file, e.signature);
+        }
+        if (e.mesh == null && !e.buildTried && builtFrame != frame) {
+            builtFrame = frame;
+            e.buildTried = true;
+            try {
+                e.mesh = extract(e);
+                scanSaved++;
+                try {
+                    e.mesh.save(e.file);
+                } catch (Exception ex) {
+                    RentitiesRenderer.warn("could not save " + e.file.getName() + ": " + ex); // the mesh still works for this session
+                }
+            } catch (Exception ex) {
+                RentitiesRenderer.warn("could not build a mesh for " + e.file.getName() + ": " + ex);
+            }
         }
         return e;
     }

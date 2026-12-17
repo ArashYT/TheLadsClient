@@ -151,7 +151,7 @@ public final class ParticleCoreCapture1201 {
                 double angle = Math.toRadians(-52 + 104.0 * i / (EMITTERS - 1)), radius = 5 + (i % 4) * 1.5;
                 EX[i] = Math.cos(angle) * radius; EZ[i] = Math.sin(angle) * radius;
             }
-            module().setEnabled(false); ParticleCore.refresh();
+            com.thelads.core.client.ladsapi.ServerPolicy.qaBlock(ParticleCore.MODULE); ParticleCore.refresh();
             look(mc, -90);
             feeding = true;
             LOGGER.info("Lads particle core capture scene at ({}, {}, {})", px, py, pz);
@@ -174,7 +174,7 @@ public final class ParticleCoreCapture1201 {
                     STEPS.add(mc -> { begin(); return MEASURE_TICKS; });
                     STEPS.add(mc -> { end(mc, name, view, config, r); if (picture != null && (name.equals("east-both") || name.equals("west-both") || name.equals("west-off") || name.equals("east-off"))) shot(mc, picture); return 1; });
                 }
-        STEPS.add(mc -> { feeding = false; look(mc, -90); mc.particleEngine.setLevel(mc.level); module().setEnabled(true); ParticleCore.refresh(); return 10; });
+        STEPS.add(mc -> { feeding = false; look(mc, -90); mc.particleEngine.setLevel(mc.level); com.thelads.core.client.ladsapi.ServerPolicy.qaBlock(); ParticleCore.refresh(); return 10; });
         STEPS.add(mc -> { functional(mc); return 1; });
         STEPS.add(mc -> {
             var rates = module().rates;
