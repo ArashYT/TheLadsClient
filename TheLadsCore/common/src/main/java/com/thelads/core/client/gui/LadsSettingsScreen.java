@@ -90,6 +90,15 @@ public final class LadsSettingsScreen {
     private int catalogRenderScroll;
     private List<Module> filtered = List.of();
     private Module detail;
+    /** The module whose settings are open under its row in the live drawer: the option logic below runs on it as on the full page. */
+    Module inline;
+    /** The live drawer's open tab is folded (clicked again). */
+    boolean drawerFolded;
+    private DraggableHudScreen hudOverlay;
+    private Runnable hudSave = ConfigManager::save;
+    private int[] qaPointer;
+    private String revealKey;
+    private com.thelads.core.client.hud.HudGroupLayout.Rect drawerRect;
     private Option editingOption, dragging;
     private Rect dragTrack, gameView;
     private boolean editingSearch, selectAll;
@@ -250,7 +259,8 @@ public final class LadsSettingsScreen {
     public SoundLibraryDialog soundLibrary() { return library; }
     public List<String> visibleModuleNames() { return getFilteredModules().stream().map(Module::getName).toList(); }
 
-    public void render(LadsGraphics g, int pointerX, int pointerY) {
+    public void render(LadsGraphics g, int rawX, int rawY) {
+        final int pointerX = qaPointer != null ? qaPointer[0] : rawX, pointerY = qaPointer != null ? qaPointer[1] : rawY;
         refreshCapabilities();
         if (consumeOpenNetworkHubRequest()) openNetworkHub();
         // A popup is modal: the screen under it neither highlights nor reacts to the pointer.
@@ -266,11 +276,14 @@ public final class LadsSettingsScreen {
         if (hoverStates.size() > 1024) hoverStates.clear();
         width = g.getScaledWidth(); height = g.getScaledHeight(); controls.clear(); tipModule = null; tipRow = null; tipOption = null; tipOptionRule = null; gameView = null;
         // The running world shows dimmed behind the menu; without one (title screen) the backdrop is solid.
-        g.fill(0, 0, width, height, worldLoaded.getAsBoolean() ? LadsPalette.MENU_DIM : 0xFF080506);
+        // The live drawer leaves the running world undimmed beside it: the HUDs there are the ones it lets the player drag.
+        boolean worldOn = worldLoaded.getAsBoolean();
+        if (!(worldOn && drawerShown())) g.fill(0, 0, width, height, worldOn ? LadsPalette.MENU_DIM : 0xFF080506);
         // While More is open, nothing under it highlights or reacts.
         int lx = moreOpen ? -100000 : mouseX, ly = moreOpen ? -100000 : mouseY;
         if (!modsView && detail == null) {
-            if (MenuLayout.current() == MenuLayout.LIST) MenuList.render(this, g, lx, ly); else MenuTiles.render(this, g, lx, ly);
+            if (MenuLayout.current() == MenuLayout.DRAWER) MenuDrawer.render(this, g, lx, ly);
+            else if (MenuLayout.current() == MenuLayout.LIST) MenuList.render(this, g, lx, ly); else MenuTiles.render(this, g, lx, ly);
         } else {
             int pad = width < 450 ? 10 : 20, x = pad, w = width - 2 * pad;
             pageHeader(g, pad, lx, ly);
@@ -463,6 +476,53 @@ public final class LadsSettingsScreen {
         return cell >= 0 && g.drawIcon(cell, x, cy + (rowH - ROW_ICON) / 2, ROW_ICON, color) ? x + ROW_ICON + 5 : x;
     }
     // Layout plumbing.
+    // The live drawer's state: the module open under its row, the HUD drag laid over the game, the shared option actions.
+    /** The live drawer is the layout on screen (the full page and Mods view keep their own). */
+    boolean drawerShown() { return MenuLayout.current() == MenuLayout.DRAWER && !modsView && detail == null; }
+    private boolean hudDragActive() {
+        return drawerShown() && worldLoaded.getAsBoolean() && drawerRect != null && !moreOpen && !confirm.isOpen() && !colorPicker.isOpen() && !actions.isOpen()
+            && !particleRates.isOpen() && !clientImport.isOpen() && !networkHub.isOpen() && !fpsDialogOpen && !library.isOpen();
+    }
+    boolean hudDragActiveNow() { return hudDragActive(); }
+    DraggableHudScreen hudOverlay() { if (hudOverlay == null) hudOverlay = new DraggableHudScreen(() -> hudSave.run()); return hudOverlay; }
+    /** Counts the saves the drag makes (tests); the default saves the config. */
+    void hudSave(Runnable save) { hudSave = save != null ? save : ConfigManager::save; }
+    void drawerRect(com.thelads.core.client.hud.HudGroupLayout.Rect r) { drawerRect = r; }
+    /** QA: where the pointer is for hover pictures; null gives the real pointer back. */
+    public void qaPointer(Integer x, Integer y) { qaPointer = x == null ? null : new int[] {x, y}; }
+    Module inline() { return inline; }
+    String revealKey() { String k = revealKey; revealKey = null; return k; }
+    /** A click on a row opens its settings under it; the open one closes. */
+    void toggleInline(Module m) {
+        if (!finish()) return;
+        if (inline == m) { inline = null; focusId = ""; return; }
+        inline = m; scrollOffset = Math.min(scrollOffset, maxScroll); revealKey = m.getName();
+        m.setLastOpenedTime(System.currentTimeMillis());
+    }
+    void foldTab(String tab) {
+        if (!finish()) return;
+        if (tab.equals(currentCategory)) { drawerFolded = !drawerFolded; inline = null; } else selectTab(tab);
+    }
+    /** A click on a HUD beside the drawer: its tab opens (when searching, the search ends) and its settings open under the row. */
+    void openInline(String moduleName) {
+        Module m = ModuleManager.getInstance().getModule(moduleName);
+        if (m == null || !finish()) return;
+        String cat = ModuleGroups.categoryOf(moduleName);
+        if (searching() || favoritesOnly) { searchQuery = ""; favoritesOnly = false; filterDirty = true; }
+        if (cat != null && ModuleGroups.TABS.contains(cat) && !cat.equals(currentCategory)) { currentCategory = cat; filterDirty = true; }
+        drawerFolded = false; inline = m; revealKey = m.getName();
+    }
+    void openFull(Module m) { openDetails(m); }
+    /** The bool switch of an inline row: the same checks and save as the full page's button. */
+    void inlineToggle(BoolOption b) { Module owner = optionOwner(); if (owner == null || isServerLocked(b)) return; b.toggle(); changed(owner); }
+    /** The colour picker of an inline row: the same picker the full page opens. */
+    void inlineColor(ColorOption c, Option option) {
+        Module owner = optionOwner();
+        if (owner == null || isServerLocked(option)) return;
+        colorPicker.open(option.getName(), c.getOwnColor(), val -> { c.setColor(val); c.setUseGlobal(false); changed(owner); });
+    }
+    boolean optionLocked(Option o) { return isServerLocked(o); }
+    String optionGate(Option o) { return optionSafetyGate(o); }
     void hoverEntry(Entry e) { if (e.members().size() > 1) tipRow = new Row(e.title(), e.members()); else tipModule = e.members().get(0); }
     void add(String id, String label, Rect r, Runnable action, Runnable secondary) { controls.add(new Control(id, label, r, action, true, secondary)); }
     void add(String id, String label, Rect r, Runnable action, boolean enabled) { controls.add(new Control(id, label, r, action, enabled, null)); }
@@ -558,8 +618,8 @@ public final class LadsSettingsScreen {
         onNarrate.accept("Warning: use at your own risk. " + why);
     }
 
-    private String optionSafetyGate(Option option) {
-        if (detail != null && "Performance".equalsIgnoreCase(detail.getName())
+    String optionSafetyGate(Option option) {
+        if (optionOwner() != null && "Performance".equalsIgnoreCase(optionOwner().getName())
                 && option != null && "Packet Flush Batching".equalsIgnoreCase(option.getName())) {
             return com.thelads.core.perf.FlushBatching.GATE;
         }
@@ -1511,9 +1571,11 @@ public final class LadsSettingsScreen {
         g.fill(lx + 4, ly + 1, lx + 5, ly + 4, color);
         g.fill(lx, ly + 3, lx + 6, ly + 8, color);
     }
+    /** The module the option logic works on: the open settings page, else the module open inline in the drawer. */
+    private Module optionOwner() { return detail != null ? detail : inline; }
     private boolean isServerLocked(Option option) {
         if (option == null) return false;
-        String mod = detail != null ? detail.getName() : option.getModuleName();
+        String mod = optionOwner() != null ? optionOwner().getName() : option.getModuleName();
         if (mod == null || mod.isEmpty()) return false;
         ServerPolicy policy = ServerPolicy.active();
         if (policy == null) return false;
@@ -1838,7 +1900,8 @@ public final class LadsSettingsScreen {
     }
     private boolean contentControl(String id) {
         return id.startsWith("option:") || id.startsWith("detail:") || id.startsWith("favorite:") && detail == null
-            || id.startsWith("card:") || id.startsWith("group:") || id.startsWith("result:") || id.equals("reset") || id.startsWith("mods:") || id.startsWith("kb:");
+            || id.startsWith("card:") || id.startsWith("group:") || id.startsWith("result:") || id.equals("reset") || id.startsWith("mods:") || id.startsWith("kb:")
+            || (id.startsWith("category:") || id.startsWith("inline:")) && drawerShown();
     }
     private void scrollbar(LadsGraphics g) {
         if (maxScroll == 0) return;
@@ -1936,14 +1999,14 @@ public final class LadsSettingsScreen {
             if (!c.rect.contains(x, y) || !c.enabled || contentControl(c.id) && !viewport.contains(x, y)) continue;
             if (!commitEdit()) return true;
             focusId = c.id;
-            if (detail != null && c.id.startsWith("option:") && !c.id.endsWith(":global") && !c.id.endsWith(":field")) {
+            if (optionOwner() != null && c.id.startsWith("option:") && !c.id.endsWith(":global") && !c.id.endsWith(":field")) {
                 Option o = activeOption(c.id.substring(7));
                 if (isServerLocked(o)) return true;
                 if (o instanceof SliderOption || o instanceof DoubleOption) { dragging = o; dragTrack = c.rect; updateDrag(x); return true; }
                 // "< value >": the left half (or a right-click) steps back, the right half steps forward.
                 if (o instanceof DropdownOption d) {
                     if (button == 1 || x < c.rect.x + c.rect.width / 2.0) d.cycleBack(); else d.cycle();
-                    changed(detail); return true;
+                    changed(optionOwner()); return true;
                 }
                 if (c.id.equals("option:Profiles:dropdown")) {
                     cycleProfile(button == 1 || x < c.rect.x + c.rect.width / 2.0);
@@ -1954,7 +2017,10 @@ public final class LadsSettingsScreen {
             else if (button == 1 && c.secondary != null) c.secondary.run();
             return true;
         }
-        commitEdit(); return true;
+        commitEdit();
+        // The live drawer: a press on a HUD beside it starts that HUD's drag (the drawer and its controls were tried first).
+        if (button == 0 && hudDragActive() && hudOverlay().overlayPress(x, y, drawerRect)) { if (!hudOverlay().notice().isEmpty()) notice = hudOverlay().notice(); return true; }
+        return true;
     }
     public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
         if (confirm.isOpen()) return true;
@@ -1974,6 +2040,7 @@ public final class LadsSettingsScreen {
             return true;
         }
         refreshCapabilities();
+        if (hudOverlay != null && hudOverlay.overlayPressing()) { hudOverlay.overlayDrag(x, y); return true; }
         if (dragging == null) return false;
         updateDrag(x);
         return true;
@@ -1990,6 +2057,12 @@ public final class LadsSettingsScreen {
             return true;
         }
         refreshCapabilities();
+        if (hudOverlay != null && hudOverlay.overlayPressing()) {
+            hudOverlay.overlayDrag(x, y);
+            String clicked = hudOverlay.overlayRelease(); // saved once by the drag logic; a click without a move opens the module
+            if (clicked != null && !clicked.isEmpty()) openInline(clicked);
+            return true;
+        }
         if (dragging == null) return false;
         updateDrag(x);
         dragging = null;
@@ -2002,7 +2075,7 @@ public final class LadsSettingsScreen {
         if (dragging instanceof SliderOption s) s.setValue(s.getMin() + (s.getMax() - s.getMin()) * t);
         else if (dragging instanceof DoubleOption d) d.set(d.getMin() + (d.getMax() - d.getMin()) * t);
         // Saved once, when the drag ends (mouseReleased) or the page closes (finish): not the whole config on every mouse move.
-        dirty = true; if (detail != null) detail.touch();
+        dirty = true; if (optionOwner() != null) optionOwner().touch();
     }
     public boolean mouseScrolled(double x, double y, double amount) {
         if (confirm.isOpen() || moreOpen) return true;
@@ -2053,7 +2126,9 @@ public final class LadsSettingsScreen {
             if (editingSearch || editingOption != null) { editingSearch = editingKbSearch = false; editingOption = null; notice = ""; }
             else if (modsPlan != null) modsPlan = null;
             else if (modsView) closeMods();
-            else if (detail != null) back(); else close();
+            else if (detail != null) back();
+            else if (inline != null && drawerShown()) { if (finish()) inline = null; }
+            else close();
             return true;
         }
         if (editingSearch || editingOption != null) {
@@ -2090,7 +2165,7 @@ public final class LadsSettingsScreen {
             onNarrate.accept(target.label);
             return true;
         }
-        if ((key == 262 || key == 263) && detail != null && focusId.startsWith("option:")) {
+        if ((key == 262 || key == 263) && optionOwner() != null && focusId.startsWith("option:")) {
             String optName = focusId.substring(7);
             if (optName.endsWith(":field")) optName = optName.substring(0, optName.length() - 6);
             Option o = activeOption(optName);
@@ -2100,7 +2175,7 @@ public final class LadsSettingsScreen {
             else if (o instanceof DoubleOption d) d.set(d.get() + direction * .1);
             else if (o instanceof DropdownOption d) d.setIndex(d.getOwnIndex() + direction);
             else return false;
-            changed(detail); return true;
+            changed(optionOwner()); return true;
         }
         if (key == 257 || key == 32) for (Control c : List.copyOf(controls))
             if (c.id.equals(focusId) && c.enabled) { if ((modifiers & 1) != 0 && c.secondary != null) c.secondary.run(); else c.action.run(); return true; }
@@ -2188,10 +2263,10 @@ public final class LadsSettingsScreen {
         // A number field keeps its value for anything else, and says so.
         if (rejected.isEmpty() && editingOption instanceof com.thelads.core.config.IntTextOption n && !n.valid(editBuffer))
             rejected = n.getName() + ": a whole number from " + n.getMin() + " to " + n.getMax() + ", so it stays " + n.getValue() + ".";
-        if (editingOption != null) changed(detail);
+        if (editingOption != null) changed(optionOwner());
         editingOption = null; editingSearch = false; selectAll = false; notice = rejected; return true;
     }
-    private void category(String cat) { String t = ModuleGroups.tabFor(cat); if (t == null || !finish()) return; moreOpen = false; currentCategory = t; searchQuery = ""; detail = null; modsView = detailFromMods = false; modsPlan = null; catalogScrollOffset = 0; catalogDisplayedScroll = 0; catalogRenderScroll = 0; invalidate(); }
+    private void category(String cat) { String t = ModuleGroups.tabFor(cat); if (t == null || !finish()) return; moreOpen = false; currentCategory = t; searchQuery = ""; detail = null; inline = null; drawerFolded = false; modsView = detailFromMods = false; modsPlan = null; catalogScrollOffset = 0; catalogDisplayedScroll = 0; catalogRenderScroll = 0; invalidate(); }
     private void invalidate() { filterDirty = true; scrollOffset = 0; displayedScroll = 0; renderScroll = 0; focusId = ""; }
     private void changed(Module m) {
         if (m != null) { m.touch(); m.setLastOpenedTime(System.currentTimeMillis()); } dirty = true; filterDirty = true; persist();
@@ -2202,14 +2277,15 @@ public final class LadsSettingsScreen {
             && m.getOptions().stream().anyMatch(o -> o.getName().toLowerCase(Locale.ROOT).contains(query));
     }
     private void persist() { if (dirty) { ConfigManager.save(); dirty = false; } }
-    private List<Option> activeOptions() {
-        if (detail == null) return List.of();
+    List<Option> activeOptions() {
+        Module owner = optionOwner();
+        if (owner == null) return List.of();
         String query = searchQuery.toLowerCase(Locale.ROOT); // Sound Volumes found through a sound's name: only the matching sliders
-        boolean sounds = soundMatch(detail, query) && !detail.getName().toLowerCase(Locale.ROOT).contains(query);
-        return optionsOf(detail).stream().filter(o -> !sounds || o.getName().toLowerCase(Locale.ROOT).contains(query)).toList();
+        boolean sounds = soundMatch(owner, query) && !owner.getName().toLowerCase(Locale.ROOT).contains(query);
+        return optionsOf(owner).stream().filter(o -> !sounds || o.getName().toLowerCase(Locale.ROOT).contains(query)).toList();
     }
     /** The options a module's page shows, whichever page is open (search looks through them too). */
-    private static List<Option> optionsOf(Module module) {
+    static List<Option> optionsOf(Module module) {
         return module.getOptions().stream().filter(o -> !(o instanceof PlayerActionOption))
             .filter(o -> !(module instanceof KillBannerModule banner && banner.pickerOption(o)))
             .filter(o -> !(module instanceof OldAnimationsModule animations && animations.hidden(o)))
@@ -2268,7 +2344,7 @@ public final class LadsSettingsScreen {
     }
     /** QA (kill banner captures): the Kill Banner picker's skin search, as typed. */
     public void searchKillBanners(String query) { kbSearch = query; }
-    private void openDetails(Module m) {
+    void openDetails(Module m) {
         if (!ModuleSupport.isBuiltIn(m.getName())) return;
         if (detail == null) {
             catalogScrollOffset = scrollOffset;

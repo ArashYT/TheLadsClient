@@ -97,7 +97,6 @@ final class MenuList {
         int swX = row.x() + row.width() - 6 - 20;
         LadsSettingsScreen.Rect sw = new LadsSettingsScreen.Rect(swX - 4, y, 28, ROW);
         boolean inView = vp.contains(mx, my), onSwitch = sw.contains(mx, my) && inView, onRow = row.contains(mx, my) && inView;
-        if (onRow) s.hoverEntry(e);
         float hover = s.hover(rowId, onRow && !onSwitch || s.focused(rowId));
         if (hover > .01f) round(g, row.x(), row.y(), row.width(), row.height(), mix(LadsPalette.MENU_PANEL, LadsPalette.MENU_ROW_HOVER, hover), 5);
         if (s.focused(rowId)) MenuChrome.outline(g, row.x(), row.y(), row.width(), row.height(), LadsPalette.TILE_OUTLINE);
@@ -122,6 +121,8 @@ final class MenuList {
         }
         boolean wide = right - nameX >= 200;
         int nameW = wide ? 92 : right - nameX;
+        // The tooltip repeats the description, so it shows only where the row does not show it whole.
+        if (onRow && (!wide || g.textWidth(e.description()) > right - nameX - 101)) s.hoverEntry(e);
         g.drawText(fit(g, e.title(), nameW), nameX, ty, e.blocked() ? MenuChrome.ACCENT : MenuChrome.TEXT);
         if (wide) g.drawText(fit(g, e.description(), right - nameX - 101), nameX + 101, ty, LadsPalette.MENU_DIM_TEXT);
         if (e.settingsOnly()) com.thelads.core.client.title.TitleScreenTheme.icon(g, "angle-right", swX + 11, y + (ROW - 9) / 2, 9, MenuChrome.MUTED);

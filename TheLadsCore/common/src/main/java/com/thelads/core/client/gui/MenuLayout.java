@@ -7,15 +7,15 @@ import java.util.Locale;
 public enum MenuLayout {
     TILES("Tiles"), LIST("Quiet List"), DRAWER("Live Drawer");
 
-    /** The layouts the More menu offers. The live drawer joins once it is built; until then a saved "drawer" opens Tiles. */
-    public static final List<MenuLayout> OFFERED = List.of(TILES, LIST);
+    /** The layouts the More menu offers. Tiles stays the default. */
+    public static final List<MenuLayout> OFFERED = List.of(TILES, LIST, DRAWER);
     private static volatile MenuLayout current = TILES;
     private final String label;
 
     MenuLayout(String label) { this.label = label; }
 
     public String label() { return label; }
-    /** The saved value ("tiles", "list"). */
+    /** The saved value ("tiles", "list", "drawer"). */
     public String key() { return name().toLowerCase(Locale.ROOT); }
 
     public static MenuLayout current() { return current; }
