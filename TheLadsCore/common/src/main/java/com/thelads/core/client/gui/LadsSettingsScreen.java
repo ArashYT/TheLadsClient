@@ -486,6 +486,8 @@ public final class LadsSettingsScreen {
     // More's actions: a choice that opens something closes More first.
     public void openMore() { if (!finish()) return; moreOpen = true; focusId = ""; tip.dismiss(); }
     public boolean isMoreOpen() { return moreOpen; }
+    /** True while a module's settings page is open (QA and tests). */
+    public boolean isDetailOpen() { return detail != null; }
     void closeMore() { moreOpen = false; focusId = "more"; }
     void moreLayout(MenuLayout layout) {
         MenuLayout.set(layout); ConfigManager.save(); moreOpen = false; focusId = "more"; scrollOffset = 0; displayedScroll = 0; renderScroll = 0;

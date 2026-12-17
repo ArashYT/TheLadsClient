@@ -156,11 +156,15 @@ class LadsNetworkStatusTest {
 
         LadsSettingsScreen screen = new LadsSettingsScreen();
         screen.render(stubGraphics(800, 500, new ArrayList<>()), 0, 0);
+        // Both buttons live in More since the menu got its Tiles / Quiet List layouts.
+        screen.openMore();
+        screen.render(stubGraphics(800, 500, new ArrayList<>()), 0, 0);
         var importBtn = screen.controlBounds("client-import");
         var networkBtn = screen.controlBounds("lads-network");
         assertNotNull(importBtn, "Import from client button must remain present");
         assertNotNull(networkBtn, "Lads Network button must be present alongside Import from client");
-        assertTrue(importBtn.x() + importBtn.width() <= networkBtn.x(), "Import and Lads Network buttons must never overlap");
+        assertTrue(importBtn.x() + importBtn.width() <= networkBtn.x() || networkBtn.x() + networkBtn.width() <= importBtn.x()
+            || importBtn.y() + importBtn.height() <= networkBtn.y() || networkBtn.y() + networkBtn.height() <= importBtn.y(), "Import and Lads Network buttons must never overlap");
         assertTrue(screen.mouseClicked(networkBtn.x() + 4, networkBtn.y() + 4, 0));
         assertTrue(screen.networkHub().isOpen());
     }

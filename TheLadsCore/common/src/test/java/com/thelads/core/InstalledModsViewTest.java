@@ -101,6 +101,8 @@ class InstalledModsViewTest {
 
     private LadsSettingsScreen open(Recorder g) {
         var menu = new LadsSettingsScreen();
+        // Installed mods lives in More since the menu got its Tiles / Quiet List layouts.
+        menu.openMore();
         g.render(menu);
         g.click(menu, g.button("Installed mods"));
         assertTrue(menu.isModsViewOpen());
@@ -252,7 +254,7 @@ class InstalledModsViewTest {
         var g = new Recorder();
         var menu = open(g);
         g.click(menu, g.rowButton("FPS", "Settings"));
-        assertTrue(g.shows("MODULE SETTINGS"));
+        assertTrue(g.shows("Module settings"));
         menu.keyPressed(256, 0);
         assertTrue(menu.isModsViewOpen(), "Esc returns to the Installed mods view");
 
