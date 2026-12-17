@@ -17,6 +17,7 @@ public class LadsSettingsScreen1201 extends Screen {
         super(Component.literal("Lads Settings"));
         this.parent = parent;
         this.ui = new LadsSettingsScreen();
+        this.ui.setWorldLoaded(() -> net.minecraft.client.Minecraft.getInstance().level != null);
         this.ui.setOnOpenHudEditor(() -> {
             Minecraft.getInstance().setScreen(new DraggableHudScreen1201(this));
         });
