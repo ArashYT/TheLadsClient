@@ -265,16 +265,19 @@ class MenuLayoutsTest {
     private final Map<String, int[]> positionsBefore = new HashMap<>();
     private final Map<String, HudSettings.Anchor> anchorsBefore = new HashMap<>();
     private int saves;
+    private boolean fpsWas;
 
     private void hudFixture() {
         var hm = com.thelads.core.client.hud.HudManager.getInstance();
         hudBefore = new ArrayList<>(hm.getElements());
         hm.getElements().clear();
-        hm.getElements().add(new Hud("FPS"));
+        var el = new Hud("FPS"); el.setPosition(300, 100); hm.getElements().add(el);
         positionsBefore.putAll(HudSettings.getInstance().getPositions());
         anchorsBefore.putAll(HudSettings.getInstance().getAnchors());
         HudSettings.getInstance().clearPositions();
+        HudSettings.getInstance().setPosition("FPS", 300, 100);
         HudSettings.getInstance().setLocked("FPS", false);
+        fpsWas = ModuleManager.getInstance().getModule("FPS").isEnabled();
         ModuleManager.getInstance().getModule("FPS").setEnabled(true);
         saves = 0;
     }
@@ -283,6 +286,7 @@ class MenuLayoutsTest {
         hm.releaseHeld();
         if (hudBefore != null) { hm.getElements().clear(); hm.getElements().addAll(hudBefore); hudBefore = null; }
         HudSettings.getInstance().setLocked("FPS", false);
+        ModuleManager.getInstance().getModule("FPS").setEnabled(fpsWas);
         HudSettings.getInstance().clearPositions();
         HudSettings.getInstance().getPositions().putAll(positionsBefore);
         HudSettings.getInstance().getAnchors().putAll(anchorsBefore);
@@ -311,7 +315,7 @@ class MenuLayoutsTest {
         for (int pass = 0; pass < 3; pass++) {
             if (pass == 0) menu.openModule("page:HUD");
             if (pass == 1) openInline(menu, g, "FPS");
-            if (pass == 2) { menu.setSearchQuery(""); click(menu, "category:Combat", 0); }
+            if (pass == 2) { menu.setSearchQuery(""); g.render(menu); click(menu, "category:Combat", 0); }
             g.render(menu);
             String w = where + " pass " + pass;
             List<String> fixed = new ArrayList<>(), content = new ArrayList<>();
@@ -358,8 +362,10 @@ class MenuLayoutsTest {
 
     @Test void theAccordionOpensOneTabAtATimeAndFoldsOnASecondClick() {
         var g = graphics(640, 360); var menu = drawer(false, g);
-        for (String tab : ModuleGroups.TABS) assertNotNull(menu.controlBounds("category:" + tab), "tab row " + tab);
         String open = menu.getCurrentCategory();
+        click(menu, "category:" + open, 0); g.render(menu);
+        for (String tab : ModuleGroups.TABS) assertNotNull(menu.controlBounds("category:" + tab), "tab row " + tab);
+        click(menu, "category:" + open, 0); g.render(menu);
         click(menu, "category:Combat", 0); g.render(menu);
         assertEquals("Combat", menu.getCurrentCategory());
         assertNotEquals(open, "Combat");
@@ -391,12 +397,13 @@ class MenuLayoutsTest {
     @Test void aChangedSliderAndSwitchLandInTheOption() {
         var g = graphics(640, 360); var menu = drawer(false, g);
         Module fps = ModuleManager.getInstance().getModule("FPS");
-        var size = (SliderOption) fps.getOption("Size");
-        size.setValue(size.getMin()); openInline(menu, g, "FPS");
+        var size = (SliderOption) fps.getOption("Size"); double sizeWas = size.getValue();
+        try { size.setValue(size.getMin()); openInline(menu, g, "FPS");
         var track = menu.controlBounds("option:Size");
         menu.mouseClicked(track.x() + track.width() - 5, track.y() + track.height() / 2.0, 0);
         menu.mouseReleased(track.x() + track.width() - 5, track.y() + track.height() / 2.0, 0);
         assertTrue(size.getValue() > size.getMin(), "dragging the inline slider moved the option");
+        } finally { size.setValue(sizeWas); }
         Option bool = null; Module owner = null;
         for (String name : BUILT_IN) { Module m = ModuleManager.getInstance().getModule(name); if (m == null) continue;
             for (Option o : m.getOptions()) if (o instanceof BoolOption && m.getOptions().stream().filter(x -> x.getName().equals(o.getName())).count() == 1) { bool = o; owner = m; break; }
@@ -404,10 +411,10 @@ class MenuLayoutsTest {
         assertNotNull(bool, "fixture: a module with an on/off option");
         String name = owner.getName(); boolean before = ((BoolOption) bool).get();
         openInline(menu, g, name);
-        if (menu.controlBounds("option:" + bool.getName()) != null) {
-            click(menu, "option:" + bool.getName(), 0);
-            assertEquals(!before, ((BoolOption) bool).get(), "the inline switch flipped " + name + "/" + bool.getName());
-        }
+        assertNotNull(menu.controlBounds("option:" + bool.getName()), "the inline switch is drawn for " + name + "/" + bool.getName() + " in " + menu.controlIds());
+        click(menu, "option:" + bool.getName(), 0);
+        assertEquals(!before, ((BoolOption) bool).get(), "the inline switch flipped " + name + "/" + bool.getName());
+        ((BoolOption) bool).set(before);
     }
 
     @Test void aBlockedModuleGivesNoWorkingInlineSwitchAndTheKeyboardCannotTurnItOn() {
