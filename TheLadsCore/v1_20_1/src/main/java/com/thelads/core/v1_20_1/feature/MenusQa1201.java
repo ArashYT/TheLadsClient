@@ -214,7 +214,8 @@ public final class MenusQa1201 {
                         else if (what.equals("colors")) settings.openGlobalColors();
                         else if (what.startsWith("module:")) settings.openModule(what.substring("module:".length()));
                         else {
-                            pendingClick = "category:" + what;
+                            String tab = com.thelads.core.client.gui.ModuleGroups.tabFor(what);
+                            pendingClick = "category:" + (tab != null ? tab : what);
                             pendingClickFrames = 4;
                         }
                     } else throw new IllegalArgumentException("unknown scene " + scene);

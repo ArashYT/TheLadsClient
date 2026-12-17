@@ -159,7 +159,7 @@ class ConfirmResetTest {
         assertTrue(menu.keyPressed(256, 0));
         assertFalse(menu.confirmDialog().isOpen());
         g.frame(menu);
-        assertTrue(g.shows("MODULE SETTINGS"), "Esc cancelled the question; the module page stays open");
+        assertTrue(g.shows("Module settings"), "Esc cancelled the question; the module page stays open");
         assertEquals(30, gamma.getValue(), "Esc keeps the options");
 
         click(menu, menu.controlBounds("reset"));

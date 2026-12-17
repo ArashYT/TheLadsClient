@@ -29,7 +29,7 @@ import org.slf4j.LoggerFactory;
 public final class BgShadowQa {
     private static final Logger LOGGER = LoggerFactory.getLogger("TheLadsCore");
     private static final List<String> SHOWN = List.of("FPS", "Coordinates", "CPS", "Day", "Memory", "Keystrokes");
-    private static final List<String> HEADER = List.of("global-hud-fps", "global-backgrounds", "global-text-shadow", "global-colors", "close");
+    private static final List<String> HEADER = List.of("global-hud-fps", "global-backgrounds", "global-text-shadow", "global-colors", "more-panel");
     private static final List<String> FAILURES = new ArrayList<>();
     private static final Map<Module, Boolean> ENABLED_WERE = new LinkedHashMap<>();
     private static final List<Object[]> STEPS = new ArrayList<>(); // {Runnable action, Integer waitAfter}
@@ -80,6 +80,7 @@ public final class BgShadowQa {
         add(40, () -> { d.window(0, 0); d.guiScale(2); }); // window(0, 0): the window as it is (1.8.9 also clears its tutorial toast)
         hudShot(d, "bgs-hud-1-bg-off-shadow-off");
         add(30, d::openSettings);
+        add(10, () -> settings(d).openMore()); // the header buttons live in More now
         add(10, () -> header(d, "qa"));
         add(10, () -> shot(d, "bgs-qa-1-settings-bg-off-shadow-off"));
         add(10, () -> click(d, "global-backgrounds", true, false, false));
@@ -87,16 +88,19 @@ public final class BgShadowQa {
         add(30, d::closeScreen);
         hudShot(d, "bgs-hud-2-bg-on-shadow-off");
         add(30, d::openSettings);
+        add(10, () -> settings(d).openMore()); // the header buttons live in More now
         add(10, () -> click(d, "global-backgrounds", false, false, false));
         add(10, () -> click(d, "global-text-shadow", false, true, false));
         add(10, () -> shot(d, "bgs-qa-4-settings-shadow-on"));
         add(30, d::closeScreen);
         hudShot(d, "bgs-hud-4-bg-off-shadow-on");
         add(30, d::openSettings);
+        add(10, () -> settings(d).openMore()); // the header buttons live in More now
         add(10, () -> click(d, "global-backgrounds", true, true, false));
         add(30, d::closeScreen);
         hudShot(d, "bgs-hud-5-bg-on-shadow-on");
         add(30, d::openSettings);
+        add(10, () -> settings(d).openMore()); // the header buttons live in More now
         add(10, () -> click(d, "global-text-shadow", true, false, false));
         add(10, () -> click(d, "global-backgrounds", false, false, false));
         add(10, () -> click(d, "global-colors"));
@@ -115,6 +119,7 @@ public final class BgShadowQa {
         add(40, () -> { d.closeScreen(); d.window(w, h); });
         add(30, () -> d.guiScale(scale));
         add(30, d::openSettings);
+        add(10, () -> settings(d).openMore()); // the header buttons live in More now
         add(10, () -> header(d, name));
         add(10, () -> shot(d, "bgs-" + name + "-1-settings"));
         add(10, () -> click(d, "global-backgrounds", true, false, false));
@@ -151,16 +156,15 @@ public final class BgShadowQa {
         }
         LOGGER.info("Lads hud layout bgshadow {} header {}", name, rects);
         if (rects.size() != HEADER.size()) return;
-        for (int i = 0; i < rects.size(); i++) for (int j = i + 1; j < rects.size(); j++)
-            expect(name + ": " + HEADER.get(i) + " and " + HEADER.get(j) + " do not overlap", !overlaps(rects.get(i), rects.get(j)), rects.get(i) + " " + rects.get(j));
-        LadsSettingsScreen.Rect close = rects.get(4), fps = rects.get(0);
-        int right = close.x() + close.width(), pad = right + 10 < 450 ? 10 : 20;
-        LOGGER.info("Lads hud layout bgshadow {} screen {} GUI px wide", name, right + pad);
-        // Every button inside the screen's padding; "THE LADS" (x = pad, about 46 GUI px) is drawn only when HUD FPS leaves it room.
-        expect(name + ": HUD FPS is inside the screen", fps.x() >= pad, "fps " + fps + " pad " + pad);
-        LOGGER.info("Lads hud layout bgshadow {} THE LADS {} (HUD FPS at x {})", name, fps.x() >= pad + 52 ? "has room" : "gives way", fps.x());
-        boolean narrow = rects.get(1).width() < 40;
-        LOGGER.info("Lads hud layout bgshadow {} labels {} (Backgrounds button {} wide)", name, narrow ? "short (BG / Shadow)" : "full", rects.get(1).width());
+        // The four buttons sit in the More popup (the last rect is its panel): apart from each other and inside the panel.
+        LadsSettingsScreen.Rect panel = rects.get(4);
+        for (int i = 0; i < 4; i++) {
+            LadsSettingsScreen.Rect r = rects.get(i);
+            expect(name + ": " + HEADER.get(i) + " is inside the More panel", r.x() >= panel.x() && r.y() >= panel.y() && r.x() + r.width() <= panel.x() + panel.width() && r.y() + r.height() <= panel.y() + panel.height(), r + " panel " + panel);
+            for (int j = i + 1; j < 4; j++)
+                expect(name + ": " + HEADER.get(i) + " and " + HEADER.get(j) + " do not overlap", !overlaps(r, rects.get(j)), r + " " + rects.get(j));
+        }
+        LOGGER.info("Lads hud layout bgshadow {} More panel {} (Backgrounds button {} wide)", name, panel, rects.get(1).width());
     }
 
     private static void editorLayout(HudLayoutQa.Driver d, String name) {

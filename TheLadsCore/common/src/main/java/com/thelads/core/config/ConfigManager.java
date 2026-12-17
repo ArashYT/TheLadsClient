@@ -35,7 +35,7 @@ public class ConfigManager {
     /** Marks the 1.9.11 one-time Better F3 override (apply1911BetterF3Override). */
     public static final String F3_1911_FLAG = "betterF31911Applied";
     /** Marks the 1.9.12 one-time Keystrokes Clean look override (apply1912KeystrokesOverride). */
-    private static final String MENU_FOLDS = "menuFolds";
+    private static final String MENU_FOLDS = "menuFolds", MENU_LAYOUT = "menuLayout";
     public static final String KEYSTROKES_1912_FLAG = "keystrokesStyleMigrated";
     /** Marks the 1.9.14 one-time Keystrokes Clean follow global override (apply1914KeystrokesOverride). */
     public static final String KEYSTROKES_1914_FLAG = "keystrokesCleanGlobalMigrated";
@@ -172,6 +172,7 @@ public class ConfigManager {
         JsonArray folds = new JsonArray();
         ModuleGroups.flipped().stream().sorted().forEach(folds::add);
         json.add(MENU_FOLDS, folds);
+        json.addProperty(MENU_LAYOUT, com.thelads.core.client.gui.MenuLayout.current().key());
         json.addProperty(SkinLayersLodMigration.FLAG, true); // marks the 1.9.2 migration of 3D Skin Layers LOD 14 -> 8
         json.addProperty(PRESET_197_FLAG, true); // marks the 1.9.7 one-time preset override
         JsonArray emoteKeys = new JsonArray();
@@ -213,6 +214,9 @@ public class ConfigManager {
             folds.forEach(key -> { if (key.isJsonPrimitive()) keys.add(key.getAsString()); });
             ModuleGroups.setFlipped(keys);
         }
+        // The menu's layout is the player's own, outside the "hud" block that share codes carry; a snapshot without it keeps the current one.
+        if (json.get(MENU_LAYOUT) instanceof com.google.gson.JsonPrimitive layout)
+            com.thelads.core.client.gui.MenuLayout.set(com.thelads.core.client.gui.MenuLayout.parse(layout.getAsString()));
         if (json.get(EMOTE_KEYS_FLAG) instanceof JsonArray emoteKeys) emoteKeys.forEach(version -> { if (version.isJsonPrimitive()) emoteKeysResolved.add(version.getAsString()); });
         if (!bool(json.get(SkinLayersLodMigration.FLAG))) {
             SkinLayersLodMigration.migrate(null);

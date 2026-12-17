@@ -371,6 +371,111 @@ public class DraggableHudScreen {
         return name+(locked?" · Position locked: use Unlock":" · Drag to move · arrows nudge");
     }
 
+    // ---- Overlay mode (the live drawer): the game draws the HUDs where they are; this lays the same drag logic over the whole
+    // screen (no toolbar, list or preview), outlines what the pointer is on and takes the drag. Same snapping, locks, groups,
+    // clamping and one save on release as the editor above. ----
+    private HudElement pressed;
+    /** The Lads HUD laid over the whole screen at its own scale, each HUD's box read where the game last drew it. Not while a drag runs. */
+    public void overlayUpdate(LadsGraphics graphics){
+        int width=graphics.getScaledWidth(),height=graphics.getScaledHeight();
+        hud=HudScale.units(graphics);vanillaScale=graphics.guiScale();
+        int hw=hud.getScaledWidth(),hh=hud.getScaledHeight();
+        if(isDragging()&&(width!=viewportWidth||height!=viewportHeight||hw!=hudWidth||hh!=hudHeight)){finishDrag(false);pressed=null;HudManager.getInstance().releaseHeld();}
+        viewportWidth=width;viewportHeight=height;hudWidth=hw;hudHeight=hh;hotbar=HudAnchors.hotbar(hud);
+        double unit=hud.hudUnit();scale=unit>0?1/unit:1;preview=new Rect(0,0,width,height);
+        finishHiddenDrag();
+        // Measured every frame, drags included, as the editor does: a HUD docked to the dragged one follows it, and what shows is what stays.
+        measuredBounds.clear();renderedBounds.clear();
+        measureAll();
+        boolean dragging=isDragging();
+        for(var element:HudManager.getInstance().getElements()){
+            if(!isVisible(element))continue;
+            Rect bounds=measuredBounds.get(element);if(bounds==null)continue;
+            Rect drawn=dragging||element.getModuleName()==null?null:HudManager.getInstance().lastBounds(element.getModuleName());
+            if(drawn!=null){bounds=drawn;measuredBounds.put(element,bounds);}
+            renderedBounds.put(element,bounds);
+        }
+    }
+    /** The HUD under a screen point, or null (none, or under {@code blocked}: whatever is drawn over the game wins). */
+    public String overlayHudAt(double x,double y,Rect blocked){
+        if(blocked!=null&&blocked.contains(x,y))return null;
+        var element=hitAt(gameX(x),gameY(y));return element==null?null:element.getModuleName();
+    }
+    /** Outlines in whole screen pixels over the game: the HUD under the pointer (or being dragged) and the one whose module is open. */
+    public void overlayRender(LadsGraphics g,int mx,int my,String openModule,Rect blocked,boolean interactive){
+        if(isDragging())HudManager.getInstance().keepHeld();
+        String hover=isDragging()&&pressed!=null?pressed.getModuleName():interactive?overlayHudAt(mx,my,blocked):null;
+        if(isDragging()){
+            // The game draws a HUD where its saved place is until the drop, so the dragged one is drawn at the pointer's place too.
+            g.pushPose();
+            try{g.translate(0,0);g.scale((float)scale,(float)scale);
+                for(var element:dragStart.keySet()){Rect bounds=renderedBounds.get(element);if(bounds!=null)element.renderAt(hud,bounds.x(),bounds.y(),true);}
+            }finally{g.popPose();}
+            if(showGrid){
+                if(guideX!=null){int sx=(int)Math.round(screenX(guideX));g.fill(sx,0,sx+1,viewportHeight,LadsPalette.ACCENT);}
+                if(guideY!=null){int sy=(int)Math.round(screenY(guideY));g.fill(0,sy,viewportWidth,sy+1,LadsPalette.ACCENT);}
+            }
+        }
+        for(var entry:renderedBounds.entrySet()){
+            String name=entry.getKey().getModuleName();
+            if(name==null||!(name.equals(hover)||name.equals(openModule)))continue;
+            Rect box=toScreen(entry.getValue());
+            // Fully under the drawer: nothing of it shows, so no outline and no stray label.
+            if(blocked!=null&&box.x()>=blocked.x()&&box.y()>=blocked.y()&&box.right()<=blocked.right()&&box.bottom()<=blocked.bottom())continue;
+            overlayOutline(g,entry.getKey(),box,blocked,name.equals(hover));
+        }
+    }
+    private void overlayOutline(LadsGraphics g,HudElement element,Rect box,Rect blocked,boolean hot){
+        int color=hot?0xFFFFFFFF:0xCCFFFFFF;
+        border(g,box,color);
+        for(int cx:new int[]{box.x()-2,box.right()-1})for(int cy:new int[]{box.y()-2,box.bottom()-1}){g.fill(cx,cy,cx+3,cy+3,color);}
+        String label=isLocked(element)?"Locked":"Drag to move";
+        int w=g.textWidth(label)+8,h=g.fontHeight()+6;
+        int minX=blocked!=null?Math.max(0,blocked.right()+2):0;
+        int lx=Math.max(minX,Math.min(box.x(),viewportWidth-w));
+        int ly=box.y()-h-3>=0?box.y()-h-3:Math.min(box.bottom()+4,viewportHeight-h);
+        MenuGraphics.round(g,lx,ly,w,h,LadsPalette.PANEL);
+        g.drawText(label,lx+4,ly+3,LadsPalette.TEXT,false);
+    }
+    /** A press on a HUD (outside {@code blocked}): selects it and its group, and starts the drag unless it is locked. True when a HUD took it. */
+    public boolean overlayPress(double x,double y,Rect blocked){
+        if(blocked!=null&&blocked.contains(x,y))return false;
+        double gx=gameX(x),gy=gameY(y);
+        HudElement hit=hitAt(gx,gy);if(hit==null)return false;
+        finishDrag(false);
+        selected.clear();selected.addAll(groupElements(hit));pressed=hit;notice="";
+        if(selected.stream().anyMatch(this::isLocked)){notice="Position locked. Select Unlock in the HUD editor to move it.";return true;}
+        startDrag(gx,gy);
+        HudManager.getInstance().hold(dragStart.keySet().stream().map(HudElement::getModuleName).filter(Objects::nonNull).toList());
+        return true;
+    }
+    public boolean overlayDrag(double x,double y){
+        if(pressed==null||!isDragging())return false;
+        dragTo(gameX(x),gameY(y));return true;
+    }
+    /** The end of a press: the module name when the HUD was clicked without moving, "" when it was moved (saved once), null when no HUD was pressed. */
+    public String overlayRelease(){
+        if(pressed==null)return null;
+        boolean moved=dragMoved;String name=pressed.getModuleName();pressed=null;
+        if(moved)remeasure();
+        finishDrag(false);selected.clear();HudManager.getInstance().releaseHeld();
+        return moved?"":name==null?"":name;
+    }
+    /** The final place of everything before a drag ends, so a drop between two frames saves what the last frame showed. */
+    private void remeasure(){
+        measuredBounds.clear();measureAll();
+        for(var element:HudManager.getInstance().getElements())if(isVisible(element)){Rect b=measuredBounds.get(element);if(b!=null)renderedBounds.put(element,b);}
+    }
+    public boolean overlayPressing(){return pressed!=null;}
+    /** The menu closed or was replaced mid-drag: the drag ends (saved once if it moved) and nothing stays held. */
+    public void overlayCancel(){pressed=null;if(isDragging()&&dragMoved)remeasure();finishDrag(false);selected.clear();HudManager.getInstance().releaseHeld();}
+    /** Where a HUD is on screen, in pixels (QA drags by name): {x, y} of its centre, or null. */
+    public int[] overlayCenter(String module){
+        for(var e:renderedBounds.entrySet())if(module.equals(e.getKey().getModuleName())){Rect b=toScreen(e.getValue());return new int[]{b.x()+b.width()/2,b.y()+b.height()/2};}
+        return null;
+    }
+    public String notice(){return notice;}
+
     public boolean mouseClicked(double x,double y,int button){return mouseClicked(x,y,button,0);}
     public boolean mouseClicked(double x,double y,int button,int modifiers){
         if(confirm.isOpen())return confirm.click(x,y,button);

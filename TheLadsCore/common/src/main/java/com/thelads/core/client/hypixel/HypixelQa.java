@@ -240,8 +240,8 @@ public final class HypixelQa {
                 wait = 10;
             }
             case 23 -> {
-                LadsSettingsScreen.Rect tab = menu.controlBounds("category:Hypixel");
-                check(tab != null, "the settings have a Hypixel category " + menu.controlIds());
+                LadsSettingsScreen.Rect tab = menu.controlBounds("category:" + com.thelads.core.client.gui.ModuleGroups.tabFor("Hypixel"));
+                check(tab != null, "the settings have a Game tab (holds Hypixel) " + menu.controlIds());
                 if (tab != null) {
                     menu.mouseClicked(tab.x() + 4, tab.y() + 4, 0);
                     menu.mouseReleased(tab.x() + 4, tab.y() + 4, 0);

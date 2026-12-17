@@ -19,6 +19,7 @@ public class LadsSettingsScreen189 extends GuiScreen {
 
     public LadsSettingsScreen189(GuiScreen parent) {
         this.parent = parent;
+        ui.setWorldLoaded(() -> Minecraft.getMinecraft().theWorld != null);
         ui.setOnClose(() -> Minecraft.getMinecraft().displayGuiScreen(parent));
         ui.setOnOpenResourcePacks(() -> Minecraft.getMinecraft().displayGuiScreen(new GuiScreenResourcePacks(this)));
         ui.setOnOpenVideoSettings(() -> Minecraft.getMinecraft().displayGuiScreen(new GuiVideoSettings(this, Minecraft.getMinecraft().gameSettings)));
@@ -43,6 +44,7 @@ public class LadsSettingsScreen189 extends GuiScreen {
 
     @Override
     public void onGuiClosed() {
+        ui.screenClosed();
         Keyboard.enableRepeatEvents(false);
         view.release();
     }
