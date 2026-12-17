@@ -384,13 +384,14 @@ public class DraggableHudScreen {
         viewportWidth=width;viewportHeight=height;hudWidth=hw;hudHeight=hh;hotbar=HudAnchors.hotbar(hud);
         double unit=hud.hudUnit();scale=unit>0?1/unit:1;preview=new Rect(0,0,width,height);
         finishHiddenDrag();
-        if(isDragging())return;
+        // Measured every frame, drags included, as the editor does: a HUD docked to the dragged one follows it, and what shows is what stays.
         measuredBounds.clear();renderedBounds.clear();
         measureAll();
+        boolean dragging=isDragging();
         for(var element:HudManager.getInstance().getElements()){
             if(!isVisible(element))continue;
             Rect bounds=measuredBounds.get(element);if(bounds==null)continue;
-            Rect drawn=element.getModuleName()==null?null:HudManager.getInstance().lastBounds(element.getModuleName());
+            Rect drawn=dragging||element.getModuleName()==null?null:HudManager.getInstance().lastBounds(element.getModuleName());
             if(drawn!=null){bounds=drawn;measuredBounds.put(element,bounds);}
             renderedBounds.put(element,bounds);
         }
@@ -418,7 +419,10 @@ public class DraggableHudScreen {
         for(var entry:renderedBounds.entrySet()){
             String name=entry.getKey().getModuleName();
             if(name==null||!(name.equals(hover)||name.equals(openModule)))continue;
-            overlayOutline(g,entry.getKey(),toScreen(entry.getValue()),blocked,name.equals(hover));
+            Rect box=toScreen(entry.getValue());
+            // Fully under the drawer: nothing of it shows, so no outline and no stray label.
+            if(blocked!=null&&box.x()>=blocked.x()&&box.y()>=blocked.y()&&box.right()<=blocked.right()&&box.bottom()<=blocked.bottom())continue;
+            overlayOutline(g,entry.getKey(),box,blocked,name.equals(hover));
         }
     }
     private void overlayOutline(LadsGraphics g,HudElement element,Rect box,Rect blocked,boolean hot){
@@ -453,12 +457,18 @@ public class DraggableHudScreen {
     public String overlayRelease(){
         if(pressed==null)return null;
         boolean moved=dragMoved;String name=pressed.getModuleName();pressed=null;
+        if(moved)remeasure();
         finishDrag(false);selected.clear();HudManager.getInstance().releaseHeld();
         return moved?"":name==null?"":name;
     }
+    /** The final place of everything before a drag ends, so a drop between two frames saves what the last frame showed. */
+    private void remeasure(){
+        measuredBounds.clear();measureAll();
+        for(var element:HudManager.getInstance().getElements())if(isVisible(element)){Rect b=measuredBounds.get(element);if(b!=null)renderedBounds.put(element,b);}
+    }
     public boolean overlayPressing(){return pressed!=null;}
     /** The menu closed or was replaced mid-drag: the drag ends (saved once if it moved) and nothing stays held. */
-    public void overlayCancel(){pressed=null;finishDrag(false);selected.clear();HudManager.getInstance().releaseHeld();}
+    public void overlayCancel(){pressed=null;if(isDragging()&&dragMoved)remeasure();finishDrag(false);selected.clear();HudManager.getInstance().releaseHeld();}
     /** Where a HUD is on screen, in pixels (QA drags by name): {x, y} of its centre, or null. */
     public int[] overlayCenter(String module){
         for(var e:renderedBounds.entrySet())if(module.equals(e.getKey().getModuleName())){Rect b=toScreen(e.getValue());return new int[]{b.x()+b.width()/2,b.y()+b.height()/2};}

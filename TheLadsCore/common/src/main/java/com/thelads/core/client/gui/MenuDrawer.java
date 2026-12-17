@@ -31,7 +31,7 @@ final class MenuDrawer {
         if (s.hudDragActiveNow()) {
             DraggableHudScreen hud = s.hudOverlay();
             hud.overlayUpdate(g);
-            Module open = s.inline();
+            Module open = s.searching() ? null : s.inline();
             hud.overlayRender(g, mx, my, open != null ? open.getName() : null, new HudGroupLayout.Rect(0, 0, dw, H), true);
         }
         g.fill(0, 0, dw, H, LadsPalette.MENU_PANEL);

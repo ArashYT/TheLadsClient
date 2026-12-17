@@ -484,7 +484,7 @@ public final class LadsSettingsScreen {
             && !particleRates.isOpen() && !clientImport.isOpen() && !networkHub.isOpen() && !fpsDialogOpen && !library.isOpen();
     }
     boolean hudDragActiveNow() { return hudDragActive(); }
-    DraggableHudScreen hudOverlay() { if (hudOverlay == null) hudOverlay = new DraggableHudScreen(() -> hudSave.run()); return hudOverlay; }
+    public DraggableHudScreen hudOverlay() { if (hudOverlay == null) hudOverlay = new DraggableHudScreen(() -> hudSave.run()); return hudOverlay; }
     /** Counts the saves the drag makes (tests); the default saves the config. */
     public void setHudSave(Runnable save) { hudSave = save != null ? save : ConfigManager::save; }
     void drawerRect(com.thelads.core.client.hud.HudGroupLayout.Rect r) { drawerRect = r; }

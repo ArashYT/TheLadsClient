@@ -3,6 +3,8 @@ package com.thelads.core;
 import com.thelads.core.client.HypixelSafetyManager;
 import com.thelads.core.client.bridge.DefaultGameBridge;
 import com.thelads.core.client.bridge.LadsGameBridge;
+import com.thelads.core.client.gui.DraggableHudScreen;
+import com.thelads.core.client.gui.HudGroupLayout;
 import com.thelads.core.client.gui.LadsSettingsScreen;
 import com.thelads.core.client.gui.MenuLayout;
 import com.thelads.core.client.gui.ModuleGroups;
@@ -286,6 +288,7 @@ class MenuLayoutsTest {
         hm.releaseHeld();
         if (hudBefore != null) { hm.getElements().clear(); hm.getElements().addAll(hudBefore); hudBefore = null; }
         HudSettings.getInstance().setLocked("FPS", false);
+        HudSettings.getInstance().setAnchor("CPS", null);
         ModuleManager.getInstance().getModule("FPS").setEnabled(fpsWas);
         HudSettings.getInstance().clearPositions();
         HudSettings.getInstance().getPositions().putAll(positionsBefore);
@@ -519,6 +522,68 @@ class MenuLayoutsTest {
             // No world, no dragging at all.
             var idle = drawer(false, g);
             assertNotEquals("", idle.qaHud("press:FPS"));
+        } finally { hudRestore(); }
+    }
+
+    /** CPS docked right under FPS (anchored to it), as a stack the editor makes. */
+    private void dock() {
+        var cps = new Hud("CPS"); cps.setPosition(300, 120);
+        com.thelads.core.client.hud.HudManager.getInstance().getElements().add(cps);
+        HudSettings.getInstance().setPosition("CPS", 300, 120);
+        HudSettings.getInstance().setAnchor("CPS", new HudSettings.Anchor(300, 120, "FPS",
+            new HudSettings.Axis(0, 0, 0, 60), new HudSettings.Axis(2, 0, 0, 20)));
+    }
+
+    @Test void aHudDockedToTheDraggedOneStaysWithItAfterTheDropAsInTheEditor() {
+        hudFixture();
+        try {
+            dock();
+            var g = graphics(640, 360);
+            // Editor: the same drag, for the saved result to compare.
+            var editor = new DraggableHudScreen(() -> {});
+            editor.render(g, -1, -1);
+            var fb = editor.boundsFor("FPS");
+            editor.mouseClicked(editor.screenX(fb.x() + 1), editor.screenY(fb.y() + 1), 0, 0);
+            editor.mouseDragged(editor.screenX(fb.x() + 1 + 40), editor.screenY(fb.y() + 1 + 25), 0);
+            editor.mouseReleased(editor.screenX(fb.x() + 1 + 40), editor.screenY(fb.y() + 1 + 25), 0, 0);
+            editor.render(g, -1, -1);
+            String editorFps = where("FPS"), editorCps = where("CPS");
+            var editorCpsBox = editor.boundsFor("CPS");
+            // Reset and do it through the drawer.
+            hudRestore(); hudFixture(); dock();
+            var menu = drawer(true, g);
+            assertEquals("", menu.qaHud("press:FPS"));
+            HudGroupLayout.Rect last = null;
+            for (int i = 0; i < 5; i++) { assertEquals("", menu.qaHud("move:8:5")); g.render(menu); last = menu.hudOverlay().boundsFor("CPS"); }
+            assertNotNull(last);
+            var fpsNow = menu.hudOverlay().boundsFor("FPS");
+            assertEquals(fpsNow.bottom(), last.y(), "the follower is docked under the dragged HUD during the drag");
+            menu.qaHud("release"); g.render(menu);
+            var after = menu.hudOverlay().boundsFor("CPS");
+            assertEquals(last.x(), after.x(), "dropped where it showed (x)");
+            assertEquals(last.y(), after.y(), "dropped where it showed (y)");
+            assertEquals("FPS", HudSettings.getInstance().getAnchor("CPS").to(), "still anchored to the dragged HUD");
+            assertEquals(editorFps, where("FPS"), "the same saved place as the editor");
+            assertEquals(editorCps, where("CPS"), "the follower saved like the editor's");
+        } finally { hudRestore(); }
+    }
+
+    @Test void noOutlineForAHudFullyUnderTheDrawerAndNoneForTheOpenModuleWhileSearching() {
+        hudFixture();
+        try {
+            var g = graphics(640, 360);
+            var menu = drawer(true, g);
+            HudSettings.getInstance().setPosition("FPS", 10, 100); com.thelads.core.client.hud.HudManager.getInstance().getElements().get(0).setPosition(10, 100);
+            assertEquals("", menu.qaHud("inline:FPS")); g.render(menu);
+            assertFalse(g.drawCalls.stream().anyMatch(c -> c.startsWith("text:Drag to move")), "box fully under the drawer: no label");
+            HudSettings.getInstance().setPosition("FPS", 180, 100); com.thelads.core.client.hud.HudManager.getInstance().getElements().get(0).setPosition(180, 100);
+            g.render(menu);
+            assertTrue(g.drawCalls.stream().anyMatch(c -> c.startsWith("text:Drag to move")), "box partly out of the drawer: outline and label");
+            HudSettings.getInstance().setPosition("FPS", 300, 100); com.thelads.core.client.hud.HudManager.getInstance().getElements().get(0).setPosition(300, 100);
+            g.render(menu);
+            assertTrue(g.drawCalls.stream().anyMatch(c -> c.startsWith("text:Drag to move")), "open module out in the game: outline");
+            menu.setSearchQuery("zzz"); g.render(menu);
+            assertFalse(g.drawCalls.stream().anyMatch(c -> c.startsWith("text:Drag to move")), "no open-module outline while the search has text");
         } finally { hudRestore(); }
     }
 
