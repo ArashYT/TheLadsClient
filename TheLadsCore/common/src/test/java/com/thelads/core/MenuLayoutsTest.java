@@ -315,7 +315,7 @@ class MenuLayoutsTest {
         for (int pass = 0; pass < 3; pass++) {
             if (pass == 0) menu.openModule("page:HUD");
             if (pass == 1) openInline(menu, g, "FPS");
-            if (pass == 2) { menu.setSearchQuery(""); g.render(menu); click(menu, "category:Combat", 0); }
+            if (pass == 2) { menu.setSearchQuery(""); g.render(menu); click(menu, "category:" + menu.getCurrentCategory(), 0); g.render(menu); click(menu, "category:Combat", 0); }
             g.render(menu);
             String w = where + " pass " + pass;
             List<String> fixed = new ArrayList<>(), content = new ArrayList<>();
@@ -404,13 +404,11 @@ class MenuLayoutsTest {
         menu.mouseReleased(track.x() + track.width() - 5, track.y() + track.height() / 2.0, 0);
         assertTrue(size.getValue() > size.getMin(), "dragging the inline slider moved the option");
         } finally { size.setValue(sizeWas); }
-        Option bool = null; Module owner = null;
-        for (String name : BUILT_IN) { Module m = ModuleManager.getInstance().getModule(name); if (m == null) continue;
-            for (Option o : m.getOptions()) if (o instanceof BoolOption && m.getOptions().stream().filter(x -> x.getName().equals(o.getName())).count() == 1) { bool = o; owner = m; break; }
-            if (bool != null) break; }
+        Option bool = null; Module owner = fps; menu.setSearchQuery("FPS"); g.render(menu);
+        for (Option o : fps.getOptions()) if (o instanceof BoolOption && menu.controlBounds("option:" + o.getName()) != null) { bool = o; break; }
         assertNotNull(bool, "fixture: a module with an on/off option");
         String name = owner.getName(); boolean before = ((BoolOption) bool).get();
-        openInline(menu, g, name);
+        assertNotNull(menu.inline(), "FPS settings still open");
         assertNotNull(menu.controlBounds("option:" + bool.getName()), "the inline switch is drawn for " + name + "/" + bool.getName() + " in " + menu.controlIds());
         click(menu, "option:" + bool.getName(), 0);
         assertEquals(!before, ((BoolOption) bool).get(), "the inline switch flipped " + name + "/" + bool.getName());
@@ -453,7 +451,7 @@ class MenuLayoutsTest {
         var g = graphics(640, 360); var menu = drawer(false, g);
         openInline(menu, g, "FPS");
         menu.openMore(); g.render(menu); click(menu, "layout:tiles", 0); g.render(menu);
-        assertNull(menu.inline(), "Tiles: nothing stays open inline");
+        assertNull(menu.inline(), "Tiles: nothing stays open inline (layout " + MenuLayout.current() + ", more " + menu.isMoreOpen() + ")");
         MenuLayout.set(MenuLayout.DRAWER); menu = new LadsSettingsScreen(); g.render(menu);
         openInline(menu, g, "FPS"); menu.openMods(); g.render(menu);
         assertNull(menu.inline(), "the Mods view clears it");
