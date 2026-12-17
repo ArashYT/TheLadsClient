@@ -496,6 +496,8 @@ public final class LadsSettingsScreen {
     public String qaHud(String op) {
         String[] p = op.split(":");
         if (p[0].equals("inline")) { openInline(p[1]); return inline != null ? "" : "no module " + p[1]; }
+        if (p[0].equals("on")) { Module m = ModuleManager.getInstance().getModule(p[1]); if (m == null) return "no module " + p[1]; m.setEnabled(true); return ""; }
+        if (p[0].equals("scale")) { HudSettings.getInstance().setHudScale(Integer.parseInt(p[1])); return ""; }
         if (p[0].equals("release")) { mouseReleased(qaX, qaY, 0); return ""; }
         if (p[0].equals("move")) { qaX += Integer.parseInt(p[1]); qaY += Integer.parseInt(p[2]); mouseDragged(qaX, qaY, 0, 0, 0); return ""; }
         if (p[0].equals("hover") && p[1].equals("off")) { qaPointer = null; return ""; }
