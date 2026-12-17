@@ -186,10 +186,22 @@ class MenuLayoutsTest {
     }
 
     @Test void everyOldButtonIsReachableThroughMoreAndTheLayoutSwitchSaves() {
-        var menu = new LadsSettingsScreen(); var g = graphics(640, 360); g.render(menu);
+        var menu = new LadsSettingsScreen();
+        int[] overlaysWithCredit = {0};
+        var g = new ModsMenuTest.Graphics() {
+            int depth;
+            @Override public void overlay(Runnable draw) { depth++; try { draw.run(); } finally { depth--; } }
+            @Override public void drawText(String text, int x, int y, int color) {
+                super.drawText(text, x, y, color);
+                if (depth > 0 && text != null && text.contains("Flaticon")) overlaysWithCredit[0]++;
+            }
+        };
+        g.width = 640; g.height = 360;
+        g.render(menu);
         for (String id : MORE_IDS) assertNull(menu.controlBounds(id), id + " is not on the main screen any more");
         click(menu, "more", 0); g.render(menu);
         assertTrue(menu.isMoreOpen());
+        assertTrue(overlaysWithCredit[0] > 0, "More renders inside LadsGraphics.overlay so 1.20.1 depth-tested text does not bleed through");
         for (String id : MORE_IDS) assertNotNull(menu.controlBounds(id), id + " is in More");
         assertTrue(g.drawCalls.stream().anyMatch(s -> s.contains("Flaticon")), "the icon credit is readable in More");
         assertNull(menu.controlBounds("card:FPS"), "the menu underneath does not take clicks");

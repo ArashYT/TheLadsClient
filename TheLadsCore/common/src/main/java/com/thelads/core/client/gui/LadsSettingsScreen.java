@@ -279,7 +279,7 @@ public final class LadsSettingsScreen {
             // The icons' credit (Flaticon licence), right of the hint while no notice is showing and there is room for both.
             if (notice.isEmpty() && g.textWidth(ICON_CREDIT) + 190 <= w) g.drawText(ICON_CREDIT, x + w - g.textWidth(ICON_CREDIT), height - 15, LadsPalette.MENU_MUTED);
         }
-        if (moreOpen) { controls.clear(); tipModule = null; tipRow = null; tipOption = null; MoreMenu.render(this, g, mouseX, mouseY); }
+        if (moreOpen) { controls.clear(); tipModule = null; tipRow = null; tipOption = null; g.overlay(() -> MoreMenu.render(this, g, mouseX, mouseY)); }
         // Each popup is its own layer in front of everything before it (see LadsGraphics.overlay).
         g.overlay(() -> colorPicker.render(g, pointerX, pointerY));
         g.overlay(() -> actions.render(g, pointerX, pointerY));
