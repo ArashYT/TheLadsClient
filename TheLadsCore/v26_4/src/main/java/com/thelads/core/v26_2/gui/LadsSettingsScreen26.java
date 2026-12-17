@@ -125,7 +125,7 @@ public class LadsSettingsScreen26 extends Screen {
         return super.mouseDragged(event, deltaX, deltaY);
     }
 
-    @Override public void removed() { minecraft.textInputManager().stopTextInput(this); com.thelads.core.v26_2.feature.HudEditorView.release(); super.removed(); }
+    @Override public void removed() { ui.screenClosed(); minecraft.textInputManager().stopTextInput(this); com.thelads.core.v26_2.feature.HudEditorView.release(); super.removed(); }
 
     /** Save through the common UI's existing close path; no separate menu state. */
     public void closeFromMenuKey() { ui.close(); }

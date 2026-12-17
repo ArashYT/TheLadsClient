@@ -486,11 +486,26 @@ public final class LadsSettingsScreen {
     boolean hudDragActiveNow() { return hudDragActive(); }
     DraggableHudScreen hudOverlay() { if (hudOverlay == null) hudOverlay = new DraggableHudScreen(() -> hudSave.run()); return hudOverlay; }
     /** Counts the saves the drag makes (tests); the default saves the config. */
-    void hudSave(Runnable save) { hudSave = save != null ? save : ConfigManager::save; }
+    public void setHudSave(Runnable save) { hudSave = save != null ? save : ConfigManager::save; }
     void drawerRect(com.thelads.core.client.hud.HudGroupLayout.Rect r) { drawerRect = r; }
     /** QA: where the pointer is for hover pictures; null gives the real pointer back. */
     public void qaPointer(Integer x, Integer y) { qaPointer = x == null ? null : new int[] {x, y}; }
-    Module inline() { return inline; }
+    public Module inline() { return inline; }
+    private int qaX, qaY;
+    /** QA: hover, press, move and release on a HUD of the live drawer by module name; "" when it worked, else what went wrong. */
+    public String qaHud(String op) {
+        String[] p = op.split(":");
+        if (p[0].equals("inline")) { openInline(p[1]); return inline != null ? "" : "no module " + p[1]; }
+        if (p[0].equals("release")) { mouseReleased(qaX, qaY, 0); return ""; }
+        if (p[0].equals("move")) { qaX += Integer.parseInt(p[1]); qaY += Integer.parseInt(p[2]); mouseDragged(qaX, qaY, 0, 0, 0); return ""; }
+        if (p[0].equals("hover") && p[1].equals("off")) { qaPointer = null; return ""; }
+        if (!hudDragActive()) return "the HUD drag is not active (needs the live drawer, a world, and no dialog)";
+        int[] c = hudOverlay().overlayCenter(p[1]);
+        if (c == null) return "no visible HUD for " + p[1];
+        if (p[0].equals("hover")) { qaPointer = c; return ""; }
+        if (p[0].equals("press")) { qaX = c[0]; qaY = c[1]; qaPointer = null; mouseClicked(qaX, qaY, 0); return hudOverlay().overlayPressing() ? "" : "no HUD under the press"; }
+        return "unknown op " + op;
+    }
     String revealKey() { String k = revealKey; revealKey = null; return k; }
     /** A click on a row opens its settings under it; the open one closes. */
     void toggleInline(Module m) {
@@ -552,7 +567,7 @@ public final class LadsSettingsScreen {
     public boolean isDetailOpen() { return detail != null; }
     void closeMore() { moreOpen = false; focusId = "more"; }
     void moreLayout(MenuLayout layout) {
-        MenuLayout.set(layout); ConfigManager.save(); moreOpen = false; focusId = "more"; scrollOffset = 0; displayedScroll = 0; renderScroll = 0;
+        MenuLayout.set(layout); ConfigManager.save(); moreOpen = false; inline = null; focusId = "more"; scrollOffset = 0; displayedScroll = 0; renderScroll = 0;
         onNarrate.accept("Layout: " + layout.label());
     }
     void moreColors() { moreOpen = false; colorPicker.openGlobal(); }
@@ -1532,7 +1547,7 @@ public final class LadsSettingsScreen {
     }
     public void openMods() {
         if (!finish()) return;
-        modsView = true; detail = null; detailFromMods = false; modsPlan = null;
+        modsView = true; detail = null; inline = null; detailFromMods = false; modsPlan = null;
         scrollOffset = 0; displayedScroll = 0; renderScroll = 0; focusId = ""; notice = "";
         reloadMods();
     }
@@ -1572,7 +1587,7 @@ public final class LadsSettingsScreen {
         g.fill(lx, ly + 3, lx + 6, ly + 8, color);
     }
     /** The module the option logic works on: the open settings page, else the module open inline in the drawer. */
-    private Module optionOwner() { return detail != null ? detail : inline; }
+    private Module optionOwner() { return detail != null ? detail : drawerShown() ? inline : null; }
     private boolean isServerLocked(Option option) {
         if (option == null) return false;
         String mod = optionOwner() != null ? optionOwner().getName() : option.getModuleName();
@@ -2372,7 +2387,9 @@ public final class LadsSettingsScreen {
         if (detailFromMods) { detailFromMods = false; modsView = true; reloadMods(); }
     }
     private void leave(Runnable action) { if (!finish()) return; action.run(); }
-    public void close() { refreshCapabilities(); leave(onClose); }
+    public void close() { refreshCapabilities(); screenClosed(); leave(onClose); }
+    /** The screen is going away (Esc, close chip, kick, another screen): a drag in progress ends cleanly and no HUD stays held. */
+    public void screenClosed() { if (hudOverlay != null) hudOverlay.overlayCancel(); else HudManager.getInstance().releaseHeld(); }
     public List<Module> getFilteredModules() {
         refreshCapabilities();
         if (!filterDirty) return filtered;

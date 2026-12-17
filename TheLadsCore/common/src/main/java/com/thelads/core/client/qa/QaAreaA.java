@@ -288,6 +288,11 @@ public final class QaAreaA {
 
     /** uirow: one page or dialog of the open Lads settings screen, then what reads back (category, search, detail, dialog flags). */
     public static void uiOpen(String row, com.thelads.core.client.gui.LadsSettingsScreen ui, String what) throws Exception {
+        if (what.startsWith("@hud:")) { // live drawer: hover:<Module>|off, inline:<Module>, press:<Module>, move:<dx>:<dy>, release
+            String r = ui.qaHud(what.substring(5));
+            log(r.isEmpty() ? "PASS" : "FAIL", row, r.isEmpty() ? "'" + what + "' sent" : r);
+            return;
+        }
         String ok;
         switch (what) {
             case "@mods" -> { ui.openMods(); ok = ui.isModsViewOpen() ? "" : "installed-mods view did not open"; }
@@ -295,7 +300,7 @@ public final class QaAreaA {
             case "@hub" -> { ui.openNetworkHub(); ok = ui.networkHub().isOpen() ? "" : "network hub dialog did not open"; }
             case "@hudfps" -> { ui.openHudFpsDialog(); ok = ui.hudFpsDialogRects().isEmpty() ? "HUD fps dialog has no rectangles" : ""; }
             // The modules-menu layout (saved like a click in More would) and the More popup itself.
-            case "@layout:tiles", "@layout:list" -> {
+            case "@layout:tiles", "@layout:list", "@layout:drawer" -> {
                 com.thelads.core.client.gui.MenuLayout want = com.thelads.core.client.gui.MenuLayout.parse(what.substring(8));
                 com.thelads.core.client.gui.MenuLayout.set(want); com.thelads.core.config.ConfigManager.save();
                 ok = com.thelads.core.client.gui.MenuLayout.current() == want ? "" : "layout is " + com.thelads.core.client.gui.MenuLayout.current();

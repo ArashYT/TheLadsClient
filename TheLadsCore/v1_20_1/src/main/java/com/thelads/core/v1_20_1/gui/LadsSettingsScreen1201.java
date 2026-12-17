@@ -151,6 +151,7 @@ public class LadsSettingsScreen1201 extends Screen {
 
     @Override
     public void removed() {
+        ui.screenClosed();
         HudEditorView1201.release();
         super.removed();
     }

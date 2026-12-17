@@ -44,6 +44,7 @@ public class LadsSettingsScreen189 extends GuiScreen {
 
     @Override
     public void onGuiClosed() {
+        ui.screenClosed();
         Keyboard.enableRepeatEvents(false);
         view.release();
     }

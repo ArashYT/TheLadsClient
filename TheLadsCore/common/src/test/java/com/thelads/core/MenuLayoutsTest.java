@@ -34,7 +34,7 @@ class MenuLayoutsTest {
     private static final List<String> BUILT_IN = List.of("FPS", "Coordinates", "CPS", "Keystrokes", "PingHUD", "Memory", "ArmorHUD", "Speed", "Day", "Time",
         "XP", "Potion Effects", "Direction", "Biome", "Health", "Hunger", "Minimap", "Zoom", "Fullbright", "Hit Color", "Damage Tint", "Damage Tilt");
     /** Every id the old header and side bar had, now in More (lads-network only shows when the network button is on). */
-    private static final List<String> MORE_IDS = List.of("layout:tiles", "layout:list", "global-colors", "global-backgrounds", "global-text-shadow",
+    private static final List<String> MORE_IDS = List.of("layout:tiles", "layout:list", "layout:drawer", "global-colors", "global-backgrounds", "global-text-shadow",
         "global-hud-fps", "cat-hud-scale", "installed-mods", "packs", "video", "client-import", "show-all", "favorites");
 
     @BeforeEach void isolate() throws Exception {
@@ -73,7 +73,9 @@ class MenuLayoutsTest {
     @Test void tilesIsTheDefaultAndTheLayoutSavesAtTopLevel() {
         assertEquals(MenuLayout.TILES, MenuLayout.parse(null));
         assertEquals(MenuLayout.TILES, MenuLayout.parse("bogus"));
-        assertEquals(MenuLayout.TILES, MenuLayout.parse("drawer"), "the live drawer is not offered yet");
+        assertEquals(MenuLayout.DRAWER, MenuLayout.parse("drawer"));
+        assertEquals(List.of(MenuLayout.TILES, MenuLayout.LIST, MenuLayout.DRAWER), MenuLayout.OFFERED, "order: Tiles, Quiet List, Live Drawer");
+        assertEquals("Live Drawer", MenuLayout.DRAWER.label());
         assertEquals(MenuLayout.LIST, MenuLayout.parse(" List "));
         assertEquals(MenuLayout.TILES, MenuLayout.current());
 
@@ -225,6 +227,7 @@ class MenuLayoutsTest {
             MenuLayout.set(layout);
             String where = layout + " " + size[0] + "x" + size[1];
             var menu = new LadsSettingsScreen(); var g = graphics(size[0], size[1]);
+            if (layout == MenuLayout.DRAWER) { drawerFits(menu, g, where, size); continue; }
             menu.openModule("page:HUD"); g.render(menu);
             List<String> chrome = new ArrayList<>();
             for (String id : menu.controlIds()) {
@@ -250,6 +253,268 @@ class MenuLayoutsTest {
             assertTrue(panel.x() >= 0 && panel.y() >= 0 && panel.x() + panel.width() <= size[0] && panel.y() + panel.height() <= size[1], where + ": More fits " + panel);
             assertNoOverlap(menu, items, where + " More");
         }
+    }
+
+    // ---- Live Drawer ----
+    private static final class Hud extends com.thelads.core.client.hud.HudElement {
+        Hud(String name) { width = 60; height = 20; setModuleName(name); }
+        @Override public boolean isEnabled() { return true; }
+        @Override public void render(com.thelads.core.client.bridge.LadsGraphics graphics) { graphics.fill(x, y, x + width, y + height, 0xffffffff); }
+    }
+    private List<com.thelads.core.client.hud.HudElement> hudBefore;
+    private final Map<String, int[]> positionsBefore = new HashMap<>();
+    private final Map<String, HudSettings.Anchor> anchorsBefore = new HashMap<>();
+    private int saves;
+
+    private void hudFixture() {
+        var hm = com.thelads.core.client.hud.HudManager.getInstance();
+        hudBefore = new ArrayList<>(hm.getElements());
+        hm.getElements().clear();
+        hm.getElements().add(new Hud("FPS"));
+        positionsBefore.putAll(HudSettings.getInstance().getPositions());
+        anchorsBefore.putAll(HudSettings.getInstance().getAnchors());
+        HudSettings.getInstance().clearPositions();
+        HudSettings.getInstance().setLocked("FPS", false);
+        ModuleManager.getInstance().getModule("FPS").setEnabled(true);
+        saves = 0;
+    }
+    private void hudRestore() {
+        var hm = com.thelads.core.client.hud.HudManager.getInstance();
+        hm.releaseHeld();
+        if (hudBefore != null) { hm.getElements().clear(); hm.getElements().addAll(hudBefore); hudBefore = null; }
+        HudSettings.getInstance().setLocked("FPS", false);
+        HudSettings.getInstance().clearPositions();
+        HudSettings.getInstance().getPositions().putAll(positionsBefore);
+        HudSettings.getInstance().getAnchors().putAll(anchorsBefore);
+    }
+    private static String where(String module) {
+        return Arrays.toString(HudSettings.getInstance().getPosition(module)) + "/" + HudSettings.getInstance().getAnchor(module);
+    }
+    private LadsSettingsScreen drawer(boolean world, ModsMenuTest.Graphics g) {
+        MenuLayout.set(MenuLayout.DRAWER);
+        var menu = new LadsSettingsScreen();
+        menu.setWorldLoaded(() -> world);
+        menu.setHudSave(() -> saves++);
+        g.render(menu);
+        return menu;
+    }
+    /** Opens a module's settings under its row, found through the search (flat rows, so any module is on screen). */
+    private static void openInline(LadsSettingsScreen menu, ModsMenuTest.Graphics g, String module) {
+        menu.setSearchQuery(module); g.render(menu);
+        click(menu, "detail:" + module, 0); g.render(menu);
+    }
+    private static boolean overlaps(LadsSettingsScreen.Rect a, LadsSettingsScreen.Rect b) {
+        return a.x() < b.x() + b.width() && b.x() < a.x() + a.width() && a.y() < b.y() + b.height() && b.y() < a.y() + a.height();
+    }
+
+    private void drawerFits(LadsSettingsScreen menu, ModsMenuTest.Graphics g, String where, int[] size) {
+        for (int pass = 0; pass < 3; pass++) {
+            if (pass == 0) menu.openModule("page:HUD");
+            if (pass == 1) openInline(menu, g, "FPS");
+            if (pass == 2) { menu.setSearchQuery(""); click(menu, "category:Combat", 0); }
+            g.render(menu);
+            String w = where + " pass " + pass;
+            List<String> fixed = new ArrayList<>(), content = new ArrayList<>();
+            for (String id : menu.controlIds()) {
+                var r = menu.controlBounds(id);
+                assertTrue(r.x() >= 0 && r.y() >= 0 && r.x() + r.width() <= size[0] && r.y() + r.height() <= size[1], w + ": " + id + " " + r + " is inside the window");
+                assertTrue(r.x() + r.width() <= size[0] / 2 + 100, w + ": " + id + " stays in the drawer, not over the game");
+                if (id.startsWith("card:") || id.startsWith("detail:") || id.startsWith("result:")) continue;
+                (List.of("search", "close", "hud", "more").contains(id) ? fixed : content).add(id);
+            }
+            for (String id : List.of("search", "close", "hud", "more")) assertTrue(fixed.contains(id), w + ": " + id + " is drawn");
+            List<String> all = new ArrayList<>(fixed); all.addAll(content);
+            assertNoOverlap(menu, all, w);
+            // The switch sits inside its row, and no two switches overlap.
+            List<String> cards = menu.controlIds().stream().filter(id -> id.startsWith("card:")).toList();
+            assertNoOverlap(menu, cards, w + " switches");
+            for (String id : cards) {
+                var sw = menu.controlBounds(id); var row = menu.controlBounds("detail:" + id.substring(5));
+                assertTrue(row != null && sw.x() >= row.x() && sw.x() + sw.width() <= row.x() + row.width(), w + ": switch " + id + " is inside its row");
+            }
+            var rows = menu.controlIds().stream().filter(id -> id.startsWith("detail:")).map(menu::controlBounds).toList();
+            for (int i = 0; i < rows.size(); i++) for (int j = i + 1; j < rows.size(); j++) assertFalse(overlaps(rows.get(i), rows.get(j)), w + ": two rows overlap");
+        }
+        menu.openMore(); g.render(menu);
+        for (String id : menu.controlIds()) {
+            var r = menu.controlBounds(id);
+            assertTrue(r.x() >= 0 && r.y() >= 0 && r.x() + r.width() <= size[0] && r.y() + r.height() <= size[1], where + " More: " + id + " " + r);
+        }
+    }
+
+    @Test void theLiveDrawerSavesAndRestoresAsALayout() {
+        MenuLayout.set(MenuLayout.DRAWER);
+        JsonObject json = ConfigManager.toJson();
+        assertEquals("drawer", json.get("menuLayout").getAsString());
+        MenuLayout.set(MenuLayout.TILES);
+        ConfigManager.applyJson(json);
+        assertEquals(MenuLayout.DRAWER, MenuLayout.current());
+        var menu = new LadsSettingsScreen(); var g = graphics(640, 360);
+        menu.openMore(); g.render(menu);
+        assertNotNull(menu.controlBounds("layout:drawer"), "More lists the Live Drawer");
+        click(menu, "layout:list", 0);
+        assertEquals(MenuLayout.LIST, MenuLayout.current());
+    }
+
+    @Test void theAccordionOpensOneTabAtATimeAndFoldsOnASecondClick() {
+        var g = graphics(640, 360); var menu = drawer(false, g);
+        for (String tab : ModuleGroups.TABS) assertNotNull(menu.controlBounds("category:" + tab), "tab row " + tab);
+        String open = menu.getCurrentCategory();
+        click(menu, "category:Combat", 0); g.render(menu);
+        assertEquals("Combat", menu.getCurrentCategory());
+        assertNotEquals(open, "Combat");
+        long rows = menu.controlIds().stream().filter(i -> i.startsWith("detail:")).count();
+        click(menu, "category:Combat", 0); g.render(menu);
+        assertEquals(0, menu.controlIds().stream().filter(i -> i.startsWith("detail:")).count(), "the open tab folds (had " + rows + " rows)");
+        click(menu, "category:Combat", 0); g.render(menu);
+        assertEquals(rows, menu.controlIds().stream().filter(i -> i.startsWith("detail:")).count(), "and opens again");
+    }
+
+    @Test void aModulesSettingsOpenUnderItsRowOneAtATime() {
+        var g = graphics(640, 360); var menu = drawer(false, g);
+        openInline(menu, g, "FPS");
+        assertEquals("FPS", menu.inline().getName());
+        assertNotNull(menu.controlBounds("option:Size"), "the Size slider is inline");
+        assertNotNull(menu.controlBounds("inline:all"), "All settings is the last row");
+        var row = menu.controlBounds("detail:FPS"); var slider = menu.controlBounds("option:Size");
+        assertTrue(slider.y() > row.y(), "the settings are under the row");
+        menu.setSearchQuery("CPS"); g.render(menu);
+        click(menu, "detail:CPS", 0); g.render(menu);
+        assertEquals("CPS", menu.inline().getName(), "another row closes the first");
+        click(menu, "detail:CPS", 0); g.render(menu);
+        assertNull(menu.inline(), "a second click closes it");
+        assertFalse(menu.isDetailOpen());
+        openInline(menu, g, "FPS"); click(menu, "inline:all", 0); g.render(menu);
+        assertTrue(menu.isDetailOpen(), "All settings opens the full page");
+    }
+
+    @Test void aChangedSliderAndSwitchLandInTheOption() {
+        var g = graphics(640, 360); var menu = drawer(false, g);
+        Module fps = ModuleManager.getInstance().getModule("FPS");
+        var size = (SliderOption) fps.getOption("Size");
+        size.setValue(size.getMin()); openInline(menu, g, "FPS");
+        var track = menu.controlBounds("option:Size");
+        menu.mouseClicked(track.x() + track.width() - 5, track.y() + track.height() / 2.0, 0);
+        menu.mouseReleased(track.x() + track.width() - 5, track.y() + track.height() / 2.0, 0);
+        assertTrue(size.getValue() > size.getMin(), "dragging the inline slider moved the option");
+        Option bool = null; Module owner = null;
+        for (String name : BUILT_IN) { Module m = ModuleManager.getInstance().getModule(name); if (m == null) continue;
+            for (Option o : m.getOptions()) if (o instanceof BoolOption && m.getOptions().stream().filter(x -> x.getName().equals(o.getName())).count() == 1) { bool = o; owner = m; break; }
+            if (bool != null) break; }
+        assertNotNull(bool, "fixture: a module with an on/off option");
+        String name = owner.getName(); boolean before = ((BoolOption) bool).get();
+        openInline(menu, g, name);
+        if (menu.controlBounds("option:" + bool.getName()) != null) {
+            click(menu, "option:" + bool.getName(), 0);
+            assertEquals(!before, ((BoolOption) bool).get(), "the inline switch flipped " + name + "/" + bool.getName());
+        }
+    }
+
+    @Test void aBlockedModuleGivesNoWorkingInlineSwitchAndTheKeyboardCannotTurnItOn() {
+        Module minimap = ModuleManager.getInstance().getModule("Minimap");
+        minimap.setEnabled(false);
+        bridge.ingame = true; bridge.address = "mc.hypixel.net";
+        assertTrue(minimap.isBlockedByServer());
+        var g = graphics(640, 360); var menu = drawer(false, g);
+        openInline(menu, g, "Minimap");
+        assertNotNull(menu.controlBounds("inline:bypass"), "the first inline row is the bypass");
+        Map<String, Boolean> bools = new LinkedHashMap<>();
+        for (Option o : minimap.getOptions()) if (o instanceof BoolOption b) bools.put(o.getName(), b.get());
+        for (var e : bools.entrySet()) if (menu.controlBounds("option:" + e.getKey()) != null) click(menu, "option:" + e.getKey(), 0);
+        assertFalse(menu.confirmDialog().isOpen(), "a switch inside does not open anything");
+        for (Option o : minimap.getOptions()) if (o instanceof BoolOption b) assertEquals(bools.get(o.getName()), b.get(), o.getName() + " did not move");
+        assertFalse(minimap.isEnabled(), "clicking switched nothing on");
+        // Keyboard: Tab through the drawer pressing Enter and the arrows; nothing may switch the module on or flip a bool inline.
+        for (int i = 0; i < 60 && menu.inline() != null && !menu.isDetailOpen(); i++) {
+            menu.keyPressed(258, 0); menu.keyPressed(262, 0); menu.keyPressed(263, 0);
+            if (menu.inline() == null || menu.isDetailOpen()) break;
+            menu.keyPressed(257, 0);
+            if (menu.confirmDialog().isOpen()) menu.keyPressed(256, 0);
+            g.render(menu);
+            assertFalse(minimap.isEnabled(), "keyboard step " + i + " did not turn the blocked module on");
+        }
+        for (Option o : minimap.getOptions()) if (o instanceof BoolOption b && !menu.isDetailOpen()) assertEquals(bools.get(o.getName()), b.get(), o.getName() + " not flipped by keys");
+        // The red warning still comes from the module's own switch.
+        menu.setSearchQuery("Minimap"); g.render(menu);
+        if (menu.isDetailOpen()) return;
+        click(menu, "card:Minimap", 0);
+        assertTrue(menu.confirmDialog().isOpen(), "the red warning opens from the switch");
+        assertFalse(minimap.isEnabled());
+    }
+
+    @Test void leavingTheDrawerOrOpeningModsDropsTheInlineModule() {
+        var g = graphics(640, 360); var menu = drawer(false, g);
+        openInline(menu, g, "FPS");
+        menu.openMore(); g.render(menu); click(menu, "layout:tiles", 0); g.render(menu);
+        assertNull(menu.inline(), "Tiles: nothing stays open inline");
+        MenuLayout.set(MenuLayout.DRAWER); menu = new LadsSettingsScreen(); g.render(menu);
+        openInline(menu, g, "FPS"); menu.openMods(); g.render(menu);
+        assertNull(menu.inline(), "the Mods view clears it");
+    }
+
+    @Test void draggingAHudBesideTheDrawerMovesItAndSavesOnceOnRelease() {
+        hudFixture();
+        try {
+            var g = graphics(640, 360); var menu = drawer(true, g);
+            String before = where("FPS");
+            assertEquals("", menu.qaHud("press:FPS"));
+            assertTrue(com.thelads.core.client.hud.HudManager.getInstance().isHeld("FPS"), "the game leaves the held HUD out while it is dragged");
+            for (int i = 0; i < 6; i++) { assertEquals("", menu.qaHud("move:7:5")); g.render(menu); }
+            assertEquals(0, saves, "nothing is saved while moving");
+            menu.qaHud("release"); g.render(menu);
+            assertEquals(1, saves, "saved once, on release");
+            assertNotEquals(before, where("FPS"), "the position changed");
+            assertFalse(com.thelads.core.client.hud.HudManager.getInstance().isHeld("FPS"), "nothing stays held");
+            assertNull(menu.inline(), "a drag does not open the module");
+        } finally { hudRestore(); }
+    }
+
+    @Test void closingTheMenuInTheMiddleOfADragEndsItCleanly() {
+        hudFixture();
+        try {
+            var g = graphics(640, 360); var menu = drawer(true, g);
+            assertEquals("", menu.qaHud("press:FPS")); menu.qaHud("move:20:10"); g.render(menu);
+            menu.screenClosed();
+            assertFalse(com.thelads.core.client.hud.HudManager.getInstance().isHeld("FPS"));
+            assertEquals(1, saves, "the move was saved once");
+            menu.qaHud("release");
+            assertEquals(1, saves, "and not again");
+            // A hold nobody refreshes lapses on its own (screen replaced, world left).
+            com.thelads.core.client.hud.HudManager.getInstance().hold(List.of("FPS"));
+            try { Thread.sleep(450); } catch (InterruptedException e) { fail(e); }
+            assertFalse(com.thelads.core.client.hud.HudManager.getInstance().isHeld("FPS"));
+        } finally { hudRestore(); }
+    }
+
+    @Test void aLockedHudDoesNotMoveAndAClickWithoutAMoveOpensTheModule() {
+        hudFixture();
+        try {
+            var g = graphics(640, 360); var menu = drawer(true, g);
+            HudSettings.getInstance().setLocked("FPS", true);
+            String before = where("FPS");
+            menu.qaHud("press:FPS"); menu.qaHud("move:30:30"); g.render(menu); menu.qaHud("release"); g.render(menu);
+            assertEquals(before, where("FPS"), "locked: it did not move");
+            assertEquals(0, saves);
+            HudSettings.getInstance().setLocked("FPS", false);
+            menu.qaHud("press:FPS"); menu.qaHud("release"); g.render(menu);
+            assertEquals(0, saves, "a click without a move saves nothing");
+            assertNotNull(menu.inline(), "and opens the module in the drawer");
+            assertEquals("FPS", menu.inline().getName());
+        } finally { hudRestore(); }
+    }
+
+    @Test void theDrawerWinsOverAHudUnderIt() {
+        hudFixture();
+        try {
+            var g = graphics(640, 360); var menu = drawer(true, g);
+            HudSettings.getInstance().setPosition("FPS", 0, 100); g.render(menu);
+            for (int y = 60; y < 330; y += 3) { menu.mouseClicked(3, y, 0); menu.mouseReleased(3, y, 0); }
+            assertFalse(com.thelads.core.client.hud.HudManager.getInstance().isHeld("FPS"), "no drag starts through the drawer");
+            assertEquals(0, saves);
+            // No world, no dragging at all.
+            var idle = drawer(false, g);
+            assertNotEquals("", idle.qaHud("press:FPS"));
+        } finally { hudRestore(); }
     }
 
     private static void assertNoOverlap(LadsSettingsScreen menu, List<String> ids, String where) {

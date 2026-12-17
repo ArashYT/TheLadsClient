@@ -380,7 +380,7 @@ public class DraggableHudScreen {
         int width=graphics.getScaledWidth(),height=graphics.getScaledHeight();
         hud=HudScale.units(graphics);vanillaScale=graphics.guiScale();
         int hw=hud.getScaledWidth(),hh=hud.getScaledHeight();
-        if(isDragging()&&(width!=viewportWidth||height!=viewportHeight||hw!=hudWidth||hh!=hudHeight)){finishDrag(false);pressed=null;}
+        if(isDragging()&&(width!=viewportWidth||height!=viewportHeight||hw!=hudWidth||hh!=hudHeight)){finishDrag(false);pressed=null;HudManager.getInstance().releaseHeld();}
         viewportWidth=width;viewportHeight=height;hudWidth=hw;hudHeight=hh;hotbar=HudAnchors.hotbar(hud);
         double unit=hud.hudUnit();scale=unit>0?1/unit:1;preview=new Rect(0,0,width,height);
         finishHiddenDrag();
@@ -402,6 +402,7 @@ public class DraggableHudScreen {
     }
     /** Outlines in whole screen pixels over the game: the HUD under the pointer (or being dragged) and the one whose module is open. */
     public void overlayRender(LadsGraphics g,int mx,int my,String openModule,Rect blocked,boolean interactive){
+        if(isDragging())HudManager.getInstance().keepHeld();
         String hover=isDragging()&&pressed!=null?pressed.getModuleName():interactive?overlayHudAt(mx,my,blocked):null;
         if(isDragging()){
             // The game draws a HUD where its saved place is until the drop, so the dragged one is drawn at the pointer's place too.
@@ -440,7 +441,9 @@ public class DraggableHudScreen {
         finishDrag(false);
         selected.clear();selected.addAll(groupElements(hit));pressed=hit;notice="";
         if(selected.stream().anyMatch(this::isLocked)){notice="Position locked. Select Unlock in the HUD editor to move it.";return true;}
-        startDrag(gx,gy);return true;
+        startDrag(gx,gy);
+        HudManager.getInstance().hold(dragStart.keySet().stream().map(HudElement::getModuleName).filter(Objects::nonNull).toList());
+        return true;
     }
     public boolean overlayDrag(double x,double y){
         if(pressed==null||!isDragging())return false;
@@ -450,10 +453,17 @@ public class DraggableHudScreen {
     public String overlayRelease(){
         if(pressed==null)return null;
         boolean moved=dragMoved;String name=pressed.getModuleName();pressed=null;
-        finishDrag(false);selected.clear();
+        finishDrag(false);selected.clear();HudManager.getInstance().releaseHeld();
         return moved?"":name==null?"":name;
     }
     public boolean overlayPressing(){return pressed!=null;}
+    /** The menu closed or was replaced mid-drag: the drag ends (saved once if it moved) and nothing stays held. */
+    public void overlayCancel(){pressed=null;finishDrag(false);selected.clear();HudManager.getInstance().releaseHeld();}
+    /** Where a HUD is on screen, in pixels (QA drags by name): {x, y} of its centre, or null. */
+    public int[] overlayCenter(String module){
+        for(var e:renderedBounds.entrySet())if(module.equals(e.getKey().getModuleName())){Rect b=toScreen(e.getValue());return new int[]{b.x()+b.width()/2,b.y()+b.height()/2};}
+        return null;
+    }
     public String notice(){return notice;}
 
     public boolean mouseClicked(double x,double y,int button){return mouseClicked(x,y,button,0);}
