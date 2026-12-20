@@ -524,7 +524,7 @@ public final class LadsSettingsScreen {
     }
     void foldTab(String tab) {
         if (!finish()) return;
-        if (tab.equals(currentCategory)) { drawerFolded = !drawerFolded; inline = null; } else selectTab(tab);
+        if (tab.equals(currentCategory)) { drawerFolded = !drawerFolded; inline = null; if (!drawerFolded) revealKey = MenuDrawer.SECTION + tab; } else selectTab(tab);
     }
     /** A click on a HUD beside the drawer: its tab opens (when searching, the search ends) and its settings open under the row. */
     void openInline(String moduleName) {
@@ -2289,7 +2289,7 @@ public final class LadsSettingsScreen {
         if (editingOption != null) changed(optionOwner());
         editingOption = null; editingSearch = false; selectAll = false; notice = rejected; return true;
     }
-    private void category(String cat) { String t = ModuleGroups.tabFor(cat); if (t == null || !finish()) return; moreOpen = false; currentCategory = t; searchQuery = ""; detail = null; inline = null; drawerFolded = false; modsView = detailFromMods = false; modsPlan = null; catalogScrollOffset = 0; catalogDisplayedScroll = 0; catalogRenderScroll = 0; invalidate(); }
+    private void category(String cat) { String t = ModuleGroups.tabFor(cat); if (t == null || !finish()) return; moreOpen = false; currentCategory = t; searchQuery = ""; detail = null; inline = null; drawerFolded = false; revealKey = MenuDrawer.SECTION + t; modsView = detailFromMods = false; modsPlan = null; catalogScrollOffset = 0; catalogDisplayedScroll = 0; catalogRenderScroll = 0; invalidate(); }
     private void invalidate() { filterDirty = true; scrollOffset = 0; displayedScroll = 0; renderScroll = 0; focusId = ""; }
     private void changed(Module m) {
         if (m != null) { m.touch(); m.setLastOpenedTime(System.currentTimeMillis()); } dirty = true; filterDirty = true; persist();

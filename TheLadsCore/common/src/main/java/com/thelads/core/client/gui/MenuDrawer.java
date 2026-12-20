@@ -21,6 +21,8 @@ final class MenuDrawer {
     /** One drawn line of the scrolling content. */
     private record Item(int kind, int h, String text, Object a, Object b) {}
     private static final int K_CAT = 0, K_MOD = 1, K_OPT = 2, K_ALL = 3, K_BYPASS = 4, K_HEAD = 5, K_HINT = 6, K_HIT = 7;
+    /** Reveal key of a whole section (its tab row and the modules under it); a module's reveal key is its own. */
+    static final String SECTION = "category:";
 
     static int width(LadsGraphics g) { return g.getScaledWidth() >= 400 ? 200 : 160; }
 
@@ -63,22 +65,26 @@ final class MenuDrawer {
         Module owner = s.inline();
         int blockTop = -1;
         for (Item it : items) {
-            if (reveal != null && it.kind() == K_MOD && reveal.equals(((LadsSettingsScreen.Entry)it.a()).key())) blockTop = y;
+            if (reveal != null && reveals(it, reveal)) blockTop = y;
             if (y + it.h() > vp.y() && y < vp.y() + vp.height()) draw(s, g, it, x, y, rw, vp, mx, my, owner);
             y += it.h();
         }
         g.disableScissor();
         if (blockTop >= 0) {
             int blockH = 0;
-            boolean in = false;
+            boolean in = false, section = reveal.startsWith(SECTION);
             for (Item it : items) {
-                if (in && it.kind() != K_OPT && it.kind() != K_ALL && it.kind() != K_BYPASS) break;
-                if (it.kind() == K_MOD && reveal.equals(((LadsSettingsScreen.Entry)it.a()).key())) in = true;
+                if (in && (section ? it.kind() == K_CAT : it.kind() != K_OPT && it.kind() != K_ALL && it.kind() != K_BYPASS)) break;
+                if (reveals(it, reveal)) in = true;
                 if (in) blockH += it.h();
             }
             s.scrollIntoView(new LadsSettingsScreen.Rect(x, blockTop, rw, Math.min(blockH, vp.height())));
         }
         s.drawScrollbar(g);
+    }
+
+    private static boolean reveals(Item it, String key) {
+        return it.kind() == K_MOD ? key.equals(((LadsSettingsScreen.Entry)it.a()).key()) : it.kind() == K_CAT && key.equals(SECTION + it.text());
     }
 
     private static void moreButton(LadsSettingsScreen s, LadsGraphics g, int x, int y, int size, int mx, int my) {
