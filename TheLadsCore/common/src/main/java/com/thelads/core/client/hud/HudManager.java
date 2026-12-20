@@ -197,8 +197,10 @@ public class HudManager {
         renderElements(g, HudFrameCap.exempt);
     }
 
+    /** F3, or the pack screen while it is see-through: HUDs behind it would run through the pack names. */
     private boolean hidesAll() {
-        return game != null && com.thelads.core.modules.BetterF3Module.hidesLadsHud(game.isDebugScreenOpen());
+        return game != null && (com.thelads.core.modules.BetterF3Module.hidesLadsHud(game.isDebugScreenOpen())
+            || game.isPackScreenOpen() && com.thelads.core.client.pack.PackMenuSettings.isTransparent());
     }
 
     /** Whether a HUD drawn at this box (Lads HUD units) is under the tab list or the debug text now (HudCover). */

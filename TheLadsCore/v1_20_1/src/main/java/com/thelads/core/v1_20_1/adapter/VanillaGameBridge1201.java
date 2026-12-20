@@ -438,6 +438,11 @@ public class VanillaGameBridge1201 implements LadsGameBridge {
     }
 
     @Override
+    public boolean isPackScreenOpen() {
+        return Minecraft.getInstance().screen instanceof net.minecraft.client.gui.screens.packs.PackSelectionScreen;
+    }
+
+    @Override
     public boolean isDebugScreenOpen() {
         Minecraft mc = Minecraft.getInstance();
         return mc.options != null && mc.options.renderDebug;

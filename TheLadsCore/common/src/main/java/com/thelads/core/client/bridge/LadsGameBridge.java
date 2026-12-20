@@ -265,6 +265,9 @@ public interface LadsGameBridge {
     /** True while the F3 debug screen is open. */
     default boolean isDebugScreenOpen() { return false; }
 
+    /** True while the resource pack screen is open in a world. */
+    default boolean isPackScreenOpen() { return false; }
+
     /** How far the game is into its current tick (0 to 1) this frame, as vanilla's HUD reads it (paused: where it stopped). */
     default float partialTick() { return 0; }
 
