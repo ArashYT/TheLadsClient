@@ -293,6 +293,26 @@ public final class QaAreaA {
             log(r.isEmpty() ? "PASS" : "FAIL", row, r.isEmpty() ? "'" + what + "' sent" : r);
             return;
         }
+        if (what.equals("@cards")) { String[] r = clickCards(ui); log(r[0], row, r[1]); return; }
+        if (what.startsWith("@address:")) { // the server the Anti-Ban rules think the game is on; "@address:" alone gives the real one back
+            HypixelSafetyManager.qaAddress = what.length() == 9 ? null : what.substring(9);
+            log("PASS", row, "address " + HypixelSafetyManager.qaAddress);
+            return;
+        }
+        if (what.equals("@esc")) { ui.keyPressed(256, 0); log("PASS", row, "Esc -> " + menuState(ui)); return; }
+        if (what.startsWith("@scroll:")) { // px; NOT TESTABLE once the list is at its end, so a script can ask for more pages than there are
+            int from = ui.getScrollOffset();
+            ui.scrollBy(Integer.parseInt(what.substring(8)));
+            log(ui.getScrollOffset() != from ? "PASS" : "NOT TESTABLE", row, "scroll " + from + " -> " + ui.getScrollOffset() + " of " + ui.getMaxScroll());
+            return;
+        }
+        if (what.startsWith("@click:")) { // @click:<id>><word the menu state must hold afterwards>
+            String[] p = what.substring(7).split(">", 2);
+            if (!click(ui, p[0], 0)) { log("FAIL", row, "no control '" + p[0] + "'; have " + ui.controlIds()); return; }
+            String state = menuState(ui);
+            log(p.length < 2 || state.contains(p[1]) ? "PASS" : "FAIL", row, "click " + p[0] + " -> " + state + (p.length < 2 ? "" : " (want " + p[1] + ")"));
+            return;
+        }
         String ok;
         switch (what) {
             case "@mods" -> { ui.openMods(); ok = ui.isModsViewOpen() ? "" : "installed-mods view did not open"; }
@@ -320,6 +340,69 @@ public final class QaAreaA {
             }
         }
         log(ok.isEmpty() ? "PASS" : "FAIL", row, ok.isEmpty() ? "'" + what + "' -> category=" + ui.getCurrentCategory() + " search='" + ui.getSearchQuery() + "' modsView=" + ui.isModsViewOpen() + " detail=" + field(ui, "detail") : ok);
+    }
+
+    private static boolean click(com.thelads.core.client.gui.LadsSettingsScreen ui, String id, int button) {
+        var r = ui.controlBounds(id);
+        if (r == null) return false;
+        double x = r.x() + r.width() / 2.0, y = r.y() + r.height() / 2.0;
+        ui.mouseClicked(x, y, button);
+        ui.mouseReleased(x, y, button);
+        return true;
+    }
+
+    /** What the modules menu shows, in words a script can look for. */
+    private static String menuState(com.thelads.core.client.gui.LadsSettingsScreen ui) throws Exception {
+        return "layout=" + com.thelads.core.client.gui.MenuLayout.current().key() + " tab=" + ui.getCurrentCategory() + (ui.isMoreOpen() ? " more" : "") + (ui.isDetailOpen() ? " detail" : "")
+            + (ui.inline() != null ? " inline" : "") + (ui.isModsViewOpen() ? " mods" : "") + (ui.networkHub().isOpen() ? " hub" : "") + (ui.confirmDialog().isOpen() ? " confirm" : "")
+            + (ui.isClientImportOpen() ? " import" : "") + (((com.thelads.core.client.gui.ColorPicker) field(ui, "colorPicker")).isOpen() ? " colors" : "") + ((boolean) field(ui, "fpsDialogOpen") ? " hudfps" : "");
+    }
+
+    private static Map<String, Boolean> switches() {
+        Map<String, Boolean> on = new HashMap<>();
+        for (Module m : ModuleManager.getInstance().getModules()) on.put(m.getName(), m.isEnabled());
+        return on;
+    }
+
+    /** Esc while something is open over the list (never with nothing open: that would close the menu). */
+    private static boolean backOut(com.thelads.core.client.gui.LadsSettingsScreen ui) {
+        boolean open = ui.confirmDialog().isOpen() || ui.isDetailOpen() || ui.inline() != null;
+        if (open) ui.keyPressed(256, 0);
+        return open;
+    }
+
+    /** Every card, switch and settings row on screen: a click changes a module and a second one puts it back, or it opens a page or the warning. */
+    private static String[] clickCards(com.thelads.core.client.gui.LadsSettingsScreen ui) {
+        List<String> bad = new ArrayList<>();
+        int cards = 0, opened = 0, details = 0;
+        backOut(ui);
+        for (String id : ui.controlIds()) {
+            boolean card = id.startsWith("card:");
+            if (!card && !id.startsWith("detail:") || !ui.revealed(id)) continue;
+            Map<String, Boolean> before = switches();
+            click(ui, id, 0);
+            boolean page = backOut(ui);
+            if (!card) {
+                details++;
+                if (!page) bad.add(id + " opened nothing");
+                if (!switches().equals(before)) bad.add(id + " switched a module");
+                continue;
+            }
+            cards++;
+            if (page) opened++;
+            else if (switches().equals(before)) bad.add(id + " did nothing");
+            else {
+                click(ui, id, 0);
+                backOut(ui);
+                // A bundle switches all of its modules together, so only single modules come back exactly.
+                if (ModuleManager.getInstance().getModule(id.substring(5)) != null && !switches().equals(before)) bad.add(id + " did not come back");
+                before.forEach((name, on) -> { Module m = ModuleManager.getInstance().getModule(name); if (m != null && m.isEnabled() != on) m.setEnabled(on); });
+            }
+            click(ui, id, 1);
+            if (!backOut(ui) && com.thelads.core.client.gui.MenuLayout.current() == com.thelads.core.client.gui.MenuLayout.TILES) bad.add(id + " right-click opened no settings");
+        }
+        String seen = cards + " switches (" + opened + " open a page), " + details + " settings rows in " + com.thelads.core.client.gui.MenuLayout.current().key() + "/" + ui.getCurrentCategory();
+        return new String[] {bad.isEmpty() && cards + details > 0 ? "PASS" : "FAIL", bad.isEmpty() ? seen : seen + ": " + bad};
     }
 
     private static Object holderOf(Object screen, String fieldName) throws Exception {
