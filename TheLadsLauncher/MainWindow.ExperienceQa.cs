@@ -20,10 +20,11 @@ public partial class MainWindow
     {
         Directory.CreateDirectory(output);
         var logFile = Path.Combine(output, "experience-update.log");
+        var logLock = new object();
         void Line(string text)
         {
             var line = DateTime.Now.ToString("HH:mm:ss.fff") + " " + text;
-            File.AppendAllText(logFile, line + Environment.NewLine);
+            lock (logLock) File.AppendAllText(logFile, line + Environment.NewLine); // parallel downloads report at the same time
             Console.WriteLine(line);
         }
         try
