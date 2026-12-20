@@ -172,12 +172,12 @@
       "projectSlug": "fabric-api",
       "name": "Fabric API",
       "modId": "fabric-api",
-      "versionId": "wlxCP3za",
-      "version": "0.169.4+26.3",
-      "fileName": "fabric-api-0.169.4+26.3.jar",
-      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/wlxCP3za/fabric-api-0.169.4%2B26.3.jar",
-      "sha512": "a6ac1670aedadd2abd16c50f96f9df762c4ad91755beadebac0e7f7b4fe000ddcb36b166825e10ba1b4049ec2547facc15320d03c7d8303768a7f2cf3af83f6f",
-      "size": 1831392,
+      "versionId": "uim1dISX",
+      "version": "0.170.0+26.3",
+      "fileName": "fabric-api-0.170.0+26.3.jar",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/uim1dISX/fabric-api-0.170.0%2B26.3.jar",
+      "sha512": "a6788f663f7ab3744611952a1515d61373beb09d8db2f2646003c0260773da8300f6081eb8b67d485a2a7472b42093b85fb8fade63c4cd0284e24c755c49e854",
+      "size": 1838256,
       "license": "Apache-2.0",
       "sourceUrl": "https://github.com/FabricMC/fabric-api",
       "projectUrl": "https://modrinth.com/mod/fabric-api"
@@ -292,12 +292,12 @@
       "projectSlug": "ixeris",
       "name": "Ixeris",
       "modId": "ixeris",
-      "versionId": "ZCwnMaxu",
-      "version": "4.7.0+26.3-fabric",
-      "fileName": "Ixeris-4.7.0+26.3-fabric.jar",
-      "url": "https://cdn.modrinth.com/data/p8RJPJIC/versions/ZCwnMaxu/Ixeris-4.7.0%2B26.3-fabric.jar",
-      "sha512": "f44235acb73500e9c1b58163a7692cecf30e72b3a50a758e72e5e48e13b5ebd0f2efb7ee0e71f587033ed38a02b4bbd92e9efb6b269a5a21fc0ef13c8082350b",
-      "size": 769443,
+      "versionId": "YamXTvZD",
+      "version": "4.7.1+26.3-fabric",
+      "fileName": "Ixeris-4.7.1+26.3-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/p8RJPJIC/versions/YamXTvZD/Ixeris-4.7.1%2B26.3-fabric.jar",
+      "sha512": "3843070940d7ff382fbc609ae4e9a27dd35352d77abfb1c10767247187ef2b31044c44587c466f3323b7f102b83c5762fa449df81356b35a6b575116ac8b684b",
+      "size": 768962,
       "license": "LGPL-3.0-only",
       "sourceUrl": "https://github.com/decce6/Ixeris",
       "projectUrl": "https://modrinth.com/mod/ixeris"
@@ -502,12 +502,12 @@
       "projectSlug": "3dskinlayers",
       "name": "3D Skin Layers",
       "modId": "skinlayers3d",
-      "versionId": "gjM2TO0L",
-      "version": "1.11.4",
-      "fileName": "skinlayers3d-fabric-1.11.4-mc26.3.jar",
-      "url": "https://cdn.modrinth.com/data/zV5r3pPn/versions/gjM2TO0L/skinlayers3d-fabric-1.11.4-mc26.3.jar",
-      "sha512": "1a93ba9f726f8053e111abbe225f67b85e74bdfb78955711218ef103e670bc2c0f011f5911bf725686b79a1b85cecbb1ba733bf1b2eaa2856e53c4f842680627",
-      "size": 1892299,
+      "versionId": "Dt9uLOmM",
+      "version": "1.12.0",
+      "fileName": "skinlayers3d-fabric-1.12.0-mc26.3.jar",
+      "url": "https://cdn.modrinth.com/data/zV5r3pPn/versions/Dt9uLOmM/skinlayers3d-fabric-1.12.0-mc26.3.jar",
+      "sha512": "1dde7d0d01bb11019ed52094e09903a75f77f1d12a4c892523f78ae96afd6d5aac585fc111321810c5c5ddb66034f67e7935ec0861a6cd7bca06313993fc4ef8",
+      "size": 1892876,
       "license": "LicenseRef-tr7zw-Protective-License",
       "sourceUrl": "https://github.com/tr7zw/3d-skin-layers",
       "projectUrl": "https://modrinth.com/mod/3dskinlayers"
@@ -687,7 +687,8 @@
       "ed6b2586d6fde11fde8472f5a527c51e99b67026e46f94d4bfd85e7e28ce5ee299173ee16ad576ceb51f39f98d30a811086a6deb1a86a524859cc16e12da109d",
       "0a4b8a14e847b71567b557b43d906c2167fa263eeeef37454a821ba286996e3da1616dc2d9647736d28a250d5ecf400541cae808359b29a62324a8a6f2ad5e30",
       "fb686a9fa923248328107a12498229d6951e316257f18b7d0e4cbd6885ba447ed50a44076a8a5ba47cfe2043b329db3587ab000aeab1face26b2587a5d4ba6b5",
-      "de3cf06d71059aeaf57f8e24ef32ca32316ef0d97b499998797807c30d87509868dad221d752658d50f0a4940342cd4dbe11ded3aa7a04b8c9c3c2c2c86b6772"
+      "de3cf06d71059aeaf57f8e24ef32ca32316ef0d97b499998797807c30d87509868dad221d752658d50f0a4940342cd4dbe11ded3aa7a04b8c9c3c2c2c86b6772",
+      "a6ac1670aedadd2abd16c50f96f9df762c4ad91755beadebac0e7f7b4fe000ddcb36b166825e10ba1b4049ec2547facc15320d03c7d8303768a7f2cf3af83f6f"
     ],
     "fabric-language-kotlin": [
       "91404f87774466ce8604aafea791d8cc97b603bc310dce17c8188f94f7783cca6dc14fc726ce871ca317bfe9033c199d8d858d51284106a00754e952147703b8",
@@ -704,7 +705,8 @@
     ],
     "ixeris": [
       "5bc37bc60b3fa5c48ae097166363f02e5e3dafaa17afa2521c85251747ed2f8f30affad912d1db2816301dc6ae32fe7858a74c2cd0674fe44332150a2ccb6e69",
-      "f7e63c8721c200c56c860188d142699db7b5133cc6354b536660016b26345b83375d0dd14b98971e48e96faa22c261f2a30ea444fe68237064d72f2b4c4ca345"
+      "f7e63c8721c200c56c860188d142699db7b5133cc6354b536660016b26345b83375d0dd14b98971e48e96faa22c261f2a30ea444fe68237064d72f2b4c4ca345",
+      "f44235acb73500e9c1b58163a7692cecf30e72b3a50a758e72e5e48e13b5ebd0f2efb7ee0e71f587033ed38a02b4bbd92e9efb6b269a5a21fc0ef13c8082350b"
     ],
     "jasione": [
       "5f486d84ead692ce40baf1c4966b17c0cd2c97daea06bc679297ffee3c936fa1003ef35eb8c2e924da38a8451f55b9247dec2adb75b80cc035158eaeb94d54fa"
@@ -749,7 +751,8 @@
       "994744e136ae942f40b8556f94e428b248092396606761e93947b8fbc814257e4ada17af5bd6dba189592f7f3c5641a205f08abe90be4fd39731dd69dd0e4e75"
     ],
     "skinlayers3d": [
-      "5217aac8fc55952d5837932fbad3eb2d8a2211a57ff602db9be7a0e2678ea90f11cc5c37d4e44abee835f7831508af770c1ba6334dd2933290fe6699978f4118"
+      "5217aac8fc55952d5837932fbad3eb2d8a2211a57ff602db9be7a0e2678ea90f11cc5c37d4e44abee835f7831508af770c1ba6334dd2933290fe6699978f4118",
+      "1a93ba9f726f8053e111abbe225f67b85e74bdfb78955711218ef103e670bc2c0f011f5911bf725686b79a1b85cecbb1ba733bf1b2eaa2856e53c4f842680627"
     ],
     "tcdcommons": [
       "39adb15641f7ac8e6d54bcb2c1ee135e403266f3942f51d030949b612f1f6c5a56052d30f9c30ae33c091471fe4c94d7ae8d8613d61a986417259a9a5029854d",

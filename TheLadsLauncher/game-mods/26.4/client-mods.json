@@ -7,12 +7,12 @@
       "projectSlug": "architectury-api",
       "name": "Architectury API",
       "modId": "architectury",
-      "versionId": "jabgWL9P",
-      "version": "23.0.1+fabric",
-      "fileName": "architectury-fabric-23.0.1.jar",
-      "url": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/jabgWL9P/architectury-fabric-23.0.1.jar",
-      "sha512": "358b14a023b90440fe9f6a9ebd1bc27e3051f13cc604a86c4cb26966f0c8ac8202a393cda952d0a0bd288122a7a9a69e152aee11354eab31b2b258a5ca045d6d",
-      "size": 668006,
+      "versionId": "EmS8mkF6",
+      "version": "23.2.3+fabric",
+      "fileName": "architectury-fabric-23.2.3.jar",
+      "url": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/EmS8mkF6/architectury-fabric-23.2.3.jar",
+      "sha512": "b26ddecd841f00bf699aa14b99611b10b45980074c8e002d6b79c050521429d017ad38511d7b3176ba00246cb4265ffc81b7817a7b6fa4324af6f452897ccf7c",
+      "size": 668166,
       "license": "LGPL-3.0-only",
       "sourceUrl": "https://github.com/architectury/architectury",
       "projectUrl": "https://modrinth.com/mod/architectury-api"
@@ -112,12 +112,12 @@
       "projectSlug": "fabric-api",
       "name": "Fabric API",
       "modId": "fabric-api",
-      "versionId": "7GNp109z",
-      "version": "0.169.4+26.4",
-      "fileName": "fabric-api-0.169.4+26.4.jar",
-      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/7GNp109z/fabric-api-0.169.4%2B26.4.jar",
-      "sha512": "2fedf0a73f9cee4470fd84c3e6b39413f0a04d84d7a490ea47670747fb026d42d58fae04dd45113ce86e4f6f22fa52bf850d999af68e4260d3df8bde6ddc7dbb",
-      "size": 1839181,
+      "versionId": "ePTbzLyF",
+      "version": "0.170.0+26.4.1",
+      "fileName": "fabric-api-0.170.0+26.4.1.jar",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/ePTbzLyF/fabric-api-0.170.0%2B26.4.1.jar",
+      "sha512": "578441b06a128316751ee0747384d63dafac2d9af04d512ddce71fca07d23c704e457203760b9e35401e448f59962ad1899cd5edc580e1c207190e3f27c5baa9",
+      "size": 1846790,
       "license": "Apache-2.0",
       "sourceUrl": "https://github.com/FabricMC/fabric-api",
       "projectUrl": "https://modrinth.com/mod/fabric-api"
@@ -187,12 +187,12 @@
       "projectSlug": "iris",
       "name": "Iris Shaders",
       "modId": "iris",
-      "versionId": "ZPKMScvh",
-      "version": "1.12.4+26.4-fabric",
-      "fileName": "iris-fabric-1.12.4+mc26.4.jar",
-      "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/ZPKMScvh/iris-fabric-1.12.4%2Bmc26.4.jar",
-      "sha512": "fa6d570ea23344e18ae9411fa6d15a6bd5271dead1a246ea6a65160555b399d05da444d4ee44a3f2eb1a08af4f327e38c621c57247b296deda3ed36ff7619cae",
-      "size": 3346045,
+      "versionId": "nBF8yX1c",
+      "version": "1.12.5+26.4.1-fabric",
+      "fileName": "iris-fabric-1.12.5+mc26.4.1.jar",
+      "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/nBF8yX1c/iris-fabric-1.12.5%2Bmc26.4.1.jar",
+      "sha512": "3b5e22f800751527dc4aec523b63cee8f227de561f191b639a82fc82439a53e3a6bfc3be9388c811511076c61744489e3c9d273c5c954f4ee3c70c81d5c0e0a2",
+      "size": 3358877,
       "license": "LGPL-3.0-only",
       "sourceUrl": "https://github.com/IrisShaders/Iris",
       "projectUrl": "https://modrinth.com/mod/iris"
@@ -202,12 +202,12 @@
       "projectSlug": "lithium",
       "name": "Lithium",
       "modId": "lithium",
-      "versionId": "TeGISspc",
-      "version": "mc26.4-0.27.0-fabric",
-      "fileName": "lithium-fabric-0.27.0+mc26.4.jar",
-      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/TeGISspc/lithium-fabric-0.27.0%2Bmc26.4.jar",
-      "sha512": "1d0913abd81d71841010208f813e9c641a3072ee85a28f2fedc10138ac83d4a395270b624f7157431d31f73bfe2207c367ac82aa436963a62c0e69ed40ede0d6",
-      "size": 922379,
+      "versionId": "8yeb3Imo",
+      "version": "mc26.4-0.27.1-fabric",
+      "fileName": "lithium-fabric-0.27.1+mc26.4.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/8yeb3Imo/lithium-fabric-0.27.1%2Bmc26.4.jar",
+      "sha512": "fa48f8b2626f7186eb8764dd29e946f489e0b158696e69e1626a204b0036d1d95964f50f774ab18097ed4b71ffeafd6b9d1b1fb8ca10eaa1eec10d1ca2b2599a",
+      "size": 926695,
       "license": "LGPL-3.0-only",
       "sourceUrl": "https://github.com/caffeinemc/lithium-fabric",
       "projectUrl": "https://modrinth.com/mod/lithium"
@@ -292,12 +292,12 @@
       "projectSlug": "simple-voice-chat",
       "name": "Simple Voice Chat",
       "modId": "voicechat",
-      "versionId": "jIagR3Ed",
-      "version": "fabric-2.6.28+26.4",
-      "fileName": "voicechat-fabric-2.6.28+26.4.jar",
-      "url": "https://cdn.modrinth.com/data/9eGKb6K1/versions/jIagR3Ed/voicechat-fabric-2.6.28%2B26.4.jar",
-      "sha512": "ad8445b4b1215b0c9ed72387d625da5f341555aced7c4f58863a868c6dd2817e8f49288f0f992e693498ff9684eac1bfa8fcdd6c26b41cb1f641c19b46490469",
-      "size": 5642394,
+      "versionId": "yAnufIxa",
+      "version": "fabric-2.6.28+26.4.1",
+      "fileName": "voicechat-fabric-2.6.28+26.4.1.jar",
+      "url": "https://cdn.modrinth.com/data/9eGKb6K1/versions/yAnufIxa/voicechat-fabric-2.6.28%2B26.4.1.jar",
+      "sha512": "9abed9c7875b636b2d5876b2dd858037364cf55c85f1ef937e23596f582c0aa19f8f8cbe76923b594d52ce447547d79886846451ac4fc3e21ac450389d3ca1ac",
+      "size": 5691089,
       "license": "LicenseRef-All-Rights-Reserved",
       "sourceUrl": "https://github.com/henkelmax/simple-voice-chat",
       "projectUrl": "https://modrinth.com/mod/simple-voice-chat"
@@ -367,12 +367,12 @@
       "projectSlug": "xaeros-minimap",
       "name": "Xaero's Minimap",
       "modId": "xaerominimap",
-      "versionId": "w99BTmsz",
-      "version": "fabric-26.4-26.6.3",
-      "fileName": "xaerominimap-fabric-26.4-26.6.3.jar",
-      "url": "https://cdn.modrinth.com/data/1bokaNcj/versions/w99BTmsz/xaerominimap-fabric-26.4-26.6.3.jar",
-      "sha512": "b18ec9edc4558bede4cfd1db2f1cd239208667d6deade865bd8685016f23a9a46e91e6a96de9cc9acffe237364d7327adbef8ba2445ae7f5217d4ef7d0f8ddf7",
-      "size": 2214129,
+      "versionId": "RtnsXSIr",
+      "version": "fabric-26.4-26.6.4",
+      "fileName": "xaerominimap-fabric-26.4-26.6.4.jar",
+      "url": "https://cdn.modrinth.com/data/1bokaNcj/versions/RtnsXSIr/xaerominimap-fabric-26.4-26.6.4.jar",
+      "sha512": "b1e70dd1cc21a1e23e593f7ba32eb6ee11c596b8b501f9341fad7c774c0e1590f51c429c599fb7c9cc3b051a88552a40e2a86cf81fac3eb7a8d8c6832cceaa65",
+      "size": 2214130,
       "license": "LicenseRef-All-Rights-Reserved",
       "sourceUrl": null,
       "projectUrl": "https://modrinth.com/mod/xaeros-minimap"
@@ -382,12 +382,12 @@
       "projectSlug": "xaeros-world-map",
       "name": "Xaero's World Map",
       "modId": "xaeroworldmap",
-      "versionId": "sWIT96Fv",
-      "version": "fabric-26.4-1.47.4",
-      "fileName": "xaeroworldmap-fabric-26.4-1.47.4.jar",
-      "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/sWIT96Fv/xaeroworldmap-fabric-26.4-1.47.4.jar",
-      "sha512": "776fbf66658cda49d550bc793c293c55135eeb727daa0ebd87f9a3815a137872d32c9739ba2a9afb6b88916454cc052f3006ec36f504f804e6a115fc9cc2fc55",
-      "size": 1478823,
+      "versionId": "b2k8JmOb",
+      "version": "fabric-26.4-1.47.5",
+      "fileName": "xaeroworldmap-fabric-26.4-1.47.5.jar",
+      "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/b2k8JmOb/xaeroworldmap-fabric-26.4-1.47.5.jar",
+      "sha512": "b1962ad227bedc3249bd0cf536f5b22f020a80eb8af15a7e2ed81a98842484723d93a78aab115a9d3933a01e683bcf7896e30f8a4e9b0a898228e08b2de32378",
+      "size": 1479621,
       "license": "LicenseRef-All-Rights-Reserved",
       "sourceUrl": null,
       "projectUrl": "https://modrinth.com/mod/xaeros-world-map"
@@ -409,6 +409,9 @@
     }
   ],
   "published": {
+    "architectury": [
+      "358b14a023b90440fe9f6a9ebd1bc27e3051f13cc604a86c4cb26966f0c8ac8202a393cda952d0a0bd288122a7a9a69e152aee11354eab31b2b258a5ca045d6d"
+    ],
     "balm": [
       "eae1c7c61e2ebe4cec2c8264acedb1fb0e53884cc673165d7f25a815b7497e6e369e396e16245aa85ce026acdc640fab8cc9a799fcc0bcacc75a788764458a71"
     ],
@@ -416,19 +419,29 @@
       "25f9fa443b0cce7a7aa967a01c6cdb2e34edd8789ad438f1621244fd7c1f9b6c95017b0c7aed4dd25264605d236c0d51049987d6c996f078d7b93752afbd8608"
     ],
     "fabric-api": [
-      "50d2cff72a6ddeae4c29bf627a5725b9215325f375af92d5f8ce6e2fe1a19be5f4b446e40fefb0271f48e16faab28b10cb1504e9c8d4dbf46273512089a27035"
+      "50d2cff72a6ddeae4c29bf627a5725b9215325f375af92d5f8ce6e2fe1a19be5f4b446e40fefb0271f48e16faab28b10cb1504e9c8d4dbf46273512089a27035",
+      "2fedf0a73f9cee4470fd84c3e6b39413f0a04d84d7a490ea47670747fb026d42d58fae04dd45113ce86e4f6f22fa52bf850d999af68e4260d3df8bde6ddc7dbb"
     ],
     "iris": [
-      "e97e70bcd206ae34c3552eec8c85eb8806c42c9edd593ef3b8118e58f3a10ccd5e9e0a14cc439d32c8ddbec5b4f66a203aea750ca9671fceb213cf631550fc32"
+      "e97e70bcd206ae34c3552eec8c85eb8806c42c9edd593ef3b8118e58f3a10ccd5e9e0a14cc439d32c8ddbec5b4f66a203aea750ca9671fceb213cf631550fc32",
+      "fa6d570ea23344e18ae9411fa6d15a6bd5271dead1a246ea6a65160555b399d05da444d4ee44a3f2eb1a08af4f327e38c621c57247b296deda3ed36ff7619cae"
+    ],
+    "lithium": [
+      "1d0913abd81d71841010208f813e9c641a3072ee85a28f2fedc10138ac83d4a395270b624f7157431d31f73bfe2207c367ac82aa436963a62c0e69ed40ede0d6"
     ],
     "reeses-sodium-options": [
       "06b8ec4814889c692c8b29e8b41215a52a8eba0b8dc24cb2786c067554197d18efbdb2a88744a4e7693c4795556e812a2496e7a08ed7d1347f8a0032b3dec3c9"
     ],
     "voicechat": [
-      "941148742d9689781725619297e8c98d1175f574644b87f2b7eebb02c67fab9d159b3eac492aa036ddb01bbc137a68c177693dc9b63b136357bb87649b7f5191"
+      "941148742d9689781725619297e8c98d1175f574644b87f2b7eebb02c67fab9d159b3eac492aa036ddb01bbc137a68c177693dc9b63b136357bb87649b7f5191",
+      "ad8445b4b1215b0c9ed72387d625da5f341555aced7c4f58863a868c6dd2817e8f49288f0f992e693498ff9684eac1bfa8fcdd6c26b41cb1f641c19b46490469"
+    ],
+    "xaerominimap": [
+      "b18ec9edc4558bede4cfd1db2f1cd239208667d6deade865bd8685016f23a9a46e91e6a96de9cc9acffe237364d7327adbef8ba2445ae7f5217d4ef7d0f8ddf7"
     ],
     "xaeroworldmap": [
-      "dbf7430cbc00c4c5ac8b1b812a9f8a18a213f1b6bb084cedcb9bbf16bdcc1accfa3c6ca57edb90dd7ae2b4f5fffdf8b6ae9aec0d91afe317b534715de7556468"
+      "dbf7430cbc00c4c5ac8b1b812a9f8a18a213f1b6bb084cedcb9bbf16bdcc1accfa3c6ca57edb90dd7ae2b4f5fffdf8b6ae9aec0d91afe317b534715de7556468",
+      "776fbf66658cda49d550bc793c293c55135eeb727daa0ebd87f9a3815a137872d32c9739ba2a9afb6b88916454cc052f3006ec36f504f804e6a115fc9cc2fc55"
     ]
   },
   "retired": []
