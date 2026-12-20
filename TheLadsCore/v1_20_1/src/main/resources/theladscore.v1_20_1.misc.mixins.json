@@ -16,6 +16,7 @@
     "DynamicLightsExplosionMixin",
     "SodiumDynamicLightsMixin",
     "EuphoriaClipboardMixin",
+    "EuphoriaNoticeMixin",
     "EuphoriaUpdateCheckMixin",
     "XaeroVersionCheckMixin",
     "MahouClipShaderCloseMixin",
