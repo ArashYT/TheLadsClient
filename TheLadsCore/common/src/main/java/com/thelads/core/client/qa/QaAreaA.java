@@ -299,6 +299,30 @@ public final class QaAreaA {
             log("PASS", row, "address " + HypixelSafetyManager.qaAddress);
             return;
         }
+        if (what.startsWith("@block:")) { // a server rule that blocks these modules (comma list); "@block:" alone lifts it
+            List<String> bad = new ArrayList<>();
+            for (Module m : ModuleManager.getInstance().getModules()) if (m.isAlwaysOn() && !m.isEnabled()) bad.add(m.getName() + " was off before");
+            String[] names = what.length() == 7 ? new String[0] : what.substring(7).split(",");
+            com.thelads.core.client.ladsapi.ServerPolicy.qaBlock(names);
+            for (String name : names) { Module m = ModuleManager.getInstance().getModule(name); if (m == null || m.isEnabled()) bad.add(name + (m == null ? " unknown" : " still on")); }
+            if (names.length == 0) { bad.clear(); for (Module m : ModuleManager.getInstance().getModules()) if (m.isAlwaysOn() && !m.isEnabled()) bad.add(m.getName() + " stayed off"); }
+            log(bad.isEmpty() ? "PASS" : "FAIL", row, (names.length == 0 ? "rule lifted, every always-on module is on" : "server rule blocks " + String.join(", ", names) + ": off") + (bad.isEmpty() ? "" : " " + bad));
+            return;
+        }
+        if (what.startsWith("@hover:")) { // rest the pointer on a control ("@hover:" alone gives the real pointer back); the tooltip shows after 750 ms
+            if (what.length() == 7) { ui.qaPointer(null, null); log("PASS", row, "real pointer"); return; }
+            var r = ui.controlBounds(what.substring(7));
+            if (r == null) { log("FAIL", row, "no control '" + what.substring(7) + "'; have " + ui.controlIds()); return; }
+            ui.qaPointer(r.x() + r.width() / 2, r.y() + r.height() / 2);
+            log("PASS", row, "pointer on " + what.substring(7));
+            return;
+        }
+        if (what.startsWith("@absent:")) { // a module the open list must not offer
+            String name = what.substring(8);
+            boolean listed = ui.controlIds().stream().anyMatch(id -> id.endsWith(":" + name));
+            log(listed ? "FAIL" : "PASS", row, name + (listed ? " is listed: " : " is not listed among ") + ui.controlIds());
+            return;
+        }
         if (what.equals("@esc")) { ui.keyPressed(256, 0); log("PASS", row, "Esc -> " + menuState(ui)); return; }
         if (what.startsWith("@scroll:")) { // px; NOT TESTABLE once the list is at its end, so a script can ask for more pages than there are
             int from = ui.getScrollOffset();
