@@ -197,9 +197,10 @@ public class HudManager {
         renderElements(g, HudFrameCap.exempt);
     }
 
-    /** F3, or the pack screen while it is see-through: HUDs behind it would run through the pack names. */
+    /** F3, the friends screen, or the pack screen while it is see-through: HUDs behind them would run through their text. */
     private boolean hidesAll() {
         return game != null && (com.thelads.core.modules.BetterF3Module.hidesLadsHud(game.isDebugScreenOpen())
+            || game.isFriendsScreenOpen()
             || game.isPackScreenOpen() && com.thelads.core.client.pack.PackMenuSettings.isTransparent());
     }
 

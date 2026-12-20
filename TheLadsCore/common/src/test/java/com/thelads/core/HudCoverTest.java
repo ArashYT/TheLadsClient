@@ -131,16 +131,17 @@ class HudCoverTest {
     }
 
     @Test
-    void seeThroughPackScreenHidesTheHudsBehindIt() {
+    void seeThroughScreensHideTheHudsBehindThem() {
         boolean wasCapped = HudSettings.getInstance().isHudFpsCapEnabled();
         boolean wasTransparent = com.thelads.core.client.pack.PackMenuSettings.isTransparent();
         HudSettings.getInstance().setHudFpsCapEnabled(false);
         HudManager hud = HudManager.getInstance();
         Probe probe = new Probe();
         hud.getElements().add(probe);
-        boolean[] packs = {false};
+        boolean[] packs = {false}, friends = {false};
         var game = new com.thelads.core.client.bridge.DefaultGameBridge() {
             @Override public boolean isPackScreenOpen() { return packs[0]; }
+            @Override public boolean isFriendsScreenOpen() { return friends[0]; }
         };
         try {
             HudCover.frame();
@@ -159,6 +160,12 @@ class HudCoverTest {
             assertFalse(drew(render(hud, game)));
             packs[0] = false;
             assertTrue(hud.coverChanged());
+            assertTrue(drew(render(hud, game)));
+
+            friends[0] = true;
+            assertTrue(hud.coverChanged());
+            assertFalse(drew(render(hud, game)), "the friends screen has no backdrop in a world");
+            friends[0] = false;
             assertTrue(drew(render(hud, game)));
         } finally {
             hud.getElements().remove(probe);
