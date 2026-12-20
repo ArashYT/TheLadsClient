@@ -74,7 +74,7 @@ final class MenuList {
         s.contentHeight(total);
         int rowW = cw + 12 - (s.scrollable() ? 8 : 0), y = rowsY - s.scroll();
         g.enableScissor(vp.x(), vp.y(), vp.x() + vp.width(), vp.y() + vp.height());
-        if (lines.isEmpty()) g.drawText("Nothing found", cx, rowsY + 6, MenuChrome.MUTED);
+        if (lines.isEmpty()) for (int i = 0; i < s.emptyText().size(); i++) g.drawText(s.emptyText().get(i), cx, rowsY + 6 + i * 12, MenuChrome.MUTED);
         for (LadsSettingsScreen.Line line : lines) {
             int h = height(line);
             if (y + h > vp.y() && y < vp.y() + vp.height()) {

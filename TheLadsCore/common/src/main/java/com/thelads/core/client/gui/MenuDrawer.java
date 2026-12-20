@@ -49,8 +49,10 @@ final class MenuDrawer {
         MenuChrome.textButton(s, g, "hud", "Move HUD", "expand", 10, footY, 16, s::moveHud, mx, my, false);
         int bottom = footY - 4;
         if (!s.notice().isEmpty()) {
-            g.drawText(fit(g, s.notice(), dw - 16), 8, footY - 14, MenuChrome.TEXT);
-            bottom = footY - 16;
+            // Whole reason, not a cut line: the drawer is narrow.
+            int noticeH = MenuGraphics.lines(g, s.notice(), dw - 16, 4).size() * 12;
+            MenuGraphics.wrap(g, s.notice(), 8, footY - 2 - noticeH, dw - 16, 4, MenuChrome.TEXT);
+            bottom = footY - 4 - noticeH;
         }
         LadsSettingsScreen.Rect vp = new LadsSettingsScreen.Rect(0, 54, dw - 1, Math.max(MOD, bottom - 54));
         s.viewport(vp);
@@ -106,7 +108,7 @@ final class MenuDrawer {
             out.add(new Item(K_CAT, CAT, tab, null, null));
             if (tab.equals(s.tab()) && !s.drawerFolded) addLines(s, out);
         }
-        if (flat && out.isEmpty()) out.add(new Item(K_HINT, HEAD, "Nothing found", null, null));
+        if (flat && out.isEmpty()) for (String t : s.emptyText()) out.add(new Item(K_HINT, HEAD, t, null, null));
         return out;
     }
 

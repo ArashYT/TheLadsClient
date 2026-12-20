@@ -565,6 +565,8 @@ public final class LadsSettingsScreen {
     String searchText(LadsGraphics g, int w) { return editingSearch() ? inputWindow(g, w) : searchQuery; }
     void beginSearch() { startSearch(); }
     boolean favoritesOnly() { return favoritesOnly; }
+    /** What an empty catalog says, one or two lines. */
+    List<String> emptyText() { return favoritesOnly && searchQuery.isEmpty() ? List.of("No favorites yet", "Star a module in its settings") : List.of("Nothing found"); }
     String notice() { return notice; }
     void moveHud() { leave(onOpenHudEditor); }
     static String iconCredit() { return ICON_CREDIT; }
