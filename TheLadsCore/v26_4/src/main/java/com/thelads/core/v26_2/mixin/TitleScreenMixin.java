@@ -314,6 +314,7 @@ public abstract class TitleScreenMixin extends Screen {
         var location = net.minecraft.resources.Identifier.withDefaultNamespace("textures/gui/title/background/panorama");
         try {
             var tm = net.minecraft.client.Minecraft.getInstance().getTextureManager(); tm.release(location); tm.registerProvider(location, new net.minecraft.client.renderer.texture.CubemapTextureProvider());
+            tm.getTexture(location); // uploads now: left to the first use, CubeMap.render would upload inside its open render pass and crash
         } catch (RuntimeException failure) {
             org.slf4j.LoggerFactory.getLogger("TheLadsCore").warn("The picked panorama could not load", failure);
         }
