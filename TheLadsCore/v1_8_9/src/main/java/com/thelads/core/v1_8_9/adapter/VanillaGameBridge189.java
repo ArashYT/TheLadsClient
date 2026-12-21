@@ -775,6 +775,16 @@ public class VanillaGameBridge189 implements LadsGameBridge {
     }
 
     @Override
+    public boolean isPackScreenOpen() {
+        return mc().currentScreen instanceof net.minecraft.client.gui.GuiScreenResourcePacks;
+    }
+
+    @Override
+    public boolean isFriendsScreenOpen() {
+        return mc().currentScreen instanceof com.thelads.core.v1_8_9.social.FriendsScreen189;
+    }
+
+    @Override
     public boolean isDebugScreenOpen() {
         return mc().gameSettings != null && mc().gameSettings.showDebugInfo;
     }

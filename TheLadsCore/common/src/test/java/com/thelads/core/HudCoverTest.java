@@ -130,6 +130,59 @@ class HudCoverTest {
         }
     }
 
+    @Test
+    void seeThroughScreensHideTheHudsBehindThem() {
+        boolean wasCapped = HudSettings.getInstance().isHudFpsCapEnabled();
+        boolean wasTransparent = com.thelads.core.client.pack.PackMenuSettings.isTransparent();
+        HudSettings.getInstance().setHudFpsCapEnabled(false);
+        HudManager hud = HudManager.getInstance();
+        Probe probe = new Probe();
+        hud.getElements().add(probe);
+        boolean[] packs = {false}, friends = {false};
+        var game = new com.thelads.core.client.bridge.DefaultGameBridge() {
+            @Override public boolean isPackScreenOpen() { return packs[0]; }
+            @Override public boolean isFriendsScreenOpen() { return friends[0]; }
+        };
+        try {
+            HudCover.frame();
+            assertTrue(drew(render(hud, game)));
+
+            packs[0] = true;
+            com.thelads.core.client.pack.PackMenuSettings.setTransparent(true);
+            assertTrue(hud.coverChanged(), "a capped HUD goes on the frame the screen opens");
+            assertFalse(drew(render(hud, game)));
+            assertTrue(hud.isCovered("CoverProbe"), "Xaero's map follows");
+
+            com.thelads.core.client.pack.PackMenuSettings.setTransparent(false);
+            assertTrue(drew(render(hud, game)), "an opaque pack screen needs no hiding");
+
+            com.thelads.core.client.pack.PackMenuSettings.setTransparent(true);
+            assertFalse(drew(render(hud, game)));
+            packs[0] = false;
+            assertTrue(hud.coverChanged());
+            assertTrue(drew(render(hud, game)));
+
+            friends[0] = true;
+            assertTrue(hud.coverChanged());
+            assertFalse(drew(render(hud, game)), "the friends screen has no backdrop in a world");
+            friends[0] = false;
+            assertTrue(drew(render(hud, game)));
+        } finally {
+            hud.getElements().remove(probe);
+            com.thelads.core.client.pack.PackMenuSettings.setTransparent(wasTransparent);
+            HudSettings.getInstance().setHudFpsCapEnabled(wasCapped);
+            hud.render(new LadsGraphicsTest.MockGraphics()); // the singleton forgets this test's game
+        }
+    }
+
+    private static LadsGraphicsTest.MockGraphics render(HudManager hud, com.thelads.core.client.bridge.LadsGameBridge game) {
+        var graphics = new LadsGraphicsTest.MockGraphics() {
+            @Override public com.thelads.core.client.bridge.LadsGameBridge getGame() { return game; }
+        };
+        hud.render(graphics);
+        return graphics;
+    }
+
     private static boolean drew(LadsGraphicsTest.MockGraphics graphics) {
         return graphics.drawCalls.stream().anyMatch(call -> call.startsWith("text:CoverProbe"));
     }

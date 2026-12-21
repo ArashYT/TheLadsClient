@@ -15,6 +15,7 @@
     "GuiMixin",
     "PovHudMixin",
     "EuphoriaClipboardMixin",
+    "EuphoriaNoticeMixin",
     "EuphoriaUpdateCheckMixin",
     "XaeroVersionCheckMixin",
     "GuiHudCapMixin",

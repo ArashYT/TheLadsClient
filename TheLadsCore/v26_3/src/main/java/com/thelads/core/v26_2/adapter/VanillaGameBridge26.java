@@ -580,6 +580,18 @@ public class VanillaGameBridge26 implements LadsGameBridge {
     }
 
     @Override
+    public boolean isPackScreenOpen() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.gui != null && mc.gui.screen() instanceof net.minecraft.client.gui.screens.packs.PackSelectionScreen;
+    }
+
+    @Override
+    public boolean isFriendsScreenOpen() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.gui != null && mc.gui.screen() instanceof com.thelads.core.v26_2.social.FriendsScreen26;
+    }
+
+    @Override
     public boolean isDebugScreenOpen() {
         Minecraft mc = Minecraft.getInstance();
         return mc.debugEntries != null && mc.debugEntries.isOverlayVisible();

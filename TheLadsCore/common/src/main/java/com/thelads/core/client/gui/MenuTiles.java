@@ -51,7 +51,7 @@ final class MenuTiles {
         s.contentHeight(Math.max(0, cy - GAP));
         int off = gridY - s.scroll();
         g.enableScissor(vp.x(), vp.y(), vp.x() + vp.width(), vp.y() + vp.height());
-        if (lines.isEmpty()) g.drawText("Nothing found", x, gridY + 4, MenuChrome.MUTED);
+        if (lines.isEmpty()) for (int i = 0; i < s.emptyText().size(); i++) g.drawText(s.emptyText().get(i), x, gridY + 4 + i * 12, MenuChrome.MUTED);
         for (Placed p : placed) {
             int py = p.y() + off;
             if (py + p.h() <= vp.y() || py >= vp.y() + vp.height()) continue;

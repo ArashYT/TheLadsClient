@@ -320,12 +320,13 @@ static class QaShared
 
     /// <summary>Modrinth jars of a version's client pack, kept by file name: the installer keeps a jar whose hash matches, so a jar
     /// restored from here is not downloaded again. Before the installer: restore; after: remember what it downloaded.</summary>
-    public static void RestoreModJars(string version, string modsFolder)
+    public static void RestoreModJars(string version, string modsFolder, IReadOnlyCollection<string> packFiles)
     {
         string cache = Path.Combine(CacheRoot, "mod-jars", version);
         if (!Directory.Exists(cache)) return;
         Directory.CreateDirectory(modsFolder);
-        foreach (var jar in Directory.EnumerateFiles(cache, "*.jar"))
+        var wanted = new HashSet<string>(packFiles, StringComparer.OrdinalIgnoreCase);
+        foreach (var jar in Directory.EnumerateFiles(cache, "*.jar").Where(jar => wanted.Contains(Path.GetFileName(jar))))
         {
             string target = Path.Combine(modsFolder, Path.GetFileName(jar));
             if (!File.Exists(target)) File.Copy(jar, target);

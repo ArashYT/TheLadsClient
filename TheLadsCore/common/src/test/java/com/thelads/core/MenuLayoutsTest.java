@@ -394,6 +394,24 @@ class MenuLayoutsTest {
         assertEquals(rows, menu.controlIds().stream().filter(i -> i.startsWith("detail:")).count(), "and opens again");
     }
 
+    @Test void openingASectionBringsItsModulesIntoView() {
+        for (Module m : ModuleManager.getInstance().getModules()) { m.setEnabled(false); m.setFavorite(false); }
+        var tall = graphics(640, 3000); var all = drawer(false, tall);
+        var g = graphics(640, 160); var menu = drawer(false, g);
+        menu.setReducedMotion(true);
+        int seen = 0;
+        for (String tab : ModuleGroups.TABS) {
+            all.openModule("page:" + tab); tall.render(all);
+            if (all.controlIds().stream().noneMatch(i -> i.startsWith("detail:"))) continue;
+            menu.openModule("page:" + tab);
+            for (int i = 0; i < 3; i++) g.render(menu);
+            assertNotNull(menu.controlBounds("category:" + tab), tab + ": its row stays on screen");
+            assertTrue(menu.controlIds().stream().anyMatch(i -> i.startsWith("detail:")), tab + ": its modules show");
+            seen++;
+        }
+        assertTrue(seen > 3, "sections with modules: " + seen);
+    }
+
     @Test void aModulesSettingsOpenUnderItsRowOneAtATime() {
         var g = graphics(640, 360); var menu = drawer(false, g);
         openInline(menu, g, "FPS");
