@@ -140,7 +140,7 @@ Both `1.21.11` and `1.21.1` ship the full 27-mod `26.4` client mod set (newest c
 | Reese's Sodium Options | `reeses-sodium-options` | `mc26.4-2.2.9+fabric` | `mc1.21.11-2.2.9+fabric` | `mc1.21.1-2.2.9+fabric` |
 | Resourcify | `resourcify` | `1.8.8` | `1.8.8` | `1.8.8` |
 | ScalableLux | `scalablelux` | `0.3.0-alpha.0.10+26.4` | `0.1.6+fabric.c25518a` | `0.1.0.1+fabric.d0d58ab` |
-| Simple Voice Chat | `voicechat` | `fabric-2.6.28+26.4.1` | `fabric-1.21.11-2.6.22` | `fabric-1.21.1-2.6.22` |
+| Simple Voice Chat | `voicechat` | `fabric-2.6.28+26.4.1` | `fabric-1.21.11-2.6.28` | `fabric-1.21.1-2.6.28` |
 | 3D Skin Layers | `skinlayers3d` | `1.12.0` | `1.12.0` | `1.12.0` |
 | Sodium | `sodium` | `mc26.4-0.9.4-fabric` | `mc1.21.11-0.8.15-fabric` | `mc1.21.1-0.8.15-fabric` |
 | Sodium Extra | `sodium-extra` | `mc26.4-0.9.9+fabric` | `mc1.21.11-0.9.6+fabric` | `mc1.21.1-0.9.7+fabric` |
