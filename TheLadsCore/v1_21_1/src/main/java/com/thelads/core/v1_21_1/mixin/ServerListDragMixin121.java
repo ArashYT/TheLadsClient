@@ -48,10 +48,11 @@ abstract class ServerListDragMixin121 extends ObjectSelectionList<ServerSelectio
         if (columns > 1) cir.setReturnValue(ServerListColumns.total(columns, width));
     }
 
-    @Inject(method = "getScrollbarPosition", at = @At("HEAD"), cancellable = true)
-    private void lads$columnsScrollbar(CallbackInfoReturnable<Integer> cir) {
+    @Override
+    protected int getScrollbarPosition() {
         int columns = lads$columns();
-        if (columns > 1) cir.setReturnValue(width / 2 + ServerListColumns.total(columns, width) / 2 + 2);
+        if (columns > 1) return width / 2 + ServerListColumns.total(columns, width) / 2 + 2;
+        return super.getScrollbarPosition();
     }
 
     @Override

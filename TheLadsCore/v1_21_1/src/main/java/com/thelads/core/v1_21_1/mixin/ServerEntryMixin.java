@@ -44,8 +44,6 @@ abstract class ServerEntryMixin {
     @Shadow @Final private JoinMultiplayerScreen screen;
     @Shadow @Final private Minecraft minecraft;
     @Shadow @Final private ServerData serverData;
-    @Shadow private boolean pingCompleted() { return false; }
-    @Shadow private boolean isCompatible() { return false; }
     /** The width vanilla gave this row in the frame being drawn. */
     @Unique private int ladsWidth = ServerListColumns.FULL_WIDTH;
     @Unique private int ladsNameRight = -1, ladsNameY = -1;
@@ -57,8 +55,9 @@ abstract class ServerEntryMixin {
 
     @Unique
     private ServerListEntryUi.Version lads$version() {
-        boolean mismatched = !isCompatible();
-        return ServerListEntryUi.version(pingCompleted() && serverData.ping >= 0, mismatched, mismatched && ViaForce.supports(serverData.protocol));
+        boolean mismatched = serverData.protocol != net.minecraft.SharedConstants.getCurrentVersion().getProtocolVersion();
+        boolean pinged = serverData.state() == ServerData.State.SUCCESSFUL || serverData.state() == ServerData.State.INCOMPATIBLE;
+        return ServerListEntryUi.version(pinged && serverData.ping >= 0, mismatched, mismatched && ViaForce.supports(serverData.protocol));
     }
 
     @Unique

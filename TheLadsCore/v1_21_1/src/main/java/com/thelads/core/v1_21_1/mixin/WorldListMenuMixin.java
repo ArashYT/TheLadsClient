@@ -88,11 +88,11 @@ public abstract class WorldListMenuMixin extends Screen {
         }
     }
 
-    @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
-    private void ladsMenuKeys(int key, int scanCode, int modifiers, CallbackInfoReturnable<Boolean> cir) {
-        if (!ladsMenu.isOpen()) return;
+    @Override
+    public boolean keyPressed(int key, int scanCode, int modifiers) {
+        if (!ladsMenu.isOpen()) return super.keyPressed(key, scanCode, modifiers);
         if (key == GLFW.GLFW_KEY_ESCAPE) ladsMenu.close();
-        cir.setReturnValue(true);
+        return true;
     }
 
     @Override
