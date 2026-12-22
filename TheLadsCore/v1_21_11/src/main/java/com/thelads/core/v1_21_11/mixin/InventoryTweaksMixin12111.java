@@ -26,7 +26,7 @@ import net.minecraft.world.inventory.ShulkerBoxMenu;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Final;
@@ -47,11 +47,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class InventoryTweaksMixin12111 extends Screen {
     @Shadow protected int leftPos;
     @Shadow protected int topPos;
-    @Shadow @Final protected int imageWidth;
+    @Shadow protected int imageWidth;
     @Shadow protected Slot hoveredSlot;
     @Shadow @Final protected AbstractContainerMenu menu;
     @Shadow private Slot getHoveredSlot(double x, double y) { throw new AssertionError(); }
-    @Shadow protected abstract void slotClicked(Slot slot, int slotId, int button, ContainerInput input);
+    @Shadow protected abstract void slotClicked(Slot slot, int slotId, int button, ClickType input);
     @Unique private EditBox ladsSearch;
     @Unique private int ladsClickOrderTarget = -1;
     /** Menu slots Inventory Search dims (worked out each tick while a search is typed). */
@@ -247,9 +247,9 @@ public abstract class InventoryTweaksMixin12111 extends Screen {
         Slot to = menu.getSlot(InventoryTweaks.armorMenuSlot(3 - type.getIndex()));
         if (InventoryTweaks.locked(from.getContainerSlot()) || InventoryTweaks.locked(to.getContainerSlot())) return false;
         boolean wearing = to.hasItem();
-        slotClicked(from, from.index, 0, ContainerInput.PICKUP);
-        slotClicked(to, to.index, 0, ContainerInput.PICKUP);
-        if (wearing) slotClicked(from, from.index, 0, ContainerInput.PICKUP);
+        slotClicked(from, from.index, 0, ClickType.PICKUP);
+        slotClicked(to, to.index, 0, ClickType.PICKUP);
+        if (wearing) slotClicked(from, from.index, 0, ClickType.PICKUP);
         return true;
     }
 
@@ -310,16 +310,16 @@ public abstract class InventoryTweaksMixin12111 extends Screen {
         boolean hasTo = to.hasItem();
         if (!hasFrom && !hasTo) return;
         if (hasFrom && !hasTo) {
-            slotClicked(from, from.index, 0, ContainerInput.PICKUP);
-            slotClicked(to, to.index, 0, ContainerInput.PICKUP);
+            slotClicked(from, from.index, 0, ClickType.PICKUP);
+            slotClicked(to, to.index, 0, ClickType.PICKUP);
         } else if (!hasFrom && hasTo) {
-            slotClicked(to, to.index, 0, ContainerInput.PICKUP);
-            slotClicked(from, from.index, 0, ContainerInput.PICKUP);
+            slotClicked(to, to.index, 0, ClickType.PICKUP);
+            slotClicked(from, from.index, 0, ClickType.PICKUP);
         } else {
-            slotClicked(from, from.index, 0, ContainerInput.PICKUP);
-            slotClicked(to, to.index, 0, ContainerInput.PICKUP);
+            slotClicked(from, from.index, 0, ClickType.PICKUP);
+            slotClicked(to, to.index, 0, ClickType.PICKUP);
             if (menu != null && !menu.getCarried().isEmpty()) {
-                slotClicked(from, from.index, 0, ContainerInput.PICKUP);
+                slotClicked(from, from.index, 0, ClickType.PICKUP);
             }
         }
     }

@@ -292,4 +292,24 @@ public final class NativeServerOptions {
             } catch (RuntimeException ignored) {}
         }
     }
+    /** QA: "name=effective" for each options.txt name (keybinds as their key). */
+    public static String qa(String names) {
+        Options o = Minecraft.getInstance().options;
+        StringBuilder out = new StringBuilder();
+        for (String name : names.trim().split("\\s+")) {
+            Object value = "?";
+            for (Map.Entry<Object, String> e : names().entrySet()) if (e.getValue().equals(name)) value = ((OptionInstance<?>) e.getKey()).get();
+            for (KeyMapping key : o.keyMappings) if (("key_" + key.getName()).equals(name)) value = key.saveString();
+            out.append(name).append('=').append(value).append(' ');
+        }
+        Minecraft mc = Minecraft.getInstance();
+        Object limit = "?";
+        try {
+            Field f = mc.getFramerateLimitTracker().getClass().getDeclaredField("framerateLimit");
+            f.setAccessible(true);
+            limit = f.get(mc.getFramerateLimitTracker());
+        } catch (ReflectiveOperationException | RuntimeException ignored) {}
+        out.append("frameLimiter=").append(limit).append(" fps=").append(mc.getFps());
+        return out.toString();
+    }
 }

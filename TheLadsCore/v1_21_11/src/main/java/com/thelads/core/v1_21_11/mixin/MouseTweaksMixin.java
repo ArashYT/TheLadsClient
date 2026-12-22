@@ -8,7 +8,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -22,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class MouseTweaksMixin extends Screen implements NativeMouseTweaks.Screen {
     @Shadow @Final private List<ItemSlotMouseAction> itemSlotMouseActions;
     @Shadow private Slot getHoveredSlot(double x, double y) { return null; }
-    @Shadow protected abstract void slotClicked(Slot slot, int slotId, int button, ContainerInput input);
+    @Shadow protected abstract void slotClicked(Slot slot, int slotId, int button, ClickType input);
 
     private MouseTweaksMixin(Component title) { super(title); }
 
@@ -47,7 +47,7 @@ public abstract class MouseTweaksMixin extends Screen implements NativeMouseTwea
     }
 
     @Override public Slot lads$slotAt(double x, double y) { return getHoveredSlot(x, y); }
-    @Override public void lads$click(Slot slot, int button, ContainerInput input) { slotClicked(slot, slot.index, button, input); }
+    @Override public void lads$click(Slot slot, int button, ClickType input) { slotClicked(slot, slot.index, button, input); }
     @Override public boolean lads$itemScrolls(Slot slot) {
         for (ItemSlotMouseAction action : itemSlotMouseActions) if (action.matches(slot)) return true;
         return false;

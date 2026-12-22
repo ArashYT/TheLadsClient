@@ -89,7 +89,6 @@
     "ShulkerBlockChangesMixin",
     "RenderScaleMixin",
     "RenderScaleTargetsAccessorMixin",
-    "RenderScaleSkyMixin",
     "PrivacyMixin",
     "GlobalScreenshotMixin",
     "ServerListAccessor",
@@ -214,7 +213,9 @@
     "OldAnimationsItemLayerMixin",
     "OldAnimationsEquipmentMixin",
     "OldAnimationsDropMixin",
-    "OldAnimationsFireMixin"
+    "OldAnimationsFireMixin",
+    "MinecraftMainTargetAccessor",
+    "LocalPlayerDropMixin"
   ],
   "mixins": [
     "DisplayEntityAccessor",

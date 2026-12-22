@@ -35,6 +35,9 @@ public final class NativeAutohide {
             if (scopeOpacity > 0) draw.run();
         } finally { scopeOpacity = previous; }
     }
+    /** QA: idle since long ago, at this opacity. */
+    static void idle(float now) { activity = System.nanoTime() - 60_000_000_000L; frame = System.nanoTime(); opacity = now; }
+    static float level() { return opacity; }
     public static float update() {
         var mc = Minecraft.getInstance(); long now = System.nanoTime();
         if (mc.player == null || !NativeQualityOfLife.enabled("Autohide")) { player = null; activity = frame = now; return opacity = 1; }
