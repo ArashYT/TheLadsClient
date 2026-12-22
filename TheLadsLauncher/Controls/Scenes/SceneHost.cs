@@ -42,7 +42,17 @@ public sealed class SceneHost : Control
 
     /// <summary>Shows one exact moment (previews, reduced motion) instead of the live clock.</summary>
     public void Freeze(double seconds) { _frozen = seconds; _running = false; _watchdog.Stop(); InvalidateVisual(); }
-    public void Stop() { _running = false; _watchdog.Stop(); }
+    public void Stop() { _running = false; _watchdog.Stop(); LogQaFps(); }
+
+    // QA only (LADS_QA_SCENE set): frames this control really painted, appended to %TEMP%\lads-scene-fps.txt when the scene stops.
+    private int _painted;
+    private readonly System.Diagnostics.Stopwatch _paintedFor = new();
+    private void LogQaFps()
+    {
+        if (_painted < 30 || Environment.GetEnvironmentVariable(SceneRegistry.ForceVariable) is not { Length: > 0 }) return;
+        try { System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "lads-scene-fps.txt"), $"{Scene.Id} {(_painted - 1) / _paintedFor.Elapsed.TotalSeconds:0.0} fps over {_paintedFor.Elapsed.TotalSeconds:0.0} s\n"); } catch { }
+        _painted = 0; _paintedFor.Reset();
+    }
 
     /// <summary>Back to the live clock after <see cref="Freeze"/> (the launcher keeps animating if the bridge could not take over).</summary>
     public void Resume()
@@ -85,6 +95,7 @@ public sealed class SceneHost : Control
     {
         base.Render(context);
         if (Bounds.Width < 40 || Bounds.Height < 40) return;
+        if (_running) { if (_painted++ == 0) _paintedFor.Restart(); }
         Scene.Paint(context, _frozen ?? StartupScene.Now, PinnedCycle, Progress);
     }
 }
