@@ -26,7 +26,7 @@ dependencies {
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:0.16.10"
     // The version the 1.21.1 launcher pack ships (game-mods/1.21.1/client-mods.json).
-    modImplementation "net.fabricmc.fabric-api:fabric-api:0.116.17+1.21.1"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:0.116.19+1.21.1"
     compileOnly "net.fabricmc:sponge-mixin:0.15.4+mixin.0.8.7"
     // Bundled by Fabric Loader 0.16.9+ at runtime (@WrapMethod needs MixinExtras 0.4).
     compileOnly 'io.github.llamalad7:mixinextras-fabric:0.4.1'
@@ -75,10 +75,10 @@ repositories {
 }
 dependencies {
     compileOnly 'com.demonwav.mcdev:annotations:2.1.0'
-    modCompileOnly('maven.modrinth:sodium:u1OEbNKx') { transitive = false }
-    modCompileOnly('maven.modrinth:iris:zsoi0dso') { transitive = false }
+    modCompileOnly('maven.modrinth:sodium:P6SEPTir') { transitive = false }
+    modCompileOnly('maven.modrinth:iris:bAo1Qhte') { transitive = false }
     modCompileOnly('maven.modrinth:immediatelyfast:giRXGeHH') { transitive = false }
-    modCompileOnly('maven.modrinth:3dskinlayers:hRPGTUwZ') { transitive = false }
+    modCompileOnly('maven.modrinth:3dskinlayers:F3qZNvUC') { transitive = false }
     compileOnly('com.zigythebird.playeranim:PlayerAnimationLibCommon:1.0.14+mc.1.21.1') { transitive = false }
     compileOnly('com.zigythebird.playeranim:PlayerAnimationLibCore:1.0.14+mc.1.21.1') { transitive = false }
 }

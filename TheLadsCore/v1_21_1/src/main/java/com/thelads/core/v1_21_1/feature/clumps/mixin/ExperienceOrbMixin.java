@@ -8,18 +8,19 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.enchantment.EnchantedItemInUse;
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.AABB;
@@ -114,7 +115,7 @@ public abstract class ExperienceOrbMixin extends Entity implements ClumpedOrb {
             for (int i = 0; i < amount; i++) {
                 int left = NativeClumps121.repair(player, value);
                 // Fabric Clumps uses ratio 1; vanilla's Mending calculation is the same, run per original orb.
-                if (left == value && value > 0) left = ladsClumps$mend(player, value, value);
+                if (left == value && value > 0) left = ladsClumps$mend(player, value);
                 remainingXp += Math.max(0, left);
             }
             if (amount == entry.getValue()) remaining.remove(entry.getKey());
@@ -189,18 +190,20 @@ public abstract class ExperienceOrbMixin extends Entity implements ClumpedOrb {
     }
 
     /**
-     * Vanilla's Mending step for one original orb of {@code unitValue}: repairs a random damaged Mending item, 2 durability per
+     * Vanilla's Mending step for one original orb of {@code xp}: repairs a random damaged Mending item, 2 durability per
      * XP, and returns the XP left over. Vanilla's own repairPlayerItems prices repairs by the orb's current value, which on a
      * clumped orb is the whole sum, so the per-orb value is passed in.
      */
     @Unique
-    private static int ladsClumps$mend(Player player, int unitValue, int xp) {
-        Map.Entry<EquipmentSlot, ItemStack> entry = EnchantmentHelper.getRandomItemWith(Enchantments.MENDING, player, ItemStack::isDamaged);
-        if (entry == null) return xp;
-        ItemStack stack = entry.getValue();
-        int repaired = Math.min(unitValue * 2, stack.getDamageValue());
+    private static int ladsClumps$mend(ServerPlayer player, int xp) {
+        Optional<EnchantedItemInUse> entry = EnchantmentHelper.getRandomItemWith(EnchantmentEffectComponents.REPAIR_WITH_XP, player, ItemStack::isDamaged);
+        if (entry.isEmpty()) return xp;
+        ItemStack stack = entry.get().itemStack();
+        int repairable = EnchantmentHelper.modifyDurabilityToRepairFromXp(player.serverLevel(), stack, xp);
+        int repaired = Math.min(repairable, stack.getDamageValue());
         stack.setDamageValue(stack.getDamageValue() - repaired);
-        int left = xp - repaired / 2;
-        return left > 0 ? ladsClumps$mend(player, unitValue, left) : 0;
+        if (repaired <= 0) return xp;
+        int left = xp - repaired * xp / repairable;
+        return left > 0 ? ladsClumps$mend(player, left) : 0;
     }
 }
