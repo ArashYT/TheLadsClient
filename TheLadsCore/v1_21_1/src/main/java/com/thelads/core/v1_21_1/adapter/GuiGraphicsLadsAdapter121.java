@@ -26,7 +26,7 @@ import net.minecraft.world.item.Items;
  * fill and text is tinted with that opacity, and sprites and items are drawn through the shader colour's alpha.
  */
 public class GuiGraphicsLadsAdapter121 implements LadsGraphics {
-    private static final ResourceLocation WIDGETS = ResourceLocation.parse("textures/gui/widgets.png");
+    private static final ResourceLocation HOTBAR = ResourceLocation.withDefaultNamespace("hud/hotbar"); // 182x22
     private static final ResourceLocation[] EMPTY_ARMOR = {InventoryMenu.EMPTY_ARMOR_SLOT_HELMET, InventoryMenu.EMPTY_ARMOR_SLOT_CHESTPLATE,
         InventoryMenu.EMPTY_ARMOR_SLOT_LEGGINGS, InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS};
     private static final EquipmentSlot[] WORN = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
@@ -310,8 +310,8 @@ public class GuiGraphicsLadsAdapter121 implements LadsGraphics {
         if (slots == 4) {
             fade(1);
             try {
-                guiGraphics.blit(WIDGETS, x, y, 0, 0, 41, 22);
-                guiGraphics.blit(WIDGETS, x + 41, y, 141, 0, 41, 22);
+                guiGraphics.blitSprite(HOTBAR, 182, 22, 0, 0, x, y, 41, 22);
+                guiGraphics.blitSprite(HOTBAR, 182, 22, 141, 0, x + 41, y, 41, 22);
             } finally {
                 endFade();
             }
@@ -320,8 +320,8 @@ public class GuiGraphicsLadsAdapter121 implements LadsGraphics {
         int width = 1 + slots * 20;
         fade(1);
         try {
-            guiGraphics.blit(WIDGETS, x, y, 0, 0, width, 22);
-            guiGraphics.blit(WIDGETS, x + width, y, 181, 0, 1, 22);
+            guiGraphics.blitSprite(HOTBAR, 182, 22, 0, 0, x, y, width, 22);
+            guiGraphics.blitSprite(HOTBAR, 182, 22, 181, 0, x + width, y, 1, 22);
         } finally {
             endFade();
         }
@@ -550,11 +550,22 @@ public class GuiGraphicsLadsAdapter121 implements LadsGraphics {
 
     @Override
     public void blit(String texture, int x, int y, int u, int v, int width, int height) {
-        String key = texture != null ? texture : "minecraft:textures/gui/icons.png";
+        if (texture == null) return;
+        String key = texture;
         ResourceLocation loc = TEXTURE_CACHE.computeIfAbsent(key, ResourceLocation::parse);
         fade(1);
         try {
             guiGraphics.blit(loc, x, y, u, v, width, height);
+        } finally {
+            endFade();
+        }
+    }
+
+    @Override
+    public void drawGuiIcon(String sprite, int u, int v, int x, int y, int width, int height) {
+        fade(1);
+        try {
+            guiGraphics.blitSprite(ResourceLocation.withDefaultNamespace(sprite), x, y, width, height);
         } finally {
             endFade();
         }

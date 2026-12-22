@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Leaving a singleplayer world returns without waiting for its server; closing the game waits for background saves first.
- * Forge's clearLevel keeps vanilla's wait loop (with its level-unload and player-logout hooks around it), so this applies there too.
+ * 1.21.1: the wait loop is in disconnect(Screen, boolean).
  */
 @Mixin(Minecraft.class)
 abstract class MinecraftFastQuitMixin implements FastQuit121.Pump {
@@ -29,14 +29,14 @@ abstract class MinecraftFastQuitMixin implements FastQuit121.Pump {
         runTick(false);
     }
 
-    @Inject(method = "clearLevel(Lnet/minecraft/client/gui/screens/Screen;)V", at = @At("HEAD"))
-    private void lads$quitStarts(Screen next, CallbackInfo ci) {
+    @Inject(method = "disconnect(Lnet/minecraft/client/gui/screens/Screen;Z)V", at = @At("HEAD"))
+    private void lads$quitStarts(Screen next, boolean keepResourcePacks, CallbackInfo ci) {
         lads$quitStart = singleplayerServer != null ? System.nanoTime() : 0L;
         // No level: vanilla drops the server without stopping or waiting for it (its wait loop below needs a level).
         if (singleplayerServer != null && ((Minecraft) (Object) this).level == null) FastQuit121.stopInBackground((Minecraft) (Object) this, singleplayerServer);
     }
 
-    @WrapOperation(method = "clearLevel(Lnet/minecraft/client/gui/screens/Screen;)V",
+    @WrapOperation(method = "disconnect(Lnet/minecraft/client/gui/screens/Screen;Z)V",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/server/IntegratedServer;isShutdown()Z"))
     private boolean lads$skipServerWait(IntegratedServer server, Operation<Boolean> original) {
         return FastQuit121.stopInBackground((Minecraft) (Object) this, server) || original.call(server);
@@ -46,13 +46,13 @@ abstract class MinecraftFastQuitMixin implements FastQuit121.Pump {
      * doWorldLoad leaves the current world itself (a world opened while one is loaded, after the world storage wait): the new
      * server starts once the last one has fully stopped, so that no mod ever sees two.
      */
-    @Inject(method = "doWorldLoad", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;clearLevel()V", shift = At.Shift.AFTER))
+    @Inject(method = "doWorldLoad", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;disconnect()V", shift = At.Shift.AFTER))
     private void lads$awaitLastServer(CallbackInfo ci) {
         FastQuit121.awaitSaves(false);
     }
 
-    @Inject(method = "clearLevel(Lnet/minecraft/client/gui/screens/Screen;)V", at = @At("RETURN"))
-    private void lads$quitDone(Screen next, CallbackInfo ci) {
+    @Inject(method = "disconnect(Lnet/minecraft/client/gui/screens/Screen;Z)V", at = @At("RETURN"))
+    private void lads$quitDone(Screen next, boolean keepResourcePacks, CallbackInfo ci) {
         if (lads$quitStart == 0L) return;
         LoggerFactory.getLogger("TheLadsCore").info("Lads FastQuit: left the singleplayer world in {} ms",
             (System.nanoTime() - lads$quitStart) / 1_000_000);

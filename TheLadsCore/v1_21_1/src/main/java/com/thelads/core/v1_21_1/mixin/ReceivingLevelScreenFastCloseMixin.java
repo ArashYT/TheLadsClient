@@ -1,29 +1,28 @@
 package com.thelads.core.v1_21_1.mixin;
 
-import net.minecraft.client.gui.screens.ReceivingLevelScreen;
+import net.minecraft.client.multiplayer.LevelLoadStatusManager;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Fast-closes ReceivingLevelScreen as soon as the server's position/loading packets have been received,
- * avoiding waiting for local chunk meshing or extra ticks when joining void lobbies, servers, or portals.
+ * avoiding waiting for local chunk meshing when joining void lobbies, servers, or portals. 1.21.1 asks this class.
  */
-@Mixin(ReceivingLevelScreen.class)
+@Mixin(LevelLoadStatusManager.class)
 public abstract class ReceivingLevelScreenFastCloseMixin {
-    @Shadow
-    private boolean loadingPacketsReceived;
+    @Unique private boolean lads$packetsReceived;
 
-    @Shadow
-    public abstract void onClose();
+    @Inject(method = "loadingPacketsReceived", at = @At("HEAD"), require = 1)
+    private void lads$received(CallbackInfo ci) {
+        lads$packetsReceived = true;
+    }
 
-    @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
-    private void lads$fastCloseWhenPacketsReceived(CallbackInfo ci) {
-        if (this.loadingPacketsReceived) {
-            this.onClose();
-            ci.cancel();
-        }
+    @Inject(method = "levelReady", at = @At("HEAD"), cancellable = true, require = 1)
+    private void lads$ready(CallbackInfoReturnable<Boolean> cir) {
+        if (lads$packetsReceived) cir.setReturnValue(true);
     }
 }

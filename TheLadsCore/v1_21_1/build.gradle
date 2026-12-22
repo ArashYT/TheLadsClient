@@ -52,6 +52,21 @@ processResources {
         include 'com/thelads/core/v1_21_1/feature/clumps/**'
         into 'META-INF/lads-sources/clumps/v1_21_1'
     }
+    // The other embedded mods' modified sources and mixin configs ship in the jar (their licenses), as in the 1.20.1 build.
+    ['controlling', 'cushions', 'entityculling', 'ksyxis', 'lazyai', 'playtime', 'quickpack', 'serverpingerfixer', 'tooltips'].each { key ->
+        from('src/main/java') {
+            include "com/thelads/core/v1_21_1/embedded/${key}/**"
+            into "META-INF/lads-sources/${key}/v1_21_1"
+        }
+    }
+    from('src/main/resources') {
+        include 'theladscore.embedded.*.mixins.json'
+        into 'META-INF/lads-sources/mixin-configs'
+    }
+    from('src/main/resources') {
+        include 'theladscore.v1_21_1.clumps.mixins.json'
+        into 'META-INF/lads-sources/clumps/resources'
+    }
 }
 
 processResources {

@@ -21,8 +21,8 @@ public class AbstractContainerScreenDarkMixin121 {
     @Shadow protected int imageWidth;
     @Shadow protected int imageHeight;
 
-    @Inject(method = "render", at = @At(value = "INVOKE", shift = At.Shift.AFTER,
-        target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;renderBg(Lnet/minecraft/client/gui/GuiGraphics;FII)V"))
+    // 1.21.1 draws renderBg from renderBackground, not from render.
+    @Inject(method = "renderBackground(Lnet/minecraft/client/gui/GuiGraphics;IIF)V", at = @At("TAIL"))
     private void lads$darken(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         if (PvpVisuals.darkFill != 0) graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, PvpVisuals.darkFill);
     }

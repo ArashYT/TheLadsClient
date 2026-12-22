@@ -3,12 +3,11 @@ package com.thelads.core.v1_21_1.mixin;
 import com.thelads.core.client.sound.ModuleVolumes;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
-import net.minecraft.client.gui.components.OptionsList;
+import net.minecraft.client.gui.screens.options.OptionsSubScreen;
 import net.minecraft.client.gui.screens.options.SoundOptionsScreen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -16,10 +15,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** Music &amp; Sounds: Kill Banners and Combo Sounds sliders under the game's own volumes, bound to each module's Volume (ModuleVolumes). */
 @Mixin(SoundOptionsScreen.class)
-public abstract class SoundOptionsScreenMixin {
-    @Shadow private OptionsList list;
+public abstract class SoundOptionsScreenMixin extends OptionsSubScreen {
+    private SoundOptionsScreenMixin() { super(null, null, null); }
 
-    @Inject(method = "init", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/OptionsList;addSmall([Lnet/minecraft/client/OptionInstance;)V",
+    @Inject(method = "addOptions", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/OptionsList;addSmall([Lnet/minecraft/client/OptionInstance;)V",
         ordinal = 0, shift = At.Shift.AFTER))
     private void lads$moduleVolumes(CallbackInfo callback) {
         list.addSmall(new OptionInstance<?>[] {lads$slider(0), lads$slider(1)});

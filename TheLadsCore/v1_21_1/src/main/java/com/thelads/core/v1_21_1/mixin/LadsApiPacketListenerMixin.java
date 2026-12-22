@@ -65,13 +65,7 @@ public abstract class LadsApiPacketListenerMixin {
         WorldEditCUI.clear();
     }
 
-    @Inject(method = "onDisconnect", at = @At("HEAD"), require = 1)
-    private void lads$onDisconnect(net.minecraft.network.DisconnectionDetails details, CallbackInfo ci) {
-        LadsApiClient.reset();
-        WorldEditCUI.clear();
-    }
-
-    // Leaving through the pause menu (level.disconnect + Minecraft.clearLevel) never reaches onDisconnect on 1.21.1: the closed
+    // Leaving through the pause menu (level.disconnect + Minecraft.clearLevel) never reaches onDisconnect (LadsApiDisconnectMixin) on 1.21.1: the closed
     // connection is no longer ticked. clearLevel always calls close(), so the server's rules go here (1.9.19 QA, CHK-06).
     @Inject(method = "close", at = @At("HEAD"), require = 1)
     private void lads$onClose(CallbackInfo ci) {

@@ -22,7 +22,7 @@ public abstract class SmoothScrollMixin implements SmoothScrollTarget121 {
     @Unique private long ladsFrame;
     @Unique private boolean ladsAnimating, ladsUpdating;
 
-    @WrapOperation(method = "mouseScrolled(DDD)Z",
+    @WrapOperation(method = "mouseScrolled(DDDD)Z",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/AbstractSelectionList;setScrollAmount(D)V"), require = 1)
     private void ladsWheel(AbstractSelectionList<?> list, double amount, Operation<Void> original) {
         if (net.minecraft.client.Minecraft.getInstance().options.screenEffectScale().get() <= 0) {
@@ -43,7 +43,7 @@ public abstract class SmoothScrollMixin implements SmoothScrollTarget121 {
         }
     }
 
-    @Inject(method = "render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V", at = @At("HEAD"), require = 1)
+    @Inject(method = "renderWidget(Lnet/minecraft/client/gui/GuiGraphics;IIF)V", at = @At("HEAD"), require = 1)
     private void ladsAdvanceOnRender(GuiGraphics g, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         ladsAdvanceScroll();
     }

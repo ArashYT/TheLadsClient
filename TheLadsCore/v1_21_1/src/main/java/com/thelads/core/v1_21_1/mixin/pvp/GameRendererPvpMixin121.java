@@ -24,7 +24,7 @@ public class GameRendererPvpMixin121 {
     }
 
     @Inject(method = "renderItemActivationAnimation", at = @At("HEAD"), cancellable = true)
-    private void lads$hideTotem(int width, int height, float partialTick, CallbackInfo ci) {
+    private void lads$hideTotem(net.minecraft.client.gui.GuiGraphics graphics, float partialTick, CallbackInfo ci) {
         if (PvpVisuals.hideTotem) ci.cancel();
     }
 

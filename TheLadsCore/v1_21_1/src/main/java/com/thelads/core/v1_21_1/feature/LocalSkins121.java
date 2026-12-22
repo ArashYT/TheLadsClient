@@ -121,7 +121,7 @@ public final class LocalSkins121 {
 
     /** The skin as a 64x64 image (vanilla's own conversion of the old 64x32 layout), or null when the size is wrong. */
     private static NativeImage normalize(NativeImage image) {
-        var texture = new net.minecraft.client.renderer.texture.HttpTexture(null, "", ResourceLocation.fromNamespaceAndPath("minecraft", "textures/entity/steve.png"), true, null);
+        var texture = new net.minecraft.client.renderer.texture.HttpTexture(null, "", ResourceLocation.fromNamespaceAndPath("minecraft", "textures/entity/player/wide/steve.png"), true, null);
         return ((SkinTextureAccessor) texture).ladsProcessLegacySkin(image);
     }
 

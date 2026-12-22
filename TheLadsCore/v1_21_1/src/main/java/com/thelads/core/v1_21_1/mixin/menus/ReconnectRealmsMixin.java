@@ -12,8 +12,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Realms joins do not go through ConnectScreen.startConnecting: AutoReconnect remembers the Realm here. */
 @Mixin(RealmsMainScreen.class)
 abstract class ReconnectRealmsMixin {
-    @Inject(method = "play(Lcom/mojang/realmsclient/dto/RealmsServer;Lnet/minecraft/client/gui/screens/Screen;)V", at = @At("HEAD"))
-    private void lads$rememberRealm(RealmsServer server, Screen parent, CallbackInfo ci) {
-        NativeReconnect121.connectingRealm((RealmsMainScreen) (Object) this, server);
+    @Inject(method = "play(Lcom/mojang/realmsclient/dto/RealmsServer;Lnet/minecraft/client/gui/screens/Screen;Z)V", at = @At("HEAD"))
+    private static void lads$rememberRealm(RealmsServer server, Screen parent, boolean snapshot, CallbackInfo ci) {
+        NativeReconnect121.connectingRealm(server);
     }
 }

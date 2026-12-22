@@ -102,11 +102,11 @@ public final class NativeReconnect121 {
      * RealmsMainScreen.play: a Realm being joined. A retry joins it again the way the Realms screen does (which wakes the Realm and
      * asks for its current address); that join reaches here again later, so the same Realm keeps its session and attempt count.
      */
-    public static void connectingRealm(RealmsMainScreen screen, RealmsServer server) {
+    public static void connectingRealm(RealmsServer server) {
         if (!active() || server == null) return;
         String name = server.name == null || server.name.isBlank() ? "Realm " + server.id : server.name;
         if (name.equals(SESSION.target())) return;
-        SESSION.begin(name, () -> screen.play(server, new RealmsMainScreen(new TitleScreen())), account());
+        SESSION.begin(name, () -> RealmsMainScreen.play(server, new RealmsMainScreen(new TitleScreen())), account());
     }
 
     private static void joined(Minecraft mc, ClientPacketListener connection) {

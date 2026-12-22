@@ -22,7 +22,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Right-click menu of the world list. Right click selects the world, so vanilla's footer buttons then say what is allowed (locked and
@@ -88,11 +87,11 @@ public abstract class WorldListMenuMixin extends Screen {
         }
     }
 
-    @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
-    private void ladsMenuKeys(int key, int scanCode, int modifiers, CallbackInfoReturnable<Boolean> cir) {
-        if (!ladsMenu.isOpen()) return;
+    @Override
+    public boolean keyPressed(int key, int scanCode, int modifiers) {
+        if (!ladsMenu.isOpen()) return super.keyPressed(key, scanCode, modifiers);
         if (key == GLFW.GLFW_KEY_ESCAPE) ladsMenu.close();
-        cir.setReturnValue(true);
+        return true;
     }
 
     @Override

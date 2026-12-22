@@ -44,6 +44,7 @@
     "NoResourcePackWarningsMixin",
     "DimensionSpecialEffectsMixin",
     "LadsApiPacketListenerMixin",
+    "LadsApiDisconnectMixin",
     "ServerOptionMixin",
     "HideCloudsOptionsMixin",
     "SodiumAnimateAllMixin",

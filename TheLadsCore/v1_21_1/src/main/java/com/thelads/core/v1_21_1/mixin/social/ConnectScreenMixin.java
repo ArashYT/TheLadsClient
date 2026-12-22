@@ -21,8 +21,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ConnectScreenMixin {
     @Shadow @Mutable private Component status;
 
-    @Inject(method = "connect(Lnet/minecraft/client/Minecraft;Lnet/minecraft/client/multiplayer/resolver/ServerAddress;Lnet/minecraft/client/multiplayer/ServerData;)V", at = @At("HEAD"))
-    private void ladsShowDisplayName(Minecraft mc, ServerAddress serverAddress, ServerData serverData, CallbackInfo ci) {
+    @Inject(method = "connect(Lnet/minecraft/client/Minecraft;Lnet/minecraft/client/multiplayer/resolver/ServerAddress;Lnet/minecraft/client/multiplayer/ServerData;Lnet/minecraft/client/multiplayer/TransferState;)V", at = @At("HEAD"))
+    private void ladsShowDisplayName(Minecraft mc, ServerAddress serverAddress, ServerData serverData, net.minecraft.client.multiplayer.TransferState transfer, CallbackInfo ci) {
         if (serverAddress != null) {
             String name = SocialBridge121.consumeLocalConnectDisplayName(serverAddress.getHost(), serverAddress.getPort());
             if (name != null && !name.isEmpty()) {

@@ -23,7 +23,7 @@ public class ScreenEffectFireMixin121 {
     }
 
     @ModifyArg(method = "renderFire", at = @At(value = "INVOKE",
-        target = "Lcom/mojang/blaze3d/vertex/VertexConsumer;color(FFFF)Lcom/mojang/blaze3d/vertex/VertexConsumer;"), index = 3)
+        target = "Lcom/mojang/blaze3d/vertex/VertexConsumer;setColor(FFFF)Lcom/mojang/blaze3d/vertex/VertexConsumer;"), index = 3)
     private static float lads$fireOpacity(float alpha) {
         return alpha * PvpVisuals.fireOpacity;
     }

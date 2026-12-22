@@ -9,7 +9,7 @@ import net.minecraft.world.level.block.ShulkerBoxBlock;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** While the grid shows a box's contents, vanilla's "Item xN ... and N more" list is skipped (its "Items" check reads false). */
+/** While the grid shows a box's contents, vanilla's "Item xN ... and N more" list is skipped (its item component reads empty). */
 @Mixin(ShulkerBoxBlock.class)
 abstract class ShulkerHoverTextMixin {
     // 1.21.1 lists the items from the container component; an empty one lists nothing (the loot table's "???" line stays).

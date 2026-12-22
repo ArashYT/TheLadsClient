@@ -406,8 +406,12 @@ public class VanillaGameBridge121 implements LadsGameBridge {
     @Override
     public String getServerAddress() {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.hasSingleplayerServer()) return "Singleplayer"; // also while opened to LAN/friends: the host plays its own world
-        return mc.getCurrentServer() != null ? mc.getCurrentServer().ip : "Unknown";
+        if (mc.hasSingleplayerServer()) { // also while opened to LAN/friends: the host plays its own world
+            com.thelads.core.client.HypixelSafetyManager.clearTransferTarget();
+            return "Singleplayer";
+        }
+        if (mc.getCurrentServer() == null) return "Unknown";
+        return com.thelads.core.client.HypixelSafetyManager.effectiveServerAddress(mc.getCurrentServer().ip);
     }
 
     @Override

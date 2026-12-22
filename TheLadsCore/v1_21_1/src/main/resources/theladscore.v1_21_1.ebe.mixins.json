@@ -4,6 +4,7 @@
   "package": "com.thelads.core.v1_21_1.mixin.ebe",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "EbeBlockBehaviourInvoker",
     "EbeBlockModelShaperMixin",
     "EbeBlockStateMixin",
     "EbeBlockRenderDispatcherMixin",
