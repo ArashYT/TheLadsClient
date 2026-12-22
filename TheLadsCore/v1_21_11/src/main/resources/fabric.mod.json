@@ -31,6 +31,9 @@
       "com.thelads.core.v1_21_11.embedded.EmbeddedModsMain"
     ],
     "modmenu": [],
+    "jade": [
+      "com.thelads.core.v1_21_11.feature.JadeGate12111"
+    ],
     "jei_mod_plugin": []
   },
   "mixins": [

@@ -117,7 +117,7 @@ public final class NativeWorldVerification {
             } else if (mc.level != null && mc.player != null) {
                 // Remove only Minecraft's ordinary pause screen. Never accept confirmation, error or upgrade dialogs.
                 // The menu access probe keeps its own pause menu open across rendered frames (U4 pause layout checks).
-                if (mc.screen != null && mc.screen.getClass() == PauseScreen.class && menuScreen == null && !NativeMenuAccessProbe.drives(mc.screen))
+                if (mc.screen != null && mc.screen.getClass() == PauseScreen.class && menuScreen == null && !NativeMenuAccessProbe.drives(mc.screen) && !QaProbe12111.holdsPause())
                     mc.setScreen(null);
                 if (worldReady() && !readyLogged) {
                     readyLogged = true;

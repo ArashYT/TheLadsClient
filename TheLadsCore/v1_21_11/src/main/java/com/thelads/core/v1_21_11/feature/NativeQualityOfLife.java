@@ -28,7 +28,10 @@ public final class NativeQualityOfLife {
         Raised12111.register();
         ModuleSupport.registerBuiltIn(com.thelads.core.modules.MouseTweaksModule.NAME); // NativeMouseTweaks
         ModuleSupport.registerBuiltIn(com.thelads.core.client.hud.ActionBar.MODULE); // NativeHudMixin, ActionBarHudElement
-        // 1.21.11: Jade is not embedded (the pack ships the Jade jar), so there is no settings button to wire here.
+        // 1.21.11: Jade is not embedded (the pack ships the Jade jar): the button opens its own settings, JadeGate12111 obeys the switch.
+        ((com.thelads.core.config.ActionOption)module("Jade").getOption("Settings and addons")).setAction(()->{
+            var mc=Minecraft.getInstance();com.thelads.core.v1_21_11.gui.ExternalModSettings.open("jade",mc.screen);
+        });
         for (String voice : new String[] {"Voice Chat", "Voice Chat Group"})
             if (VoiceChatIntegration.loaded()) ModuleSupport.registerBuiltIn(voice);
             else ModuleSupport.registerUnavailable(voice, "Simple Voice Chat is not installed in this game.");

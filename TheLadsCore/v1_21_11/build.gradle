@@ -90,6 +90,7 @@ dependencies {
     compileOnly 'com.demonwav.mcdev:annotations:2.1.0'
     modCompileOnly('maven.modrinth:iris:ka9PDlsN') { transitive = false }
     modCompileOnly('maven.modrinth:immediatelyfast:H6kGSQ5g') { transitive = false }
+    modCompileOnly('maven.modrinth:nvQzSEkH:swJhAyak') { transitive = false } // Jade 21.1.6, the pack's jar (JadeGate12111)
     modCompileOnly('maven.modrinth:3dskinlayers:3hDVDLMp') { transitive = false }
     modCompileOnly 'maven.modrinth:cushions-backport:ww2wBrI7' // cushionbackport 1.0.5 (Fabric)
     // Flashback 0.39.10 for this version: the Flashback Settings mixins compile against it; Flashback stays an optional mod.
@@ -116,6 +117,8 @@ tasks.register('verifyThirdPartyNotices') {
             while (matcher.find()) {
                 def path = matcher.group(1).trim()
                 if (path.contains('<') || path.contains('>')) continue
+                // The shared notice's Jade section is 26.x only: 1.21.11 ships the Jade jar beside Core instead of its sources.
+                if (path.toLowerCase(Locale.ROOT).contains('/jade')) continue
                 if (path.startsWith('assets/') || path.startsWith('META-INF/lads-sources/')) {
                     if (path.endsWith('/')) {
                         if (!entries.any { it.startsWith(path) }) missing << path

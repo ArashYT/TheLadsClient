@@ -37,7 +37,8 @@ public class TheLadsCoreClient12111 implements ClientModInitializer {
         com.thelads.core.v1_21_11.feature.paperdoll.PlayerActions.initialize();
         com.thelads.core.client.hud.ServerHudElement.registerModules(); // minigame API server HUD + run timer modules, before the config loads
         com.thelads.core.modules.ExtraModules.registerAll(com.thelads.core.config.ModuleManager.getInstance()); // 1.14.4 optimizer modules, before the config loads
-        com.thelads.core.config.ModuleSupport.registerBuiltIn("Mace Optimizer", "Pearl Optimizer", "Sword Optimizer", "Low Latency", "Input Optimizer", "Audio Engine", "Rentities");
+        com.thelads.core.config.ModuleSupport.registerBuiltIn("Mace Optimizer", "Pearl Optimizer", "Sword Optimizer", "Low Latency", "Input Optimizer", "Audio Engine");
+        com.thelads.core.config.ModuleSupport.registerUnavailable("Rentities", "Not supported on Minecraft 1.21.11: entities draw the vanilla way.");
         ConfigManager.load();
         ModuleSupport.registerBuiltIn(com.thelads.core.client.ServerListDrag.NAME);
         java.util.concurrent.CompletableFuture.runAsync(() -> com.thelads.core.client.util.LogPruner.pruneIfEnabled(new java.io.File("logs")));
