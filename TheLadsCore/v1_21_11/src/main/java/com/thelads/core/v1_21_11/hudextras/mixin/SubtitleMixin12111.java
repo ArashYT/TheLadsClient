@@ -41,13 +41,13 @@ public class SubtitleMixin12111 {
 
     // The arrows and the text: vanilla's grey (dimming as the subtitle fades) becomes the chosen colour at the same brightness.
     @ModifyArg(method = EXTRACT, at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/client/gui/GuiGraphics;text(Lnet/minecraft/client/gui/Font;Ljava/lang/String;III)V"), index = 4)
+        target = "Lnet/minecraft/client/gui/GuiGraphics;drawString(Lnet/minecraft/client/gui/Font;Ljava/lang/String;III)V"), index = 4)
     private int lads$arrows(int color) {
         return HudExtras.SUBTITLES.on ? SubtitlesModule.fade(HudExtras.SUBTITLES.textRgb, color & 0xFF) : color;
     }
 
     @ModifyArg(method = EXTRACT, at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/client/gui/GuiGraphics;text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;III)V"), index = 4)
+        target = "Lnet/minecraft/client/gui/GuiGraphics;drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;III)V"), index = 4)
     private int lads$text(int color) {
         return HudExtras.SUBTITLES.on ? SubtitlesModule.fade(HudExtras.SUBTITLES.textRgb, color & 0xFF) : color;
     }

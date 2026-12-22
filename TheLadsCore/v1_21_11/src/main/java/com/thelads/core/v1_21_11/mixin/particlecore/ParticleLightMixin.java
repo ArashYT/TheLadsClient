@@ -24,7 +24,7 @@ public abstract class ParticleLightMixin {
     @Unique private long ladsLightBlock = Long.MIN_VALUE;
     @Unique private int ladsLight, ladsLightAge = -1;
 
-    @Inject(method = "getLightCoords", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "getLightColor", at = @At("HEAD"), cancellable = true)
     private void ladsLightCached(float partialTick, CallbackInfoReturnable<Integer> cir) {
         if (!ParticleCore.optimized()) return;
         if (this.age == this.ladsLightAge) { ParticleCore.reused++; cir.setReturnValue(this.ladsLight); return; }
@@ -33,7 +33,7 @@ public abstract class ParticleLightMixin {
             { this.ladsLightAge = this.age; ParticleCore.reused++; cir.setReturnValue(this.ladsLight); }
     }
 
-    @Inject(method = "getLightCoords", at = @At("RETURN"))
+    @Inject(method = "getLightColor", at = @At("RETURN"))
     private void ladsLightRemember(float partialTick, CallbackInfoReturnable<Integer> cir) {
         if (!ParticleCore.optimized()) return;
         this.ladsLightBlock = BlockPos.asLong(Mth.floor(this.x), Mth.floor(this.y), Mth.floor(this.z));

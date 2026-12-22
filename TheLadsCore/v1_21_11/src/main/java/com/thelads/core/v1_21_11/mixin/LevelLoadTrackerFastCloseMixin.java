@@ -1,6 +1,7 @@
 package com.thelads.core.v1_21_11.mixin;
 
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.multiplayer.LevelLoadTracker;
 import net.minecraft.client.player.LocalPlayer;
 import org.spongepowered.asm.mixin.Mixin;
@@ -11,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Fast-closes LevelLoadingScreen (26.3 replacement for ReceivingLevelScreen) as soon as loadingPacketsReceived()
+ * Fast-closes LevelLoadingScreen (1.21.11 replacement for ReceivingLevelScreen) as soon as loadingPacketsReceived()
  * is signaled, without waiting for local chunk compilation or closeDelayMs on void lobbies/portals/servers.
  */
 @Mixin(LevelLoadTracker.class)
@@ -20,7 +21,7 @@ public abstract class LevelLoadTrackerFastCloseMixin {
     private boolean lads$packetsReceived;
 
     @Inject(method = "startClientLoad", at = @At("HEAD"))
-    private void lads$resetPacketsReceived(LocalPlayer player, ClientLevel level, CallbackInfo ci) {
+    private void lads$resetPacketsReceived(LocalPlayer player, ClientLevel level, LevelRenderer levelRenderer, CallbackInfo ci) {
         this.lads$packetsReceived = false;
     }
 

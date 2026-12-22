@@ -14,8 +14,9 @@ public abstract class SmoothScrollMixin implements SmoothScrollTarget {
     @Unique private boolean ladsAnimating, ladsUpdating;
     @Redirect(method="mouseScrolled", at=@At(value="INVOKE", target="Lnet/minecraft/client/gui/components/AbstractScrollArea;setScrollAmount(D)V"), require=1)
     private void ladsWheel(AbstractScrollArea area, double amount) {
+        if (net.minecraft.client.Minecraft.getInstance().options.screenEffectScale().get()<=0) { setScrollAmount(amount); return; }
         if (!ladsAnimating) ladsTarget=scrollAmount();
-        ladsTarget=Math.clamp(ladsTarget + amount-scrollAmount(),0,maxScrollAmount());
+        ladsTarget=Math.clamp(ladsTarget+(amount-scrollAmount())*com.thelads.core.client.gui.SmoothScroll.FACTOR,0,maxScrollAmount());
         ladsAnimating=true;
         if (ladsFrame==0) ladsFrame=System.nanoTime();
     }
@@ -26,8 +27,8 @@ public abstract class SmoothScrollMixin implements SmoothScrollTarget {
         double dt=Math.clamp((now-ladsFrame)/1e9,0,.1); ladsFrame=now;
         if(!ladsAnimating)return;
         ladsTarget=Math.clamp(ladsTarget,0,maxScrollAmount());
-        double next=scrollAmount()+(ladsTarget-scrollAmount())*(1-Math.exp(-dt*18));
-        if(net.minecraft.client.Minecraft.getInstance().options.screenEffectScale().get()<=0||Math.abs(next-ladsTarget)<.2){next=ladsTarget;ladsAnimating=false;}
+        double next=com.thelads.core.client.gui.SmoothScroll.step(scrollAmount(),ladsTarget,dt);
+        if(net.minecraft.client.Minecraft.getInstance().options.screenEffectScale().get()<=0||next==ladsTarget){next=ladsTarget;ladsAnimating=false;}
         ladsUpdating=true;
         try{setScrollAmount(next);}finally{ladsUpdating=false;}
     }

@@ -19,12 +19,16 @@ public final class TitleExtrasScreen12111 extends Screen {
     public TitleExtrasScreen12111(Screen parent, List<AbstractWidget> actions) {
         super(Component.literal("More"));
         this.parent = parent;
-        var availableActions=new java.util.ArrayList<>(actions);
-        if(parent instanceof net.minecraft.client.gui.screens.TitleScreen && FlashbackScreens.available()
-            &&availableActions.stream().noneMatch(widget->widget.getMessage().getString().equals(Component.translatable("flashback.open_replays").getString())))
-            availableActions.add(Button.builder(Component.literal("Replays"),button->FlashbackScreens.open(this)).bounds(0,0,1,1).build());
-        // Essential's actions have their own row on the title and pause screens.
-        this.actions = availableActions.stream().filter(widget->!widget.getClass().getName().startsWith("gg.essential.")).toList();
+        // Essential, Replays, Friends and Language are on the title screen or its header already.
+        this.actions = actions.stream().filter(widget -> {
+            if (widget.getClass().getName().startsWith("gg.essential.")) return false;
+            Component msg = widget.getMessage();
+            String text = msg.getString();
+            String key = msg.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tc ? tc.getKey() : "";
+            if (key.equals("options.language") || text.equalsIgnoreCase("language")) return false;
+            if (key.equals("flashback.open_replays") || text.equalsIgnoreCase("replays")) return false;
+            return !text.equalsIgnoreCase("friends") && !text.equalsIgnoreCase("social");
+        }).toList();
     }
 
     @Override protected void init() {
@@ -40,7 +44,7 @@ public final class TitleExtrasScreen12111 extends Screen {
             AbstractWidget original = actions.get(i);
             AbstractWidget widget = original;
             if(original instanceof Button button){
-                String label=original.getMessage().getString();
+                String label=TitleWidgetRegistry.renderLabel(original);
                 if(label.isBlank())label="Extra settings";
                 widget=Button.builder(Component.literal(label),b->button.onPress(null)).bounds(0,0,1,1).build();widget.active=original.active;
             }
@@ -77,7 +81,7 @@ public final class TitleExtrasScreen12111 extends Screen {
         g.fill(0, 0, width, height, LadsPalette.BACKGROUND);
         g.fill(0, 0, width, 2, LadsPalette.ACCENT);
         g.drawString(font, "MORE FROM YOUR CLIENT", 20, 18, LadsPalette.TEXT, false);
-        g.drawString(font, "Accounts, services and extra tools", 20, 35, LadsPalette.MUTED, false);
+        g.drawString(font, "Services and extra tools", 20, 35, LadsPalette.MUTED, false);
         long now = System.nanoTime();
         float elapsed = (float)Math.clamp((now - previousFrame) / 1e9, 0, .1);
         previousFrame = now;

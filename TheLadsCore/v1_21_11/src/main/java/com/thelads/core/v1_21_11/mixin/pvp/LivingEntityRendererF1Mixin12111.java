@@ -10,8 +10,8 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(LivingEntityRenderer.class)
 public class LivingEntityRendererF1Mixin12111 {
     @ModifyExpressionValue(method = "shouldShowName(Lnet/minecraft/world/entity/LivingEntity;D)Z",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;isHidden()Z"))
-    private boolean lads$namesInF1(boolean hidden) {
-        return hidden && !PvpVisuals.nametagsInF1;
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;renderNames()Z"))
+    private boolean lads$namesInF1(boolean shown) { // renderNames: the HUD is not hidden
+        return shown || PvpVisuals.nametagsInF1;
     }
 }

@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 /** Chat Heads (NativeChatHeads): signed player chat is added with the sender the server named, so its head needs no guess. */
 @Mixin(ChatListener.class)
 public abstract class ChatHeadsListenerMixin {
-    @WrapOperation(method = "showMessageToPlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;addPlayerMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/multiplayer/chat/GuiMessageTag;)V"), require = 1)
+    @WrapOperation(method = "showMessageToPlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V"), require = 1)
     private void lads$signedSender(ChatComponent chat, Component message, MessageSignature signature, GuiMessageTag tag, Operation<Void> original,
                                    @Local(argsOnly = true) GameProfile sender) {
         NativeChatHeads.signedSender = sender;

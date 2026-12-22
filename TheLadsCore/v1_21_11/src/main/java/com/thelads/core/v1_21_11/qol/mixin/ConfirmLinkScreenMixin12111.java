@@ -3,7 +3,6 @@ package com.thelads.core.v1_21_11.qol.mixin;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.thelads.core.client.LinkPreview;
 import java.awt.image.BufferedImage;
-import java.net.URI;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -25,7 +24,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ConfirmLinkScreen.class)
 public abstract class ConfirmLinkScreenMixin12111 extends ConfirmScreen {
-    @Shadow @Final private URI url;
+    @Shadow @Final private String url;
 
     @Unique private Identifier lads$previewLocation;
     @Unique private DynamicTexture lads$dynamicTexture;
@@ -40,7 +39,7 @@ public abstract class ConfirmLinkScreenMixin12111 extends ConfirmScreen {
     private void lads$initPreview(LinearLayout layout, CallbackInfo ci) {
         lads$releaseTexture();
         if (!LinkPreview.isEnabled() || url == null) return;
-        final String rawUrl = url.toString();
+        final String rawUrl = url;
         if (rawUrl.isEmpty()) return;
 
         int boxW = LinkPreview.THUMB_MAX_WIDTH + 8;

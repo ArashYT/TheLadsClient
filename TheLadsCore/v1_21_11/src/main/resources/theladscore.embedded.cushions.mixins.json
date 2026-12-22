@@ -22,7 +22,6 @@
     "CushionRenderStateMixin",
     "EntityMixin",
     "LevelExtractorMixin",
-    "LevelRendererMixin",
     "RenderSectionMixin",
     "SectionCompilerMixin",
     "SodiumChunkMeshMixin",

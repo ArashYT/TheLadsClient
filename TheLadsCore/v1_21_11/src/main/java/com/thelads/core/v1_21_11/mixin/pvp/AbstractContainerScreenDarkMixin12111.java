@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(AbstractContainerScreen.class)
 public class AbstractContainerScreenDarkMixin12111 {
-    private static final String LABELS = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;extractLabels(Lnet/minecraft/client/gui/GuiGraphics;II)V";
+    private static final String LABELS = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;renderLabels(Lnet/minecraft/client/gui/GuiGraphics;II)V";
     @Shadow protected int leftPos;
     @Shadow protected int topPos;
     @Shadow @Final protected int imageWidth;

@@ -34,20 +34,18 @@ public final class NativeCrosshairProbe {
         var camera=mc.options.getCameraType();var attack=mc.options.attackIndicator().get();var target=mc.crosshairPickEntity;var hit=mc.hitResult;var drawing=NativeCrosshair.drawing();
         var inventory=mc.player.getInventory();var inventoryCopy=new java.util.ArrayList<ItemStack>();for(int i=0;i<inventory.getContainerSize();i++)inventoryCopy.add(inventory.getItem(i).copy());
         boolean creative=mc.player.getAbilities().instabuild;
-        var hidden=Gui.class.getDeclaredField("isHidden");hidden.setAccessible(true);boolean wasHidden=hidden.getBoolean(mc.gui);
-        var strength=net.minecraft.world.entity.LivingEntity.class.getDeclaredField("attackStrengthTicker");strength.setAccessible(true);int attackTicks=strength.getInt(mc.player);
+        boolean wasHidden=mc.options.hideGui;
+        int attackTicks=mc.player.attackStrengthTicker;
         // A world once played with GoodMC keeps its attack_speed base (32767) in the player data; check vanilla combat, restore after.
         var attackSpeed=mc.player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED);double attackSpeedBase=attackSpeed.getBaseValue();
-        var statusesField=mc.debugEntries.getClass().getDeclaredField("allStatuses");statusesField.setAccessible(true);
-        @SuppressWarnings("unchecked") var statuses=(java.util.Map<net.minecraft.resources.Identifier,net.minecraft.client.gui.components.debug.DebugScreenEntryStatus>)statusesField.get(mc.debugEntries);
+        var statuses=mc.debugEntries.allStatuses;
         var debugId=net.minecraft.client.gui.components.debug.DebugScreenEntries.THREE_DIMENSIONAL_CROSSHAIR;var debugStatus=statuses.get(debugId);boolean hadStatus=statuses.containsKey(debugId);
-        var rebuildDebug=mc.debugEntries.getClass().getDeclaredMethod("rebuildCurrentList");rebuildDebug.setAccessible(true);
-        var cooldowns=mc.player.getCooldowns();var cooldownMapField=net.minecraft.world.item.ItemCooldowns.class.getDeclaredField("cooldowns");cooldownMapField.setAccessible(true);
-        @SuppressWarnings("unchecked") var cooldownMap=(java.util.Map<Object,Object>)cooldownMapField.get(cooldowns);var savedCooldowns=new java.util.HashMap<>(cooldownMap);
-        var cooldownTickField=net.minecraft.world.item.ItemCooldowns.class.getDeclaredField("tickCount");cooldownTickField.setAccessible(true);int cooldownTick=cooldownTickField.getInt(cooldowns);
+        
+        var cooldowns=mc.player.getCooldowns();@SuppressWarnings("unchecked") var cooldownMap=(java.util.Map<Object,Object>)(java.util.Map<?,?>)cooldowns.cooldowns;var savedCooldowns=new java.util.HashMap<>(cooldownMap);
+        int cooldownTick=cooldowns.tickCount;
         try{
             check(!NativeCrosshair.externalPresent(),"isolated QA has no external crosshair renderer");
-            module.getOptions().forEach(Option::reset);module.setEnabled(true);mc.options.setCameraType(CameraType.FIRST_PERSON);mc.options.attackIndicator().set(AttackIndicatorStatus.OFF);hidden.setBoolean(mc.gui,false);
+            module.getOptions().forEach(Option::reset);module.setEnabled(true);mc.options.setCameraType(CameraType.FIRST_PERSON);mc.options.attackIndicator().set(AttackIndicatorStatus.OFF);mc.options.hideGui=false;
             mc.crosshairPickEntity=null;mc.hitResult=null;flag("Keep Vanilla Debug",false);flag("Visible with Debug",true);flag("Visible Using Spyglass",true);flag("Show in Spectator",true);
             for(int shape=0;shape<9;shape++){
                 ((DropdownOption)module.getOption("Shape")).setIndex(shape);var state=extractHook();check(elements(state)>0,"shape "+shape+" reaches transformed native extraction");
@@ -63,10 +61,10 @@ public final class NativeCrosshairProbe {
             flag("Highlight Hostiles",true);mc.crosshairPickEntity=com.thelads.core.v1_21_11.feature.NativeWorldVerification.fixture(net.minecraft.world.entity.EntityType.ZOMBIE);check(NativeCrosshair.targetColor()==NativeCrosshair.color("Hostile Color"),"hostile fixture receives hostile highlight");
             flag("Highlight Passives",true);mc.crosshairPickEntity=com.thelads.core.v1_21_11.feature.NativeWorldVerification.fixture(net.minecraft.world.entity.EntityType.COW);check(NativeCrosshair.targetColor()==NativeCrosshair.color("Passive Color"),"passive fixture receives passive highlight");mc.crosshairPickEntity=null;
             slider("Rotation",37);slider("Offset X",12);slider("Offset Y",-8);module.scale.set(1.7);var state=new GuiRenderState();var graphics=new GuiGraphics(mc,state,0,0);var pose=new org.joml.Matrix3x2f(graphics.pose());NativeCrosshair.extract(graphics,DeltaTracker.ZERO);check(graphics.pose().equals(pose)&&elements(state)>0,"rotated scaled offset crosshair preserves caller pose");
-            hidden.setBoolean(mc.gui,true);check(elements(extractHook())==0,"hidden HUD excludes by default");flag("Visible with Hidden HUD",true);check(elements(extractHook())>0,"hidden HUD explicit visibility consumed");hidden.setBoolean(mc.gui,false);
+            mc.options.hideGui=true;check(elements(extractHook())==0,"hidden HUD excludes by default");flag("Visible with Hidden HUD",true);check(elements(extractHook())>0,"hidden HUD explicit visibility consumed");mc.options.hideGui=false;
             module.scale.set(1);slider("Rotation",0);slider("Offset X",0);slider("Offset Y",0);
             attackSpeed.setBaseValue(attackSpeed.getAttribute().value().getDefaultValue());
-            inventory.setSelectedItem(new ItemStack(Items.DIAMOND_SWORD));strength.setInt(mc.player,0);flag("Disable Crosshair",true);mc.options.attackIndicator().set(AttackIndicatorStatus.CROSSHAIR);
+            inventory.setSelectedItem(new ItemStack(Items.DIAMOND_SWORD));mc.player.attackStrengthTicker=(0);flag("Disable Crosshair",true);mc.options.attackIndicator().set(AttackIndicatorStatus.CROSSHAIR);
             boolean hasAttackCooldown = mc.player.getCurrentItemAttackStrengthDelay() > 1;
             if (hasAttackCooldown) {
             check(pipelineCount(extractHook(),RenderPipelines.CROSSHAIR)>0,"actual attack recovery indicator uses vanilla inverse sprites; charge=" + mc.player.getAttackStrengthScale(0) + " delay=" + mc.player.getCurrentItemAttackStrengthDelay());slider("Attack Opacity First Person",0);check(elements(extractHook())==0,"first-person attack opacity zero suppresses sprites");slider("Attack Opacity First Person",100);flag("Remove Attack Blend First Person",true);check(pipelineCount(extractHook(),RenderPipelines.CROSSHAIR)==0&&elements(extractHook())>0,"attack blend removal preserves actual sprite");
@@ -75,10 +73,10 @@ public final class NativeCrosshairProbe {
                 check(elements(extractHook()) == 0, "legacy combat correctly has no attack cooldown indicator");
                 LoggerFactory.getLogger("TheLadsCore").info("Lads crosshair QA: cooldown geometry checks skipped because the installed combat engine removes attack cooldowns");
             }
-            statuses.put(debugId,net.minecraft.client.gui.components.debug.DebugScreenEntryStatus.ALWAYS_ON);rebuildDebug.invoke(mc.debugEntries);flag("Keep Vanilla Debug",true);flag("Disable Crosshair",false);
+            statuses.put(debugId,net.minecraft.client.gui.components.debug.DebugScreenEntryStatus.ALWAYS_ON);mc.debugEntries.rebuildCurrentList();flag("Keep Vanilla Debug",true);flag("Disable Crosshair",false);
             check(elements(extractHook())==0,"vanilla debug axes retained without duplicate 2D crosshair");flag("Debug Attack Indicator",true);check(!hasAttackCooldown || elements(extractHook())>0,"debug attack override extracts cooldown sprites when combat has cooldowns");flag("Disable Attack Indicator",true);check(elements(extractHook())==0,"attack disable wins over debug override");flag("Disable Attack Indicator",false);flag("Keep Vanilla Debug",false);mc.options.attackIndicator().set(AttackIndicatorStatus.OFF);
             check(NativeCrosshair.suppressDebugAxes()&&elements(extractHook())>0,"custom debug preference suppresses vanilla axes and draws native shape");
-            statuses.put(debugId,net.minecraft.client.gui.components.debug.DebugScreenEntryStatus.NEVER);rebuildDebug.invoke(mc.debugEntries);
+            statuses.put(debugId,net.minecraft.client.gui.components.debug.DebugScreenEntryStatus.NEVER);mc.debugEntries.rebuildCurrentList();
             check(NativeCrosshair.chargeProgress(new ItemStack(Items.BOW),10,0,true)==.5,"bow gap reads native use duration");check(NativeCrosshair.chargeProgress(new ItemStack(Items.TRIDENT),5,0,true)==.5,"trident gap reads native charge duration");check(NativeCrosshair.chargeProgress(new ItemStack(Items.CROSSBOW),0,0,true)==0,"crossbow charge supported");check(NativeCrosshair.chargeProgress(new ItemStack(Items.BOW),10,0,false)==-1,"inactive bow has no charge gap");
             cooldowns.addCooldown(new ItemStack(Items.ENDER_PEARL),20);cooldowns.tick();int withoutCooldown=elements(extractHook());flag("Item Cooldown",true);check(elements(extractHook())>withoutCooldown,"cooldown ring renders for a pearl even after switching to sword");flag("Item Cooldown",false);
             flag("Tool Durability Indicator",true);check(texts(extractHook())==1,"tool indicator extracts actual remaining durability text");flag("Tool Durability Indicator",false);
@@ -95,11 +93,11 @@ public final class NativeCrosshairProbe {
             var editorState=new GuiRenderState();var editorGraphics=new GuiGraphics(mc,editorState,0,0);editor.render(editorGraphics,0,0,0);check(elements(editorState)>0,"editor extracts actual grid and widgets");
             var marker=new CrosshairDrawing(9,9);marker.set(4,4,true);NativeCrosshair.setDrawingForProbe(marker);((DropdownOption)module.getOption("Shape")).setIndex(8);check(elements(extractHook())>0,"saved drawing shape consumes bitmap data");
         }finally{
-            settings.forEach(Option::load);module.setEnabled(enabled);module.setLastModified(modified);mc.options.setCameraType(camera);mc.options.attackIndicator().set(attack);mc.crosshairPickEntity=target;mc.hitResult=hit;NativeCrosshair.setDrawingForProbe(drawing);hidden.setBoolean(mc.gui,wasHidden);mc.player.getAbilities().instabuild=creative;for(int i=0;i<inventoryCopy.size();i++)inventory.setItem(i,inventoryCopy.get(i));strength.setInt(mc.player,attackTicks);attackSpeed.setBaseValue(attackSpeedBase);cooldownMap.clear();cooldownMap.putAll(savedCooldowns);cooldownTickField.setInt(cooldowns,cooldownTick);if(hadStatus)statuses.put(debugId,debugStatus);else statuses.remove(debugId);rebuildDebug.invoke(mc.debugEntries);
+            settings.forEach(Option::load);module.setEnabled(enabled);module.setLastModified(modified);mc.options.setCameraType(camera);mc.options.attackIndicator().set(attack);mc.crosshairPickEntity=target;mc.hitResult=hit;NativeCrosshair.setDrawingForProbe(drawing);mc.options.hideGui=wasHidden;mc.player.getAbilities().instabuild=creative;for(int i=0;i<inventoryCopy.size();i++)inventory.setItem(i,inventoryCopy.get(i));mc.player.attackStrengthTicker=(attackTicks);attackSpeed.setBaseValue(attackSpeedBase);cooldownMap.clear();cooldownMap.putAll(savedCooldowns);cooldowns.tickCount=cooldownTick;if(hadStatus)statuses.put(debugId,debugStatus);else statuses.remove(debugId);mc.debugEntries.rebuildCurrentList();
         }
         LoggerFactory.getLogger("TheLadsCore").info("Lads native crosshair probe END: {} passed, 0 failed (transformed extraction/editor handlers; preferences and inventory restored)",passed);
     }
-    private static GuiRenderState extractHook()throws Exception{var mc=Minecraft.getInstance();var state=new GuiRenderState();var graphics=new GuiGraphics(mc,state,0,0);var method=Gui.class.getDeclaredMethod("extractCrosshair",GuiGraphics.class,DeltaTracker.class);method.setAccessible(true);long previous=NativeCrosshair.verificationExtractions;method.invoke(mc.gui,graphics,DeltaTracker.ZERO);if(NativeCrosshair.verificationExtractions!=previous+1)throw new IllegalStateException("Crosshair mixin did not invoke the native renderer exactly once");return state;}
+    private static GuiRenderState extractHook()throws Exception{var mc=Minecraft.getInstance();var state=new GuiRenderState();var graphics=new GuiGraphics(mc,state,0,0);long previous=NativeCrosshair.verificationExtractions;mc.gui.renderCrosshair(graphics,DeltaTracker.ZERO);if(NativeCrosshair.verificationExtractions!=previous+1)throw new IllegalStateException("Crosshair mixin did not invoke the native renderer exactly once");return state;}
     private static int elements(GuiRenderState state){int[] count={0};state.forEachElement(element->count[0]++,GuiRenderState.TraverseRange.ALL);return count[0];}
     private static int texts(GuiRenderState state){int[] count={0};state.forEachText(text->{if(text.ensurePrepared()!=null)count[0]++;});return count[0];}
     private static int pipelineCount(GuiRenderState state,com.mojang.blaze3d.pipeline.RenderPipeline pipeline){int[] count={0};state.forEachElement(element->{if(element.pipeline()==pipeline)count[0]++;},GuiRenderState.TraverseRange.ALL);return count[0];}

@@ -30,7 +30,7 @@ public enum CapeType {
         return switch (this) {
             case OPTIFINE -> config.getEnableOptifine() ? "http://s.optifine.net/capes/" + profile.name() + ".png" : null;
             case LABYMOD -> config.getEnableLabyMod() ? "https://dl.labymod.net/capes/" + profile.id() : null;
-            case COSMETICA -> config.getEnableCosmetica() ? "https://api.cosmetica.cc/v2/get/info?uuid=" + profile.id() : null;
+            case COSMETICA -> config.getEnableCosmetica() ? "https://api.cosmetica.cc/users/" + profile.id() + "/cape" : null;
             case MINECRAFTCAPES -> config.getEnableMinecraftCapesMod() ? "https://api.minecraftcapes.net/profile/" + profile.id().toString().replace("-", "") : null;
             case CLOAKSPLUS -> config.getEnableCloaksPlus() ? "http://161.35.130.99/capes/" + profile.name() + ".png" : null;
             case MINECRAFT -> null;

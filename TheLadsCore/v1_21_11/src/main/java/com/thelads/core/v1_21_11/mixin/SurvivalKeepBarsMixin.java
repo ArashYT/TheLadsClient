@@ -25,7 +25,7 @@ public abstract class SurvivalKeepBarsMixin {
     @Shadow private LivingEntity getPlayerVehicleWithHealth() { throw new AssertionError(); }
     @Shadow private int getVehicleMaxHearts(LivingEntity vehicle) { throw new AssertionError(); }
     @Shadow private boolean willPrioritizeJumpInfo() { throw new AssertionError(); }
-    @Shadow private void extractFood(GuiGraphics graphics, Player player, int y, int x) { throw new AssertionError(); }
+    @Shadow private void renderFood(GuiGraphics graphics, Player player, int y, int x) { throw new AssertionError(); }
 
     @ModifyVariable(method = "nextContextualInfoState", at = @At("STORE"), ordinal = 1)
     private boolean ladsKeepXpBarWhileRiding(boolean canShowVehicleJumpInfo) {
@@ -35,7 +35,7 @@ public abstract class SurvivalKeepBarsMixin {
         return canShowVehicleJumpInfo;
     }
 
-    @Inject(method = "extractPlayerHealth", at = @At("TAIL"))
+    @Inject(method = "renderPlayerHealth", at = @At("TAIL"))
     private void ladsKeepFoodBarWhileRiding(GuiGraphics graphics, CallbackInfo ci) {
         if (!NativeSurvivalTweaks.isKeepBarsWhileRidingEnabled()) return;
         Player player = this.getCameraPlayer();
@@ -47,7 +47,7 @@ public abstract class SurvivalKeepBarsMixin {
             int rightY = graphics.guiHeight() - 39;
             int rows = (int) Math.ceil(vehicleMaxHearts / 10.0);
             int foodY = rightY - rows * 10;
-            this.extractFood(graphics, player, foodY, rightX);
+            this.renderFood(graphics, player, foodY, rightX);
         }
     }
 }

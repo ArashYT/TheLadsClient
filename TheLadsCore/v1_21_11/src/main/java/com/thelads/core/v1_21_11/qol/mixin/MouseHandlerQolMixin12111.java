@@ -33,12 +33,12 @@ abstract class MouseHandlerQolMixin12111 {
     }
 
     @WrapOperation(method = "releaseMouse", at = @At(value = "INVOKE",
-        target = "Lcom/mojang/blaze3d/platform/InputConstants;releaseMouse(Lcom/mojang/blaze3d/platform/Window;DD)V"))
-    private void lads$keepCursor(Window window, double x, double y, Operation<Void> original) {
+        target = "Lcom/mojang/blaze3d/platform/InputConstants;grabOrReleaseMouse(Lcom/mojang/blaze3d/platform/Window;IDD)V"))
+    private void lads$keepCursor(Window window, int mode, double x, double y, Operation<Void> original) {
         if (Minecraft.getInstance().screen instanceof AbstractContainerScreen<?> && KeepCursor.reopened(System.nanoTime())) {
             xpos = x = KeepCursor.x;
             ypos = y = KeepCursor.y;
         }
-        original.call(window, x, y);
+        original.call(window, mode, x, y);
     }
 }

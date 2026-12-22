@@ -16,16 +16,16 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * UHC Overlay on 26.3: every GUI item (inventories, the hotbar) is recorded with a copy of the current 2D pose and blitted as a 16x16
+ * UHC Overlay on 1.21.11: every GUI item (inventories, the hotbar) is recorded with a copy of the current 2D pose and blitted as a 16x16
  * quad through it. A UHC item is recorded under a pose scaled about its slot's center; the count and durability bar (drawn by
- * itemDecorations) keep their size.
+ * renderItemDecorations) keep their size.
  */
 @Mixin(GuiGraphics.class)
 public abstract class GuiItemUhcMixin12111 {
     @Shadow @Final private Matrix3x2fStack pose;
     @Unique private boolean ladsUhcPushed;
 
-    @Inject(method = "item(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;III)V", at = @At("HEAD"))
+    @Inject(method = "renderItem(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;III)V", at = @At("HEAD"))
     private void ladsUhc(LivingEntity owner, Level level, ItemStack stack, int x, int y, int seed, CallbackInfo ci) {
         float scale = UhcOverlayModule.scale(PvpVisuals12111.uhcGroup(stack));
         ladsUhcPushed = scale != 1;
@@ -36,7 +36,7 @@ public abstract class GuiItemUhcMixin12111 {
         pose.translate(-(x + 8), -(y + 8));
     }
 
-    @Inject(method = "item(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;III)V", at = @At("RETURN"))
+    @Inject(method = "renderItem(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;III)V", at = @At("RETURN"))
     private void ladsUhcDone(LivingEntity owner, Level level, ItemStack stack, int x, int y, int seed, CallbackInfo ci) {
         if (!ladsUhcPushed) return;
         ladsUhcPushed = false;

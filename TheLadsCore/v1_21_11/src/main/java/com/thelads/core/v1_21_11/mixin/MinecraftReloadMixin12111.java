@@ -13,12 +13,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Coordinates the {@link PackAssetMask} lifecycle with {@code Minecraft.reloadResourcePacks}
- * in 26.3 so pack-switch reloads activate their diff mask while F3+T and startup reloads perform a full reload.
+ * in 1.21.11 so pack-switch reloads activate their diff mask while F3+T and startup reloads perform a full reload.
  */
 @Mixin(Minecraft.class)
 public abstract class MinecraftReloadMixin12111 {
     @Inject(
-        method = "reloadResourcePacks(ZLnet/minecraft/client/GameLoadCookie;)Ljava/util/concurrent/CompletableFuture;",
+        method = "reloadResourcePacks(ZLnet/minecraft/client/Minecraft$GameLoadCookie;)Ljava/util/concurrent/CompletableFuture;",
         at = @At("HEAD")
     )
     private void ladsBeforeReloadResourcePacks(
@@ -39,7 +39,7 @@ public abstract class MinecraftReloadMixin12111 {
     }
 
     @Inject(
-        method = "reloadResourcePacks(ZLnet/minecraft/client/GameLoadCookie;)Ljava/util/concurrent/CompletableFuture;",
+        method = "reloadResourcePacks(ZLnet/minecraft/client/Minecraft$GameLoadCookie;)Ljava/util/concurrent/CompletableFuture;",
         at = @At("RETURN")
     )
     private void ladsAfterReloadResourcePacks(

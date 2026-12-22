@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(BossHealthOverlay.class)
 public class BossBarMixin {
     @Inject(method = "render", at = @At("HEAD"), cancellable = true)
-    private void ladsCustomBars(GuiGraphics g, CallbackInfo ci) { if (NativeQualityOfLife.enabled("BossBar")) ci.cancel(); }
+    private void ladsCustomBars(GuiGraphics g, CallbackInfo ci) { if (NativeQualityOfLife.enabled("BossBar") || com.thelads.core.client.hud.HudCover.bossBarsCovered(g.guiWidth(), com.thelads.core.client.bridge.LadsGameBridge.get().bossBarCount())) ci.cancel(); }
     @Inject(method = "shouldDarkenScreen", at = @At("HEAD"), cancellable = true)
     private void ladsSky(CallbackInfoReturnable<Boolean> ci) { if (NativeQualityOfLife.enabled("BossBar") && !NativeQualityOfLife.bool("BossBar", "Darken sky", true)) ci.setReturnValue(false); }
     @Inject(method = "shouldCreateWorldFog", at = @At("HEAD"), cancellable = true)

@@ -34,7 +34,7 @@ import java.util.Comparator;
 import java.util.List;
 
 @Mixin(TitleScreen.class)
-public abstract class TitleScreenMixin extends Screen {
+public abstract class TitleScreenMixin extends Screen implements com.thelads.core.v1_21_11.gui.InputCapture {
     @Unique private boolean ladsMouseSeen;
     @Unique private int ladsLastMouseX, ladsLastMouseY;
     @Unique private List<AbstractWidget> ladsTitleWidgets = new ArrayList<>();
@@ -48,7 +48,13 @@ public abstract class TitleScreenMixin extends Screen {
     @Unique private int ladsLayoutWidth;
     @Unique private int ladsLayoutHeight;
     @Unique private Button ladsSettingsButton;
-    @Unique private Button ladsAccountsButton;
+    @Unique private Button ladsCosmeticsButton;
+    @Unique private Button ladsFriendsButton;
+    @Unique private Button ladsFullscreenButton;
+    @Unique private Button ladsLanguageButton;
+    @Unique private Button ladsReplaysButton;
+    @Unique private Button ladsQuitButton;
+    @Unique private Button ladsSwitchVersionButton;
     @Unique private Button ladsNetworkButton;
     @Unique private Button ladsSwitchButton;
     @Unique private Button ladsMoreButton;
@@ -73,10 +79,18 @@ public abstract class TitleScreenMixin extends Screen {
         if (!ladsCustomTitle) return;
         ladsSettingsButton = addRenderableWidget(Button.builder(Component.literal("Lads Mods"),
             button -> minecraft.setScreen(new LadsSettingsScreen12111(this))).bounds(0, 0, 1, 1).build());
-        ladsAccountsButton = addRenderableWidget(Button.builder(Component.literal("Accounts"),
-            button -> minecraft.setScreen(new AccountSwitcherScreen12111(this))).bounds(0, 0, 1, 1).build());
+        ladsFriendsButton = addRenderableWidget(Button.builder(com.thelads.core.v1_21_11.social.SocialBridge12111.friendsButtonText(),
+            button -> minecraft.setScreen(new com.thelads.core.v1_21_11.social.FriendsScreen12111(this))).bounds(0, 0, 1, 1).build());
+        ladsCosmeticsButton = addRenderableWidget(Button.builder(Component.literal("Cosmetics"),
+            button -> minecraft.setScreen(new com.thelads.core.v1_21_11.cosmetics.anim.CosmeticsScreen12111(this))).bounds(0, 0, 1, 1).build());
         ladsMoreButton = addRenderableWidget(Button.builder(Component.literal("More..."),
             button -> minecraft.setScreen(new TitleExtrasScreen12111(this, ladsExtraWidgets))).bounds(0, 0, 1, 1).build());
+        ladsReplaysButton = addRenderableWidget(Button.builder(Component.literal("Replays"),
+            button -> com.thelads.core.v1_21_11.gui.FlashbackScreens.open(this)).bounds(0, 0, 1, 1).build());
+        ladsQuitButton = addRenderableWidget(Button.builder(Component.translatable("menu.quit"),
+            button -> minecraft.setScreen(new com.thelads.core.v1_21_11.gui.QuitConfirmScreen12111(this))).bounds(0, 0, 1, 1).build());
+        ladsSwitchVersionButton = addRenderableWidget(Button.builder(Component.literal("Switch Versions"),
+            button -> minecraft.setScreen(new com.thelads.core.v1_21_11.gui.VersionSwitchScreen12111(this))).bounds(0, 0, 1, 1).build());
         ladsNetworkButton = !LadsNetwork.titleButton() ? null : addRenderableWidget(Button.builder(Component.literal(LadsNetwork.TITLE_LABEL),
             button -> com.thelads.core.v1_21_11.gui.PauseMultiplayer.joinNetwork(new JoinMultiplayerScreen(this)))
             .tooltip(Tooltip.create(Component.literal(LadsNetwork.TOOLTIP))).bounds(0, 0, 1, 1).build());
@@ -85,6 +99,15 @@ public abstract class TitleScreenMixin extends Screen {
             () -> "switch", button -> minecraft.setScreen(new AccountSwitcherScreen12111(this))));
         ladsSwitchButton.setTooltip(Tooltip.create(Component.literal("Switch account")));
         ladsSwitchButton.setTabOrderGroup(200);
+
+        // Header controls (top right)
+        ladsFullscreenButton = addRenderableWidget(new CompactButton12111(width - 26, 6, 20, 20, Component.translatable("options.fullscreen"),
+            () -> minecraft.options.fullscreen().get() ? "windowed" : "fullscreen", CompactButton12111::toggleFullscreen));
+        ladsFullscreenButton.setTabOrderGroup(201);
+        ladsLanguageButton = addRenderableWidget(new CompactButton12111(width - 50, 6, 20, 20, Component.translatable("options.language"),
+            () -> "globe", button -> minecraft.setScreen(new net.minecraft.client.gui.screens.options.LanguageSelectScreen(this, minecraft.options, minecraft.getLanguageManager()))));
+        ladsLanguageButton.setTooltip(Tooltip.create(Component.translatable("options.language")));
+        ladsLanguageButton.setTabOrderGroup(202);
         ladsLayoutToggle = addRenderableWidget(new CompactButton12111(0, 6, 20, 20, Component.literal(TitleScreenTheme.layoutToggleLabel()),
             () -> "layout", button -> com.thelads.core.client.title.TitleOverlay.openLayout(button.getX(), button.getY(), button.getWidth(), button.getHeight())));
         ladsLayoutToggle.setTabOrderGroup(203);
@@ -100,27 +123,33 @@ public abstract class TitleScreenMixin extends Screen {
         // Fabric screen events and other init mixins may still add or move widgets after this callback.
         // Leave their native geometry intact until the first draw has the complete widget set.
         com.thelads.core.client.title.TitleOverlay.reset(); // the Panorama list starts closed
+        com.thelads.core.client.title.TitleOverlay.enableChat();
         ladsLastFrameNanos = 0;
         com.thelads.core.config.BuiltInIntegrations.verifyLoadedAdapters();
         com.thelads.core.config.IntegrationRuntimeProbe.run();
     }
 
-    /** Legacy: the GUI's own coordinates; the new layout picks its own canvas. */
+    /** Legacy: GUI scale 3 everywhere; the new layout picks its own. */
+    @Unique
+    private double ladsWindowPerPixel() {
+        return ladsLegacy ? 3.0 : TitleNoir.windowPerCanvasPixel(minecraft.getWindow().getWidth(), minecraft.getWindow().getHeight());
+    }
+
     @Unique
     private int ladsTargetWidth() {
-        if (ladsLegacy || minecraft.getWindow().getWidth() <= 0) return width;
-        return (int) Math.round(minecraft.getWindow().getWidth() / TitleNoir.windowPerCanvasPixel(minecraft.getWindow().getWidth(), minecraft.getWindow().getHeight()));
+        if (minecraft.getWindow().getWidth() <= 0) return width;
+        return (int) Math.round(minecraft.getWindow().getWidth() / ladsWindowPerPixel());
     }
 
     @Unique
     private int ladsTargetHeight() {
-        if (ladsLegacy || minecraft.getWindow().getHeight() <= 0) return height;
-        return (int) Math.round(minecraft.getWindow().getHeight() / TitleNoir.windowPerCanvasPixel(minecraft.getWindow().getWidth(), minecraft.getWindow().getHeight()));
+        if (minecraft.getWindow().getHeight() <= 0) return height;
+        return (int) Math.round(minecraft.getWindow().getHeight() / ladsWindowPerPixel());
     }
 
     @Unique
     private float ladsMatrixScale() {
-        return ladsLegacy ? 1.0f : (float) height / (float) Math.max(1, ladsTargetHeight());
+        return (float) height / (float) Math.max(1, ladsTargetHeight());
     }
 
     @Unique
@@ -133,7 +162,7 @@ public abstract class TitleScreenMixin extends Screen {
         if (!changed) {
             int index = 0;
             for (GuiEventListener child : children()) {
-                if (!(child instanceof AbstractWidget widget) || ladsOverlayTool(widget) || widget == ladsLayoutToggle || widget == ladsPanoramaButton || widget == ladsUpdateButton || widget == ladsSwitchButton) continue;
+                if (!(child instanceof AbstractWidget widget) || ladsOverlayTool(widget) || ladsOwnControl(widget)) continue;
                 if (index >= ladsTitleWidgets.size() || ladsTitleWidgets.get(index) != widget) {
                     changed = true;
                     break;
@@ -147,14 +176,17 @@ public abstract class TitleScreenMixin extends Screen {
         ladsTitleWidgets = new ArrayList<>();
         // Reuse every original widget, including restricted multiplayer, demo and late mod actions.
         for (GuiEventListener child : children()) {
-            if (child instanceof AbstractWidget widget && !ladsOverlayTool(widget) && widget != ladsLayoutToggle && widget != ladsPanoramaButton && widget != ladsUpdateButton && widget != ladsSwitchButton) ladsTitleWidgets.add(widget);
+            if (child instanceof AbstractWidget widget && !ladsOverlayTool(widget) && !ladsOwnControl(widget)) ladsTitleWidgets.add(widget);
         }
         // Keep the home screen focused. All secondary native/mod actions remain in More.
         for (AbstractWidget widget : List.copyOf(ladsTitleWidgets)) {
             String key = ladsMessageKey(widget);
-            boolean main = widget == ladsSettingsButton || widget == ladsMoreButton || widget == ladsNetworkButton
-                || key.equals("menu.singleplayer") || key.equals("menu.playdemo")
-                || key.equals("menu.multiplayer") || key.equals("menu.options") || key.equals("menu.quit");
+            boolean main = widget == ladsSettingsButton || widget == ladsMoreButton
+                || widget == ladsReplaysButton || widget == ladsCosmeticsButton || widget == ladsFriendsButton
+                || widget == ladsQuitButton || widget == ladsSwitchVersionButton || widget == ladsNetworkButton
+                || ladsIsModMenuWidget(widget)
+                || key.equals("menu.singleplayer") || key.equals("menu.playdemo") || key.equals("menu.multiplayer")
+                || key.equals("menu.options") || key.equals("screen.lads_screenshots.manage_screenshots");
             if (!main) {
                 ladsTitleWidgets.remove(widget);
                 removeWidget(widget);
@@ -162,7 +194,9 @@ public abstract class TitleScreenMixin extends Screen {
                 if (ladsVanillaArtwork(widget)) { widget.visible = false; continue; }
                 if (widget.getClass().getName().startsWith("gg.essential.")) {
                     widget.visible = false;
-                } else if (!ladsExtraWidgets.contains(widget)) ladsExtraWidgets.add(widget);
+                } else if (!ladsExtraWidgets.contains(widget) && !key.startsWith("fancymenu.widgetified_screens.") && !key.equals("menu.quit")) {
+                    ladsExtraWidgets.add(widget);
+                }
             }
         }
         ladsTitleWidgets.sort(Comparator.comparingInt(this::ladsButtonOrder));
@@ -171,14 +205,16 @@ public abstract class TitleScreenMixin extends Screen {
         ladsNoirLayout = legacy ? null : TitleNoir.layout(targetW, targetH, ladsTitleWidgets.size(), networkIndex);
         ladsLayoutWidth = targetW;
         ladsLayoutHeight = targetH;
+        ladsFullscreenButton.setRectangle(20, 20, targetW - 26, 6);
+        ladsLanguageButton.setRectangle(20, 20, targetW - 50, 6);
         Component toggleLabel = Component.literal(TitleScreenTheme.layoutToggleLabel());
         int toggleWidth = TitleScreenTheme.layoutToggleWidth(targetW, font.width(TitleScreenTheme.LAYOUT));
         ladsLayoutToggle.setMessage(toggleLabel);
-        ladsLayoutToggle.setRectangle(toggleWidth, 20, targetW - 6 - toggleWidth, 6);
+        ladsLayoutToggle.setRectangle(toggleWidth, 20, targetW - 50 - TitleScreenTheme.HEADER_GAP - toggleWidth, 6);
         ladsLayoutToggle.setTooltip(toggleWidth <= 20 ? Tooltip.create(toggleLabel) : null);
         Component panoramaLabel = Component.literal(TitleScreenTheme.CHANGE_PANORAMA);
         int panoramaWidth = TitleScreenTheme.panoramaButtonWidth(targetW, font.width(panoramaLabel), legacy);
-        ladsPanoramaButton.setRectangle(panoramaWidth, 20, targetW - 6 - toggleWidth - TitleScreenTheme.HEADER_GAP - panoramaWidth, 6);
+        ladsPanoramaButton.setRectangle(panoramaWidth, 20, targetW - 50 - 2 * TitleScreenTheme.HEADER_GAP - toggleWidth - panoramaWidth, 6);
         ladsPanoramaButton.setTooltip(panoramaWidth <= 20 ? Tooltip.create(panoramaLabel) : null);
         ladsPanoramaButton.visible = TitleScreenModule.panorama();
         int updateWidth = TitleScreenTheme.panoramaButtonWidth(targetW, font.width(TitleScreenTheme.UPDATE), legacy);
@@ -212,41 +248,57 @@ public abstract class TitleScreenMixin extends Screen {
     @Unique
     private int ladsButtonOrder(AbstractWidget widget) {
         if (widget == ladsNetworkButton) return 1; // after Multiplayer: the stable sort keeps the vanilla button (added first) ahead
-        if (widget == ladsSettingsButton) return 3;
-        if (widget == ladsMoreButton) return 7;
-        if (widget == ladsAccountsButton) return 4;
+        if (widget == ladsSettingsButton) return 2;
         if (ladsIsModMenuWidget(widget)) return 3;
+        if (widget == ladsFriendsButton) return 4;
+        if (widget == ladsCosmeticsButton) return 5;
+        if (widget == ladsReplaysButton) return 7;
+        if (widget == ladsMoreButton) return 8;
+        if (widget == ladsQuitButton || "menu.quit".equals(ladsMessageKey(widget))) return 9;
+        if (widget == ladsSwitchVersionButton) return 10;
         return switch (ladsMessageKey(widget)) {
             case "menu.singleplayer", "menu.playdemo" -> 0;
             case "menu.multiplayer" -> 1;
-            case "menu.online" -> 2;
-            case "modmenu.title", "fml.menu.mods" -> 3;
             case "menu.options" -> 5;
-            case "options.language" -> 6;
-            case "options.accessibility", "accessibility.onboarding.accessibility.button" -> 7;
-            case "menu.quit" -> 8;
-            default -> 9;
+            case "screen.lads_screenshots.manage_screenshots" -> 6;
+            default -> 11;
         };
     }
 
     @Unique
     private String ladsButtonIcon(AbstractWidget widget) {
-        if (widget == ladsNetworkButton) return "server";
-        if (widget == ladsSettingsButton) return "mods";
-        if (widget == ladsAccountsButton) return "user";
+        if (widget == ladsSettingsButton) return "lads";
+        if (widget == ladsFriendsButton) return "friends";
+        if (widget == ladsCosmeticsButton) return "wardrobe";
+        if (widget == ladsMoreButton) return "dots";
+        if (widget == ladsReplaysButton) return "replay";
+        if (widget == ladsQuitButton) return "quit";
+        if (widget == ladsSwitchVersionButton) return "switch";
         if (widget == ladsNetworkButton) return "server";
         if (ladsIsModMenuWidget(widget)) return "mods";
         return switch (ladsMessageKey(widget)) {
             case "menu.singleplayer", "menu.playdemo" -> "play";
             case "menu.multiplayer" -> "server";
-            case "menu.online" -> "realms";
-            case "modmenu.title", "fml.menu.mods" -> "mods";
             case "menu.options" -> "settings";
-            case "options.language" -> "language";
+            case "screen.lads_screenshots.manage_screenshots" -> "camera";
+            case "options.language" -> "globe";
             case "options.accessibility", "accessibility.onboarding.accessibility.button" -> "access";
             case "menu.quit" -> "quit";
             default -> "more";
         };
+    }
+
+    @Unique
+    private boolean ladsOwnControl(AbstractWidget widget) {
+        return widget == ladsSwitchButton || widget == ladsFullscreenButton || widget == ladsLanguageButton
+            || widget == ladsLayoutToggle || widget == ladsPanoramaButton || widget == ladsUpdateButton;
+    }
+
+    /** 26.x Screen.isInputCaptured: the chat sidebar's filter box takes typed text. */
+    @Override
+    public boolean isInputCaptured() {
+        return com.thelads.core.client.title.TitleOverlay.capturingText()
+            || getFocused() instanceof net.minecraft.client.gui.components.EditBox box && box.canConsumeInput();
     }
 
     /**
@@ -267,8 +319,7 @@ public abstract class TitleScreenMixin extends Screen {
     @Unique
     private static boolean ladsIsModMenuWidget(AbstractWidget widget) {
         String type = widget.getClass().getName();
-        return type.equals("com.terraformersmc.modmenu.gui.widget.ModMenuButtonWidget")
-            || type.equals("com.terraformersmc.modmenu.gui.widget.SmallModMenuButtonWidget");
+        return type.startsWith("com.terraformersmc.modmenu.") || ladsMessageKey(widget).equals("modmenu.title");
     }
 
     /** Panorama Version: the cube map reloads, and CubeMapTextureMixin hands it the picked release's images (or the normal ones). */
@@ -313,12 +364,11 @@ public abstract class TitleScreenMixin extends Screen {
         String version = "1.21.11" + (minecraft.isDemo() ? " Demo" : "");
         float matrixScale = ladsMatrixScale();
         if (ladsNoirLayout != null && TitleScreenModule.panorama()) renderPanorama(graphics, partialTick);
-        boolean pushed = ladsNoirLayout != null;
-        if (pushed) graphics.pose().pushMatrix();
+        graphics.pose().pushMatrix();
         try {
             TitleScreenTheme.Rect switchBox;
-            if (pushed) {
-                graphics.pose().scale(matrixScale, matrixScale);
+            graphics.pose().scale(matrixScale, matrixScale);
+            if (ladsNoirLayout != null) {
                 switchBox = TitleNoir.renderBackdrop(adapter, ladsNoirLayout, minecraft.getUser().getName(), version, true, ladsAnimationSeconds);
             } else {
                 switchBox = TitleScreenTheme.renderBackground(adapter, ladsTitleLayout, minecraft.getUser().getName(), version, false, ladsAnimationSeconds, true);
@@ -336,7 +386,7 @@ public abstract class TitleScreenMixin extends Screen {
             com.thelads.core.client.title.TitleOverlay.render(adapter, ladsLayoutWidth, ladsLayoutHeight, Math.round(mouseX / matrixScale), Math.round(mouseY / matrixScale), elapsed, reducedMotion);
             TitleScreenTheme.flushTooltips(ladsLayoutWidth, ladsLayoutHeight, graphics::renderDeferredElements);
         } finally {
-            if (pushed) graphics.pose().popMatrix();
+            graphics.pose().popMatrix();
         }
         ci.cancel();
     }

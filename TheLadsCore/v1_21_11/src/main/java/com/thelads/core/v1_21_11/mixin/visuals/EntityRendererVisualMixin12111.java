@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(EntityRenderer.class)
 public abstract class EntityRendererVisualMixin12111 {
-    @Inject(method = "render(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;F)V", at = @At("RETURN"))
+    @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;F)V", at = @At("RETURN"))
     private void ladsVisual(Entity entity, EntityRenderState state, float partialTicks, CallbackInfo ci) {
         ItemEntity item = entity instanceof ItemEntity dropped ? dropped : null; // rarity and age only while their modules are on
         ((PvpVisuals12111.Visual) state).lads$visual(PvpVisuals12111.mobKind(entity), item != null && LootBeamsModule.active() ? item.getItem().getRarity().ordinal() : 0,

@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Item Physics owns a dropped item's placement while it is on (1.7 Animations' 2D icon then stands aside). */
 @Mixin(ItemEntityRenderer.class)
 public class ItemPhysicsRenderMixin {
-    @Inject(method = "render(Lnet/minecraft/world/entity/item/ItemEntity;Lnet/minecraft/client/renderer/entity/state/ItemEntityRenderState;F)V",
+    @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/item/ItemEntity;Lnet/minecraft/client/renderer/entity/state/ItemEntityRenderState;F)V",
         at = @At("TAIL"), require = 1)
     private void lads$extractItemPhysics(ItemEntity entity, ItemEntityRenderState state, float partialTick, CallbackInfo callback) {
         NativeItemPhysics.extract(entity, state, partialTick);

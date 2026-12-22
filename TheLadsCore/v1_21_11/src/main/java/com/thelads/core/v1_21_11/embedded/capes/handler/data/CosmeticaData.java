@@ -2,10 +2,10 @@
 package com.thelads.core.v1_21_11.embedded.capes.handler.data;
 
 // Gson model; component names are the JSON keys.
-public record CosmeticaData(CapeData cape) {
-    public record CapeData(String origin, String image, int extraInfo) {
+public record CosmeticaData(CapeData cloak) {
+    public record CapeData(String texture, int frames) {
         public boolean isAnimated() {
-            return extraInfo > 0;
+            return frames > 1;
         }
     }
 }

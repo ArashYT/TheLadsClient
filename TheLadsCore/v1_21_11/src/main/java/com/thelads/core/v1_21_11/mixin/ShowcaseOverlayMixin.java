@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Showcase director only: its drawn mouse cursor on top of every screen, so menu videos show the mouse travel and click. */
 @Mixin(Screen.class)
 public abstract class ShowcaseOverlayMixin {
-    @Inject(method = "extractRenderStateWithTooltipAndSubtitles", at = @At("TAIL"))
+    @Inject(method = "renderWithTooltipAndSubtitles", at = @At("TAIL"))
     private void lads$showcaseCursor(GuiGraphics g, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         ShowcaseDirector12111.drawCursor(g);
     }

@@ -1,12 +1,12 @@
 package com.thelads.core.v1_21_11.mixin;
 
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.thelads.core.client.ChatTweaks;
 import com.thelads.core.v1_21_11.feature.ChatTweaks12111;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
@@ -25,13 +25,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * The chat screen's parity-1023 tweaks on 26.3 (ChatTweaks12111): the tab row and the search box just above the input bar (Ctrl+F
- * focuses the search, Enter goes back to the message), Shift+Enter sends and keeps the chat open (vanilla's own stay-open path),
+ * focuses the search, Enter goes back to the message), Shift+Enter sends and keeps the chat open,
  * Shortcuts expand the typed line, and Unlimited Command Length lifts the 256-character input and trim in singleplayer only.
  */
 @Mixin(ChatScreen.class)
 public abstract class ChatScreenTweaksMixin12111 extends Screen {
     @Shadow protected EditBox input;
     @Shadow private int historyPos;
+    @Shadow protected ChatScreen.ExitReason exitReason;
     @Unique private EditBox ladsSearch;
 
     private ChatScreenTweaksMixin12111(Component title) { super(title); }
@@ -125,12 +126,19 @@ public abstract class ChatScreenTweaksMixin12111 extends Screen {
         return (event.key() != InputConstants.KEY_UP && event.key() != InputConstants.KEY_DOWN && event.key() != InputConstants.KEY_TAB) && original.call(self, event);
     }
 
-    /** Shift+Enter Keeps Chat Open: vanilla's own stay-open path (the input is cleared); the history position goes past the new line. */
-    @ModifyExpressionValue(method = "keyPressed", at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/screens/ChatScreen;closeOnSubmit:Z"), require = 1)
-    private boolean lads$keepOpen(boolean close) {
-        if (!close || !ChatTweaks.keepOpen || !minecraft.hasShiftDown()) return close;
-        historyPos = minecraft.gui.getChat().getRecentChat().size();
-        return false;
+    /**
+     * Shift+Enter Keeps Chat Open: the close after a send is skipped and the input cleared; the history position goes past the new
+     * line, and the exit reason goes back to what init set, so a later forced close still keeps the draft.
+     */
+    @WrapOperation(method = "keyPressed", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;setScreen(Lnet/minecraft/client/gui/screens/Screen;)V"), require = 1)
+    private void lads$keepOpen(Minecraft client, Screen next, Operation<Void> original) {
+        if (!ChatTweaks.keepOpen || !client.hasShiftDown()) {
+            original.call(client, next);
+            return;
+        }
+        input.setValue("");
+        historyPos = client.gui.getChat().getRecentChat().size();
+        exitReason = ChatScreen.ExitReason.INTERRUPTED;
     }
 
     /** Shortcuts: the typed line's first word expands ("/l" to "/lobby") before it is sent and kept in the history. */

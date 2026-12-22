@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Showcase director `hotbar off`: a widget take hides only the vanilla hotbar (and its item name). */
 @Mixin(Gui.class)
 public abstract class ShowcaseHotbarMixin {
-    @Inject(method = {"extractItemHotbar", "extractSelectedItemName"}, at = @At("HEAD"), cancellable = true)
+    @Inject(method = {"renderItemHotbar", "renderSelectedItemName"}, at = @At("HEAD"), cancellable = true)
     private void lads$showcaseHotbar(CallbackInfo ci) {
         if (ShowcaseDirector12111.hideHotbar) ci.cancel();
     }

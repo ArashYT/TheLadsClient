@@ -9,14 +9,13 @@ import net.minecraft.client.gui.screens.InBedChatScreen;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.gui.screens.ProgressScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.screens.GenericMessageScreen;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 /** Keep UI Open: a chat pushed away by the death or a level-loading screen comes back, with its text, when that screen closes. */
-@Mixin(Gui.class)
+@Mixin(Minecraft.class)
 public abstract class KeepUiOpenScreenMixin {
     @ModifyVariable(method = "setScreen", at = @At("HEAD"), argsOnly = true, require = 1)
     private Screen lads$keepChat(Screen next) {

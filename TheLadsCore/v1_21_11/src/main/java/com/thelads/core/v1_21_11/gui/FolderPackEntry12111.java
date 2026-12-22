@@ -32,13 +32,13 @@ public class FolderPackEntry12111 extends TransferableSelectionList.PackEntry {
         int iconBg = isBack ? (hovered ? 0x5500AAFF : 0x3300AAFF) : (hovered ? 0x55FFAA00 : 0x33FFAA00);
         graphics.fill(left, top, left + 32, top + 32, iconBg);
         if (isBack) {
-            graphics.drawString(this.minecraft.font, "§b..", left + 12, top + 12, 0xFFFFFF);
-            graphics.drawString(this.minecraft.font, "§b.. (Up)", left + 36, top + 4, 0xFFFFFF);
-            graphics.drawString(this.minecraft.font, "§7Go up to parent folder", left + 36, top + 18, 0xAAAAAA);
+            graphics.drawString(this.minecraft.font, "§b..", left + 12, top + 12, 0xFFFFFFFF);
+            graphics.drawString(this.minecraft.font, "§b.. (Up)", left + 36, top + 4, 0xFFFFFFFF);
+            graphics.drawString(this.minecraft.font, "§7Go up to parent folder", left + 36, top + 18, 0xFFAAAAAA);
         } else {
-            graphics.drawString(this.minecraft.font, "§6DIR", left + 8, top + 12, 0xFFFFAA);
-            graphics.drawString(this.minecraft.font, "§e[Folder] §f" + folderName, left + 36, top + 4, 0xFFFFFF);
-            graphics.drawString(this.minecraft.font, "§7Folder - Click to view packs", left + 36, top + 18, 0xAAAAAA);
+            graphics.drawString(this.minecraft.font, "§6DIR", left + 8, top + 12, 0xFFFFFFAA);
+            graphics.drawString(this.minecraft.font, "§e[Folder] §f" + folderName, left + 36, top + 4, 0xFFFFFFFF);
+            graphics.drawString(this.minecraft.font, "§7Folder - Click to view packs", left + 36, top + 18, 0xFFAAAAAA);
         }
     }
 

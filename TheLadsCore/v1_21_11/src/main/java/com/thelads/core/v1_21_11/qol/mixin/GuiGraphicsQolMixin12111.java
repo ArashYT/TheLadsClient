@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 /** Scrollable Tooltips: every tooltip is drawn where its positioner puts it, moved by the scroll (Qol12111.tooltip). */
 @Mixin(GuiGraphics.class)
 abstract class GuiGraphicsQolMixin12111 {
-    @WrapOperation(method = "tooltip", at = @At(value = "INVOKE",
+    @WrapOperation(method = "renderTooltip", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;positionTooltip(IIIIII)Lorg/joml/Vector2ic;"))
     private Vector2ic lads$scrollTooltip(ClientTooltipPositioner positioner, int screenWidth, int screenHeight, int x, int y, int width, int height,
                                          Operation<Vector2ic> original) {

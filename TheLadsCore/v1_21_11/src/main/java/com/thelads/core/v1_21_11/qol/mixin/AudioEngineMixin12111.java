@@ -49,7 +49,7 @@ public class AudioEngineMixin12111 {
     @Shadow private int tickCount;
 
     @Shadow public void stop(SoundInstance instance) { throw new IllegalStateException("shadow"); }
-    @Shadow public String getChannelDebugString() { throw new IllegalStateException("shadow"); }
+    @Shadow public String getDebugString() { throw new IllegalStateException("shadow"); }
     @Shadow public void requestPreload(Sound sound) { throw new IllegalStateException("shadow"); }
     @Shadow private float calculateVolume(float volume, SoundSource source) { throw new IllegalStateException("shadow"); }
 
@@ -93,7 +93,7 @@ public class AudioEngineMixin12111 {
         lads$boost = m;
         if (predicted || sound.shouldStream() || !AudioEngine.module().pool.get()) { lads$start.put(inst, tickCount); return; }
 
-        String usage = getChannelDebugString();
+        String usage = getDebugString();
         if (AudioEngine.needScan(usage, instanceToChannel.size())) {
             List<SourcePool.Candidate> list = new ArrayList<>(instanceToChannel.size());
             for (Map.Entry<SoundInstance, ChannelAccess.ChannelHandle> e : instanceToChannel.entrySet()) {

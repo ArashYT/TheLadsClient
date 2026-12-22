@@ -170,7 +170,7 @@ public abstract class InventoryTweaksMixin12111 extends Screen {
         }
     }
 
-    @Inject(method = "extractSlot", at = @At("TAIL"), require = 1)
+    @Inject(method = "renderSlot", at = @At("TAIL"), require = 1)
     private void lads$overlay(GuiGraphics graphics, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
         int x = slot.x, y = slot.y;
         if (slot.index < ladsDim.length && ladsDim[slot.index]) graphics.fill(x, y, x + 16, y + 16, InventoryTweaks.DIM);

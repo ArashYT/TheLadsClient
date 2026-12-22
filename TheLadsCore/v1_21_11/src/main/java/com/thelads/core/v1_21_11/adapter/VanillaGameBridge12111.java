@@ -273,6 +273,30 @@ public class VanillaGameBridge12111 implements LadsGameBridge {
         return connection != null && connection.getConnection().getRemoteAddress() instanceof java.net.InetSocketAddress address ? address : null;
     }
 
+    @Override public void openChatWithText(String text) {
+        Minecraft.getInstance().setScreen(new net.minecraft.client.gui.screens.ChatScreen(text != null ? text : "", false));
+    }
+
+    @Override
+    public void openUrlWithConfirmation(String url) {
+        if (!com.thelads.core.client.bridge.LadsGameBridge.isSafeUrl(url)) return;
+        Minecraft mc = Minecraft.getInstance();
+        mc.execute(() -> {
+            try {
+                java.net.URI uri = java.net.URI.create(url.trim());
+                net.minecraft.client.gui.screens.Screen parent = mc.screen;
+                mc.setScreen(new net.minecraft.client.gui.screens.ConfirmLinkScreen(confirmed -> {
+                    if (confirmed) {
+                        openUrl(url);
+                    }
+                    mc.setScreen(parent);
+                }, uri.toString(), false));
+            } catch (Throwable t) {
+                // Fail closed: do not open url without confirmation
+            }
+        });
+    }
+
     @Override public void displayChatMessage(String text) {
         var mc = Minecraft.getInstance();
         Runnable line = () -> { if (mc.gui != null) mc.gui.getChat().addMessage(net.minecraft.network.chat.Component.literal(text)); };

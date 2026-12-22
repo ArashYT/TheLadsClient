@@ -26,7 +26,7 @@ public abstract class MenuBlurScreenMixin12111 {
         if (isInGameUi()) PvpVisuals12111.inGameBlur(minecraft, (Screen) (Object) this, graphics);
     }
 
-    @ModifyExpressionValue(method = "extractBlurredBackground", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Options;getMenuBackgroundBlurriness()I"))
+    @ModifyExpressionValue(method = "renderBlurredBackground", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Options;getMenuBackgroundBlurriness()I"))
     private int lads$menuBlur(int vanilla) {
         return PvpVisuals12111.menuBlur(minecraft, (Screen) (Object) this, vanilla);
     }

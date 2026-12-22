@@ -27,8 +27,8 @@ public abstract class AsyncChatMixin12111 {
     @Shadow private double getScale() { throw new AssertionError(); }
     @Shadow private void addMessageToDisplayQueue(GuiMessage message) { throw new AssertionError(); }
 
-    @WrapOperation(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/multiplayer/chat/GuiMessageSource;Lnet/minecraft/client/multiplayer/chat/GuiMessageTag;)V",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;addMessageToDisplayQueue(Lnet/minecraft/client/multiplayer/chat/GuiMessage;)V"), require = 1)
+    @WrapOperation(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;addMessageToDisplayQueue(Lnet/minecraft/client/GuiMessage;)V"), require = 1)
     private void lads$asyncLayout(ChatComponent chat, GuiMessage message, Operation<Void> original) {
         if (!ChatAsync.on() || ChatAsync.applying || ChatHistory.infinite()) {
             original.call(chat, message);

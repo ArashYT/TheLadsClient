@@ -35,7 +35,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ChatComponent.class)
 public abstract class ChatTweaksMixin12111 implements ChatTweaks12111.Access {
     @Unique private static final String RENDER = "render(Lnet/minecraft/client/gui/components/ChatComponent$ChatGraphicsAccess;IIZ)V";
-    @Unique private static final String LINE = "Lnet/minecraft/client/gui/components/ChatComponent$LineConsumer;accept(Lnet/minecraft/client/multiplayer/chat/GuiMessage$Line;IF)V";
+    @Unique private static final String LINE = "Lnet/minecraft/client/gui/components/ChatComponent$LineConsumer;accept(Lnet/minecraft/client/GuiMessage$Line;IF)V";
     @Unique private final ChatAnimation ladsAnimation = new ChatAnimation();
     @Unique private ChatComponent.ChatGraphicsAccess ladsGraphics;
     @Unique private float ladsSlide;
@@ -171,7 +171,7 @@ public abstract class ChatTweaksMixin12111 implements ChatTweaks12111.Access {
         return NativeHudInfo.timestamp(message);
     }
 
-    @ModifyArg(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;addMessageToDisplayQueue(Lnet/minecraft/client/multiplayer/chat/GuiMessage;)V"), require = 1)
+    @ModifyArg(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;addMessageToDisplayQueue(Lnet/minecraft/client/GuiMessage;)V"), require = 1)
     private GuiMessage ladsNewestMessage(GuiMessage message) {
         ladsAnimation.start(message);
         ladsNewest = message;

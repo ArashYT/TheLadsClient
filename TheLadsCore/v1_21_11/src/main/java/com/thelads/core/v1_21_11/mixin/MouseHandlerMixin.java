@@ -23,6 +23,12 @@ public class MouseHandlerMixin {
         if (window != mc.getWindow().handle()) return;
         MouseButtonEvent event = new MouseButtonEvent(mc.mouseHandler.getScaledXPos(mc.getWindow()),
             mc.mouseHandler.getScaledYPos(mc.getWindow()), info);
+        if (action == GLFW.GLFW_PRESS && mc.screen != null) {
+            if (com.thelads.core.client.hud.ServerRulesNotice.mouseClicked((int) event.x(), (int) event.y(), info.button())) {
+                ci.cancel();
+                return;
+            }
+        }
         if (NativeMenuKey.mouse(event, action)) { ci.cancel(); return; }
         NativeFeatures.mouse(event, action);
         if (action != GLFW.GLFW_PRESS || !NativeFeatures.interactive()) return;

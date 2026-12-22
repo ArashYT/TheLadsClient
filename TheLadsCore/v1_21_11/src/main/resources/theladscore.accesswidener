@@ -162,6 +162,7 @@ accessible field net/minecraft/world/item/component/CustomData tag Lnet/minecraf
 accessible method net/minecraft/world/entity/decoration/Mannequin getDescription ()Lnet/minecraft/network/chat/Component;
 accessible field net/minecraft/world/entity/decoration/Mannequin DEFAULT_DESCRIPTION Lnet/minecraft/network/chat/Component;
 accessible class net/minecraft/client/gui/Gui$HeartType
+accessible class net/minecraft/client/gui/screens/ChatScreen$ExitReason
 accessible method net/minecraft/client/gui/screens/Screen defaultHandleGameClickEvent (Lnet/minecraft/network/chat/ClickEvent;Lnet/minecraft/client/Minecraft;Lnet/minecraft/client/gui/screens/Screen;)V
 accessible field net/minecraft/world/entity/animal/equine/AbstractHorse MAX_JUMP_STRENGTH F
 accessible field net/minecraft/world/entity/animal/equine/AbstractHorse MAX_MOVEMENT_SPEED F
@@ -192,3 +193,10 @@ accessible field net/minecraft/client/renderer/GameRenderer guiRenderState Lnet/
 accessible class net/minecraft/client/Minecraft$GameLoadCookie
 accessible class net/minecraft/client/resources/server/ServerPackManager$PackDownloadStatus
 accessible class net/minecraft/client/resources/server/ServerPackManager$ActivationStatus
+
+# QA probes call these directly (reflection by mapped name does not survive remapping)
+accessible field net/minecraft/client/gui/components/debug/DebugScreenEntryList allStatuses Ljava/util/Map;
+accessible field net/minecraft/world/item/ItemCooldowns cooldowns Ljava/util/Map;
+accessible method net/minecraft/client/gui/Gui renderCrosshair (Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V
+accessible method net/minecraft/client/KeyboardHandler keyPress (JILnet/minecraft/client/input/KeyEvent;)V
+accessible field net/minecraft/world/item/ItemCooldowns tickCount I

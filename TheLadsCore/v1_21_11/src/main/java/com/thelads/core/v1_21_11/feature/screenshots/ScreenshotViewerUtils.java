@@ -12,7 +12,6 @@ import java.awt.datatransfer.Transferable;
 import java.awt.datatransfer.UnsupportedFlavorException;
 import java.awt.image.BufferedImage;
 import java.io.File;
-import java.lang.reflect.Field;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -58,7 +57,6 @@ public class ScreenshotViewerUtils {
       static final Clipboard AWT_CLIPBOARD = tryGetAWTClipboard();
    }
    private static final SystemToastId COPY_SCREENSHOT = new SystemToastId(3000L);
-   private static Field TOOLTIP_DRAWER_FIELD;
    private static final Identifier DEFAULT_TOOLTIP_BACKGROUND_TEXTURE = Identifier.withDefaultNamespace("tooltip/background");
    private static final Identifier DEFAULT_TOOLTIP_FRAME_TEXTURE = Identifier.withDefaultNamespace("tooltip/frame");
 
@@ -154,22 +152,8 @@ public class ScreenshotViewerUtils {
    }
 
    public static void renderCustomTooltip(GuiGraphics context, Font textRenderer, List<ClientTooltipComponent> text, int posX, int posY, int color) {
-      if (TOOLTIP_DRAWER_FIELD == null) {
-         try {
-            TOOLTIP_DRAWER_FIELD = GuiGraphics.class.getDeclaredField("deferredTooltip");
-            TOOLTIP_DRAWER_FIELD.setAccessible(true);
-         } catch (NoSuchFieldException var8) {
-            throw new RuntimeException(var8);
-         }
-      }
-
-      try {
-         Object tooltipDrawer = TOOLTIP_DRAWER_FIELD.get(context);
-         if (tooltipDrawer == null) {
-            TOOLTIP_DRAWER_FIELD.set(context, (Runnable)() -> drawCustomTooltip(context, textRenderer, text, posX, posY, color));
-         }
-      } catch (IllegalAccessException var7) {
-         throw new RuntimeException(var7);
+      if (context.deferredTooltip == null) {
+         context.deferredTooltip = () -> drawCustomTooltip(context, textRenderer, text, posX, posY, color);
       }
    }
 

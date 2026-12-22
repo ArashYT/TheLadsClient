@@ -31,8 +31,9 @@ public class BetterF3Mixin {
         NativeBetterF3.closed(graphics, font);
     }
 
-    @Inject(method = "extractLines", at = @At("HEAD"), cancellable = true, require = 1)
-    private void lads$betterF3(GuiGraphics graphics, List<String> lines, boolean left, int width, CallbackInfo ci) {
+    @Inject(method = "renderLines", at = @At("HEAD"), cancellable = true, require = 1)
+    private void lads$betterF3(GuiGraphics graphics, List<String> lines, boolean left, CallbackInfo ci) {
+        int width = graphics.guiWidth();
         int mark = com.thelads.core.client.hud.HudCover.mark();
         if (NativeBetterF3.enabled()) {
             NativeBetterF3.draw(graphics, font, lines, left, width, getLevel(), getClientChunk(), getServerChunk());

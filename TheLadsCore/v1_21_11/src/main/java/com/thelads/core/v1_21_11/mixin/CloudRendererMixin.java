@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 @Mixin(CloudRenderer.class)
 public abstract class CloudRendererMixin {
     @ModifyVariable(
-        method = "prepare(ILnet/minecraft/client/CloudStatus;FILnet/minecraft/world/phys/Vec3;JF)V",
+        method = "render(ILnet/minecraft/client/CloudStatus;FLnet/minecraft/world/phys/Vec3;JF)V",
         at = @At("HEAD"),
         argsOnly = true,
         ordinal = 0,

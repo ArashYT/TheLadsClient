@@ -53,7 +53,8 @@ public abstract class PauseScreenMixin extends Screen {
         for(int i=0;i<buttons.size();i++) {
             var widget=buttons.get(i);var box=boxes.get(i);
             widget.setX(box.x());widget.setY(box.y());widget.setWidth(box.width());widget.setHeight(box.height());
-            com.thelads.core.client.title.ButtonLift.enable(widget,com.thelads.core.client.title.PauseMenuLayout.icon(slots.get(i)));
+            String icon=widget.getMessage().getString().startsWith("Friends")?"friends":com.thelads.core.client.title.PauseMenuLayout.icon(slots.get(i));
+            com.thelads.core.client.title.ButtonLift.enable(widget,icon);
         }
     }
     @Unique private com.thelads.core.client.title.PauseMenuLayout.Slot ladsSlot(Button button){
@@ -62,6 +63,8 @@ public abstract class PauseScreenMixin extends Screen {
         if(text.equals("Lads Client"))return com.thelads.core.client.title.PauseMenuLayout.Slot.LADS;
         if(text.equals("Screenshots"))return com.thelads.core.client.title.PauseMenuLayout.Slot.SCREENSHOTS;
         if(text.equals(com.thelads.core.client.LadsNetwork.TITLE_LABEL)||text.equals(com.thelads.core.client.LadsNetwork.HUB_LABEL))return com.thelads.core.client.title.PauseMenuLayout.Slot.NETWORK;
+        if(text.startsWith("Friends")||text.equals("Cosmetics"))return com.thelads.core.client.title.PauseMenuLayout.Slot.COSMETICS;
+        if(text.equals("Multiplayer Options")||text.contains("Host")||text.contains("Invite"))return com.thelads.core.client.title.PauseMenuLayout.Slot.WORLD;
         if(text.equals("Replays"))return com.thelads.core.client.title.PauseMenuLayout.Slot.REPLAYS;
         String[][] keys={{"menu.returnToGame","BACK"},{"gui.advancements","ADVANCEMENTS"},{"gui.stats","STATS"},{"menu.options","OPTIONS"},
             {"menu.multiplayer","MULTIPLAYER"},{"menu.multiplayerOptions.button","WORLD"},{"options.worldOptions.button","WORLD"},{"menu.worldOptions","WORLD"},{"menu.shareToLan","WORLD"},{"menu.returnToMenu","QUIT"},{"menu.disconnect","QUIT"}};
@@ -81,6 +84,9 @@ public abstract class PauseScreenMixin extends Screen {
         com.thelads.core.client.title.TitleScreenTheme.renderAccount(adapter,height,minecraft.getUser().getName(),Math.min(170,width-32));
         var switchBox=com.thelads.core.client.title.TitleScreenTheme.pauseSwitch(adapter,ladsFullscreenButton.getX());
         ladsSwitchButton.setRectangle(switchBox.width(),switchBox.height(),switchBox.x(),switchBox.y());
+        if(!com.thelads.core.client.ConfirmDisconnectHelper.isConfirming(System.currentTimeMillis()))
+            for(var child:children())if(child instanceof Button b&&b.getMessage().getString().contains("Confirm Disconnect?"))
+                b.setMessage(Component.translatable(minecraft!=null&&!minecraft.isLocalServer()?"menu.disconnect":"menu.returnToMenu"));
         super.render(g,mx,my,dt);
         ci.cancel();
     }
@@ -101,7 +107,24 @@ public abstract class PauseScreenMixin extends Screen {
             if(widget instanceof net.minecraft.client.gui.components.AbstractStringWidget){removeWidget(widget);continue;}
             if(text.equals(Component.translatable("menu.sendFeedback").getString())
                 ||text.equals(Component.translatable("menu.reportBugs").getString())
-                ||text.equals(Component.translatable("menu.playerReporting").getString()))removeWidget(widget);
+                ||text.equals(Component.translatable("menu.playerReporting").getString())
+                // Replaced by "Multiplayer Options" (HostScreen12111) below.
+                ||text.equals(Component.translatable("menu.shareToLan").getString()))removeWidget(widget);
+        }
+        // Confirm Disconnect: the vanilla quit button is replaced by one that asks twice when the module is on.
+        for(var child:java.util.List.copyOf(children()))if(child instanceof Button btn&&ladsSlot(btn)==com.thelads.core.client.title.PauseMenuLayout.Slot.QUIT){
+            removeWidget(btn);
+            addRenderableWidget(Button.builder(btn.getMessage(),b->{
+                boolean isMultiplayer=minecraft!=null&&!minecraft.isLocalServer();
+                com.thelads.core.config.Module mod=com.thelads.core.config.ModuleManager.getInstance().getModule("ConfirmDisconnect");
+                boolean enabled=mod instanceof com.thelads.core.modules.ConfirmDisconnectModule cdm&&cdm.isEnabled();
+                long timeout=mod instanceof com.thelads.core.modules.ConfirmDisconnectModule cdm?cdm.getTimeoutMillis():3000L;
+                if(!com.thelads.core.client.ConfirmDisconnectHelper.onClickDisconnect(System.currentTimeMillis(),timeout,isMultiplayer,enabled)){
+                    b.setMessage(Component.literal("\u00a7cConfirm Disconnect?"));
+                    return;
+                }
+                btn.onPress(null);
+            }).bounds(btn.getX(),btn.getY(),btn.getWidth(),btn.getHeight()).build());
         }
     }
 
@@ -129,7 +152,20 @@ public abstract class PauseScreenMixin extends Screen {
             ladsPauseRows.addChild(Button.builder(Component.literal(ladsNetwork),
                 button -> com.thelads.core.v1_21_11.gui.PauseMultiplayer.network(this)).width(204).build(),2);
         ladsPauseRows.addChild(Button.builder(Component.literal("Screenshots"),
-            button -> com.thelads.core.v1_21_11.gui.Screenshots12111.open(this)).width(204).build(), 2);
+            button -> {
+                // The built-in gallery; with the external Screenshot Viewer mod installed it stands down and that one opens.
+                if(com.thelads.core.v1_21_11.feature.screenshots.ScreenshotViewer.available())
+                    com.thelads.core.v1_21_11.feature.screenshots.ScreenshotViewer.openFromMenu(this);
+                else com.thelads.core.v1_21_11.gui.Screenshots12111.open(this);
+            }).width(204).build(), 2);
+        ladsPauseRows.addChild(Button.builder(com.thelads.core.v1_21_11.social.SocialBridge12111.friendsButtonText(),
+            button -> minecraft.setScreen(new com.thelads.core.v1_21_11.social.FriendsScreen12111(this))).width(204).build(), 2);
+        ladsPauseRows.addChild(Button.builder(Component.literal("Cosmetics"),
+            button -> minecraft.setScreen(new com.thelads.core.v1_21_11.cosmetics.anim.CosmeticsScreen12111(this))).width(204).build(), 2);
+        // The world's own options (26.x HostScreen26): only the machine running the world has them.
+        if(minecraft.hasSingleplayerServer())
+            ladsPauseRows.addChild(Button.builder(Component.literal("Multiplayer Options"),
+                button -> minecraft.setScreen(new com.thelads.core.v1_21_11.social.HostScreen12111(this))).width(204).build(), 2);
         if(com.thelads.core.v1_21_11.gui.FlashbackScreens.available())
             ladsPauseRows.addChild(Button.builder(Component.literal("Replays"),
                 button -> com.thelads.core.v1_21_11.gui.FlashbackScreens.open(this)).width(204).build(),2);

@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class EbeBlockEntityRenderDispatcherMixin {
     @Inject(method = "tryExtractRenderState", at = @At("HEAD"), cancellable = true)
     private void lads$ebeSkipBaked(BlockEntity blockEntity, float partialTicks, ModelFeatureRenderer.CrumblingOverlay breakProgress,
-                                   boolean isGloballyRendered, CallbackInfoReturnable<BlockEntityRenderState> cir) {
+                                   CallbackInfoReturnable<BlockEntityRenderState> cir) {
         if (BakedBlockEntities263.skipRenderer(blockEntity)) cir.setReturnValue(null);
     }
 }

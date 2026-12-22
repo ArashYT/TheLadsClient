@@ -90,9 +90,7 @@ public final class NativeScreenshotsProbe {
         check(ScreenshotViewerOptions.DEFAULT_LIST_ORDER.defaultValue() == ScreenshotListOrder.DESCENDING, "default screenshot list order is newest first"); config.put(ScreenshotViewerOptions.DEFAULT_LIST_ORDER, ScreenshotListOrder.ASCENDING);
         config.put(ScreenshotViewerOptions.INITIAL_SCREENSHOT_AMOUNT_PER_ROW, 4);
         check(ScreenshotViewer.getInstance().getOpenScreenshotsScreenKey().getDefaultKey().getValue() == com.mojang.blaze3d.platform.InputConstants.KEY_F10, "default F10 key mapping");
-        var keyPress = net.minecraft.client.KeyboardHandler.class.getDeclaredMethod("keyPress", long.class, int.class, KeyEvent.class);
-        keyPress.setAccessible(true);
-        keyPress.invoke(client.keyboardHandler, client.getWindow().handle(), 1, new KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_F10, 68, 0));
+        client.keyboardHandler.keyPress(client.getWindow().handle(), 1, new KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_F10, 68, 0));
         check(client.screen instanceof ManageScreenshotsScreen, "synthetic F10 through actual keyboard handler opens gallery from pause");
         gallery = (ManageScreenshotsScreen)client.screen; list = field(gallery, "list");
         check(list.size() == 3, "PNG/JPEG and malformed PNG listed, text file excluded");

@@ -299,7 +299,7 @@ final class NativeMenuAccessProbe {
 
     // ---- U4: title, pause and GUI chrome (the 26.x NativeRequestProbe and Version133Probe checks, driven through real frames) ----
 
-    /** On the real title screen: the Lads layout keeps six main actions with Network, Switch and the layout toggle, More holds the rest, Replays opens Flashback's browser. */
+    /** On the real title screen: the Lads layout keeps the 26.x main actions and header controls, More holds the rest, Replays opens Flashback's browser. */
     private static void titleChrome(Minecraft mc, Screen title) {
         // The layout is arranged on the first draw or click; a click on no widget arranges the re-opened title.
         title.mouseClicked(new MouseButtonEvent(-1, -1, new MouseButtonInfo(0, 0)), false);
@@ -308,11 +308,10 @@ final class NativeMenuAccessProbe {
         var main = visible(title).stream().filter(widget -> !overlayTool(widget)).toList();
         var labels = main.stream().map(widget -> widget.getMessage().getString()).toList();
         LOGGER.info("Lads menu access probe: the Lads title shows {} and leaves {} FancyMenu overlay tool(s) in place", labels, tools.size());
-        for (String label : List.of("Lads Mods", "More...", "Network", "Switch", Component.translatable("menu.singleplayer").getString(),
+        for (String label : List.of("Lads Mods", "More...", "Network", "Switch", "Friends", "Cosmetics", "Replays", "Switch Versions", Component.translatable("menu.singleplayer").getString(),
                 Component.translatable("menu.multiplayer").getString(), Component.translatable("menu.options").getString(),
                 Component.translatable("menu.quit").getString()))
-            check(labels.contains(label), "the Lads title shows " + label + " " + labels);
-        check(labels.size() == 9, "only the six main actions, Network, Switch and the layout toggle stay on the Lads title, found " + labels);
+            check(labels.stream().anyMatch(shown -> shown.startsWith(label)), "the Lads title shows " + label + " " + labels);
         check(title.children().stream().noneMatch(child -> child.getClass().getName().startsWith("gg.essential.")),
             "no Essential widget is left on the Lads title (Essential overlap fix)");
         apart(main, title, "title");
@@ -321,20 +320,12 @@ final class NativeMenuAccessProbe {
         LOGGER.info("Lads menu access probe: the title's More page holds {}", originals(mc.screen));
         check(originals(mc.screen).stream().noneMatch(original -> original.contains("(de.keksuccino.")),
             "More lists actions only: no FancyMenu artwork or customization-overlay tool");
-        var extras = moreLabels(mc.screen);
-        check(extras.contains("Accounts"), "More keeps the Accounts action " + extras);
-        String flashback = Component.translatable("flashback.open_replays").getString();
-        check(!FlashbackScreens.available() || extras.contains(flashback) || extras.contains("Replays"), "More offers Replays with Flashback installed " + extras);
         button(mc.screen, "Done").onPress(null);
         check(mc.screen == title, "Done returns to the title screen");
         if (!FlashbackScreens.available()) return;
-        // Replays from the re-opened title's More page, clicked where it is drawn, as a player would.
+        // Replays from the re-opened title, clicked where it is drawn, as a player would.
         title.mouseClicked(new MouseButtonEvent(-1, -1, new MouseButtonInfo(0, 0)), false);
-        click(title, button(title, "More..."));
-        Screen more = mc.screen;
-        Button replays = more instanceof TitleExtrasScreen12111 ? onPages(more, flashback, "Replays") : null;
-        check(replays != null, "the re-opened More page has Replays");
-        click(more, replays);
+        click(title, button(title, "Replays"));
         check(mc.screen != null && mc.screen.getClass().getName().equals("com.moulberry.flashback.screen.select_replay.SelectReplayScreen"),
             "Replays opens Flashback's replay browser, found " + mc.screen);
         mc.setScreen(title);

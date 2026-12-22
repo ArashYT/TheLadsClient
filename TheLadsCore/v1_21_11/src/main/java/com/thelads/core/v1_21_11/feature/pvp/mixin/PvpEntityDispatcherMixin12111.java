@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(EntityRenderDispatcher.class)
 public class PvpEntityDispatcherMixin12111 {
     @Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)
-    private void lads$hideMobDeath(Entity entity, Frustum frustum, double camX, double camY, double camZ, float partial,
+    private void lads$hideMobDeath(Entity entity, Frustum frustum, double camX, double camY, double camZ,
                                    CallbackInfoReturnable<Boolean> cir) {
         if (PvpVisuals12111.hidden(entity)) cir.setReturnValue(false);
     }

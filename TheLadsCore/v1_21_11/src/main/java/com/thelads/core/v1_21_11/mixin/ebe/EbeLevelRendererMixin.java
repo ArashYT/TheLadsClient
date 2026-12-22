@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Frame counter for the baked/renderer hand-over. */
 @Mixin(LevelRenderer.class)
 public abstract class EbeLevelRendererMixin {
-    @Inject(method = "render", at = @At("HEAD"))
+    @Inject(method = "renderLevel", at = @At("HEAD"))
     private void lads$ebeFrame(CallbackInfo ci) {
         BakedBlockEntities.nextFrame();
         if (BakedBlockEntitiesProbe263.recording) BakedBlockEntitiesProbe263.frame();

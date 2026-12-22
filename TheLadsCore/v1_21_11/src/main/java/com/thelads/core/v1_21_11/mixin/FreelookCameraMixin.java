@@ -8,18 +8,18 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
- * Freelook on 26.3: Camera.alignWithEntity turns the camera to Freelook's yaw and pitch instead of the entity's view (riding a minecart
+ * Freelook on 1.21.11: Camera.setup turns the camera to Freelook's yaw and pitch instead of the entity's view (riding a minecart
  * too); the third-person distance check, frustum, name tags and particles all follow the camera. The front view's mirror still applies.
  */
 @Mixin(Camera.class)
 public abstract class FreelookCameraMixin {
-    @Redirect(method = "alignWithEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getViewYRot(F)F"), require = 1)
+    @Redirect(method = "setup", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getViewYRot(F)F"), require = 1)
     private float lads$freelookYaw(Entity entity, float partialTick) {
         FreelookModule look = FreelookModule.get();
         return look.detached() ? look.yaw() : entity.getViewYRot(partialTick);
     }
 
-    @Redirect(method = "alignWithEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getViewXRot(F)F"), require = 1)
+    @Redirect(method = "setup", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getViewXRot(F)F"), require = 1)
     private float lads$freelookPitch(Entity entity, float partialTick) {
         FreelookModule look = FreelookModule.get();
         return look.detached() ? look.pitch() : entity.getViewXRot(partialTick);

@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Tooltips too big for the screen are drawn smaller (TooltipFit): every tooltip goes through tooltip(), which extracts it again in
+ * Tooltips too big for the screen are drawn smaller (TooltipFit): every tooltip goes through renderTooltip(), which draws it again in
  * a space larger by the scale, laid out by its own positioner there.
  */
 @Mixin(GuiGraphics.class)
@@ -28,14 +28,14 @@ public abstract class TooltipFitMixin {
 
     @Shadow public abstract int guiWidth();
     @Shadow public abstract int guiHeight();
-    @Shadow public abstract void tooltip(Font font, List<ClientTooltipComponent> lines, int xo, int yo, ClientTooltipPositioner positioner,
-                                         Identifier style, boolean extraSpaceAfterFirstLine);
+    @Shadow public abstract void renderTooltip(Font font, List<ClientTooltipComponent> lines, int xo, int yo, ClientTooltipPositioner positioner,
+                                         Identifier style);
 
-    @Inject(method = "tooltip", at = @At("HEAD"), cancellable = true, require = 1)
+    @Inject(method = "renderTooltip", at = @At("HEAD"), cancellable = true, require = 1)
     private void lads$fit(Font font, List<ClientTooltipComponent> lines, int xo, int yo, ClientTooltipPositioner positioner,
-                          Identifier style, boolean extraSpaceAfterFirstLine, CallbackInfo ci) {
+                          Identifier style, CallbackInfo ci) {
         if (lads$fitting || lines.isEmpty()) return;
-        int width = 0, height = extraSpaceAfterFirstLine && lines.size() != 1 ? 0 : -2; // measured as vanilla does
+        int width = 0, height = lines.size() == 1 ? -2 : 0; // measured as vanilla does
         for (ClientTooltipComponent line : lines) {
             width = Math.max(width, line.getWidth(font));
             height += line.getHeight(font);
@@ -47,8 +47,8 @@ public abstract class TooltipFitMixin {
         pose.scale(scale, scale);
         lads$fitting = true;
         try {
-            tooltip(font, lines, (int) (xo / scale), (int) (yo / scale), (screenWidth, screenHeight, x, y, w, h) ->
-                positioner.positionTooltip((int) (screenWidth / scale), (int) (screenHeight / scale), x, y, w, h), style, extraSpaceAfterFirstLine);
+            renderTooltip(font, lines, (int) (xo / scale), (int) (yo / scale), (screenWidth, screenHeight, x, y, w, h) ->
+                positioner.positionTooltip((int) (screenWidth / scale), (int) (screenHeight / scale), x, y, w, h), style);
         } finally {
             lads$fitting = false;
             pose.popMatrix();

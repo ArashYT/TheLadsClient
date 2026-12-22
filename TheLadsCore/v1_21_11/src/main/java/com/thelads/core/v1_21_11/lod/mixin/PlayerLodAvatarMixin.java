@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Player LOD: flags are set while the state is extracted; outer layer, cape and name tag are handled here, the rest in the layer mixins. */
 @Mixin(AvatarRenderer.class)
 abstract class PlayerLodAvatarMixin {
-    @Inject(method = "render(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V", at = @At("RETURN"))
+    @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V", at = @At("RETURN"))
     private void lads$lodExtract(Avatar avatar, AvatarRenderState state, float partial, CallbackInfo ci) {
         int bits = LodFlags12111.avatarBits(avatar);
         ((LodFlags12111) state).lads$lod(bits);
@@ -31,7 +31,7 @@ abstract class PlayerLodAvatarMixin {
         if ((bits & PlayerLod.CAPE) != 0) state.showCape = false;
     }
 
-    @Inject(method = "submitNameDisplay(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "submitNameTag(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V", at = @At("HEAD"), cancellable = true)
     private void lads$lodName(AvatarRenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera, CallbackInfo ci) {
         if (LodFlags12111.has(state, PlayerLod.NAME)) ci.cancel();
     }

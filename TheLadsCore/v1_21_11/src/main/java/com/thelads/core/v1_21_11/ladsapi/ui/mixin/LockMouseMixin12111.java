@@ -36,8 +36,8 @@ public abstract class LockMouseMixin12111 {
         if (mc.player != null && mc.screen == null && Minigame.locked(LockState.Lock.HOTBAR)) ci.cancel();
     }
 
-    @Inject(method = "onMove(JDDDD)V", at = @At("HEAD"))
-    private void lads$stampMove(long window, double x, double y, double dx, double dy, CallbackInfo ci) {
+    @Inject(method = "onMove(JDD)V", at = @At("HEAD"))
+    private void lads$stampMove(long window, double x, double y, CallbackInfo ci) {
         Pad12111.kbm();
     }
 

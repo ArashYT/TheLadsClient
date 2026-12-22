@@ -3,12 +3,12 @@ package com.thelads.core.v1_21_11.mixin.particlecore;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.thelads.core.client.ParticleCore;
 import com.thelads.core.v1_21_11.feature.NativeParticleCore;
-import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.renderer.state.QuadParticleRenderState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Optimized rendering, vertex side: vanilla builds each flat particle's four corners with a new Quaternionf and four new Vector3f
@@ -17,6 +17,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(QuadParticleRenderState.class)
 public abstract class QuadParticleRenderStateMixin {
+    private static final String BUILD_LAYER = "Lnet/minecraft/client/renderer/state/QuadParticleRenderState$Storage;forEachParticle("
+        + "Lnet/minecraft/client/renderer/state/QuadParticleRenderState$ParticleConsumer;)V";
+
     @Inject(method = "renderRotatedQuad", at = @At("HEAD"), cancellable = true)
     private void ladsQuad(VertexConsumer builder, float x, float y, float z, float qx, float qy, float qz, float qw, float scale,
                           float u0, float u1, float v0, float v1, int color, int light, CallbackInfo ci) {
@@ -33,10 +36,10 @@ public abstract class QuadParticleRenderStateMixin {
         ci.cancel();
     }
 
-    /** QA timing of the vertex building (a no-op unless ParticleCore.timing). */
-    @Inject(method = "buildLayer", at = @At("HEAD"))
-    private void ladsBuildBegin(SingleQuadParticle.Layer layer, VertexConsumer builder, CallbackInfo ci) { ParticleCore.timeBegin(); }
+    /** QA timing of the vertex building (a no-op unless ParticleCore.timing): each layer's walk over its particles in prepare. */
+    @Inject(method = "prepare", at = @At(value = "INVOKE", target = BUILD_LAYER))
+    private void ladsBuildBegin(CallbackInfoReturnable<?> cir) { ParticleCore.timeBegin(); }
 
-    @Inject(method = "buildLayer", at = @At("RETURN"))
-    private void ladsBuildEnd(SingleQuadParticle.Layer layer, VertexConsumer builder, CallbackInfo ci) { ParticleCore.timeEnd(); }
+    @Inject(method = "prepare", at = @At(value = "INVOKE", target = BUILD_LAYER, shift = At.Shift.AFTER))
+    private void ladsBuildEnd(CallbackInfoReturnable<?> cir) { ParticleCore.timeEnd(); }
 }

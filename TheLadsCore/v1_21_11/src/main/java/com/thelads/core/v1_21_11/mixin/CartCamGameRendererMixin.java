@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(GameRenderer.class)
 public abstract class CartCamGameRendererMixin {
-    @Inject(method = "update(Lnet/minecraft/client/DeltaTracker;)V", at = @At("HEAD"))
+    @Inject(method = "updateCamera(Lnet/minecraft/client/DeltaTracker;)V", at = @At("HEAD"))
     private void lads$onCartCamRenderFrame(DeltaTracker deltaTracker, CallbackInfo ci) {
         MinecartCameraRotation.onRenderFrame(deltaTracker);
     }

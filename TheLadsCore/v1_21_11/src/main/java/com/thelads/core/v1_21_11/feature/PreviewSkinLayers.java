@@ -24,7 +24,7 @@ public final class PreviewSkinLayers {
     private static final Map<ModelPart,String> APPLIED=new WeakHashMap<>();
     private static final String[][] PARTS={{"head","hat"},{"body","jacket"},{"left_arm","left_sleeve"},{"right_arm","right_sleeve"},{"left_leg","left_pants"},{"right_leg","right_pants"}};
     private PreviewSkinLayers(){}
-    public static void apply(Model.Simple model,PlayerSkin skin){
+    public static void apply(Model<?> model,PlayerSkin skin){
         if(skin==null)return;
         String key=skin.body().texturePath().toString();
         BufferedImage image=null;

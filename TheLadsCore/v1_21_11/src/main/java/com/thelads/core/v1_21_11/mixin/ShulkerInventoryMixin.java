@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(GuiGraphics.class)
 public class ShulkerInventoryMixin {
-    @Inject(method = "item(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;III)V",
+    @Inject(method = "renderItem(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;III)V",
         at = @At("TAIL"), require = 1)
     private void lads$inventory(LivingEntity owner, Level level, ItemStack item, int x, int y, int seed, CallbackInfo callback) {
         ShulkerInventory.decorate((GuiGraphics) (Object) this, item, x, y);

@@ -53,7 +53,7 @@ public abstract class ChatHeadsLineMixin {
         }
     }
 
-    @ModifyExpressionValue(method = "accept", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/chat/GuiMessage$Line;getTagIconLeft(Lnet/minecraft/client/gui/Font;)I"), require = 1)
+    @ModifyExpressionValue(method = "accept", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/GuiMessage$Line;getTagIconLeft(Lnet/minecraft/client/gui/Font;)I"), require = 1)
     private int lads$iconAfterHead(int left, @Local(argsOnly = true) GuiMessage.Line line) {
         return left + NativeChatHeads.shift(line);
     }
