@@ -1,6 +1,5 @@
 package com.thelads.core.v1_21_11.input.mixin;
 
-import com.mojang.blaze3d.platform.SDLEventHandler;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.thelads.core.v1_21_11.input.InputLatency12111;
 import com.thelads.core.v1_21_11.input.LowLatencyDebugEntry12111;
@@ -14,7 +13,6 @@ import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Shadow;
-import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -24,23 +22,25 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public final class InputLatencyMixins12111 {
     private InputLatencyMixins12111() {}
 
+    /**
+     * 1.21.11's flipFrame polls, swaps the buffers, then polls again: the pacing wait sits before that second poll, so the frame's
+     * input is read after it, and the fence before the swap belongs to the frame.
+     */
     @Mixin(RenderSystem.class)
-    public static class Poll {
-        @Inject(method = "pollEvents", at = @At("HEAD"), require = 0)
-        private static void lads$frameStart(SDLEventHandler handler, CallbackInfo ci) {
+    public static class Flip {
+        @Inject(method = "flipFrame", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;pollEvents()V", ordinal = 1), require = 0)
+        private static void lads$frameStart(CallbackInfo ci) {
             InputLatency12111.frameStart();
         }
-    }
 
-    @Mixin(Minecraft.class)
-    public static class Submit {
-        @Inject(method = "renderFrame", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/commands/CommandEncoder;submit()V"), require = 0)
-        private void lads$beforeSubmit(boolean advanceGameTime, CallbackInfo ci) {
+        @Inject(method = "flipFrame", at = @At(value = "INVOKE", target = "Lorg/lwjgl/glfw/GLFW;glfwSwapBuffers(J)V", remap = false), require = 0)
+        private static void lads$beforeSubmit(CallbackInfo ci) {
             InputLatency12111.beforeSubmit();
         }
 
-        @Inject(method = "renderFrame", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/device/GpuSurface;present()V", shift = At.Shift.AFTER), require = 0)
-        private void lads$afterPresent(boolean advanceGameTime, CallbackInfo ci) {
+        @Inject(method = "flipFrame", at = @At(value = "INVOKE", target = "Lorg/lwjgl/glfw/GLFW;glfwSwapBuffers(J)V", remap = false,
+            shift = At.Shift.AFTER), require = 0)
+        private static void lads$afterPresent(CallbackInfo ci) {
             InputLatency12111.afterPresent();
         }
     }

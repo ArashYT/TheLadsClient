@@ -30,7 +30,7 @@ public class ShulkerTooltipMixin {
     }
 
     @Inject(method = "addToTooltip", at = @At("HEAD"), cancellable = true, require = 1)
-    private <T extends TooltipProvider> void lads$replaceList(DataComponentType<T> type, TooltipProvider.Getter<T> getter, Item.TooltipContext context,
+    private <T extends TooltipProvider> void lads$replaceList(DataComponentType<T> type, Item.TooltipContext context,
         TooltipDisplay display, Consumer<Component> sink, TooltipFlag flag, CallbackInfo callback) {
         ItemStack stack = (ItemStack) (Object) this;
         if (type == DataComponents.CONTAINER && ShulkerInventory.preview(stack)

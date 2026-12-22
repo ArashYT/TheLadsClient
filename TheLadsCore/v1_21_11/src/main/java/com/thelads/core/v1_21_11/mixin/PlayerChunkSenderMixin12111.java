@@ -32,6 +32,6 @@ public abstract class PlayerChunkSenderMixin12111 {
     private static void lads$key(ChunkPos center, LevelChunk chunk, CallbackInfoReturnable<Integer> cir) {
         if (!ChunkPriority12111.active()) return;
         ChunkPos pos = chunk.getPos();
-        cir.setReturnValue(ChunkPriority12111.key(pos.x() - center.x(), pos.z() - center.z()));
+        cir.setReturnValue(ChunkPriority12111.key(pos.x - center.x, pos.z - center.z));
     }
 }

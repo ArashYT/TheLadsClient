@@ -11,6 +11,7 @@ import com.thelads.core.client.gui.ListContextMenu;
 import com.thelads.core.client.title.TitleScreenTheme;
 import com.thelads.core.v1_21_11.adapter.GuiGraphicsLadsAdapter;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
@@ -34,6 +35,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import com.thelads.core.v1_21_11.gui.ServerDiscoveryScreen;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -53,6 +55,7 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
     @Shadow private void addServerCallback(boolean ok) {}
     @Unique private Button ladsDiscoverButton;
     @Unique private Button ladsColumnsButton;
+    @Unique private Button ladsFriendsButton;
     @Unique private final ListContextMenu ladsMenu = new ListContextMenu();
 
     protected JoinMultiplayerScreenMixin() {
@@ -60,14 +63,36 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
     }
 
     @Inject(method = "init", at = @At("TAIL"))
-    private void ladsAddColumnsControl(CallbackInfo ci) {
+    private void ladsAddDiscoverButton(CallbackInfo ci) {
+        ladsPurgeEssential();
         ladsMenu.close();
+        ladsDiscoverButton = addRenderableWidget(Button.builder(Component.literal("Discover Servers"), b -> {
+            if (minecraft != null) {
+                minecraft.setScreen(new ServerDiscoveryScreen(this));
+            }
+        }).bounds(width - 124, 8, 116, 20).build());
         ladsColumnsButton = addRenderableWidget(Button.builder(Component.empty(), b -> {
             ServerListColumns.cycle(width);
             serverSelectionList.setScrollAmount(serverSelectionList.scrollAmount());
             ladsUpdateColumns();
         }).bounds(8, 8, 84, 20).build());
+        // Friends: the invites friends sent (Invites tab) and the friends list, without going back to the title screen
+        ladsFriendsButton = addRenderableWidget(Button.builder(ladsFriendsLabel(), b -> {
+            if (minecraft == null) return;
+            com.thelads.core.v1_21_11.social.FriendsScreen12111 friends = new com.thelads.core.v1_21_11.social.FriendsScreen12111(this);
+            friends.ui().setTab(com.thelads.core.client.social.ui.FriendsScreenLogic.Tab.INVITES);
+            minecraft.setScreen(friends);
+        }).bounds(48, 8, 76, 20).build());
+        ladsFriendsButton.setTooltip(Tooltip.create(Component.literal("Invites from friends, and your friends list")));
         ladsUpdateColumns();
+        ladsPlaceDiscover();
+    }
+
+    @Unique
+    private static Component ladsFriendsLabel() {
+        var social = com.thelads.core.client.social.SocialState.get();
+        int invites = social == null ? 0 : social.invites().size();
+        return Component.literal(invites > 0 ? "Friends (" + invites + ")" : "Friends");
     }
 
     @Inject(method = "repositionElements", at = @At("RETURN"), require = 1)

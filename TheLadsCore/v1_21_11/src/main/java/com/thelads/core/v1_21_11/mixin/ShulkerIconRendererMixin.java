@@ -23,14 +23,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ShulkerBoxRenderer.class)
 public class ShulkerIconRendererMixin {
-    @Inject(method = "render(Lnet/minecraft/world/level/block/entity/ShulkerBoxBlockEntity;Lnet/minecraft/client/renderer/blockentity/state/ShulkerBoxRenderState;FLnet/minecraft/world/phys/Vec3;Lnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;)V",
+    @Inject(method = "extractRenderState(Lnet/minecraft/world/level/block/entity/ShulkerBoxBlockEntity;Lnet/minecraft/client/renderer/blockentity/state/ShulkerBoxRenderState;FLnet/minecraft/world/phys/Vec3;Lnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;)V",
         at = @At("TAIL"), require = 1)
     private void lads$extract(ShulkerBoxBlockEntity box, ShulkerBoxRenderState state, float delta, Vec3 camera,
                               ModelFeatureRenderer.CrumblingOverlay breaking, CallbackInfo callback) {
         ShulkerIconState icon = (ShulkerIconState) state;
         icon.lads$shulkerIcon().clear();
         Minecraft minecraft = Minecraft.getInstance();
-        if (!NativeQualityOfLife.enabled("ShulkerBoxUtils") || !NativeQualityOfLife.bool("ShulkerBoxUtils", "World Icon", true) || minecraft.gui.isHidden()
+        if (!NativeQualityOfLife.enabled("ShulkerBoxUtils") || !NativeQualityOfLife.bool("ShulkerBoxUtils", "World Icon", true) || minecraft.options.hideGui
             || !Vec3.atCenterOf(box.getBlockPos()).closerThan(camera, NativeQualityOfLife.number("ShulkerBoxUtils", "Distance", 24))) return;
         ItemStack first = ShulkerContents.resolve(box);
         if (first.isEmpty()) return;
@@ -43,7 +43,7 @@ public class ShulkerIconRendererMixin {
         icon.lads$iconTransform((float) NativeQualityOfLife.number("ShulkerBoxUtils", "Icon Size", 65) / 100, height);
     }
 
-    @Inject(method = "submit(Lnet/minecraft/client/renderer/blockentity/state/ShulkerBoxRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",
+    @Inject(method = "submit(Lnet/minecraft/client/renderer/blockentity/state/ShulkerBoxRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V",
         at = @At("TAIL"), require = 1)
     private void lads$submit(ShulkerBoxRenderState state, PoseStack pose, SubmitNodeCollector collector,
                             CameraRenderState camera, CallbackInfo callback) {
@@ -52,7 +52,7 @@ public class ShulkerIconRendererMixin {
         pose.pushPose();
         try {
             pose.translate(.5, icon.lads$iconHeight(), .5);
-            pose.rotate(camera.orientation);
+            pose.mulPose(camera.orientation);
             pose.scale(icon.lads$iconScale(), icon.lads$iconScale(), icon.lads$iconScale());
             icon.lads$shulkerIcon().submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
         } finally { pose.popPose(); }

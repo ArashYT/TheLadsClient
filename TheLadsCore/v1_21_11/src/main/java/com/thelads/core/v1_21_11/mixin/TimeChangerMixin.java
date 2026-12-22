@@ -1,29 +1,25 @@
 package com.thelads.core.v1_21_11.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.thelads.core.modules.TimeChangerModule;
-import net.minecraft.client.ClientClockManager;
-import net.minecraft.world.clock.ClockInstance;
-import net.minecraft.world.clock.ClockManager;
+import java.util.function.LongSupplier;
 import net.minecraft.world.timeline.AttributeTrackSampler;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
- * Time Changer on 26.3: the timelines behind the sun and moon angle, sky colour and daylight sample the client's clocks at the chosen
- * time on the real day. Only samplers built on the client's clocks (ClientClockManager): the server's environment, the stored clock
- * time and every other reader (the Time and Day HUD lines, Better F3) keep the real time, as on 1.8.9 and 1.20.1.
+ * Time Changer on 1.21.11: the timelines behind the sun and moon angle, sky colour and daylight read the day time on the render
+ * thread as the chosen time on the real day. The integrated server's samplers (server thread), the stored world time and every other
+ * reader (the Time and Day HUD lines, Better F3) keep the real time.
  */
 @Mixin(AttributeTrackSampler.class)
 public abstract class TimeChangerMixin {
-    @Shadow @Final private ClockManager clockManager;
-
-    @Redirect(method = "applyTimeBased", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/clock/ClockInstance;totalTicks()J"), require = 1)
-    private long lads$timeChanger(ClockInstance clock) {
-        long real = clock.totalTicks();
-        if (!(clockManager instanceof ClientClockManager)) return real;
+    @WrapOperation(method = "applyTimeBased", at = @At(value = "INVOKE", target = "Ljava/util/function/LongSupplier;getAsLong()J"), require = 1)
+    private long lads$timeChanger(LongSupplier dayTime, Operation<Long> original) {
+        long real = original.call(dayTime);
+        if (!RenderSystem.isOnRenderThread()) return real;
         TimeChangerModule changer = TimeChangerModule.get();
         return changer != null && changer.isEnabled() ? changer.time(real) : real;
     }

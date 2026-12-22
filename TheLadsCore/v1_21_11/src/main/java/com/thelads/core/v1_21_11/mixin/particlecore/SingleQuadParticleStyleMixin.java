@@ -32,8 +32,8 @@ public abstract class SingleQuadParticleStyleMixin extends Particle implements P
     }
 
     // require = 0: a modpack mod that wraps this same call (Zero SMP, the SMP pack) leaves the hook out instead of crashing the game.
-    @WrapOperation(method = "extractRotatedQuad(Lnet/minecraft/client/renderer/state/level/QuadParticleRenderState;Lorg/joml/Quaternionf;FFFF)V",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/state/level/QuadParticleRenderState;add(Lnet/minecraft/client/particle/SingleQuadParticle$Layer;FFFFFFFFFFFFII)V"), require = 0)
+    @WrapOperation(method = "extractRotatedQuad(Lnet/minecraft/client/renderer/state/QuadParticleRenderState;Lorg/joml/Quaternionf;FFFF)V",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/state/QuadParticleRenderState;add(Lnet/minecraft/client/particle/SingleQuadParticle$Layer;FFFFFFFFFFFFII)V"), require = 0)
     private void ladsStyle(QuadParticleRenderState state, SingleQuadParticle.Layer layer, float x, float y, float z, float qx, float qy, float qz, float qw,
                            float size, float u0, float u1, float v0, float v1, int color, int light, Operation<Void> original,
                            @Local(argsOnly = true, ordinal = 3) float partialTick) {
@@ -51,8 +51,7 @@ public abstract class SingleQuadParticleStyleMixin extends Particle implements P
 
     @Unique
     private static SingleQuadParticle.Layer translucent(SingleQuadParticle.Layer layer) {
-        if (layer == SingleQuadParticle.Layer.OPAQUE) return SingleQuadParticle.Layer.TRANSLUCENT;
-        if (layer == SingleQuadParticle.Layer.OPAQUE_TERRAIN) return SingleQuadParticle.Layer.TRANSLUCENT_TERRAIN;
-        return layer == SingleQuadParticle.Layer.OPAQUE_ITEMS ? SingleQuadParticle.Layer.TRANSLUCENT_ITEMS : layer;
+        // 1.21.11: the terrain and item layers are already translucent
+        return layer == SingleQuadParticle.Layer.OPAQUE ? SingleQuadParticle.Layer.TRANSLUCENT : layer;
     }
 }

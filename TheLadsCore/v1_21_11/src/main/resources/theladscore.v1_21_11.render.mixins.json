@@ -18,6 +18,8 @@
     "ProjectionCullMixin",
     "RenderSystemCullMixin",
     "TextureAtlasAnimationMixin",
-    "TextureAtlasSpriteAnimationAccess"
+    "TextureAtlasSpriteAnimationAccess",
+    "ItemQuadCullMixin",
+    "LevelProjectionCullMixin"
   ]
 }

@@ -8,7 +8,6 @@
   },
   "client": [
     "InputLatencyMixins12111$DebugEntries",
-    "InputLatencyMixins12111$Poll",
-    "InputLatencyMixins12111$Submit"
+    "InputLatencyMixins12111$Flip"
   ]
 }

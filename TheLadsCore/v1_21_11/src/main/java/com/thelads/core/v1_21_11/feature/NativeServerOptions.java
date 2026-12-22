@@ -292,6 +292,10 @@ public final class NativeServerOptions {
             } catch (RuntimeException ignored) {}
         }
     }
+    private static Map<Object, String> names() {
+        return names;
+    }
+
     /** QA: "name=effective" for each options.txt name (keybinds as their key). */
     public static String qa(String names) {
         Options o = Minecraft.getInstance().options;

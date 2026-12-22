@@ -13,8 +13,8 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.contextualbar.ContextualBar;
-import net.minecraft.client.gui.contextualbar.ExperienceBar;
+import net.minecraft.client.gui.contextualbar.ContextualBarRenderer;
+import net.minecraft.client.gui.contextualbar.ExperienceBarRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -26,7 +26,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Vanilla HUD (hardcore hearts, XP bar and level, held item name, effect icons), Title Tweaker and Raised's own move and scale of the
- * hotbar, hearts, armour, hunger, air and mount hearts on 26.3's Gui.
+ * hotbar, hearts, armour, hunger, air and mount hearts on 1.21.11's Gui.
  */
 @Mixin(Gui.class)
 public abstract class HudTweaksMixin12111 {
@@ -39,26 +39,26 @@ public abstract class HudTweaksMixin12111 {
 
     @Shadow public abstract Font getFont();
 
-    @ModifyExpressionValue(method = "extractHearts", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/storage/LevelData;isHardcore()Z"))
+    @ModifyExpressionValue(method = "renderHearts", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/storage/LevelData;isHardcore()Z"))
     private boolean lads$hardcore(boolean hardcore) {
         return hardcore || HudExtras.VANILLA.hardcoreHearts;
     }
 
     // The contextual bar is the XP bar, the jump bar or the locator bar: only the XP one hides.
-    @WrapOperation(method = "extractHotbarAndDecorations", at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/client/gui/contextualbar/ContextualBar;renderBackground(" + G + "Lnet/minecraft/client/DeltaTracker;)V"))
-    private void lads$xpBarBack(ContextualBar bar, GuiGraphics graphics, DeltaTracker delta, Operation<Void> original) {
-        if (!(bar instanceof ExperienceBar && HudExtras.VANILLA.hideXpBar)) original.call(bar, graphics, delta);
+    @WrapOperation(method = "renderHotbarAndDecorations", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/gui/contextualbar/ContextualBarRenderer;renderBackground(" + G + "Lnet/minecraft/client/DeltaTracker;)V"))
+    private void lads$xpBarBack(ContextualBarRenderer bar, GuiGraphics graphics, DeltaTracker delta, Operation<Void> original) {
+        if (!(bar instanceof ExperienceBarRenderer && HudExtras.VANILLA.hideXpBar)) original.call(bar, graphics, delta);
     }
 
-    @WrapOperation(method = "extractHotbarAndDecorations", at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/client/gui/contextualbar/ContextualBar;render(" + G + "Lnet/minecraft/client/DeltaTracker;)V"))
-    private void lads$xpBar(ContextualBar bar, GuiGraphics graphics, DeltaTracker delta, Operation<Void> original) {
-        if (!(bar instanceof ExperienceBar && HudExtras.VANILLA.hideXpBar)) original.call(bar, graphics, delta);
+    @WrapOperation(method = "renderHotbarAndDecorations", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/gui/contextualbar/ContextualBarRenderer;render(" + G + "Lnet/minecraft/client/DeltaTracker;)V"))
+    private void lads$xpBar(ContextualBarRenderer bar, GuiGraphics graphics, DeltaTracker delta, Operation<Void> original) {
+        if (!(bar instanceof ExperienceBarRenderer && HudExtras.VANILLA.hideXpBar)) original.call(bar, graphics, delta);
     }
 
-    @WrapOperation(method = "extractHotbarAndDecorations", at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/client/gui/contextualbar/ContextualBar;extractExperienceLevel(" + G + "Lnet/minecraft/client/gui/Font;I)V"))
+    @WrapOperation(method = "renderHotbarAndDecorations", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/gui/contextualbar/ContextualBarRenderer;renderExperienceLevel(" + G + "Lnet/minecraft/client/gui/Font;I)V"))
     private void lads$xpLevel(GuiGraphics graphics, Font font, int level, Operation<Void> original) {
         if (!HudExtras.VANILLA.hideXpLevel) original.call(graphics, font, level);
     }
@@ -68,7 +68,7 @@ public abstract class HudTweaksMixin12111 {
         toolHighlightTimer = HudExtras.VANILLA.highlightTicks(toolHighlightTimer, !lastToolHighlight.isEmpty());
     }
 
-    @WrapMethod(method = "extractEffects")
+    @WrapMethod(method = "renderEffects")
     private void lads$effects(GuiGraphics graphics, DeltaTracker delta, Operation<Void> original) {
         VanillaHudModule vanilla = HudExtras.VANILLA;
         if (vanilla.hideEffects) return;
@@ -86,7 +86,7 @@ public abstract class HudTweaksMixin12111 {
     }
 
     /** Title Tweaker: right after the title's translate to the screen centre, its move and scale. */
-    @Inject(method = "extractTitle", at = @At(value = "INVOKE", target = "Lorg/joml/Matrix3x2fStack;translate(FF)Lorg/joml/Matrix3x2f;", ordinal = 0, shift = At.Shift.AFTER))
+    @Inject(method = "renderTitle", at = @At(value = "INVOKE", target = "Lorg/joml/Matrix3x2fStack;translate(FF)Lorg/joml/Matrix3x2f;", ordinal = 0, shift = At.Shift.AFTER))
     private void lads$title(GuiGraphics graphics, DeltaTracker delta, CallbackInfo ci) {
         TitleTweakerModule titles = HudExtras.TITLES;
         if (!titles.on) return;
@@ -107,8 +107,8 @@ public abstract class HudTweaksMixin12111 {
     }
 
     // Raised's own move and scale of each vanilla part, around the call that draws it.
-    @WrapOperation(method = "extractHotbarAndDecorations", at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/client/gui/Gui;extractItemHotbar(" + G + "Lnet/minecraft/client/DeltaTracker;)V"))
+    @WrapOperation(method = "renderHotbarAndDecorations", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/gui/Gui;renderItemHotbar(" + G + "Lnet/minecraft/client/DeltaTracker;)V"))
     private void lads$hotbar(Gui hud, GuiGraphics graphics, DeltaTracker delta, Operation<Void> original) {
         boolean moved = HudExtras12111.move(graphics.pose(), RaisedModule.HOTBAR, graphics.guiWidth(), graphics.guiHeight());
         try {
@@ -118,7 +118,7 @@ public abstract class HudTweaksMixin12111 {
         }
     }
 
-    @WrapOperation(method = "extractHotbarAndDecorations", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;extractVehicleHealth(" + G + ")V"))
+    @WrapOperation(method = "renderHotbarAndDecorations", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;renderVehicleHealth(" + G + ")V"))
     private void lads$mount(Gui hud, GuiGraphics graphics, Operation<Void> original) {
         boolean moved = HudExtras12111.move(graphics.pose(), RaisedModule.MOUNT, graphics.guiWidth(), graphics.guiHeight());
         try {
@@ -128,7 +128,7 @@ public abstract class HudTweaksMixin12111 {
         }
     }
 
-    @WrapOperation(method = "extractPlayerHealth", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;extractArmor(" + G + P + "IIII)V"))
+    @WrapOperation(method = "renderPlayerHealth", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;renderArmor(" + G + P + "IIII)V"))
     private void lads$armor(GuiGraphics graphics, Player player, int a, int b, int c, int d, Operation<Void> original) {
         boolean moved = HudExtras12111.move(graphics.pose(), RaisedModule.ARMOR, graphics.guiWidth(), graphics.guiHeight());
         try {
@@ -138,7 +138,7 @@ public abstract class HudTweaksMixin12111 {
         }
     }
 
-    @WrapOperation(method = "extractPlayerHealth", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;extractHearts(" + G + P + "IIIIFIIIZ)V"))
+    @WrapOperation(method = "renderPlayerHealth", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;renderHearts(" + G + P + "IIIIFIIIZ)V"))
     private void lads$hearts(Gui hud, GuiGraphics graphics, Player player, int a, int b, int c, int d, float e, int f, int g, int h,
                              boolean blink, Operation<Void> original) {
         boolean moved = HudExtras12111.move(graphics.pose(), RaisedModule.HEALTH, graphics.guiWidth(), graphics.guiHeight());
@@ -149,7 +149,7 @@ public abstract class HudTweaksMixin12111 {
         }
     }
 
-    @WrapOperation(method = "extractPlayerHealth", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;extractFood(" + G + P + "II)V"))
+    @WrapOperation(method = "renderPlayerHealth", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;renderFood(" + G + P + "II)V"))
     private void lads$food(Gui hud, GuiGraphics graphics, Player player, int a, int b, Operation<Void> original) {
         boolean moved = HudExtras12111.move(graphics.pose(), RaisedModule.FOOD, graphics.guiWidth(), graphics.guiHeight());
         try {
@@ -159,7 +159,7 @@ public abstract class HudTweaksMixin12111 {
         }
     }
 
-    @WrapOperation(method = "extractPlayerHealth", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;extractAirBubbles(" + G + P + "III)V"))
+    @WrapOperation(method = "renderPlayerHealth", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;renderAirBubbles(" + G + P + "III)V"))
     private void lads$air(Gui hud, GuiGraphics graphics, Player player, int a, int b, int c, Operation<Void> original) {
         boolean moved = HudExtras12111.move(graphics.pose(), RaisedModule.AIR, graphics.guiWidth(), graphics.guiHeight());
         try {

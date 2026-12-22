@@ -14,9 +14,10 @@ public final class SideElements {
     private static BlockElement overlapped(BlockElement element) {
         if (element.faces().size() != 1) return element;
         var direction = element.faces().keySet().iterator().next();
-        var from = new Vector3f(element.from());
-        var to = new Vector3f(element.to());
+        var a = element.from();
+        var b = element.to();
+        float[] from = {a.x(), a.y(), a.z()}, to = {b.x(), b.y(), b.z()};
         ItemModelGaps.overlap(from, to, -direction.getStepX(), direction.getStepY());
-        return new BlockElement(from, to, element.faces(), element.rotation(), element.shade(), element.lightEmission());
+        return new BlockElement(new Vector3f(from[0], from[1], from[2]), new Vector3f(to[0], to[1], to[2]), element.faces(), element.rotation(), element.shade(), element.lightEmission());
     }
 }

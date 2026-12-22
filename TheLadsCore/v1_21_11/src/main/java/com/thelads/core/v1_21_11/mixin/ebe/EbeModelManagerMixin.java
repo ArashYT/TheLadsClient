@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import net.minecraft.client.model.geom.EntityModelSet;
-import net.minecraft.client.renderer.block.LoadedBlockModels;
+import net.minecraft.client.renderer.SpecialBlockModelRenderer;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.texture.SpriteLoader;
 import net.minecraft.client.resources.model.ModelBakery;
@@ -23,7 +23,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class EbeModelManagerMixin {
     @Inject(method = "loadModels", at = @At("HEAD"))
     private static void lads$ebePrepare(SpriteLoader.Preparations blockAtlas, SpriteLoader.Preparations itemAtlas, ModelBakery bakery,
-                                        LoadedBlockModels blockModels, Object2IntMap<BlockState> modelGroups, EntityModelSet entityModelSet,
+                                        Object2IntMap<BlockState> modelGroups, EntityModelSet entityModelSet, SpecialBlockModelRenderer specialModels,
                                         Executor taskExecutor, CallbackInfoReturnable<CompletableFuture<?>> cir) {
         BakedBlockEntities263.prepare(blockAtlas, entityModelSet);
     }

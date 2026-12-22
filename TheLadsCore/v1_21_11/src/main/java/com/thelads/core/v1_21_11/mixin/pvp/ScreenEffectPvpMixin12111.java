@@ -6,15 +6,16 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.thelads.core.client.PvpVisuals;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.ScreenEffectRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.world.effect.MobEffects;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
@@ -23,21 +24,20 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(ScreenEffectRenderer.class)
 public class ScreenEffectPvpMixin12111 {
-    @WrapWithCondition(method = "submit", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;submitFire("
-        + "Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;)V"))
-    private boolean lads$fire(PoseStack pose, SubmitNodeCollector collector, TextureAtlasSprite sprite) {
+    @WrapWithCondition(method = "renderScreenEffect", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;renderFire("
+        + "Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;)V"))
+    private boolean lads$fire(PoseStack pose, MultiBufferSource buffers, TextureAtlasSprite sprite) {
         var player = Minecraft.getInstance().player;
         return PvpVisuals.fireOpacity > 0 && !(PvpVisuals.hideFireWithResistance && player != null && player.hasEffect(MobEffects.FIRE_RESISTANCE));
     }
 
-    @ModifyArg(method = "buildFireQuad", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;buildSpriteQuad("
-        + "Lcom/mojang/blaze3d/vertex/VertexConsumer;Lorg/joml/Matrix4f;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;FFFFFI)V"), index = 8)
-    private static int lads$fireOpacity(int color) {
-        return PvpVisuals.alpha(color, PvpVisuals.fireOpacity);
+    @ModifyConstant(method = "renderFire", constant = @Constant(floatValue = 0.9F))
+    private static float lads$fireOpacity(float alpha) {
+        return alpha * Math.max(0, Math.min(1, PvpVisuals.fireOpacity));
     }
 
     @Inject(method = "renderItemActivationAnimation", at = @At("HEAD"), cancellable = true)
-    private void lads$hideTotem(PlayerRenderState player, PoseStack pose, float partialTicks, SubmitNodeCollector collector, CallbackInfo ci) {
+    private void lads$hideTotem(PoseStack pose, float partialTicks, SubmitNodeCollector collector, CallbackInfo ci) {
         if (PvpVisuals.hideTotem) ci.cancel();
     }
 
