@@ -121,7 +121,7 @@ public final class Audio121 implements Hooks.SoundPlayer {
             Cue c = e.getValue();
             float engine = -1;
             try {
-                var se = ((com.thelads.core.v1_21_1.ladsapi.ui.mixin.SoundManagerQaAccessor121) mc.getSoundManager()).lads$backgroundSoundEngine();
+                var se = ((com.thelads.core.v1_21_1.perf.dynamicfps.mixin.SoundManagerAccessor) mc.getSoundManager()).lads$backgroundSoundEngine();
                 engine = ((com.thelads.core.v1_21_1.ladsapi.ui.mixin.SoundEngineQaInvoker121) se).lads$volume(c);
             } catch (RuntimeException ignored) {
                 // engine internals not reachable: the slider numbers below still tell

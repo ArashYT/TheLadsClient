@@ -32,6 +32,26 @@ dependencies {
     compileOnly 'io.github.llamalad7:mixinextras-fabric:0.4.1'
 
     implementation project(':common')
+    modCompileOnly('me.shedaniel.cloth:cloth-config-fabric:15.0.140') { transitive = false }
+}
+
+repositories {
+    maven { url = 'https://maven.shedaniel.me/' }
+}
+
+processResources {
+    // Same language files and defaults as the 26.x build (one copy in the tree).
+    from('../v26_3/src/main/resources/assets/thelads_dynamicfps') { into 'assets/thelads_dynamicfps' }
+    from('../v26_3/src/main/resources/licenses/DynamicFPS-LICENSE.txt') { into 'licenses' }
+    // Shared upscale functions as a vanilla-namespace include (1.21's shader preprocessor cannot import from another one).
+    from('../common/src/main/resources/assets/theladscore/shaders/include/world_upscale.glsl') {
+        into 'assets/minecraft/shaders/include'
+        rename { 'lads_world_upscale.glsl' }
+    }
+    from('src/main/java') {
+        include 'com/thelads/core/v1_21_1/feature/clumps/**'
+        into 'META-INF/lads-sources/clumps/v1_21_1'
+    }
 }
 
 processResources {

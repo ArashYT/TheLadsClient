@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.thelads.core.v1_21_1.cosmetics.anim.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "EmoteItemInHandMixin121",
+    "EmotePlayerModelMixin121",
+    "EmotePlayerRendererMixin121"
+  ]
+}

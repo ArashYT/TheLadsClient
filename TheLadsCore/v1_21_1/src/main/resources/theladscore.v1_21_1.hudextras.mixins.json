@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.thelads.core.v1_21_1.hudextras.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "GameModeAccessor121",
+    "GuiTitleAccessor121",
+    "GuiTweaksMixin121",
+    "JumpMixin121",
+    "SubtitleMixin121",
+    "TabKeyMixin121",
+    "TabMixin121",
+    "ToastMixin121",
+    "TotemMixin121"
+  ]
+}

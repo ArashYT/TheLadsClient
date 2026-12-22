@@ -4,40 +4,48 @@ import java.util.List;
 import java.util.Set;
 import net.fabricmc.loader.api.FabricLoader;
 import org.objectweb.asm.tree.ClassNode;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
+/**
+ * Switches the gallery mixins off while the real Screenshot Viewer (or Decent Screenshot) is installed. The shared screenshots
+ * folder redirect is not part of the gallery and always stays on. Kept outside the mixin package and free of Minecraft
+ * classes: it runs before any game class is loaded.
+ */
 public final class ScreenshotsMixinPlugin121 implements IMixinConfigPlugin {
-    private static final Logger LOGGER = LoggerFactory.getLogger("TheLadsCore");
+    private static final String ALWAYS = "GlobalScreenshotMixin";
 
     @Override
     public void onLoad(String mixinPackage) {}
 
     @Override
-    public String getRefMapperConfig() {
-        return null;
+    public String getRefMapperConfig() { return null; }
+
+    @Override
+    public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        return mixinClassName.endsWith(ALWAYS) || !(loaded("screenshot_viewer") || loaded("decentscreenshot"));
+    }
+
+    /** Fabric mods answer to FabricLoader; a Forge mod inside Zero SMP is asked through Forge's ModList when that exists yet. */
+    private static boolean loaded(String id) {
+        if (FabricLoader.getInstance().isModLoaded(id)) return true;
+        try {
+            Object list = Class.forName("net.minecraftforge.fml.ModList").getMethod("get").invoke(null);
+            return list != null && Boolean.TRUE.equals(list.getClass().getMethod("isLoaded", String.class).invoke(list, id));
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException notForge) {
+            return false;
+        }
     }
 
     @Override
-    public boolean shouldApplyMixin(String target, String mixin) {
-        return FabricLoader.getInstance().isModLoaded("screenshot_viewer");
-    }
+    public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {}
 
     @Override
-    public void acceptTargets(Set<String> ours, Set<String> others) {}
+    public List<String> getMixins() { return null; }
 
     @Override
-    public List<String> getMixins() {
-        return null;
-    }
+    public void preApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {}
 
     @Override
-    public void preApply(String name, ClassNode target, String mixin, IMixinInfo info) {}
-
-    @Override
-    public void postApply(String name, ClassNode target, String mixin, IMixinInfo info) {
-        LOGGER.info("Lads 1.21.1 screenshot_viewer mixin applied: {} -> {}", mixin, name);
-    }
+    public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {}
 }

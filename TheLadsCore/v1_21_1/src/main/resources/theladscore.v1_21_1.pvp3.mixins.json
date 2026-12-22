@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.thelads.core.v1_21_1.mixin.visuals",
+  "compatibilityLevel": "JAVA_21",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "ClientLevelOofMixin121",
+    "ItemEntityVisualsMixin121",
+    "MinecraftGlowMixin121",
+    "EntityTeamColorMixin121",
+    "LivingEntityScaleMixin121",
+    "GuiGraphicsUhcMixin121"
+  ]
+}

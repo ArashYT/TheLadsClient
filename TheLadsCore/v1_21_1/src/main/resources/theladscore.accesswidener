@@ -94,3 +94,10 @@ accessible field net/minecraft/client/renderer/ItemInHandRenderer offHandHeight 
 accessible field net/minecraft/client/renderer/ItemInHandRenderer oOffHandHeight F
 accessible field net/minecraft/client/gui/Gui healthBlinkTime J
 accessible field net/minecraft/client/gui/Gui tickCount I
+
+# Sodium rule "Animate Only Visible Textures" (SodiumTickerMixin)
+accessible class net/minecraft/client/renderer/texture/SpriteContents$AnimatedTexture
+accessible class net/minecraft/client/renderer/texture/SpriteContents$FrameInfo
+accessible field net/minecraft/client/renderer/texture/SpriteContents$AnimatedTexture frames Ljava/util/List;
+accessible field net/minecraft/client/renderer/texture/SpriteContents$FrameInfo index I
+accessible method net/minecraft/client/renderer/texture/SpriteContents$AnimatedTexture uploadFrame (III)V

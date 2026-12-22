@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.thelads.core.v1_21_1.game.pvp.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "LivingEntityOverlayMixin121",
+    "OverlayTextureAccessor121",
+    "PvpBlockOverlayMixin121",
+    "PvpEntityDispatcherMixin121",
+    "PvpMountOpacityMixin121",
+    "PvpGlintMixin121",
+    "PvpGlintResetMixin121",
+    "PvpShinyPotionMixin121"
+
+  ]
+}

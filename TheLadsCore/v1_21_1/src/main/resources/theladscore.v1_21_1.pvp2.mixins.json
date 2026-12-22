@@ -1,0 +1,25 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.thelads.core.v1_21_1.mixin.pvp",
+  "compatibilityLevel": "JAVA_21",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "AbstractContainerScreenDarkMixin121",
+    "AttackPredictMixin121",
+    "EntityRenderDispatcherShadowMixin121",
+    "FishingHookLineMixin121",
+    "GameRendererPvpMixin121",
+    "GuiGraphicsLabelMixin121",
+    "GuiOverlayMixin121",
+    "ItemInHandReequipMixin121",
+    "LightningBoltRendererMixin121",
+    "LivingEntitySwingMixin121",
+    "MobAppearanceParticleMixin121",
+    "PearlPredictMixin121",
+    "PredictPacketsMixin121",
+    "ScreenEffectFireMixin121"
+  ]
+}

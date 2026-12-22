@@ -4,6 +4,7 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.thelads.core.client.ladsapi.minigame.FxState;
 import com.thelads.core.client.ladsapi.minigame.Minigame;
+import com.thelads.core.v1_21_1.game.RenderScale121;
 import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
@@ -35,7 +36,7 @@ public final class FxPost121 {
             if (!CHAINS.isEmpty()) close(); // nothing stale stays in memory once the effect has ended
             return;
         }
-        if (failed || shadersInUse()) return;
+        if (failed || RenderScale121.shadersInUse()) return;
         RenderTarget main = mc.getMainRenderTarget();
         if (main.width != width || main.height != height) {
             width = main.width;
@@ -73,15 +74,5 @@ public final class FxPost121 {
     private static void close() {
         for (PostChain c : CHAINS.values()) c.close();
         CHAINS.clear();
-    }
-
-    /** A shader pack owns the whole pipeline: no effect over it. */
-    private static boolean shadersInUse() {
-        try {
-            Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi", true, FxPost121.class.getClassLoader());
-            return (boolean) api.getMethod("isShaderPackInUse").invoke(api.getMethod("getInstance").invoke(null));
-        } catch (Throwable absent) {
-            return false;
-        }
     }
 }

@@ -11,8 +11,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Server dialogs on the in-game HUD (screens draw them through the Fabric screen event). */
 @Mixin(value = Gui.class, priority = 1200)
 public abstract class DialogHudMixin121 {
-    @Inject(method = "render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V", at = @At("TAIL"))
-    private void lads$dialogs(GuiGraphics graphics, net.minecraft.client.DeltaTracker tracker, CallbackInfo ci) {
+    @Inject(method = "render(Lnet/minecraft/client/gui/GuiGraphics;F)V", at = @At("TAIL"))
+    private void lads$dialogs(GuiGraphics graphics, float partial, CallbackInfo ci) {
         DialogUi121.renderHud(graphics);
     }
 }

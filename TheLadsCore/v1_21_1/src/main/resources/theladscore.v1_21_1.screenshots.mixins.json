@@ -1,14 +1,17 @@
 {
-  "required": false,
+  "required": true,
   "minVersion": "0.8",
   "package": "com.thelads.core.v1_21_1.feature.screenshots.mixin",
-  "plugin": "com.thelads.core.v1_21_1.feature.screenshots.ScreenshotsMixinPlugin121",
   "compatibilityLevel": "JAVA_21",
-  "client": [
-    "ScreenshotViewerOptionsMixin",
-    "ScreenshotListMixin"
-  ],
+  "plugin": "com.thelads.core.v1_21_1.feature.screenshots.ScreenshotsMixinPlugin121",
   "injectors": {
-    "defaultRequire": 0
-  }
+    "defaultRequire": 1
+  },
+  "client": [
+    "GlobalScreenshotMixin",
+    "MainMixin",
+    "ScreenMixin",
+    "ScreenshotMixin",
+    "ScreenshotsKeyboardMixin"
+  ]
 }

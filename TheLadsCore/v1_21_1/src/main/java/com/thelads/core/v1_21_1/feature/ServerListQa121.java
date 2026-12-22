@@ -42,7 +42,7 @@ final class ServerListQa121 {
                 ServerData data = ((ServerSelectionList.OnlineServerEntry) list(mc.screen).children().get(Integer.parseInt(s[2]))).getServerData();
                 data.status = null;
                 data.version = null;
-                data.setState(ServerData.State.SUCCESSFUL);
+                data.pinged = true;
             }
             case "columns" -> {
                 ((SliderOption) ModuleManager.getInstance().getModule(ServerListDrag.NAME).getOption(ServerListColumns.OPTION)).setValue(Integer.parseInt(s[2]));
@@ -100,7 +100,7 @@ final class ServerListQa121 {
                 int row = Integer.parseInt(s[2]);
                 click(mc, rows.lads$rowLeft(row) + ServerListColumns.width(ServerListColumns.fit(ServerListColumns.wanted(), mc.screen.width), mc.screen.width) - 12, rows.lads$rowTop(row) + 26, 0);
             }
-            case "wheel" -> mc.screen.mouseScrolled(mc.screen.width / 2, 50, 0, Double.parseDouble(s[2])); // negative scrolls down
+            case "wheel" -> mc.screen.mouseScrolled(mc.screen.width / 2, 50, Double.parseDouble(s[2])); // negative scrolls down
             case "dbl" -> {
                 int[] at = at(mc, s, 2);
                 mc.screen.mouseClicked(at[0], at[1], 0);
@@ -134,7 +134,7 @@ final class ServerListQa121 {
                 List<String> ids = new ArrayList<>();
                 for (var row : wlist.children()) {
                     if (row instanceof WorldSelectionList.WorldListEntry we) {
-                        ids.add(((com.thelads.core.v1_21_1.mixin.WorldListEntryAccessor) (Object) we).ladsSummary().getLevelId());
+                        ids.add(((com.thelads.core.v1_21_1.mixin.menus.WorldListEntryAccessor) (Object) we).ladsSummary().getLevelId());
                     }
                 }
                 com.thelads.core.client.qa.QaWorldFixtures.assertOrder(ids, java.util.Arrays.copyOfRange(s, 2, s.length), mc.getLevelSource().getBaseDir());
@@ -179,7 +179,7 @@ final class ServerListQa121 {
         CompoundTag root = new CompoundTag();
         root.put("servers", servers);
         Files.deleteIfExists(file);
-        NbtIo.write(root, file);
+        NbtIo.write(root, file.toFile());
         LOGGER.info("Lads qa srv: seeded {} with {} servers", file, servers.size());
     }
 

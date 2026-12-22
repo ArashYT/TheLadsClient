@@ -190,12 +190,13 @@ public class ServerDiscoveryScreen121 extends Screen {
             ServerStatusPinger p = pinger;
             PING_EXECUTOR.submit(() -> {
                 try {
-                    p.pingServer(data, () -> {
+                    Runnable icon = () -> {
                         if (data.getIconBytes() != null) {
                             ICON_BYTES_CACHE.put(key, data.getIconBytes());
                             uploadedFavicons.remove(key);
                         }
-                    }, () -> {});
+                    };
+                    p.pingServer(data, icon, icon);
                 } catch (Exception e) {
                     data.motd = Component.translatable("multiplayer.status.cannot_connect");
                 }

@@ -24,7 +24,7 @@ public final class MessageIcons {
             }
             return ButtonIcons.of(key, null);
         }
-        return message.getSiblings().isEmpty() && contents instanceof PlainTextContents l ? ButtonIcons.of(null, l.text()) : null;
+        return message.getSiblings().isEmpty() && contents instanceof PlainTextContents.LiteralContents l ? ButtonIcons.of(null, l.text()) : null;
     }
 
     /** Whether the message's text (an option's caption too) already carries a resource pack's icon glyph: then no Lads icon. */
@@ -38,6 +38,6 @@ public final class MessageIcons {
             return args.length > 0 && args[0] instanceof Component caption && caption.getContents() instanceof TranslatableContents c
                 && ButtonIcons.hasPackIcon(lang.getOrDefault(c.getKey()));
         }
-        return contents instanceof PlainTextContents l && ButtonIcons.hasPackIcon(l.text());
+        return contents instanceof PlainTextContents.LiteralContents l && ButtonIcons.hasPackIcon(l.text());
     }
 }

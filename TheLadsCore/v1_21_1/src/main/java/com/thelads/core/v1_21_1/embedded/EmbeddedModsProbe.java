@@ -1,6 +1,6 @@
 package com.thelads.core.v1_21_1.embedded;
 
-import com.thelads.core.v1_21_1.feature.NativeWorldVerification;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -39,7 +39,7 @@ public final class EmbeddedModsProbe {
             }
         });
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
-            if (done || !NativeWorldVerification.worldReady() || mc.player == null) return;
+            if (done || mc.level == null || mc.player == null) return;
             if (++readyTicks < 60) return;
             done = true;
             try { run(mc); }

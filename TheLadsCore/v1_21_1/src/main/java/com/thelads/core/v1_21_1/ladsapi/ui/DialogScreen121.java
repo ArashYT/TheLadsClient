@@ -1,7 +1,7 @@
 package com.thelads.core.v1_21_1.ladsapi.ui;
 
 import com.thelads.core.client.hud.DialogOverlay;
-import com.thelads.core.v1_21_1.adapter.GuiGraphicsLadsAdapter;
+import com.thelads.core.v1_21_1.adapter.GuiGraphicsLadsAdapter121;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -25,7 +25,7 @@ public final class DialogScreen121 extends Screen {
     @Override
     public void render(GuiGraphics g, int mx, int my, float delta) {
         // the overlay dims the world itself
-        DialogOverlay.render(new GuiGraphicsLadsAdapter(g, this.font), mx, my);
+        DialogOverlay.render(new GuiGraphicsLadsAdapter121(g, this.font), mx, my);
     }
 
     @Override

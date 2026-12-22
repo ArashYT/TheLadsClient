@@ -19,8 +19,8 @@ public abstract class LockMouseMixin121 {
     @Shadow private double accumulatedDX;
     @Shadow private double accumulatedDY;
 
-    @Inject(method = "turnPlayer(D)V", at = @At("HEAD"), cancellable = true)
-    private void lads$lockLook(double movementTime, CallbackInfo ci) {
+    @Inject(method = "turnPlayer()V", at = @At("HEAD"), cancellable = true)
+    private void lads$lockLook(CallbackInfo ci) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null && mc.screen == null && Minigame.locked(LockState.Lock.LOOK)) {
             accumulatedDX = 0; // else the held-back movement would snap the view when the lock ends
