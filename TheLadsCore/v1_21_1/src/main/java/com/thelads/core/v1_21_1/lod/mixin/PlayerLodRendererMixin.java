@@ -37,8 +37,8 @@ abstract class PlayerLodRendererMixin {
         model.rightPants.visible = false;
     }
 
-    @Inject(method = "renderNameTag(Lnet/minecraft/client/player/AbstractClientPlayer;Lnet/minecraft/network/chat/Component;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", at = @At("HEAD"), cancellable = true)
-    private void lads$lodName(AbstractClientPlayer player, Component name, PoseStack pose, MultiBufferSource buffers, int light, CallbackInfo ci) {
+    @Inject(method = "renderNameTag(Lnet/minecraft/client/player/AbstractClientPlayer;Lnet/minecraft/network/chat/Component;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IF)V", at = @At("HEAD"), cancellable = true)
+    private void lads$lodName(AbstractClientPlayer player, Component name, PoseStack pose, MultiBufferSource buffers, int light, float partial, CallbackInfo ci) {
         if (PlayerLod121.has(PlayerLod.NAME)) ci.cancel();
     }
 }

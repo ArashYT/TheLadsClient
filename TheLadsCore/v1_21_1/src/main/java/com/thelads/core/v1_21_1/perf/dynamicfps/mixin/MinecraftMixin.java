@@ -38,10 +38,10 @@ public abstract class MinecraftMixin {
 	 */
 	@WrapOperation(
 		method = "runTick",
-		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;render(FJZ)V"),
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;render(Lnet/minecraft/client/DeltaTracker;Z)V"),
 		require = 1
 	)
-	private void lads$renderFrame(GameRenderer renderer, float partialTick, long nanoTime, boolean renderLevel, Operation<Void> original) {
+	private void lads$renderFrame(GameRenderer renderer, net.minecraft.client.DeltaTracker delta, boolean renderLevel, Operation<Void> original) {
 		if (!this.lads$dynamicFpsStarted) {
 			this.lads$dynamicFpsStarted = true;
 			LadsBackgroundBridge.initialize();
@@ -50,7 +50,7 @@ public abstract class MinecraftMixin {
 		}
 
 		if (DynamicFPSMod.checkForRender()) {
-			original.call(renderer, partialTick, nanoTime, renderLevel);
+			original.call(renderer, delta, renderLevel);
 		}
 	}
 

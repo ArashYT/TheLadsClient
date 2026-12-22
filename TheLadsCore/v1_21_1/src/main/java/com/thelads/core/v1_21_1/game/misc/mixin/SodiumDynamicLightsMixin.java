@@ -8,13 +8,13 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Dynamic Lights in Sodium 0.5.x and Embeddium 0.3.x (which keeps Sodium's package on 1.21.1): their chunk meshers read light from
+ * Dynamic Lights in Sodium 0.8.x (which keeps Sodium's package on 1.21.1): their chunk meshers read light from
  * LightDataAccess, whose compute(x, y, z) packs block light in bits 0-3, never asking vanilla's LevelRenderer.getLightColor. Smooth
  * and flat light pipelines, fluids and the ambient-occlusion samples all go through this cache, so a brighter dynamic light is
  * folded in here. Absent from a game without either mod: require 0.
  */
 @Pseudo
-@Mixin(targets = "me.jellysquid.mods.sodium.client.model.light.data.LightDataAccess", remap = false)
+@Mixin(targets = "net.caffeinemc.mods.sodium.client.model.light.data.LightDataAccess", remap = false)
 public abstract class SodiumDynamicLightsMixin {
     @Inject(method = "compute(III)I", at = @At("RETURN"), cancellable = true, remap = false, require = 0)
     private void lads$dynamicLight(int x, int y, int z, CallbackInfoReturnable<Integer> callback) {

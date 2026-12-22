@@ -24,12 +24,12 @@ abstract class FoodGuiMixin {
         Food121.beforeHearts(top, rowHeight, maxHealth, absorption);
     }
 
-    /** Gui.HeartType is package-private: a container is told apart by its icons.png column (u 16, or 25 blinking; hearts start at 52). */
+    /** Gui.HeartType is package-private: a container is told apart by its sprite's name (hud/heart/container...). */
     @WrapOperation(method = "renderHeart", at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/client/gui/GuiGraphics;blit(Lnet/minecraft/resources/ResourceLocation;IIIIII)V"))
-    private void lads$heart(GuiGraphics graphics, ResourceLocation texture, int x, int y, int u, int v, int width, int height, Operation<Void> original) {
-        original.call(graphics, texture, x, y, u, v, width, height);
-        Food121.heart(u < 34, x, y);
+        target = "Lnet/minecraft/client/gui/GuiGraphics;blitSprite(Lnet/minecraft/resources/ResourceLocation;IIII)V"))
+    private void lads$heart(GuiGraphics graphics, ResourceLocation sprite, int x, int y, int width, int height, Operation<Void> original) {
+        original.call(graphics, sprite, x, y, width, height);
+        Food121.heart(sprite.getPath().contains("container"), x, y);
     }
 
     @Inject(method = "renderHearts", at = @At("RETURN"))

@@ -15,7 +15,6 @@ import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -26,11 +25,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(Gui.class)
 public abstract class SurvivalKeepBarsMixin121 {
-    @Unique private static final ResourceLocation LADS_ICONS = ResourceLocation.parse("textures/gui/icons.png");
     @Shadow @Final private RandomSource random;
     @Shadow private int tickCount;
-    @Shadow private int screenWidth;
-    @Shadow private int screenHeight;
     @Shadow private Player getCameraPlayer() { throw new AssertionError(); }
     @Shadow private LivingEntity getPlayerVehicleWithHealth() { throw new AssertionError(); }
     @Shadow private int getVehicleMaxHearts(LivingEntity vehicle) { throw new AssertionError(); }
@@ -38,7 +34,7 @@ public abstract class SurvivalKeepBarsMixin121 {
 
     /** Riding a jumping mount swaps the experience bar for the jump meter; here the meter shows only while a jump is charging. */
     @WrapOperation(
-            method = "render",
+            method = {"renderHotbarAndDecorations", "isExperienceBarVisible"},
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;jumpableVehicle()Lnet/minecraft/world/entity/PlayerRideableJumping;")
     )
     private PlayerRideableJumping lads$keepXpBarWhileRiding(LocalPlayer player, Operation<PlayerRideableJumping> original) {
@@ -58,8 +54,8 @@ public abstract class SurvivalKeepBarsMixin121 {
         int vehicleMaxHearts = this.getVehicleMaxHearts(this.getPlayerVehicleWithHealth());
         if (vehicleMaxHearts <= 0) return;
         int foodLevel = player.getFoodData().getFoodLevel();
-        int rightX = this.screenWidth / 2 + 91;
-        int baseY = this.screenHeight - 39 - this.getVisibleVehicleHeartRows(vehicleMaxHearts) * 10;
+        int rightX = graphics.guiWidth() / 2 + 91;
+        int baseY = graphics.guiHeight() - 39 - this.getVisibleVehicleHeartRows(vehicleMaxHearts) * 10;
         boolean hungry = player.hasEffect(MobEffects.HUNGER);
         for (int i = 0; i < 10; i++) {
             int y = baseY;
@@ -67,9 +63,10 @@ public abstract class SurvivalKeepBarsMixin121 {
                 y += this.random.nextInt(3) - 1;
             }
             int x = rightX - i * 8 - 9;
-            graphics.blit(LADS_ICONS, x, y, 16 + (hungry ? 13 * 9 : 0), 27, 9, 9);
-            if (i * 2 + 1 < foodLevel) graphics.blit(LADS_ICONS, x, y, (hungry ? 52 : 16) + 36, 27, 9, 9);
-            if (i * 2 + 1 == foodLevel) graphics.blit(LADS_ICONS, x, y, (hungry ? 52 : 16) + 45, 27, 9, 9);
+            String suffix = hungry ? "_hunger" : "";
+            graphics.blitSprite(ResourceLocation.withDefaultNamespace("hud/food_empty" + suffix), x, y, 9, 9);
+            if (i * 2 + 1 < foodLevel) graphics.blitSprite(ResourceLocation.withDefaultNamespace("hud/food_full" + suffix), x, y, 9, 9);
+            if (i * 2 + 1 == foodLevel) graphics.blitSprite(ResourceLocation.withDefaultNamespace("hud/food_half" + suffix), x, y, 9, 9);
         }
     }
 }

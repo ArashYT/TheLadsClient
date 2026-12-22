@@ -16,10 +16,9 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -34,6 +33,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
@@ -110,10 +110,10 @@ final class ItemsQa121 implements ItemsQa.Driver {
 
     @Override public void giveTall(int slot, int lines, int length) {
         ItemStack stack = new ItemStack(Items.STONE);
-        stack.setHoverName(Component.literal("QA tooltip"));
-        ListTag lore = new ListTag();
-        for (int i = 0; i < lines; i++) lore.add(StringTag.valueOf(Component.Serializer.toJson(Component.literal(ItemsQa.loreLine(i, length)))));
-        stack.getOrCreateTagElement("display").put("Lore", lore);
+        stack.set(DataComponents.CUSTOM_NAME, Component.literal("QA tooltip"));
+        List<Component> lore = new ArrayList<>();
+        for (int i = 0; i < lines; i++) lore.add(Component.literal(ItemsQa.loreLine(i, length)));
+        stack.set(DataComponents.LORE, new ItemLore(lore));
         server(p -> p.getInventory().setItem(slot, stack));
     }
 

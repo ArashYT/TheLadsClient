@@ -62,7 +62,7 @@ final class KillBanner191Qa121 implements KillBanner191Qa.Driver {
             int id = FIRST_ID + standIns++;
             player.setId(id);
             player.setPos(mc.player.getX() + standIns, mc.player.getY(), mc.player.getZ() + 4);
-            mc.level.addPlayer(id, player);
+            mc.level.addEntity(player);
         }
     }
 

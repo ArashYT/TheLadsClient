@@ -31,6 +31,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 import net.minecraft.world.entity.Entity;
@@ -72,11 +73,11 @@ final class Release113Qa121 {
             }
             CompoundTag root = new CompoundTag();
             root.put("servers", servers);
-            NbtIo.write(root, file.toFile());
+            NbtIo.write(root, file);
             ServerList list = new ServerList(mc);
             list.load();
             for (int i = 0; i < list.size(); i++) LOGGER.info("Lads qa packs113: {} = {}", list.get(i).ip, list.get(i).getResourcePackStatus());
-            LOGGER.info("Lads qa packs113: Network button entry = {}", new ServerData(LadsNetwork.NAME, LadsNetwork.ADDRESS, false).getResourcePackStatus());
+            LOGGER.info("Lads qa packs113: Network button entry = {}", new ServerData(LadsNetwork.NAME, LadsNetwork.ADDRESS, ServerData.Type.OTHER).getResourcePackStatus());
             if (before != null) Files.write(file, before); else Files.delete(file);
         } catch (IOException e) {
             throw new IllegalStateException(e);
@@ -116,14 +117,14 @@ final class Release113Qa121 {
                 buf.writeVarInt(1);
                 buf.writeUUID(NICKED);
                 buf.writeUtf("QaNicked", 16);
-                buf.writeGameProfileProperties(new GameProfile(NICKED, "QaNicked").getProperties());
+                net.minecraft.network.codec.ByteBufCodecs.GAME_PROFILE_PROPERTIES.encode(buf, new GameProfile(NICKED, "QaNicked").getProperties());
                 buf.writeBoolean(true);
-                mc.getConnection().handlePlayerInfoUpdate(new ClientboundPlayerInfoUpdatePacket(buf));
+                mc.getConnection().handlePlayerInfoUpdate(ClientboundPlayerInfoUpdatePacket.STREAM_CODEC.decode(new RegistryFriendlyByteBuf(buf, mc.level.registryAccess())));
                 RemotePlayer player = new RemotePlayer(mc.level, new GameProfile(NICKED, "QaNicked"));
                 player.setId(STAND_IN);
                 var ahead = mc.player.getEyePosition().add(mc.player.getLookAngle().multiply(1, 0, 1).normalize().scale(3));
                 player.setPos(ahead.x, mc.player.getY(), ahead.z);
-                mc.level.addPlayer(STAND_IN, player);
+                mc.level.addEntity(player);
             }
             case "address" -> HypixelSafetyManager.qaAddress = s[2];
             case "on" -> module.setEnabled(true);
@@ -195,7 +196,7 @@ final class Release113Qa121 {
                 RemotePlayer player = new RemotePlayer(mc.level, new GameProfile(UUID.randomUUID(), victim));
                 player.setId(id);
                 player.setPos(mc.player.getX(), mc.player.getY(), mc.player.getZ() + 2);
-                mc.level.addPlayer(id, player);
+                mc.level.addEntity(player);
                 mc.gameMode.attack(mc.player, player);
                 mc.getConnection().handleEntityEvent(new ClientboundEntityEventPacket(player, (byte) 3));
                 if (!c.line().isEmpty()) {

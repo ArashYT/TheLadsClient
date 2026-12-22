@@ -104,7 +104,8 @@ public final class PredictionFx121 {
         int id = nextFakeId;
         nextFakeId = nextFakeId <= -1_000_000 ? -1 : nextFakeId - 1;
         pearl = p;
-        cl.putNonPlayerEntity(id, p);
+        p.setId(id);
+        cl.addEntity(p);
         if (DEBUG) LOG.info("[Lads] predict: fake pearl {} added", id);
     }
 

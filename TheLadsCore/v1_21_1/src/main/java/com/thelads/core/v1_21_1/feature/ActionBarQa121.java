@@ -31,7 +31,7 @@ final class ActionBarQa121 {
 
     private static final ActionBarQa.Game GAME = new ActionBarQa.Game() {
         @Override public void actionBar(String legacy, String json) {
-            Component text = json == null ? Component.literal(legacy) : Component.Serializer.fromJson(json);
+            Component text = json == null ? Component.literal(legacy) : Component.Serializer.fromJson(json, Minecraft.getInstance().getConnection().registryAccess());
             Minecraft.getInstance().getConnection().setActionBarText(new ClientboundSetActionBarTextPacket(text));
         }
 

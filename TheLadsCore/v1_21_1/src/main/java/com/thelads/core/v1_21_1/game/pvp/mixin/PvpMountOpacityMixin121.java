@@ -26,9 +26,9 @@ public class PvpMountOpacityMixin121 {
     }
 
     @ModifyArg(method = RENDER, at = @At(value = "INVOKE", target =
-        "Lnet/minecraft/client/model/EntityModel;renderToBuffer(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;IIFFFF)V"),
-        index = 7)
-    private float lads$opacity(float alpha, @Local(argsOnly = true) LivingEntity entity) {
-        return PvpVisuals121.isMount(entity) ? PvpVisuals.MOUNT_OPACITY.alpha : alpha;
+        "Lnet/minecraft/client/model/EntityModel;renderToBuffer(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V"),
+        index = 4)
+    private int lads$opacity(int color, @Local(argsOnly = true) LivingEntity entity) {
+        return PvpVisuals121.isMount(entity) ? Math.round(PvpVisuals.MOUNT_OPACITY.alpha * 255.0F) << 24 | color & 0xFFFFFF : color;
     }
 }

@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Food121's hunger row on plain Fabric. The row has no method of its own in 1.21.1: it is the part of renderPlayerHealth
+ * Food121's hunger row on plain Fabric. It is renderFood, called by renderPlayerHealth
  * between the profiler's "food" and "air" sections (skipped while riding a mob with health), drawn at
  * (screenWidth / 2 + 91, screenHeight - 39). Forge + Connector draws it in ForgeGui.renderFood instead (FoodForgeGuiMixin), and
  * Connector rewrites Fabric mixins that reach into renderPlayerHealth, so under Forge this one is not registered at all
@@ -30,11 +30,12 @@ abstract class FoodRowMixin {
         Food121.beforeFood(graphics, player, graphics.guiHeight() - 39, graphics.guiWidth() / 2 + 91);
     }
 
-    @WrapOperation(method = "renderPlayerHealth", at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/client/gui/GuiGraphics;blit(Lnet/minecraft/resources/ResourceLocation;IIIIII)V"))
-    private void lads$foodIcon(GuiGraphics graphics, ResourceLocation texture, int x, int y, int u, int v, int width, int height, Operation<Void> original) {
-        original.call(graphics, texture, x, y, u, v, width, height);
-        if (Food121.row && v == 27) Food121.foodIcon(x, y);
+    @WrapOperation(method = "renderFood", at = @At(value = "INVOKE", ordinal = 0,
+        target = "Lnet/minecraft/client/gui/GuiGraphics;blitSprite(Lnet/minecraft/resources/ResourceLocation;IIII)V"))
+    private void lads$foodIcon(GuiGraphics graphics, ResourceLocation sprite, int x, int y, int width, int height, Operation<Void> original) {
+        original.call(graphics, sprite, x, y, width, height);
+        // The first sprite of each icon is its empty background.
+        if (Food121.row) Food121.foodIcon(x, y);
     }
 
     @Inject(method = "renderPlayerHealth", at = @At(value = "INVOKE_STRING",

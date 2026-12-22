@@ -1,6 +1,7 @@
 package com.thelads.core.v1_21_1.hud.mixin;
 
 import com.thelads.core.client.hud.HudManager;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphics;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -17,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(targets = "xaero.common.events.ModClientEvents", remap = false)
 public abstract class XaeroHudMixin {
     @Inject(method = "handleRenderModOverlay", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
-    private void lads$covered(GuiGraphics graphics, float partialTick, CallbackInfo ci) {
+    private void lads$covered(GuiGraphics graphics, DeltaTracker delta, CallbackInfo ci) {
         if (HudManager.getInstance().isCovered("Minimap")) {
             com.thelads.core.v1_21_1.hud.HudCache121.mapHidden();
             ci.cancel();
@@ -27,7 +28,7 @@ public abstract class XaeroHudMixin {
     }
 
     @Inject(method = "handleRenderModOverlay", at = @At("RETURN"), remap = false, require = 0)
-    private void lads$cached(GuiGraphics graphics, float partialTick, CallbackInfo ci) {
+    private void lads$cached(GuiGraphics graphics, DeltaTracker delta, CallbackInfo ci) {
         com.thelads.core.v1_21_1.hud.HudCache121.mapEnd(graphics);
     }
 }

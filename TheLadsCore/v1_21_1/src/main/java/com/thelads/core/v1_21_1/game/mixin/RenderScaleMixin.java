@@ -15,15 +15,15 @@ public abstract class RenderScaleMixin {
     @Shadow @Final private Minecraft minecraft;
 
     @Inject(method = "render", at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/client/renderer/GameRenderer;renderLevel(FJLcom/mojang/blaze3d/vertex/PoseStack;)V"))
-    private void lads$beginWorld(float partial, long nanos, boolean renderLevel, CallbackInfo callback) {
+        target = "Lnet/minecraft/client/renderer/GameRenderer;renderLevel(Lnet/minecraft/client/DeltaTracker;)V"))
+    private void lads$beginWorld(net.minecraft.client.DeltaTracker tracker, boolean renderLevel, CallbackInfo callback) {
         RenderScale121.beginWorld(minecraft, (GameRenderer) (Object) this);
     }
 
     // The world pass, entity outlines and spectator post effects are done; vanilla now binds the main target for the HUD.
     @Inject(method = "render", at = @At(value = "INVOKE", ordinal = 0,
         target = "Lnet/minecraft/client/Minecraft;getMainRenderTarget()Lcom/mojang/blaze3d/pipeline/RenderTarget;"))
-    private void lads$finishWorld(float partial, long nanos, boolean renderLevel, CallbackInfo callback) {
+    private void lads$finishWorld(net.minecraft.client.DeltaTracker tracker, boolean renderLevel, CallbackInfo callback) {
         RenderScale121.finishWorld(minecraft);
         com.thelads.core.v1_21_1.pvp.ScreenEffects121.afterWorld(minecraft); // Color Saturation, Motion Blur
     }

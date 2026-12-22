@@ -99,7 +99,7 @@ final class HudLayoutQa121 implements HudLayoutQa.Driver {
     }
 
     @Override public boolean scroll(double x, double y, double amount) {
-        return Minecraft.getInstance().screen instanceof DraggableHudScreen121 screen && screen.mouseScrolled(x, y, amount);
+        return Minecraft.getInstance().screen instanceof DraggableHudScreen121 screen && screen.mouseScrolled(x, y, 0, amount);
     }
 
     @Override public void openEditor() { Minecraft.getInstance().setScreen(new DraggableHudScreen121(null)); }

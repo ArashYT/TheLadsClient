@@ -48,12 +48,13 @@ final class QaTce1Ext121 {
                     fake.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.DIAMOND_SWORD));
                     fake.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.DIAMOND_HELMET));
                     fake.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
-                    mc.level.addPlayer(FAKE_ID, fake);
+                    fake.setId(FAKE_ID);
+                    mc.level.addEntity(fake);
                     LOGGER.info("Lads qa fakeplayer: at {} {} {} ({} blocks)", fake.getX(), fake.getY(), fake.getZ(), Math.sqrt(fake.distanceToSqr(mc.player)));
                 }
             }
             case "mapzero" -> { // mapzero <id>: the left half of that map made unexplored (client copy)
-                var d = net.minecraft.world.item.MapItem.getSavedData(Integer.parseInt(s[1]), mc.level);
+                var d = net.minecraft.world.item.MapItem.getSavedData(new net.minecraft.world.level.saveddata.maps.MapId(Integer.parseInt(s[1])), mc.level);
                 for (int i = 0; i < d.colors.length; i++) if (i % 128 < 64) d.colors[i] = 0;
                 LOGGER.info("Lads qa mapzero: map {} left half cleared", s[1]);
             }

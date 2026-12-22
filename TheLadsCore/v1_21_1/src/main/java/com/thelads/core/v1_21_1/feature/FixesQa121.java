@@ -125,8 +125,8 @@ final class FixesQa121 {
                 if (!com.thelads.core.client.HypixelSafetyManager.isOwnOrLocal(ip)) throw new IllegalStateException("the QA server list has a non-local, non-Lads entry " + ip);
             }
             if (list.size() == 0) {
-                list.add(new ServerData("QA Local 1", "127.0.0.1:25599", false), false);
-                list.add(new ServerData("QA Local 2", "localhost:25598", false), false);
+                list.add(new ServerData("QA Local 1", "127.0.0.1:25599", ServerData.Type.OTHER), false);
+                list.add(new ServerData("QA Local 2", "localhost:25598", ServerData.Type.OTHER), false);
                 list.save();
             }
         }

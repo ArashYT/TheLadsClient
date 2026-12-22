@@ -160,7 +160,7 @@ public final class NativeDynamicLights121 {
 
     /** QA: whether the Sodium/Embeddium light cache class carries our hook (Mixin merges the handler into it): "applied", "not hooked" or "absent". */
     public static String sodiumMixinState() {
-        for (String name : new String[] {"me.jellysquid.mods.sodium.client.model.light.data.LightDataAccess"}) {
+        for (String name : new String[] {"net.caffeinemc.mods.sodium.client.model.light.data.LightDataAccess"}) {
             try {
                 Class<?> cache = Class.forName(name, false, NativeDynamicLights121.class.getClassLoader());
                 for (java.lang.reflect.Method method : cache.getDeclaredMethods()) if (method.getName().contains("lads$dynamicLight")) return "applied";

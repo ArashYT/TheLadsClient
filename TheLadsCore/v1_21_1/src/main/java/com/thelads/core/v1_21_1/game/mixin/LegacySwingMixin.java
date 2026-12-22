@@ -50,7 +50,7 @@ public class LegacySwingMixin {
     // 1.7 Animations: the flat item drawn in 1.7's placement with no display transform, no shield while the sword blocks.
     @WrapOperation(method = "renderArmWithItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;"
         + "renderItem(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;"
-        + "ZLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V"), require = 2)
+        + "ZLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V"), require = 1)
     private void lads$oldItem(ItemInHandRenderer self, LivingEntity entity, ItemStack stack, ItemDisplayContext context, boolean left,
                               PoseStack pose, MultiBufferSource buffers, int light, Operation<Void> original) {
         if (com.thelads.core.client.PvpVisuals.rodAsStick && stack != null && stack.is(net.minecraft.world.item.Items.FISHING_ROD)

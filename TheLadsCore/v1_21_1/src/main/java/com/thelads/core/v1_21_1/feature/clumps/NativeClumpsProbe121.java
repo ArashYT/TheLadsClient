@@ -140,7 +140,7 @@ public final class NativeClumpsProbe121 {
 
             setEnabled(module, true);
             ItemStack mending = new ItemStack(Items.DIAMOND_PICKAXE);
-            mending.enchant(Enchantments.MENDING, 1);
+            mending.enchant(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getOrThrow(Enchantments.MENDING), 1);
             mending.setDamageValue(9);
             player.setItemSlot(EquipmentSlot.MAINHAND, mending);
             ExperienceOrb repair = spawn(level, position, 1, owned);

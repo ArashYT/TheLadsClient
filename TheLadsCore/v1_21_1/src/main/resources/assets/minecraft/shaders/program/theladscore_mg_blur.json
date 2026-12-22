@@ -1,7 +1,7 @@
 {
     "blend": { "func": "add", "srcrgb": "one", "dstrgb": "zero" },
     "vertex": "sobel",
-    "fragment": "theladscore:mg_blur",
+    "fragment": "theladscore_mg_blur",
     "attributes": [ "Position" ],
     "samplers": [ { "name": "DiffuseSampler" } ],
     "uniforms": [

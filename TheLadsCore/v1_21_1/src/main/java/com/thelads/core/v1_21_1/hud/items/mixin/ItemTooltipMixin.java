@@ -11,6 +11,7 @@ import java.util.Optional;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import org.spongepowered.asm.mixin.Mixin;
@@ -25,7 +26,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ItemStack.class)
 abstract class ItemTooltipMixin {
     @Inject(method = "getTooltipLines", at = @At("RETURN"), cancellable = true)
-    private void lads$lines(Player player, TooltipFlag flag, CallbackInfoReturnable<List<Component>> callback) {
+    private void lads$lines(Item.TooltipContext context, Player player, TooltipFlag flag, CallbackInfoReturnable<List<Component>> callback) {
         List<Component> lines = callback.getReturnValue(), result = Tooltips121.append((ItemStack) (Object) this, lines, flag);
         if (result != lines) lines = result;
         if (com.thelads.core.config.ModuleManager.getInstance().getModule("NumericalEnchantments") != null && com.thelads.core.config.ModuleManager.getInstance().getModule("NumericalEnchantments").isEnabled()) {

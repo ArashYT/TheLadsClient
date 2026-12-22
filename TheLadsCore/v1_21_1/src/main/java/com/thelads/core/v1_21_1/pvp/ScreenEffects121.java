@@ -97,6 +97,10 @@ public final class ScreenEffects121 {
         if (depth) RenderSystem.enableDepthTest();
     }
 
+    public static boolean replacesVanillaBlur(Minecraft mc) {
+        return menuModule != null && menuModule.isEnabled() && mc.level != null && !failed && !RenderScale121.shadersInUse();
+    }
+
     /** Resources reloaded (GameRenderer.reloadShaders): the chains load again on next use. */
     public static void reload() {
         for (PostChain chain : new PostChain[]{color, motion, blur}) if (chain != null) chain.close();

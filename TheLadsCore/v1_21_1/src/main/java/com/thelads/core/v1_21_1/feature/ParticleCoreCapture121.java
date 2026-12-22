@@ -19,6 +19,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.phys.Vec3;
@@ -77,7 +78,7 @@ public final class ParticleCoreCapture121 {
     private static void tick(Minecraft mc) {
         if (index >= STEPS.size()) return;
         if (!started) {
-            if (mc.level == null || mc.player == null || mc.screen != null || mc.player.tickCount < 200 || !mc.levelRenderer.hasRenderedAllChunks()) return;
+            if (mc.level == null || mc.player == null || mc.screen != null || mc.player.tickCount < 200 || !mc.levelRenderer.hasRenderedAllSections()) return;
             try {
                 game = FabricLoader.getInstance().getGameDir().toRealPath();
                 if (!game.toString().replace('\\', '/').toLowerCase(Locale.ROOT).contains("/artifacts/verification/")) throw new IOException("not a QA folder: " + game);
@@ -249,10 +250,10 @@ public final class ParticleCoreCapture121 {
             int e = random.nextInt(EMITTERS);
             engine.createParticle(ParticleTypes.EXPLOSION, px + EX[e], py + 1 + random.nextDouble() * 2, pz + EZ[e], 0, 0, 0);
         }
-        for (int i = 0; i < 8; i++) { // a potion swirl takes its colour from its velocity
+        for (int i = 0; i < 8; i++) { // a potion swirl takes its colour from its options
             int e = random.nextInt(EMITTERS);
-            engine.createParticle(ParticleTypes.ENTITY_EFFECT, px + EX[e] + random.nextDouble() - 0.5, py + random.nextDouble() * 1.8, pz + EZ[e] + random.nextDouble() - 0.5,
-                random.nextDouble(), random.nextDouble(), random.nextDouble());
+            engine.createParticle(ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, random.nextFloat(), random.nextFloat(), random.nextFloat()), px + EX[e] + random.nextDouble() - 0.5, py + random.nextDouble() * 1.8, pz + EZ[e] + random.nextDouble() - 0.5,
+                1, 1, 1);
         }
     }
 
@@ -326,7 +327,7 @@ public final class ParticleCoreCapture121 {
         CHECKS.addProperty("flame50Spawned", half + " of 400");
         check(half > 160 && half < 240, "flame at 50%: " + half + " of 400 spawn");
         module.rates.reset();
-        ParticleOptions swirl = ParticleTypes.ENTITY_EFFECT;
+        ParticleOptions swirl = ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, 0.2f, 0.4f, 1.0f);
         check(count(engine, swirl, here, 50) == 50 && count(engine, swirl, other, 50) == 50, "potion swirls on you and on others spawn by default");
         module.hideOwn.set(true); ParticleCore.refresh();
         check(count(engine, swirl, here, 50) == 0 && count(engine, swirl, other, 50) == 50, "Hide own potion particles: yours gone, others' stay");

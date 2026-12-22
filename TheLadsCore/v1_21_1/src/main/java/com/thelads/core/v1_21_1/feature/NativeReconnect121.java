@@ -95,7 +95,7 @@ public final class NativeReconnect121 {
     public static void connecting(ServerAddress address, ServerData server) {
         if (!active() || server == null) return;
         SESSION.begin(server.ip, () -> ConnectScreen.startConnecting(new JoinMultiplayerScreen(new TitleScreen()), Minecraft.getInstance(),
-            address, server, false), account());
+            address, server, false, null), account());
     }
 
     /**
@@ -128,7 +128,7 @@ public final class NativeReconnect121 {
             SESSION.clear();
             return;
         }
-        mc.createWorldOpenFlows().loadLevel(new SelectWorldScreen(new TitleScreen()), folder);
+        mc.createWorldOpenFlows().openWorld(folder, () -> mc.setScreen(new SelectWorldScreen(new TitleScreen())));
     }
 
     /** Below the screen's last button. Fabric runs this again on a resize: the old pair is replaced, the countdown goes on. */

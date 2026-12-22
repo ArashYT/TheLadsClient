@@ -1,6 +1,7 @@
 // Behaviour adapted from the Lads 26.3 Tab Tweaks port (TabTweaks 1.5.11 by MicrocontrollersDev), LGPL-3.0-only.
 package com.thelads.core.v1_21_1.hud.overlay.mixin;
 
+import com.mojang.authlib.GameProfile;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
@@ -166,10 +167,11 @@ public class TabOverlayMixin {
         return lads$badgeColumn ? w + LadsBadge.TAB_SIZE + LadsBadge.GAP : w;
     }
 
-    @WrapOperation(method = RENDER, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/PlayerTabOverlay;getNameForDisplay(Lnet/minecraft/client/multiplayer/PlayerInfo;)Lnet/minecraft/network/chat/Component;", ordinal = 1))
-    private Component lads$captureRenderInfo(PlayerTabOverlay instance, PlayerInfo info, Operation<Component> original) {
+    // 1.21.1 computes the names once into ScoreDisplayEntry; each row asks its PlayerInfo for the profile before drawing the name.
+    @WrapOperation(method = RENDER, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/PlayerInfo;getProfile()Lcom/mojang/authlib/GameProfile;"))
+    private GameProfile lads$captureRenderInfo(PlayerInfo info, Operation<GameProfile> original) {
         lads$renderInfo = info;
-        return original.call(instance, info);
+        return original.call(info);
     }
 
     /**

@@ -40,15 +40,11 @@ import net.minecraft.world.level.GameRules;
  * <p>
  * 1.21.1 draws the hunger row inside Gui.renderPlayerHealth (plain Fabric) or ForgeGui.renderFood (Forge + Connector) and the
  * hearts in Gui.renderHearts on both: FoodGuiMixin / FoodForgeGuiMixin call the hooks below at the places vanilla draws.
- * Icons come from vanilla's icons.png (resource packs apply); the saturation outline is Lads' own texture.
+ * Icons are vanilla's HUD sprites (resource packs apply); the saturation outline is Lads' own texture.
  */
 public final class Food121 {
     static final String MODULE = "AppleSkin";
-    static final ResourceLocation ICONS = ResourceLocation.parse("textures/gui/icons.png");
     static final ResourceLocation SATURATION = ResourceLocation.fromNamespaceAndPath("theladscore", "textures/gui/hud/food_saturation.png");
-    // icons.png: hunger full / half, and the hunger effect's green full / half (v 27); hearts from u 52 (v 0, hardcore v 45).
-    private static final int FULL_U = 52, HALF_U = 61, ROTTEN_FULL_U = 88, ROTTEN_HALF_U = 97, FOOD_V = 27;
-    private static final int HEART_FULL_U = 52, HEART_HALF_U = 61;
     private static boolean active;
     /** QA only: a fixed preview opacity in place of the pulse. */
     public static Float qaPulse;
@@ -279,7 +275,7 @@ public final class Food121 {
         tint(graphics, alpha);
         for (int slot = food / 2; slot < (after + 1) / 2; slot++) {
             boolean half = slot * 2 + 1 == after;
-            graphics.blit(ICONS, right - slot * 8 - 9, foodY[slot], rotten ? (half ? ROTTEN_HALF_U : ROTTEN_FULL_U) : half ? HALF_U : FULL_U, FOOD_V, 9, 9);
+            graphics.blitSprite(foodSprite(rotten, half), right - slot * 8 - 9, foodY[slot], 9, 9);
         }
         untint(graphics);
         if (outlines && option("Show Saturation Overlay"))
@@ -294,6 +290,10 @@ public final class Food121 {
             if (end > start) graphics.blit(SATURATION, right - slot * 8 - end, foodY[slot], 9 - end, 0, end - start, 9, 9, 9);
         }
         untint(graphics);
+    }
+
+    private static ResourceLocation foodSprite(boolean rotten, boolean half) {
+        return ResourceLocation.withDefaultNamespace("hud/food_" + (half ? "half" : "full") + (rotten ? "_hunger" : ""));
     }
 
     private static void tint(GuiGraphics graphics, float alpha) {
@@ -334,10 +334,10 @@ public final class Food121 {
         int after = Mth.ceil(Math.min(maxHealth, player.getHealth() + gain)), hearts = Math.min(Mth.ceil(maxHealth / 2), heartX.length);
         float alpha = previewAlpha();
         if (Math.round(255 * alpha) == 0) return;
-        int v = player.level().getLevelData().isHardcore() || com.thelads.core.client.hud.HudExtras.VANILLA.hardcoreHearts ? 45 : 0;
+        String heart = player.level().getLevelData().isHardcore() || com.thelads.core.client.hud.HudExtras.VANILLA.hardcoreHearts ? "hud/heart/hardcore_" : "hud/heart/";
         tint(graphics, alpha);
         for (int i = Math.max(0, health / 2); i < Math.min((after + 1) / 2, hearts); i++)
-            graphics.blit(ICONS, heartX[i], heartY[i], i * 2 + 1 == after ? HEART_HALF_U : HEART_FULL_U, v, 9, 9);
+            graphics.blitSprite(ResourceLocation.withDefaultNamespace(heart + (i * 2 + 1 == after ? "half" : "full")), heartX[i], heartY[i], 9, 9);
         untint(graphics);
     }
 
@@ -369,7 +369,7 @@ public final class Food121 {
             int left = x;
             for (int point = 0; point < hungerIcons() * 2; point += 2, left += ICON) {
                 boolean half = point + 1 == nutrition;
-                graphics.blit(ICONS, left, y, rotten ? (half ? ROTTEN_HALF_U : ROTTEN_FULL_U) : half ? HALF_U : FULL_U, FOOD_V, ICON, ICON);
+                graphics.blitSprite(foodSprite(rotten, half), left, y, ICON, ICON);
             }
             left = graphics.drawString(font, points(), left, y + 1, GRAY, true);
             for (int icon = 0; icon < saturationIcons(); icon++, left += ICON) graphics.blit(SATURATION, left, y, 0, 0, ICON, ICON, ICON, ICON);

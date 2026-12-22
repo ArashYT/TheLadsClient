@@ -10,9 +10,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** QA (1.8.5 render capture): each frame's render CPU time while RenderProbe121 measures, and its finished frame. */
 @Mixin(GameRenderer.class)
 public abstract class GameRendererProbeMixin {
-    @Inject(method = "render(FJZ)V", at = @At("HEAD"))
-    private void lads$start(float partialTick, long nanos, boolean renderLevel, CallbackInfo ci) { RenderProbe121.frameStart(); }
+    @Inject(method = "render(Lnet/minecraft/client/DeltaTracker;Z)V", at = @At("HEAD"))
+    private void lads$start(net.minecraft.client.DeltaTracker delta, boolean renderLevel, CallbackInfo ci) { RenderProbe121.frameStart(); }
 
-    @Inject(method = "render(FJZ)V", at = @At("RETURN"))
-    private void lads$end(float partialTick, long nanos, boolean renderLevel, CallbackInfo ci) { RenderProbe121.frameEnd(); }
+    @Inject(method = "render(Lnet/minecraft/client/DeltaTracker;Z)V", at = @At("RETURN"))
+    private void lads$end(net.minecraft.client.DeltaTracker delta, boolean renderLevel, CallbackInfo ci) { RenderProbe121.frameEnd(); }
 }

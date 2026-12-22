@@ -1,5 +1,6 @@
 package com.thelads.core.v1_21_1.qol.mixin;
 
+import net.minecraft.client.multiplayer.TransferState;
 import com.thelads.core.v1_21_1.qol.Qol121;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ConnectScreen;
@@ -16,6 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class ConnectScreenQolMixin121 {
     @Inject(method = "startConnecting", at = @At("HEAD"))
     private static void lads$rememberServer(Screen parent, Minecraft minecraft, ServerAddress address, ServerData server, boolean quickPlay,
+                                            TransferState transfer,
                                             CallbackInfo ci) {
         Qol121.connecting(address, server);
     }

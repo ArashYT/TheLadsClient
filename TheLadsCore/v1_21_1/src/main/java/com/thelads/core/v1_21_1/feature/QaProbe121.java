@@ -186,7 +186,7 @@ public final class QaProbe121 {
     private static void title(Minecraft mc, long now) throws Exception {
         if (REJOIN) {
             if (now - phaseSince > TITLE_TIMEOUT) throw new IllegalStateException("not back in the world within 300 s; screen=" + describeScreen(mc));
-            if (mc.level == null || mc.player == null || mc.screen != null || mc.getOverlay() != null || mc.player.tickCount < 60 || !mc.levelRenderer.hasRenderedAllChunks()) return;
+            if (mc.level == null || mc.player == null || mc.screen != null || mc.getOverlay() != null || mc.player.tickCount < 60 || !mc.levelRenderer.hasRenderedAllSections()) return;
             LOGGER.info("Lads auto-world QA READY: rejoined the world through the launcher's quick play");
             phase = Phase.SCRIPT;
             return;
@@ -234,7 +234,7 @@ public final class QaProbe121 {
         if (server != null) {
             LOGGER.info("Lads auto-world QA JOIN: shared QA server {}", server);
             net.minecraft.client.gui.screens.ConnectScreen.startConnecting(new TitleScreen(), mc, net.minecraft.client.multiplayer.resolver.ServerAddress.parseString(server),
-                new net.minecraft.client.multiplayer.ServerData("LadsQA", server, false), false);
+                new net.minecraft.client.multiplayer.ServerData("LadsQA", server, net.minecraft.client.multiplayer.ServerData.Type.OTHER), false, null);
             return;
         }
         Path world = gameDir.resolve("saves").resolve(save);
@@ -242,10 +242,10 @@ public final class QaProbe121 {
             LOGGER.info("Lads auto-world QA CREATE: {} (new superflat, peaceful, survival, cheats on)", save);
             LevelSettings settings = new LevelSettings(save, GameType.SURVIVAL, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
             mc.createWorldOpenFlows().createFreshLevel(save, settings, new WorldOptions(135L, false, false),
-                registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions());
+                registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), mc.screen);
         } else {
             LOGGER.info("Lads auto-world QA OPEN: {}", save);
-            mc.createWorldOpenFlows().loadLevel(mc.screen, save);
+            mc.createWorldOpenFlows().openWorld(save, () -> mc.setScreen(new TitleScreen()));
         }
     }
 
@@ -264,7 +264,7 @@ public final class QaProbe121 {
         confirmTicks = 0;
         if (mc.level == null || mc.player == null) return;
         if (mc.screen instanceof PauseScreen) mc.setScreen(null);
-        if (mc.screen != null || mc.player.tickCount < 60 || !mc.levelRenderer.hasRenderedAllChunks()) return;
+        if (mc.screen != null || mc.player.tickCount < 60 || !mc.levelRenderer.hasRenderedAllSections()) return;
         LOGGER.info("Lads auto-world QA READY: world {} loaded, alive, unpaused and screen-free; window focus not needed", save);
         phase = Phase.SETUP;
         setupTicks = 0;
@@ -435,8 +435,8 @@ public final class QaProbe121 {
             case "disconnect" -> {
                 if (mc.level != null) {
                     mc.level.disconnect();
-                    if (mc.isLocalServer()) mc.clearLevel(new net.minecraft.client.gui.screens.GenericMessageScreen(Component.translatable("menu.savingLevel")));
-                    else mc.clearLevel();
+                    if (mc.isLocalServer()) mc.disconnect(new net.minecraft.client.gui.screens.GenericMessageScreen(Component.translatable("menu.savingLevel")));
+                    else mc.disconnect();
                 }
                 mc.setScreen(new TitleScreen());
             }
@@ -444,10 +444,10 @@ public final class QaProbe121 {
                 String address = arg(s, 1);
                 if (mc.level != null) {
                     mc.level.disconnect();
-                    mc.clearLevel();
+                    mc.disconnect();
                 }
-                net.minecraft.client.multiplayer.ServerData data = new net.minecraft.client.multiplayer.ServerData("QA", address, false);
-                net.minecraft.client.gui.screens.ConnectScreen.startConnecting(new TitleScreen(), mc, net.minecraft.client.multiplayer.resolver.ServerAddress.parseString(address), data, false);
+                net.minecraft.client.multiplayer.ServerData data = new net.minecraft.client.multiplayer.ServerData("QA", address, net.minecraft.client.multiplayer.ServerData.Type.OTHER);
+                net.minecraft.client.gui.screens.ConnectScreen.startConnecting(new TitleScreen(), mc, net.minecraft.client.multiplayer.resolver.ServerAddress.parseString(address), data, false, null);
             }
             case "modrow", "pseudo", "uidlg", "uirow", "screenrow", "screenverify", "hudrow", "hudcheck", "hudoff", "keyrow", "keyverify", "chatlink" -> QaAreaA121.step(mc, s); // weekly-maintenance area A rows
             case "srv" -> ServerListQa121.step(mc, s);
@@ -618,7 +618,7 @@ public final class QaProbe121 {
             case "title" -> mc.setScreen(new TitleScreen());
             case "pause" -> { needWorld(mc); mc.setScreen(new PauseScreen(true)); }
             case "options" -> mc.setScreen(new OptionsScreen(current, mc.options));
-            case "video" -> mc.setScreen(new VideoSettingsScreen(current, mc.options));
+            case "video" -> mc.setScreen(new VideoSettingsScreen(current, mc, mc.options));
             case "controls" -> mc.setScreen(new ControlsScreen(current, mc.options));
             case "lads", "settings" -> mc.setScreen(new LadsSettingsScreen121(current));
             case "friends" -> mc.setScreen(new com.thelads.core.v1_21_1.social.FriendsScreen121(current));
@@ -665,8 +665,8 @@ public final class QaProbe121 {
             if (!com.thelads.core.client.HypixelSafetyManager.isOwnOrLocal(ip)) throw new IllegalStateException("refusing to open Multiplayer: the QA server list has a non-local, non-Lads entry '" + ip + "'");
         }
         if (list.size() == 0) {
-            list.add(new ServerData("QA Local 1", "127.0.0.1:25599", false), false);
-            list.add(new ServerData("QA Local 2", "localhost:25598", false), false);
+            list.add(new ServerData("QA Local 1", "127.0.0.1:25599", ServerData.Type.OTHER), false);
+            list.add(new ServerData("QA Local 2", "localhost:25598", ServerData.Type.OTHER), false);
             list.save();
         }
     }
@@ -676,7 +676,7 @@ public final class QaProbe121 {
         String n = name.toLowerCase(Locale.ROOT);
         switch (n) {
             case "f1" -> mc.options.hideGui = !mc.options.hideGui;
-            case "f3" -> mc.options.renderDebug = !mc.options.renderDebug;
+            case "f3" -> mc.getDebugOverlay().toggleOverlay();
             // As vanilla's KeyboardHandler does for F11.
             case "f11" -> { mc.getWindow().toggleFullScreen(); mc.options.fullscreen().set(mc.getWindow().isFullscreen()); }
             case "escape", "esc" -> { if (mc.screen != null) mc.screen.onClose(); else mc.pauseGame(false); }
@@ -741,7 +741,7 @@ public final class QaProbe121 {
         if (what.equals("state") || what.equals("all")) {
             StringBuilder s = new StringBuilder("Lads qa dump state: screen=" + describeScreen(mc) + " fps=" + mc.fpsString
                 + " window=" + mc.getWindow().getWidth() + "x" + mc.getWindow().getHeight() + " guiScale=" + mc.getWindow().getGuiScale()
-                + " fov=" + mc.options.fov().get() + " hideGui=" + mc.options.hideGui + " debug=" + mc.options.renderDebug
+                + " fov=" + mc.options.fov().get() + " hideGui=" + mc.options.hideGui + " debug=" + mc.getDebugOverlay().showDebugScreen()
                 // Fullscreen as GLFW has it: owned by a monitor (exclusive) or a desktop window (borderless), and decorated or not.
                 + " fullscreen=" + mc.getWindow().isFullscreen() + " ownedByMonitor=" + (org.lwjgl.glfw.GLFW.glfwGetWindowMonitor(mc.getWindow().getWindow()) != 0)
                 + " decorated=" + (org.lwjgl.glfw.GLFW.glfwGetWindowAttrib(mc.getWindow().getWindow(), org.lwjgl.glfw.GLFW.GLFW_DECORATED) == org.lwjgl.glfw.GLFW.GLFW_TRUE));

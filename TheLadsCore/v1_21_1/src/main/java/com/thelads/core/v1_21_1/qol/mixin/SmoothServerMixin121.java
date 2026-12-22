@@ -13,12 +13,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Smooth Singleplayer tick phase lock: after each integrated-server tick, nudge the next tick's start by a few ms toward just after the client tick. Never waits. */
 @Mixin(MinecraftServer.class)
 abstract class SmoothServerMixin121 {
-    @Shadow private long nextTickTime;
+    @Shadow private long nextTickTimeNanos;
 
     @Inject(method = "tickServer", at = @At("TAIL"), require = 0)
     private void lads$phaseLock(BooleanSupplier haveTime, CallbackInfo ci) {
         if (!SmoothSingleplayer.tracking() || !((Object) this instanceof IntegratedServer server) || server.isPublished()) return;
-        long adjust = SmoothSingleplayer.phaseAdjust(nextTickTime * 1_000_000L + (System.nanoTime() - net.minecraft.Util.getNanos()), 50_000_000L);
-        if (adjust != 0L) nextTickTime += Math.round(adjust / 1_000_000.0);
+        long adjust = SmoothSingleplayer.phaseAdjust(nextTickTimeNanos + (System.nanoTime() - net.minecraft.Util.getNanos()), server.tickRateManager().nanosecondsPerTick());
+        if (adjust != 0L) nextTickTimeNanos += adjust;
     }
 }

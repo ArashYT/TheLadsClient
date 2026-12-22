@@ -19,7 +19,7 @@ public abstract class MouseTweaksScrollMixin {
     @Shadow private Minecraft minecraft;
     @Shadow private double xpos, ypos;
 
-    @Inject(method = "onScroll", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;mouseScrolled(DDD)Z"),
+    @Inject(method = "onScroll", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;mouseScrolled(DDDD)Z"),
         cancellable = true, require = 1)
     private void lads$mouseTweaksScroll(long window, double xOffset, double yOffset, CallbackInfo callback) {
         if (!(minecraft.screen instanceof AbstractContainerScreen<?> screen)) return;

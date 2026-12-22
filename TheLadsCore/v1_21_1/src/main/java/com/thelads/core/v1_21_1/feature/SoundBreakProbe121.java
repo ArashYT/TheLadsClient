@@ -44,7 +44,7 @@ public final class SoundBreakProbe121 {
         if (done || mc.player == null || mc.level == null) return;
         if (tick < 0 && (mc.screen != null || ++inWorld < 100)) return; // after the QA world's own capture
         try {
-            if (++tick == 0) mc.getSoundManager().addListener((sound, set) -> {
+            if (++tick == 0) mc.getSoundManager().addListener((sound, set, range) -> {
                 String id = sound.getLocation().getPath();
                 if (!done && (id.endsWith(".break") || id.endsWith(".hit") || id.endsWith(".growl")))
                     watched.putIfAbsent(sound, new Watch(sound.getLocation() + " " + sound.getSource()));

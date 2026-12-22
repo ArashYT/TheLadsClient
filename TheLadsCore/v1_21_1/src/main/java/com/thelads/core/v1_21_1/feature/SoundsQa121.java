@@ -13,6 +13,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -93,7 +95,7 @@ final class SoundsQa121 {
                 standIn.setId(STAND_IN);
                 standIn.moveTo(x, y, z, facing, 0);
                 standIn.yHeadRot = standIn.yBodyRot = facing;
-                mc.level.addPlayer(STAND_IN, standIn);
+                mc.level.addEntity(standIn);
                 archer = STAND_IN;
                 return;
             }
@@ -133,7 +135,7 @@ final class SoundsQa121 {
             server.execute(() -> {
                 var sp = server.getPlayerList().getPlayer(id);
                 if (sp == null) return;
-                Arrow arrow = new Arrow(sp.serverLevel(), sp);
+                Arrow arrow = new Arrow(sp.serverLevel(), sp, new ItemStack(Items.ARROW), null);
                 arrow.setPos(start);
                 arrow.shoot(aim.x - start.x, aim.y - start.y, aim.z - start.z, 3f, 0f);
                 sp.serverLevel().addFreshEntity(arrow);

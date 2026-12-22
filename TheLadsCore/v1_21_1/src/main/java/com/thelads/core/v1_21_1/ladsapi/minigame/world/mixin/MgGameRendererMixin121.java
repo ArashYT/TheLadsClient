@@ -1,5 +1,6 @@
 package com.thelads.core.v1_21_1.ladsapi.minigame.world.mixin;
 
+import net.minecraft.client.DeltaTracker;
 import com.thelads.core.client.ladsapi.minigame.CameraState;
 import com.thelads.core.client.ladsapi.minigame.Minigame;
 import com.thelads.core.v1_21_1.ladsapi.minigame.world.CameraRender121;
@@ -26,7 +27,7 @@ public abstract class MgGameRendererMixin121 {
     // Same point as RenderScaleMixin: the world pass and vanilla's post effect are done, vanilla now binds the main target for the HUD.
     @Inject(method = "render", at = @At(value = "INVOKE", ordinal = 0,
         target = "Lnet/minecraft/client/Minecraft;getMainRenderTarget()Lcom/mojang/blaze3d/pipeline/RenderTarget;"))
-    private void lads$fxShader(float partial, long nanos, boolean renderLevel, CallbackInfo ci) {
+    private void lads$fxShader(DeltaTracker delta, boolean renderLevel, CallbackInfo ci) {
         FxPost121.afterWorld(minecraft);
     }
 

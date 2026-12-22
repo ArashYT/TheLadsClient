@@ -301,9 +301,20 @@ public final class NativeOldAnimations121 {
             && physics.isEnabled() && physics.animation.get();
     }
 
+    // 1.21.1 draws the copies in the static renderMultipleFromCount, which gets neither the entity nor the partial tick.
+    private static net.minecraft.world.entity.item.ItemEntity droppedEntity;
+    private static float droppedPartial;
+
     /** ItemEntityRenderer.render, at its head. */
-    public static void droppedBegin() {
+    public static void droppedBegin(net.minecraft.world.entity.item.ItemEntity entity, float partial) {
         droppedCopy = 0;
+        droppedEntity = entity;
+        droppedPartial = partial;
+    }
+
+    /** ItemEntityRenderer.render, at its return: other renderers share renderMultipleFromCount. */
+    public static void droppedEnd() {
+        droppedEntity = null;
     }
 
     /**
@@ -311,8 +322,10 @@ public final class NativeOldAnimations121 {
      * copy (true: the caller draws with NONE), nothing for the others (null), or vanilla's draw (false). The pose is inside render's
      * push and the copy's own push; an icon starts again from the entity origin.
      */
-    public static Boolean droppedItem(net.minecraft.world.entity.item.ItemEntity entity, BakedModel model, PoseStack pose, float partial) {
-        if (!active(Feature.DROPPED_2D) || itemPhysicsRenders() || !ModelShape121.flat(model)) return Boolean.FALSE;
+    public static Boolean droppedItem(BakedModel model, PoseStack pose) {
+        net.minecraft.world.entity.item.ItemEntity entity = droppedEntity;
+        float partial = droppedPartial;
+        if (entity == null || !active(Feature.DROPPED_2D) || itemPhysicsRenders() || !ModelShape121.flat(model)) return Boolean.FALSE;
         if (droppedCopy++ > 0) return null;
         pose.popPose(); // the copy's push
         pose.popPose(); // render's push: back to the entity origin

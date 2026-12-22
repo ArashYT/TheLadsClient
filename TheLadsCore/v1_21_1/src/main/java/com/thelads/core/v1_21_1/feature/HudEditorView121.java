@@ -47,21 +47,20 @@ public final class HudEditorView121 {
         RenderSystem.setShaderTexture(0, copy.getColorTextureId());
         RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
         RenderSystem.disableBlend();
-        BufferBuilder buffer = Tesselator.getInstance().getBuilder();
-        buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
         // Render targets are bottom-up, hence v from 1 at the top to 0 at the bottom.
-        buffer.vertex(matrix, x, y + height, 0).uv(0, 0).endVertex();
-        buffer.vertex(matrix, x + width, y + height, 0).uv(1, 0).endVertex();
-        buffer.vertex(matrix, x + width, y, 0).uv(1, 1).endVertex();
-        buffer.vertex(matrix, x, y, 0).uv(0, 1).endVertex();
-        BufferUploader.drawWithShader(buffer.end());
+        buffer.addVertex(matrix, x, y + height, 0).setUv(0, 0);
+        buffer.addVertex(matrix, x + width, y + height, 0).setUv(1, 0);
+        buffer.addVertex(matrix, x + width, y, 0).setUv(1, 1);
+        buffer.addVertex(matrix, x, y, 0).setUv(0, 1);
+        BufferUploader.drawWithShader(buffer.buildOrThrow());
         RenderSystem.enableBlend();
         if (!hud) return true;
         g.pose().pushPose();
         try {
             g.pose().translate(x, y, 0);
             g.pose().scale(width / (float) g.guiWidth(), height / (float) g.guiHeight(), 1f);
-            mc.gui.render(g, mc.getFrameTime()); // the Lads HUD skips itself while the editor is open
+            mc.gui.render(g, mc.getTimer()); // the Lads HUD skips itself while the editor is open
         } finally {
             g.pose().popPose();
             g.flush();

@@ -51,9 +51,4 @@ public abstract class ItemRendererCullMixin {
     private static void lads$compassFoil(MultiBufferSource buffers, RenderType type, PoseStack.Pose pose, CallbackInfoReturnable<VertexConsumer> cir) {
         ItemCull121.renderType(type);
     }
-
-    @Inject(method = "getCompassFoilBufferDirect(Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/client/renderer/RenderType;Lcom/mojang/blaze3d/vertex/PoseStack$Pose;)Lcom/mojang/blaze3d/vertex/VertexConsumer;", at = @At("HEAD"))
-    private static void lads$compassFoilDirect(MultiBufferSource buffers, RenderType type, PoseStack.Pose pose, CallbackInfoReturnable<VertexConsumer> cir) {
-        ItemCull121.renderType(type);
-    }
 }

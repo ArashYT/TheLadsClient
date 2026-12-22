@@ -16,7 +16,7 @@ public class CustomFovPlayerMixin {
     private float lads$flying(float change) { return NativeCustomFov121.scaled(change, CustomFovModule.FLYING); }
 
     @ModifyExpressionValue(method = "getFieldOfViewModifier",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/AbstractClientPlayer;getAttributeValue(Lnet/minecraft/world/entity/ai/attributes/Attribute;)D"))
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/AbstractClientPlayer;getAttributeValue(Lnet/minecraft/core/Holder;)D"))
     private double lads$speed(double speed) { return NativeCustomFov121.speed((AbstractClientPlayer) (Object) this, speed); }
 
     /** The bow's pull narrows the FOV by up to this much. */

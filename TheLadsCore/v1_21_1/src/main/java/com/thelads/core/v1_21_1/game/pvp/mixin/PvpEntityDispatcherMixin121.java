@@ -30,10 +30,11 @@ public class PvpEntityDispatcherMixin121 {
     }
 
     @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/EntityRenderDispatcher;"
-        + "renderHitbox(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/entity/Entity;F)V"))
-    private void lads$hitbox(PoseStack pose, VertexConsumer lines, Entity entity, float partial, Operation<Void> original,
+        + "renderHitbox(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/entity/Entity;FFFF)V"))
+    private void lads$hitbox(PoseStack pose, VertexConsumer lines, Entity entity, float partial, float red, float green, float blue,
+                             Operation<Void> original,
                              @Local(argsOnly = true) MultiBufferSource buffers) {
-        if (!PvpVisuals121.hitbox(pose, buffers, entity, partial)) original.call(pose, lines, entity, partial);
+        if (!PvpVisuals121.hitbox(pose, buffers, entity, partial)) original.call(pose, lines, entity, partial, red, green, blue);
     }
 
     @Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)

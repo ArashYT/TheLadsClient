@@ -1,5 +1,6 @@
 package com.thelads.core.v1_21_1.pvp.mixin;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.thelads.core.v1_21_1.pvp.CustomSky121;
 import net.minecraft.client.Camera;
@@ -21,7 +22,8 @@ public abstract class CustomSkyMixin121 {
     @Shadow private ClientLevel level;
 
     @Inject(method = "renderSky", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;getTimeOfDay(F)F", ordinal = 1))
-    private void lads$customSky(PoseStack pose, Matrix4f projection, float partialTick, Camera camera, boolean foggy, Runnable fog, CallbackInfo ci) {
+    private void lads$customSky(Matrix4f frustum, Matrix4f projection, float partialTick, Camera camera, boolean foggy, Runnable fog, CallbackInfo ci,
+                                @Local PoseStack pose) {
         if (level != null) CustomSky121.render(level, pose, partialTick);
     }
 }

@@ -313,11 +313,11 @@ public final class MenusQa121 {
         worldRequested = true;
         try {
             if (mc.getLevelSource().levelExists("LadsMenusQA")) {
-                mc.createWorldOpenFlows().loadLevel(new TitleScreen(), "LadsMenusQA");
+                mc.createWorldOpenFlows().openWorld("LadsMenusQA", () -> mc.setScreen(new TitleScreen()));
             } else {
                 var settings = new LevelSettings("LadsMenusQA", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
                 mc.createWorldOpenFlows().createFreshLevel("LadsMenusQA", settings, new WorldOptions(1234L, false, false), access -> access.registryOrThrow(net.minecraft.core.registries.Registries.WORLD_PRESET)
-                        .getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions());
+                        .getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), new TitleScreen());
             }
         } catch (Throwable failure) {
             LOGGER.error("Lads menus QA: cannot open the QA world", failure);
