@@ -31,10 +31,6 @@ public abstract class MixinRenderLayer {
                     "entityTranslucentEmissive(Lnet/minecraft/resources/ResourceLocation;Z)Lnet/minecraft/client/renderer/RenderType;",
                     "armorCutoutNoCull",
                     "entityShadow",
-                    "entityTranslucentCullItemTarget",
-                    "entityCutoutZOffset(Lnet/minecraft/resources/Identifier;Z)Lnet/minecraft/client/renderer/rendertype/RenderType;",
-                    "entityCutoutDissolve",
-                    "entitySolidZOffsetForward",
             },
             at = @At(value = "HEAD"),
             index = 0, argsOnly = true)

@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Pseudo
 @Mixin(targets = "stepsword.mahoutsukai.render.shader.ClipShaderInstance", remap = false)
 public abstract class MahouClipShaderCloseMixin {
-    @Redirect(method = "close()V", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/shaders/Uniform;close()V", ordinal = 0),
+    @Redirect(method = "close()V", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/shaders/Uniform;close()V", ordinal = 0, remap = true),
         remap = false, require = 0)
     private void lads$closeModelMatOnce(Uniform modelMatrix) {
     }

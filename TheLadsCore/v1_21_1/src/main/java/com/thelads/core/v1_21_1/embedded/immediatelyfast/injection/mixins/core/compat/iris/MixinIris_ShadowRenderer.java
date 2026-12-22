@@ -37,7 +37,7 @@ public abstract class MixinIris_ShadowRenderer {
     @Final
     private RenderBuffers buffers;
 
-    @Inject(method = "renderShadows", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;endBatch()V"))
+    @Inject(method = "renderShadows", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;endBatch()V", remap = true))
     private void clearDataFromModsWhichRenderIntoTheWrongBuffer(CallbackInfo ci) {
         // GeckoLib renders into the outline buffer during the shadow pass. This causes a memory leak because Iris never clears or renders it.
         if (this.buffers.outlineBufferSource().outlineBufferSource instanceof BatchableBufferSource batchableBufferSource) {

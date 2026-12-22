@@ -32,7 +32,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Pseudo
 public abstract class MixinRei_BatchedEntryRendererManager {
 
-    @Redirect(method = "renderBatched", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/RenderBuffers;bufferSource()Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;"))
+    @Redirect(method = "renderBatched", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/RenderBuffers;bufferSource()Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;", remap = true))
     private static MultiBufferSource.BufferSource useCorrectVertexConsumerProvider(RenderBuffers instance, @Local(argsOnly = true) GuiGraphics context) {
         return context.bufferSource();
     }
