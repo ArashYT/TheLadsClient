@@ -5,159 +5,160 @@ using Avalonia.Media.Immutable;
 
 namespace TheLadsLauncher.Controls.Scenes;
 
-/// <summary>The owner's skin hops along the progress blocks; with the bar full it runs the whole way to a flag and cheers.</summary>
+/// <summary>The owner's skin does a parkour run over floating blocks to a green flag and cheers; all of it stays on the stage.</summary>
 public sealed class ParkourScene : StartupScene
 {
-    private const double Cycle = 5.5, Scale = 2;
-    // Waiting at the fill edge: eight hops a loop over the last three blocks.
-    private const double IdleHop = Cycle / 8, IdleContact = 0.16;
-    private static readonly int[] IdlePath = [0, 1, 2, 1];
-    // The finale: drop in, run, cheer, leap off.
-    private const double Landed = 0.45, RunStart = 0.65, RunHop = 0.2, RunContact = 0.04;
-    private const int RunHops = 18;
-    private const double RunEnd = RunStart + RunHops * RunHop, CheerStart = RunEnd + 0.2, CheerEnd = CheerStart + 0.6,
-        LeapStart = CheerEnd + 0.1;
+    private const double Cycle = 5.5, Scale = 2.25; // the figure is 72 tall
+    private const double BlockSize = 32, Enter = 0.45, Contact = 0.2, Air = 0.45, Hop = Contact + Air;
+    private const double Arrive = Enter + 5 * Hop, Cheer = Arrive + 0.15, Leave = 5.0;
+    private const double ArcHeight = 28;
 
-    private static readonly IBrush Ground = Solid("#17181B"), Edge = Solid("#FF9AA0"), Outline = Solid("#101114"),
-        Pole = Solid("#D5D8DE"), Cloth = Solid("#5CA83C"), ClothShade = Solid("#3F7D27"), Gold = Solid("#FFD65A"), Shine = Solid("#FFFFFF");
-    private static readonly Color[] Dust = [Color.Parse("#FF9AA0"), Color.Parse("#E0525B"), Color.Parse("#FFFFFF")];
+    // Left edge, top and texture of each platform; the last one is two blocks wide and holds the flag.
+    private static readonly (double X, double Top, string Tex, int Blocks)[] Platforms =
+    [
+        (86, 160, "grass_side", 1), (154, 134, "stone", 1), (222, 164, "oak_planks", 1),
+        (290, 138, "cobblestone", 1), (362, 116, "oak_log_side", 1), (450, 138, "grass_side", 2),
+    ];
+
+    private static readonly IBrush Outline = Solid("#0C0D10"), Pole = Solid("#D5D8DE"), Cloth = Solid("#5CC23C"),
+        ClothShade = Solid("#3F8F27"), Gold = Solid("#FFD65A");
+    private static readonly IBrush[] Confetti = [Solid("#E0525B"), Solid("#FFD65A"), Solid("#5CC23C"), Solid("#59B7FF"), Solid("#FFFFFF")];
 
     public override string Id => "parkour";
     public override double CycleSeconds => Cycle;
-    public override double ReducedMotionTime => IdleHop * 0.6; // mid hop
+    public override double ReducedMotionTime => Cheer + 0.25; // top of the first cheer hop
 
     public override void Draw(DrawingContext context, SceneFrame frame)
     {
-        if (frame.Progress >= 1) Finale(context, frame);
-        else Waiting(context, frame);
+        double local = frame.Local;
+        for (int i = 0; i < Platforms.Length; i++) Platform(context, i, Dip(i, local));
+        Flag(context, local, Dip(Platforms.Length - 1, local));
+        // More confetti the further the install is; behind him, so the skin stays clear.
+        int count = 14 + (int)Math.Round(20 * frame.Progress);
+        Burst(context, local - Cheer, 1, count);
+        Burst(context, local - Cheer - 0.45, 2, count);
+        Figure(context, local);
+        for (int i = 0; i < Platforms.Length; i++)
+        {
+            var (_, top, tex, _) = Platforms[i];
+            PixelArt.Chips(context, PixelArt.Palette(tex), i * 13 + 5, local - LandTime(i), new Point(LandX(i), top), 9, BlockSize,
+                lift: 0.6, liftRange: 1.2, gravity: 5);
+        }
     }
 
-    private static void Waiting(DrawingContext context, SceneFrame frame)
+    private static double LandTime(int platform) => Enter + platform * Hop;
+    private static double Centre(int platform) => Platforms[platform].X + Platforms[platform].Blocks * BlockSize / 2;
+    private static double LandX(int platform) => platform == Platforms.Length - 1 ? Platforms[platform].X + 20 : Centre(platform) - 6;
+    private static double TakeOffX(int platform) => Centre(platform) + 6;
+
+    // A block gives a little under a landing.
+    private static double Dip(int platform, double local)
     {
-        int edge = Math.Clamp((int)Math.Ceiling(frame.Progress * SceneFrame.BarBlocks) - 1, 0, SceneFrame.BarBlocks - 1);
-        int first = Math.Max(0, edge - 2);
-        double Centre(int hop) => frame.BarBlock(first + IdlePath[hop % IdlePath.Length]).Center.X;
-
-        int now = (int)(frame.Local / IdleHop);
-        double t = frame.Local - now * IdleHop, dip = 0;
-        for (int hop = 0; hop < 8; hop++)
-        {
-            double age = (frame.Local - hop * IdleHop + Cycle) % Cycle;
-            double sink = Landing(context, frame, first + IdlePath[hop % IdlePath.Length], age, hop);
-            if (hop == now) dip = sink;
-        }
-
-        double from = Centre(now), to = Centre(now + 1);
-        bool left = to < from;
-        if (t < IdleContact)
-        {
-            double squash = 0.22 * Math.Sin(Math.PI * t / IdleContact);
-            SkinFigure.Draw(context, new Point(from, frame.BarRect.Y + dip), Scale, new SkinPose(Squash: squash, FacingLeft: left));
-            return;
-        }
-        double u = (t - IdleContact) / (IdleHop - IdleContact), air = Math.Sin(Math.PI * u);
-        SkinFigure.Draw(context, new Point(from + (to - from) * u, frame.BarRect.Y - 50 * air), Scale,
-            new SkinPose(ArmRaise: 90 * air, LegLift: (now % 2 == 0 ? 0.6 : -0.6) * air, Squash: -0.07 * air, FacingLeft: left));
+        double age = local - LandTime(platform);
+        return age is > 0 and < 0.22 ? Math.Round(5 * Math.Sin(Math.PI * age / 0.22)) : 0;
     }
 
-    private static void Finale(DrawingContext context, SceneFrame frame)
+    private static void Platform(DrawingContext context, int index, double dip)
     {
-        double local = frame.Local, floor = frame.BarRect.Y;
-        double Centre(int block) => frame.BarBlock(block).Center.X;
-        DrawFlag(context, frame.BarBlock(SceneFrame.BarBlocks - 1), local);
+        var (x, top, tex, blocks) = Platforms[index];
+        context.FillRectangle(Outline, new Rect(x - 2, top + dip - 2, blocks * BlockSize + 4, BlockSize + 4));
+        for (int b = 0; b < blocks; b++)
+            PixelArt.Sprite(context, tex, new Rect(x + b * BlockSize, top + dip, BlockSize, BlockSize));
+    }
 
-        double dip = Landing(context, frame, 0, (local - Landed + Cycle) % Cycle, 0);
-        for (int i = 1; i <= RunHops; i++)
-            dip = Math.Max(dip, Landing(context, frame, i, (local - RunStart - i * RunHop + Cycle) % Cycle, i));
-        dip = Math.Max(dip, Landing(context, frame, RunHops, (local - CheerEnd + Cycle) % Cycle, 40));
-
+    private static void Figure(DrawingContext context, double local)
+    {
         Point feet;
         SkinPose pose;
-        if (local < Landed) // falls in from above the canvas
+        double opacity = 1;
+        int last = Platforms.Length - 1;
+        if (local < Enter) // leaps in from the left
         {
-            double u = local / Landed;
-            feet = new Point(Centre(0), -8 + (floor + 8) * u * u);
-            pose = new SkinPose(ArmRaise: 150, Squash: -0.08);
+            double u = local / Enter, x0 = Platforms[0].X - 40, y0 = Platforms[0].Top + 10;
+            feet = Arc(new Point(x0, y0), new Point(LandX(0), Platforms[0].Top), u);
+            pose = Jumping(u);
+            opacity = Ease.Clamp01(u * 2.5);
         }
-        else if (local < RunStart)
+        else if (local < Arrive)
         {
-            double u = (local - Landed) / (RunStart - Landed);
-            feet = new Point(Centre(0), floor + dip);
-            pose = new SkinPose(Squash: 0.25 * (1 - u));
+            int i = (int)((local - Enter) / Hop);
+            double t = local - LandTime(i), top = Platforms[i].Top;
+            if (t < Contact) // lands, squashes and takes a running step to the edge
+            {
+                double u = t / Contact, step = Math.Sin(u * Math.PI * 2);
+                feet = new Point(LandX(i) + (TakeOffX(i) - LandX(i)) * u, top + Dip(i, local));
+                pose = new SkinPose(LegSwing: 30 * step, ArmSwing: -35 * step, Lean: 8, Squash: 0.24 * Math.Max(0, 1 - u * 1.8));
+            }
+            else
+            {
+                double u = (t - Contact) / Air;
+                feet = Arc(new Point(TakeOffX(i), top), new Point(LandX(i + 1), Platforms[i + 1].Top), u);
+                pose = Jumping(u);
+            }
         }
-        else if (local < RunEnd)
+        else
         {
-            int hop = (int)((local - RunStart) / RunHop);
-            double t = local - RunStart - hop * RunHop, side = hop % 2 == 0 ? 1 : -1;
-            double u = Ease.Clamp01((t - RunContact) / (RunHop - RunContact)), air = Math.Sin(Math.PI * u);
-            feet = new Point(Centre(hop) + (Centre(hop + 1) - Centre(hop)) * t / RunHop, floor - 16 * air + (u == 0 ? dip : 0));
-            pose = new SkinPose(LegSwing: 30 * side, ArmSwing: 40 * side, Lean: 9, Squash: u == 0 ? 0.12 : 0);
+            double top = Platforms[last].Top + Dip(last, local), x = LandX(last);
+            if (local < Cheer)
+            {
+                feet = new Point(x, top);
+                pose = new SkinPose(Squash: 0.24 * (1 - (local - Arrive) / (Cheer - Arrive)));
+            }
+            else if (local < Leave) // two cheering hops, arms up
+            {
+                double u = (local - Cheer) / ((Leave - Cheer) / 2) % 1, air = 4 * u * (1 - u);
+                feet = new Point(x, top - 24 * air);
+                pose = new SkinPose(ArmRaise: 145 + 20 * air, LegSwing: 16 * air, Squash: 0.14 * Math.Max(0, 1 - air * 3));
+            }
+            else // one more jump and he fades away, to come back in from the left
+            {
+                double u = (local - Leave) / (Cycle - Leave);
+                feet = new Point(x, top - 34 * Ease.Out(u));
+                pose = new SkinPose(ArmRaise: 165, Squash: -0.08);
+                opacity = 1 - Ease.Clamp01(u * 1.15);
+            }
         }
-        else if (local < CheerStart)
-        {
-            feet = new Point(Centre(RunHops), floor + dip);
-            pose = new SkinPose(Squash: 0.25 * Math.Sin(Math.PI * (local - RunEnd) / (CheerStart - RunEnd)));
-        }
-        else if (local < CheerEnd)
-        {
-            double u = (local - CheerStart) / (CheerEnd - CheerStart), air = 4 * u * (1 - u);
-            feet = new Point(Centre(RunHops), floor - 58 * air);
-            pose = new SkinPose(ArmRaise: 165 * Math.Min(1, air * 2), LegSwing: 18 * air, Squash: -0.06 * air);
-            Sparkle(context, new Point(Centre(RunHops), floor - 66), u);
-        }
-        else if (local < LeapStart)
-        {
-            feet = new Point(Centre(RunHops), floor + dip);
-            pose = new SkinPose(Squash: 0.2);
-        }
-        else // over the flag and out to the right
-        {
-            double u = (local - LeapStart) / (Cycle - LeapStart);
-            feet = new Point(Centre(RunHops) + 95 * u, floor - 4 * 52 * u * (1 - u * 0.75));
-            pose = new SkinPose(ArmRaise: 120, LegSwing: 25, Lean: 14, Squash: -0.05);
-        }
-        SkinFigure.Draw(context, feet, Scale, pose);
+        if (opacity <= 0) return;
+        using (context.PushOpacity(opacity))
+            SkinFigure.Draw(context, feet, Scale, pose);
     }
 
-    // The block gives under a landing and throws chips; returns how far it is down right now.
-    private static double Landing(DrawingContext context, SceneFrame frame, int index, double age, int seed)
+    private static Point Arc(Point from, Point to, double u) =>
+        new(from.X + (to.X - from.X) * u, from.Y + (to.Y - from.Y) * u - ArcHeight * 4 * u * (1 - u));
+
+    private static SkinPose Jumping(double u)
     {
-        if (age > 0.9) return 0;
-        var block = frame.BarBlock(index);
-        double dip = age < 0.2 ? Math.Round(6 * Math.Sin(Math.PI * age / 0.2)) : 0;
-        if (dip > 0)
-        {
-            context.FillRectangle(Ground, new Rect(block.X, block.Y - 0.5, block.Width, dip + 0.5));
-            context.FillRectangle(Edge, new Rect(block.X, block.Y + dip, block.Width, 3));
-        }
-        PixelArt.Chips(context, Dust, seed * 17 + 3, age, new Point(block.Center.X, block.Y), 6, 30, lift: 0.5, liftRange: 1.1);
-        return dip;
+        double air = Math.Sin(Math.PI * u);
+        return new SkinPose(LegSwing: 32 * air, ArmSwing: -20 * air, ArmRaise: 75 * air, LegLift: 0.6 * air, Lean: 7, Squash: -0.09 * air);
     }
 
-    // Stands in the last block, low enough to leave the percentage readable.
-    private static void DrawFlag(DrawingContext context, Rect block, double local)
+    private static void Flag(DrawingContext context, double local, double dip)
     {
-        double x = Math.Round(block.X) + 3, top = block.Y - 12;
-        context.FillRectangle(Outline, new Rect(x - 1, top - 1, 5, 32));
-        context.FillRectangle(Pole, new Rect(x, top, 3, 30));
-        for (int i = 0; i < 6; i++) // the cloth ripples column by column
+        var (x, top, _, blocks) = Platforms[^1];
+        double pole = x + blocks * BlockSize - 12, head = top - 62 + dip;
+        context.FillRectangle(Outline, new Rect(pole - 2, head - 2, 8, 64));
+        context.FillRectangle(Pole, new Rect(pole, head, 4, 62));
+        context.FillRectangle(Gold, new Rect(pole - 1, head - 5, 6, 6));
+        for (int i = 0; i < 7; i++) // the cloth ripples column by column
         {
-            double wave = Math.Round(Math.Sin(local / Cycle * Math.PI * 16 - i * 1.1) * 1.6 * i / 5);
-            context.FillRectangle(Outline, new Rect(x + 3 + i * 3, top + wave - 1, 3, 16));
-            context.FillRectangle(i % 4 < 2 ? Cloth : ClothShade, new Rect(x + 3 + i * 3, top + wave, 3, 14));
+            double wave = Math.Round(Math.Sin(local / Cycle * Math.PI * 16 - i * 0.9) * 3 * i / 6);
+            context.FillRectangle(Outline, new Rect(pole + 4 + i * 4, head + wave, 4, 24));
+            context.FillRectangle(i % 4 < 2 ? Cloth : ClothShade, new Rect(pole + 4 + i * 4, head + 2 + wave, 4, 20));
         }
     }
 
-    // Little pixel stars popping around the cheer.
-    private static void Sparkle(DrawingContext context, Point centre, double u)
+    private static void Burst(DrawingContext context, double age, int seed, int count)
     {
-        for (int i = 0; i < 8; i++)
-        {
-            double a = -Math.PI * (i + 0.5) / 8, r = 16 + 30 * Ease.Out(u);
-            using (context.PushOpacity(1 - u))
-                context.FillRectangle(i % 2 == 0 ? Gold : Shine,
-                    new Rect(Math.Round(centre.X + Math.Cos(a) * r * 1.2) - 2, Math.Round(centre.Y + Math.Sin(a) * r) - 2, 5, 5));
-        }
+        const double Life = 0.95;
+        if (age < 0 || age > Life) return;
+        var from = new Point(Centre(Platforms.Length - 1), Platforms[^1].Top - 76);
+        using (context.PushOpacity(Math.Min(1, (Life - age) / 0.3)))
+            for (int i = 0; i < count; i++)
+            {
+                double vx = (PixelArt.Rand(seed, i, 1) - 0.5) * 170, vy = -20 - PixelArt.Rand(seed, i, 2) * 110;
+                context.FillRectangle(Confetti[i % Confetti.Length], new Rect(
+                    Math.Round(from.X + vx * age), Math.Round(from.Y + vy * age + 140 * age * age), 5, 5));
+            }
     }
 
     private static IBrush Solid(string hex) => new ImmutableSolidColorBrush(Color.Parse(hex));
