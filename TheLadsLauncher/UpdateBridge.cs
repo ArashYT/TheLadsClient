@@ -65,15 +65,15 @@ public static class UpdateBridge
         }
     }
 
-    /// <summary>One loop of the pickaxe scene for the bridge, which has no Avalonia: int count, double cycle seconds, long epoch ticks (UTC),
+    /// <summary>One loop of the startup scene for the bridge, which has no Avalonia: int count, double cycle seconds, long epoch ticks (UTC),
     /// then count x (int length, PNG bytes). The bridge plays frame floor(phase * count) where phase comes from the same wall clock.</summary>
-    public static void WriteMiningFrames(string path, IReadOnlyList<byte[]> pngs)
+    public static void WriteMiningFrames(string path, IReadOnlyList<byte[]> pngs, double cycleSeconds)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         using var writer = new BinaryWriter(File.Create(path));
         writer.Write(pngs.Count);
-        writer.Write(Controls.MiningAnimation.CycleSeconds);
-        writer.Write(Controls.MiningAnimation.Epoch.Ticks);
+        writer.Write(cycleSeconds);
+        writer.Write(Controls.Scenes.StartupScene.Epoch.Ticks);
         foreach (byte[] png in pngs)
         {
             writer.Write(png.Length);

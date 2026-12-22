@@ -9,6 +9,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
 using Avalonia.Layout;
 using Avalonia.Media;
+using TheLadsLauncher.Controls.Scenes;
 
 namespace TheLadsLauncher;
 
@@ -36,8 +37,6 @@ public partial class MainWindow
         StartupLogoImage.Effect = null;
         StartupLogoImage.Width = 440; StartupLogoImage.Height = 100;
         StartupLogoImage.Margin = new Thickness(0, 0, 0, 28);
-
-        StartupMining.Margin = new Thickness(0, 0, 0, 24);
 
         foreach (var text in new[] { StartupLoadingSpinner, LoadingDots })
         {
@@ -72,7 +71,12 @@ public partial class MainWindow
             Grid.SetColumn(gap, i * 2 + 1);
             gaps.Children.Add(gap);
         }
-        var bar = new Grid { Width = rowWidth, Height = barHeight, Margin = new Thickness(0, 0, 0, 14), Children = { track, gaps } };
+        var bar = new Grid { Width = rowWidth, Height = barHeight, Children = { track, gaps } };
+
+        // The scene lies over everything from the top of its stage to the bottom of the bar; the 224 spacer is the stage plus 24 below it.
+        StartupMining.VerticalAlignment = VerticalAlignment.Top;
+        var rows = new StackPanel { Children = { new Border { Height = SceneFrame.Title.Y }, titleRow, bar } };
+        var sceneArea = new Grid { Width = rowWidth, Margin = new Thickness(0, 0, 0, 14), Children = { rows, StartupMining } };
 
         StartupDetailText.Width = double.NaN; StartupDetailText.Height = double.NaN; StartupDetailText.Margin = default;
         StartupDetailText.FontSize = 18; StartupDetailText.Foreground = HotbarText; StartupDetailText.FontFeatures = tnum;
@@ -84,7 +88,7 @@ public partial class MainWindow
         LauncherStartupOverlay.Children.Add(new StackPanel
         {
             VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center,
-            Children = { StartupLogoImage, StartupMining, titleRow, bar, detailRow },
+            Children = { StartupLogoImage, sceneArea, detailRow },
         });
     }
 

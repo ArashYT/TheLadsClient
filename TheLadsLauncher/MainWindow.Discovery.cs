@@ -60,26 +60,6 @@ public partial class MainWindow
         ReportUpdate("Installing v1.3.5 and restarting…");
         await Task.Delay(800);
         SaveWindowScreenshot(Path.Combine(output, "startup-installing.png"));
-        // Drop-in, wind-up peak, downswing blur, impact, deep cracks, breaking, next block dropping, then the ore and log blocks.
-        foreach (double t in new[] { 0.2, 0.81, 0.86, 0.93, 2.8, 4.4, 4.9, 12.24, 16.96 })
-        {
-            StartupMining.Freeze(t);
-            await Task.Delay(120);
-            using var bitmap = new RenderTargetBitmap(new PixelSize((int)(StartupMining.Bounds.Width * 2), (int)(StartupMining.Bounds.Height * 2)), new Vector(192, 192));
-            bitmap.Render(StartupMining);
-            bitmap.Save(Path.Combine(output, $"mining-{t:0.00}.png"));
-        }
-        // One full block cycle at 30 FPS, for reviewing motion (e.g. assembled into a GIF).
-        Directory.CreateDirectory(Path.Combine(output, "cycle"));
-        int count = (int)Math.Round(Controls.MiningAnimation.CycleSeconds * 30);
-        for (int i = 0; i < count; i++)
-        {
-            StartupMining.Freeze(i / 30.0);
-            await Task.Delay(15);
-            using var bitmap = new RenderTargetBitmap(new PixelSize((int)StartupMining.Bounds.Width, (int)StartupMining.Bounds.Height), new Vector(96, 96));
-            bitmap.Render(StartupMining);
-            bitmap.Save(Path.Combine(output, "cycle", $"{i:000}.png"));
-        }
         // The Home page behind the update screen and the Minecraft start splash, both showing the Lads artwork.
         StartupMining.Stop();
         LauncherStartupOverlay.IsVisible = false;

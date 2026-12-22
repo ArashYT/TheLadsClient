@@ -295,9 +295,11 @@ public partial class MainWindow : Window
         _startupProgress = new StartupProgress(UpdateBridge.TryParseRestoreWindow(args, out _, out _, out _, out _) ? 1 : 0);
         int pinnedCycle = Array.IndexOf(args, UpdateBridge.MiningCycleArg);
         if (pinnedCycle >= 0 && pinnedCycle + 1 < args.Length && int.TryParse(args[pinnedCycle + 1], out int cycleNumber)) StartupMining.PinnedCycle = cycleNumber;
+        StartupMining.Scene = Controls.Scenes.SceneRegistry.Choose(args, settings);
         StartupProgressFill.Width = startupBarWidth * _startupProgress.Value;
+        StartupMining.Progress = _startupProgress.Value;
         StartupPercentText.Text = StartupProgress.Percent(_startupProgress.Value) + "%";
-        if (settings.ReducedMotion) StartupMining.Freeze(0.81);
+        if (settings.ReducedMotion) StartupMining.Freeze(StartupMining.Scene.ReducedMotionTime);
         var startupAnimTimer = _startupAnimTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
         startupAnimTimer.Tick += (s, e) =>
         {
@@ -305,6 +307,7 @@ public partial class MainWindow : Window
             lastTickMs = t;
             double shownProgress = _startupProgress.Step(dt / 1000.0, _startupDownload, _startupComplete);
             StartupProgressFill.Width = startupBarWidth * shownProgress;
+            StartupMining.Progress = shownProgress;
             StartupPercentText.Text = StartupProgress.Percent(shownProgress) + "%";
             if (settings.ReducedMotion) return;
 
@@ -316,7 +319,7 @@ public partial class MainWindow : Window
                 glow.BlurRadius = 16 + 18 * g;
             }
             if (StartupProgressShine.RenderTransform is Avalonia.Media.TranslateTransform shine)
-                shine.X = -110 + (MiningAnimation.Now * 1000.0 % 1600.0) / 1600.0 * (startupBarWidth + 110);   // wall clock, like the bridge's shine
+                shine.X = -110 + (Controls.Scenes.StartupScene.Now * 1000.0 % 1600.0) / 1600.0 * (startupBarWidth + 110);   // wall clock, like the bridge's shine
 
             // Animated trailing dots
             dotAccumulatorMs += 16;
@@ -349,6 +352,7 @@ public partial class MainWindow : Window
             startupAnimTimer.Stop();
             StartupMining.Stop();
             StartupProgressFill.Width = startupBarWidth;
+            StartupMining.Progress = 1;
             StartupPercentText.Text = "100%";
             LauncherStartupOverlay.IsVisible = false;
             _launcherShown.StartupFinished();   // still running after a startup install means it failed: dismiss its bridge now, not after 15 s
@@ -665,7 +669,7 @@ public partial class MainWindow : Window
         try
         {
             string snapshot = Path.Combine(UpdateBridge.Folder, "snapshot.png"), frames = Path.Combine(UpdateBridge.Folder, "mining.frames");
-            int cycle = StartupMining.PinnedCycle ?? MiningAnimation.CurrentCycle;
+            int cycle = StartupMining.PinnedCycle ?? StartupMining.CurrentCycle;
             var size = RenderInstallingScreen(version, snapshot, settings.ReducedMotion ? null : frames, cycle, out var mining);
             var origin = this.PointToScreen(new Point(0, 0));
             // Both bar corners go through TranslatePoint, so the UI-scale LayoutTransform is included.
@@ -675,7 +679,8 @@ public partial class MainWindow : Window
             if (!UpdateBridge.TryStart(snapshot, new PixelRect(origin, size), bar, settings.ReducedMotion, mining == null ? null : (frames, UpdateBridge.ToScreenPixels(origin, mining.Value, RenderScaling)), _qaUpdateExe))
                 Log("[Updater] The installing screen could not be handed to the bridge; updating without it.");
             if (!settings.ReducedMotion) { StartupMining.Opacity = 1; StartupMining.Resume(); }   // if the bridge never took over, this window keeps animating
-            if (!settings.ReducedMotion) restartArgs = new[] { UpdateBridge.MiningCycleArg, cycle.ToString(System.Globalization.CultureInfo.InvariantCulture) };
+            restartArgs = new[] { Controls.Scenes.SceneRegistry.SceneArg, StartupMining.Scene.Id };   // the relaunch carries on with this scene
+            if (!settings.ReducedMotion) restartArgs = restartArgs.Append(UpdateBridge.MiningCycleArg).Append(cycle.ToString(System.Globalization.CultureInfo.InvariantCulture)).ToArray();
         }
         catch (Exception ex)
         {
@@ -684,12 +689,12 @@ public partial class MainWindow : Window
         return new[] { UpdateBridge.RestoreWindowArg, UpdateBridge.FormatRestoreWindow(Position, ClientSize.Width, ClientSize.Height, WindowState) }.Concat(play).Concat(restartArgs).ToArray();
     }
 
-    private static readonly int MiningFrameCount = (int)(MiningAnimation.CycleSeconds * UpdateBridge.MiningFps + 0.5);
+    private int MiningFrameCount => (int)(StartupMining.Scene.CycleSeconds * UpdateBridge.MiningFps + 0.5);
     private readonly List<byte[]> _miningFrames = new();
     private PixelSize _miningFramePixels;
-    private MiningAnimation? _miningFrameSource;
+    private SceneHost? _miningFrameSource;
 
-    /// <summary>Where the pickaxe scene is in the window (DIPs) and how many physical pixels it covers.</summary>
+    /// <summary>Where the scene overlay is in the window (DIPs) and how many physical pixels it covers.</summary>
     private (Rect Rect, PixelSize Pixels) MiningFrameTarget()
     {
         var topLeft = StartupMining.TranslatePoint(default, this)!.Value;
@@ -704,11 +709,13 @@ public partial class MainWindow : Window
         var size = StartupMining.Bounds.Size;
         if (_miningFrameSource == null)
         {
-            _miningFrameSource = new MiningAnimation { Width = size.Width, Height = size.Height, PinnedCycle = cycle };
+            // Progress 1: the frames loop through the install, when the bar stands full.
+            _miningFrameSource = new SceneHost { Scene = StartupMining.Scene, Width = size.Width, Height = size.Height, PinnedCycle = cycle, Progress = 1 };
             _miningFrameSource.Measure(size);
             _miningFrameSource.Arrange(new Rect(size));
         }
-        _miningFrameSource.Freeze(cycle * MiningAnimation.CycleSeconds + MiningAnimation.CycleSeconds * _miningFrames.Count / MiningFrameCount);
+        double seconds = StartupMining.Scene.CycleSeconds;
+        _miningFrameSource.Freeze(cycle * seconds + seconds * _miningFrames.Count / MiningFrameCount);
         using var bitmap = new RenderTargetBitmap(target.Pixels, new Vector(96.0 * target.Pixels.Width / size.Width, 96.0 * target.Pixels.Height / size.Height));
         bitmap.Render(_miningFrameSource);
         using var stream = new MemoryStream();
@@ -716,13 +723,13 @@ public partial class MainWindow : Window
         _miningFrames.Add(stream.ToArray());
     }
 
-    /// <summary>Once an update download starts: keeps the current block (so the bridge can loop exactly it) and prepares the bridge's frames
+    /// <summary>Once an update download starts: keeps the current loop (so the bridge can loop exactly it) and prepares the bridge's frames
     /// in the background, one per dispatcher turn, so installing later needs almost none of that work.</summary>
     private void PrepareMiningFramesInBackground()
     {
         if (settings.ReducedMotion || _miningFramesStarted || LauncherStartupOverlay?.IsVisible != true || StartupMining.Bounds.Width < 40) return;
         _miningFramesStarted = true;
-        int cycle = StartupMining.PinnedCycle ??= MiningAnimation.CurrentCycle;
+        int cycle = StartupMining.PinnedCycle ??= StartupMining.CurrentCycle;
         var target = MiningFrameTarget();
         _miningFramePixels = target.Pixels;
         void Next()
@@ -742,7 +749,8 @@ public partial class MainWindow : Window
         miningRect = null;
         _startupAnimTimer?.Stop();
         StartupProgressShine.IsVisible = false;   // the bridge sweeps its own shine; a frozen one would sit under it
-        if (framesPath == null) StartupMining.Freeze(0.81);   // the reduced-motion frame: intact block, pickaxe winding up, no break particles
+        if (framesPath == null) StartupMining.Freeze(StartupMining.Scene.ReducedMotionTime);
+        StartupMining.Progress = 1;
         StartupLoadingSpinner.Text = $"Installing update v{version}";
         LoadingDots.Text = "...";
         StartupPercentText.Text = "100%";
@@ -761,13 +769,13 @@ public partial class MainWindow : Window
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         if (framesPath != null)
         {
-            // The pickaxe keeps working during the install: one loop of the scene as PNG frames for the bridge (mostly rendered already while
+            // The scene keeps playing during the install: one loop of the scene as PNG frames for the bridge (mostly rendered already while
             // the download ran), and the snapshot is drawn without it.
             var target = MiningFrameTarget();
             miningRect = target.Rect;
             if (_miningFramePixels != target.Pixels) { _miningFrames.Clear(); _miningFramePixels = target.Pixels; }   // the window changed size since
             while (_miningFrames.Count < MiningFrameCount) RenderMiningFrame(target, cycle);
-            UpdateBridge.WriteMiningFrames(framesPath, _miningFrames);
+            UpdateBridge.WriteMiningFrames(framesPath, _miningFrames, StartupMining.Scene.CycleSeconds);
             StartupMining.Opacity = 0;
         }
         using var bitmap = new RenderTargetBitmap(size, new Vector(96 * scale, 96 * scale));
