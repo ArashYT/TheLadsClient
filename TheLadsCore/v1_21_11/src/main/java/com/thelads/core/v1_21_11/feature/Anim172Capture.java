@@ -32,8 +32,6 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.state.level.CameraEntityRenderState;
-import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.Connection;
 import net.minecraft.server.level.ServerPlayer;
@@ -279,7 +277,7 @@ final class Anim172Capture {
             } catch (Exception failure) { LOGGER.warn("Lads anim 1.7.2 capture: the clock stays as it is", failure); }
         });
         Connection connection = mc.getConnection().getConnection();
-        var field = Connection.class.getDeclaredField("channel");
+        var field = MemberQa12111.field(Connection.class, "field_11651", "Lio/netty/channel/Channel;");
         field.setAccessible(true);
         channel = (Channel) field.get(connection);
         channel.pipeline().addLast("lads-qa-sent", new ChannelOutboundHandlerAdapter() {
@@ -448,22 +446,25 @@ final class Anim172Capture {
     }
 
     /**
-     * GameRenderer.bobHurt, the vanilla tilt the Lads redirects change, run on its own pose stack for the camera state extraction gives
-     * the player at the tilt's peak (hurt curve 1). The model view starts as identity, so the result is the hurt rotation alone.
+     * GameRenderer.bobHurt, the vanilla tilt the Lads redirects change, run on its own pose stack with the player at the tilt's peak (hurt
+     * curve 1). The model view starts as identity, so the result is the hurt rotation alone. 1.21.11: it reads the camera entity itself.
      */
     private static void tiltAtPeak(Minecraft mc, float hurtDir) throws ReflectiveOperationException {
-        CameraRenderState camera = new CameraRenderState();
-        CameraEntityRenderState entity = new CameraEntityRenderState();
-        entity.isLiving = true;
-        entity.hurtDuration = 10;
-        entity.hurtTime = (float) (10 * Math.pow(0.5, 0.25)); // sin((t/10)^4 pi) = 1
-        entity.hurtDir = hurtDir;
-        camera.entityRenderState = entity;
-        mc.gameRenderer.gameRenderState().optionsRenderState.damageTiltStrength = mc.options.damageTiltStrength().get();
-        var bobHurt = GameRenderer.class.getDeclaredMethod("bobHurt", CameraRenderState.class, PoseStack.class);
-        bobHurt.setAccessible(true);
+        var player = mc.player;
+        int time = player.hurtTime, duration = player.hurtDuration;
+        float direction = player.getHurtDir();
+        var bobHurt = MemberQa12111.method(GameRenderer.class, "method_3198", "(Lnet/minecraft/class_4587;F)V", PoseStack.class, float.class);
         PoseStack pose = new PoseStack();
-        bobHurt.invoke(mc.gameRenderer, camera, pose);
+        try {
+            player.animateHurt(hurtDir);
+            player.hurtDuration = 10;
+            player.hurtTime = 9;
+            bobHurt.invoke(mc.gameRenderer, pose, (float) (9 - 10 * Math.pow(0.5, 0.25))); // sin((t/10)^4 pi) = 1
+        } finally {
+            player.animateHurt(direction);
+            player.hurtTime = time;
+            player.hurtDuration = duration;
+        }
         Matrix4f matrix = pose.last().pose();
         roll = degrees(matrix.m01());  // the image of X's y: the horizon's turn
         nod = degrees(-matrix.m21()); // the image of -Z's y: the view tipping down
@@ -523,7 +524,7 @@ final class Anim172Capture {
 
     /** The arm's swing now (vanilla's attack animation, 0 to 1). */
     private static float swingOf(LocalPlayer player) {
-        return player.getSwingAnimation(1);
+        return player.getAttackAnim(1);
     }
 
     /** The packet kinds sent, each once, without those every tick may or may not send (movement, tick end, input, keep-alive). */

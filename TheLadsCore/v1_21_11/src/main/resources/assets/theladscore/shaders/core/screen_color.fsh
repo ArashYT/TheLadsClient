@@ -1,5 +1,4 @@
 #version 330
-#extension GL_ARB_separate_shader_objects : require
 
 // Color Saturation (ScreenEffects26): ColorGrade's 3x4 matrix, then vibrance (more saturation for dull colors).
 uniform sampler2D InSampler;
@@ -11,9 +10,9 @@ layout(std140) uniform LadsColor {
     float Vibrance;
 };
 
-layout(location = 0) in vec2 texCoord;
+in vec2 texCoord;
 
-layout(location = 0) out vec4 fragColor;
+out vec4 fragColor;
 
 void main() {
     vec4 color = vec4(texture(InSampler, texCoord).rgb, 1.0);

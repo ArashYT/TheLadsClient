@@ -30,8 +30,8 @@ public final class NativeWorldEditCui {
         initialized = true;
 
         try {
-            PayloadTypeRegistry.clientboundPlay().register(WorldEditCuiPayload.TYPE, WorldEditCuiPayload.CODEC);
-            PayloadTypeRegistry.serverboundPlay().register(WorldEditCuiPayload.TYPE, WorldEditCuiPayload.CODEC);
+            PayloadTypeRegistry.playS2C().register(WorldEditCuiPayload.TYPE, WorldEditCuiPayload.CODEC);
+            PayloadTypeRegistry.playC2S().register(WorldEditCuiPayload.TYPE, WorldEditCuiPayload.CODEC);
         } catch (RuntimeException ignored) {}
 
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> WorldEditCUI.clear());

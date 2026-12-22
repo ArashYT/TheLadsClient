@@ -55,7 +55,7 @@ public final class PredictionFx12111 {
         ClientLevel level = mc.level;
         if (!mc.isSameThread() || level == null || player != mc.player
                 || player.isSpectator() || !target.isAttackable() || target instanceof Projectile) return;
-        if (target instanceof LivingEntity living && (living.isDeadOrDying() || living.getInvulnerableTime() > 10)) return;
+        if (target instanceof LivingEntity living && (living.isDeadOrDying() || living.invulnerableTime > 10)) return;
         logOnce();
         long now = System.currentTimeMillis();
         boolean smash = ExtraModules.MACE_OPTIMIZER.isEnabled() && target instanceof LivingEntity

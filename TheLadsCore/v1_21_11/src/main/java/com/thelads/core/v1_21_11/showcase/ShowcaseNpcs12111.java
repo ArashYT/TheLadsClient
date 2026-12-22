@@ -13,7 +13,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.PositionPath;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
@@ -197,7 +196,7 @@ final class ShowcaseNpcs12111 {
             if (npc.entity.isRemoved()) { it.remove(); continue; }
             if (npc.walkEnd > 0) {
                 double t = Math.min(1.0, (now - npc.walkStart) / (double) (npc.walkEnd - npc.walkStart));
-                npc.entity.moveOrInterpolateTo(PositionPath.of(npc.from.lerp(npc.to, t)), npc.entity.getYRot(), npc.entity.getXRot());
+                npc.entity.moveOrInterpolateTo(npc.from.lerp(npc.to, t), npc.entity.getYRot(), npc.entity.getXRot());
                 if (t >= 1.0) npc.walkEnd = 0;
             }
             if (npc.dying >= 0 && ++npc.dying >= 20) {

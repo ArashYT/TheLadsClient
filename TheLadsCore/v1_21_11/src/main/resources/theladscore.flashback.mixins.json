@@ -5,6 +5,7 @@
   "plugin": "com.thelads.core.v1_21_11.feature.flashback.mixin.FlashbackMixinPlugin",
   "client": [
     "ExportWriterMixin",
+    "ExportJobMixin",
     "ReplayFolderMixin"
   ],
   "injectors": {

@@ -265,15 +265,22 @@ final class Hud170Capture {
     }
 
     private static int field(Object owner, String name) throws ReflectiveOperationException {
-        var field = owner.getClass().getDeclaredField(name);
-        field.setAccessible(true);
-        return field.getInt(owner);
+        return chatField(owner, name).getInt(owner);
     }
 
     private static int lines(Object owner, String name) throws ReflectiveOperationException {
-        var field = owner.getClass().getDeclaredField(name);
-        field.setAccessible(true);
-        return ((java.util.List<?>) field.get(owner)).size();
+        return ((java.util.List<?>) chatField(owner, name).get(owner)).size();
+    }
+
+    /** 1.21.11: the ChatComponent fields these read, by intermediary name (see MemberQa12111). */
+    private static java.lang.reflect.Field chatField(Object owner, String name) throws ReflectiveOperationException {
+        var type = net.minecraft.client.gui.components.ChatComponent.class;
+        return switch (name) {
+            case "chatScrollbarPos" -> MemberQa12111.field(type, "field_2066", "I");
+            case "trimmedMessages" -> MemberQa12111.field(type, "field_2064", "Ljava/util/List;");
+            case "allMessages" -> MemberQa12111.field(type, "field_2061", "Ljava/util/List;");
+            default -> throw new NoSuchFieldException(name);
+        };
     }
 
     /** Sets a Simple Voice Chat client setting in memory; its previous value, or null without Simple Voice Chat. */

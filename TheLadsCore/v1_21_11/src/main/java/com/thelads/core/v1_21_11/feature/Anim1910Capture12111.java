@@ -57,7 +57,7 @@ final class Anim1910Capture12111 {
                 pendingShot = "crossbow-loaded";
                 mc.player.setXRot(-60); // at the sky: nothing to mine or hit
                 mc.options.keyAttack.setDown(true);
-                lastSwing = mc.player.getSwingAnimation(0);
+                lastSwing = mc.player.getAttackAnim(0);
             }
             case 115 -> {
                 mc.options.keyAttack.setDown(false);
@@ -86,7 +86,7 @@ final class Anim1910Capture12111 {
             default -> {}
         }
         if (tick > 75 && tick < 115) {
-            float swing = mc.player.getSwingAnimation(0);
+            float swing = mc.player.getAttackAnim(0);
             if (swing < lastSwing) restarts++;
             lastSwing = swing;
             if (tick == 95) pendingShot = "holding-attack";

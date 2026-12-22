@@ -97,7 +97,7 @@ public final class NativeItemPhysics {
     /** BURNS and FLOATS for this item: fuel, a flammable block, or one of ItemPhysics' named materials. */
     private static int kind(Level level, ItemStack stack) {
         return KINDS.computeIfAbsent(stack.getItem(), item -> {
-            boolean fuel = stack.has(net.minecraft.core.component.DataComponents.COOKING_FUEL);
+            boolean fuel = level.fuelValues().isFuel(stack);
             boolean block = item instanceof BlockItem placed && placed.getBlock().defaultBlockState().ignitedByLava();
             String id = BuiltInRegistries.ITEM.getKey(item).getPath();
             return (ItemPhysics.burns(id, fuel, block) ? BURNS : 0) | (ItemPhysics.floats(id, fuel, block) ? FLOATS : 0);
@@ -184,7 +184,7 @@ public final class NativeItemPhysics {
             picking = true;
             try { item.playerTouch(host); } finally { picking = false; }
         });
-        player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
+        player.swing(InteractionHand.MAIN_HAND);
         return true;
     }
 
@@ -207,7 +207,7 @@ public final class NativeItemPhysics {
 
     /** What vanilla does for one press of the drop key. */
     static void drop(Minecraft mc, boolean all) {
-        mc.gameMode.dropItem(mc.player, all);
+        if (mc.player.drop(all)) mc.player.swing(InteractionHand.MAIN_HAND);
     }
 
     /** LivingEntity.createItemStackToDrop on the server: the host's charged throw leaves the hand faster. */

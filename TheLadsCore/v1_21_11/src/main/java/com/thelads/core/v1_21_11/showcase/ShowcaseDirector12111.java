@@ -75,8 +75,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
-import org.lwjgl.sdl.SDLMouse;
-import org.lwjgl.sdl.SDLVideo;
+import org.lwjgl.glfw.GLFW;
 import com.thelads.core.config.HudSettings;
 import net.minecraft.client.gui.GuiGraphics;
 import org.slf4j.Logger;
@@ -361,11 +360,11 @@ public final class ShowcaseDirector12111 {
         if (!m.matches()) { LOGGER.error("Lads showcase director: bad LADS_SHOWCASE_WINDOW {}", spec); return; }
         long handle = mc.getWindow().handle();
         int w = Integer.parseInt(m.group(1)), h = Integer.parseInt(m.group(2));
-        SDLVideo.SDL_SetWindowFullscreen(handle, false);
-        SDLVideo.SDL_SetWindowBordered(handle, false);
-        SDLVideo.SDL_SetWindowResizable(handle, false); // SDL then lets Windows size it past the desktop (min = max = this size)
-        SDLVideo.SDL_SetWindowSize(handle, w, h);
-        if (m.group(3) != null) SDLVideo.SDL_SetWindowPosition(handle, Integer.parseInt(m.group(3)), Integer.parseInt(m.group(4)));
+        if (mc.getWindow().isFullscreen()) mc.getWindow().toggleFullScreen();
+        GLFW.glfwSetWindowAttrib(handle, GLFW.GLFW_DECORATED, GLFW.GLFW_FALSE);
+        GLFW.glfwSetWindowAttrib(handle, GLFW.GLFW_RESIZABLE, GLFW.GLFW_FALSE);
+        GLFW.glfwSetWindowSize(handle, w, h);
+        if (m.group(3) != null) GLFW.glfwSetWindowPos(handle, Integer.parseInt(m.group(3)), Integer.parseInt(m.group(4)));
         LOGGER.info("Lads showcase director: window {}x{} at {},{}", w, h, m.group(3), m.group(4));
     }
 
@@ -450,7 +449,7 @@ public final class ShowcaseDirector12111 {
             int w = mc.getWindow().getWidth(), h = mc.getWindow().getHeight();
             if (!(mx >= 0 && mx <= w && my >= 0 && my <= h)) {
                 double tx = lastCursorX >= 0 ? lastCursorX : w / 2.0, ty = lastCursorY >= 0 ? lastCursorY : h / 2.0;
-                mc.mouseHandler.onMove(mc.getWindow().handle(), tx, ty, 0, 0);
+                ((com.thelads.core.v1_21_11.feature.qa.mixin.MouseHandlerQaInvoker) mc.mouseHandler).ladsQaMove(mc.getWindow().handle(), tx, ty, 0, 0);
             }
         }
 
@@ -491,7 +490,7 @@ public final class ShowcaseDirector12111 {
             double winX = curGuiX * scale;
             double winY = curGuiY * scale;
 
-            mc.mouseHandler.onMove(mc.getWindow().handle(), winX, winY, 0, 0);
+            ((com.thelads.core.v1_21_11.feature.qa.mixin.MouseHandlerQaInvoker) mc.mouseHandler).ladsQaMove(mc.getWindow().handle(), winX, winY, 0, 0);
             lastCursorX = winX;
             lastCursorY = winY;
 
@@ -1364,13 +1363,13 @@ public final class ShowcaseDirector12111 {
                     final double fx = targetX, fy = targetY;
                     mc.execute(() -> {
                         double scale = mc.getWindow().getGuiScale();
-                        mc.mouseHandler.onMove(mc.getWindow().handle(), fx * scale, fy * scale, 0, 0);
+                        ((com.thelads.core.v1_21_11.feature.qa.mixin.MouseHandlerQaInvoker) mc.mouseHandler).ladsQaMove(mc.getWindow().handle(), fx * scale, fy * scale, 0, 0);
                     });
                 }
             }
             case "click" -> {
                 String btnStr = cmd.arg(0, "left").toLowerCase(Locale.ROOT);
-                int btn = "right".equals(btnStr) ? InputConstants.MOUSE_BUTTON_RIGHT : InputConstants.MOUSE_BUTTON_LEFT; // 26.x (SDL): left 1, right 3
+                int btn = "right".equals(btnStr) ? InputConstants.MOUSE_BUTTON_RIGHT : InputConstants.MOUSE_BUTTON_LEFT;
                 var win = mc.getWindow(); // the editor zooms on each click (AGY-SHOW-V2 "Click zoom")
                 marks.add((System.currentTimeMillis() - scriptStart) + String.format(Locale.ROOT, " click %.4f %.4f",
                     mc.mouseHandler.xpos() / win.getWidth(), mc.mouseHandler.ypos() / win.getHeight()));
@@ -1378,20 +1377,20 @@ public final class ShowcaseDirector12111 {
                 mc.execute(() -> {
                     long handle = mc.getWindow().handle();
                     MouseButtonInfo info = new MouseButtonInfo(btn, 0);
-                    mc.mouseHandler.onButton(handle, info, 1);
-                    mc.mouseHandler.onButton(handle, info, 0);
+                    ((com.thelads.core.v1_21_11.feature.qa.mixin.MouseHandlerQaInvoker) mc.mouseHandler).ladsQaButton(handle, info, 1);
+                    ((com.thelads.core.v1_21_11.feature.qa.mixin.MouseHandlerQaInvoker) mc.mouseHandler).ladsQaButton(handle, info, 0);
                 });
             }
             case "scroll" -> {
                 double amount = cmd.doubleArg(0, 0);
-                mc.execute(() -> mc.mouseHandler.onScroll(mc.getWindow().handle(), 0.0, amount));
+                mc.execute(() -> ((com.thelads.core.v1_21_11.feature.qa.mixin.MouseHandlerQaInvoker) mc.mouseHandler).ladsQaScroll(mc.getWindow().handle(), 0.0, amount));
             }
             case "type" -> {
                 String text = cmd.arg(0, "");
                 long msPerChar = cmd.longArg(1, 0);
                 for (int i = 0; i < text.length(); i++) {
                     char ch = text.charAt(i);
-                    mc.execute(() -> mc.keyboardHandler.charTyped(mc.getWindow().handle(), new CharacterEvent(ch)));
+                    mc.execute(() -> ((com.thelads.core.v1_21_11.feature.qa.mixin.KeyboardHandlerQaInvoker) mc.keyboardHandler).ladsQaCharTyped(mc.getWindow().handle(), new CharacterEvent(ch)));
                     if (msPerChar > 0) Thread.sleep(msPerChar);
                 }
             }
@@ -1403,10 +1402,10 @@ public final class ShowcaseDirector12111 {
                     mc.execute(() -> {
                         long handle = mc.getWindow().handle();
                         KeyEvent press = new KeyEvent(keyCode, shortcutKey, 0);
-                        mc.keyboardHandler.keyPress(handle, 1, press);
-                        mc.keyboardHandler.keyPress(handle, 0, press);
+                        ((com.thelads.core.v1_21_11.feature.qa.mixin.KeyboardHandlerQaInvoker) mc.keyboardHandler).ladsQaKeyPress(handle, 1, press);
+                        ((com.thelads.core.v1_21_11.feature.qa.mixin.KeyboardHandlerQaInvoker) mc.keyboardHandler).ladsQaKeyPress(handle, 0, press);
                         if (keyName.length() == 1) {
-                            mc.keyboardHandler.charTyped(handle, new CharacterEvent(keyName.charAt(0)));
+                            ((com.thelads.core.v1_21_11.feature.qa.mixin.KeyboardHandlerQaInvoker) mc.keyboardHandler).ladsQaCharTyped(handle, new CharacterEvent(keyName.charAt(0)));
                         }
                     });
                 } else {
@@ -1463,7 +1462,7 @@ public final class ShowcaseDirector12111 {
             case "mousedown", "mouseup" -> {
                 int btn = "right".equalsIgnoreCase(cmd.arg(0, "left")) ? InputConstants.MOUSE_BUTTON_RIGHT : InputConstants.MOUSE_BUTTON_LEFT;
                 int action = verb.equals("mousedown") ? 1 : 0;
-                mc.execute(() -> mc.mouseHandler.onButton(mc.getWindow().handle(), new MouseButtonInfo(btn, 0), action));
+                mc.execute(() -> ((com.thelads.core.v1_21_11.feature.qa.mixin.MouseHandlerQaInvoker) mc.mouseHandler).ladsQaButton(mc.getWindow().handle(), new MouseButtonInfo(btn, 0), action));
             }
             case "drag" -> { // drag <x1> <y1> <x2> <y2> [ms] | drag @label <x2> <y2> [ms]: glide to the start, press, glide to the end, release
                 double x1, y1;
@@ -1479,12 +1478,12 @@ public final class ShowcaseDirector12111 {
                 long ms = cmd.longArg(i + 2, 800);
                 long handle = mc.getWindow().handle();
                 glide(mc, x1, y1, 450);
-                mc.execute(() -> mc.mouseHandler.onButton(handle, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0), 1));
+                mc.execute(() -> ((com.thelads.core.v1_21_11.feature.qa.mixin.MouseHandlerQaInvoker) mc.mouseHandler).ladsQaButton(handle, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0), 1));
                 clickPulseAt = System.currentTimeMillis();
                 Thread.sleep(120);
                 glide(mc, x2, y2, ms);
                 Thread.sleep(80);
-                mc.execute(() -> mc.mouseHandler.onButton(handle, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0), 0));
+                mc.execute(() -> ((com.thelads.core.v1_21_11.feature.qa.mixin.MouseHandlerQaInvoker) mc.mouseHandler).ladsQaButton(handle, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0), 0));
             }
             case "hudpos" -> { // hudpos <Module> <x> <y> [center]: place a HUD module (GUI units, top-left; "center" = x/y is its center)
                 Module m = findModule(cmd.arg(0, ""));

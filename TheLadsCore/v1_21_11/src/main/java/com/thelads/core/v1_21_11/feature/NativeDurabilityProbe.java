@@ -35,7 +35,7 @@ public final class NativeDurabilityProbe {
         if (initialized || !Boolean.getBoolean("thelads.verifyDurabilityTooltip")) return;
         initialized = true;
         ClientTickEvents.START_CLIENT_TICK.register(mc -> {
-            if (done || !mc.isGameLoadFinished() || mc.gui.overlay() != null || mc.font == null || mc.level == null || mc.player == null) return;
+            if (done || !mc.isGameLoadFinished() || mc.getOverlay() != null || mc.font == null || mc.level == null || mc.player == null) return;
             done = true;
             try { run(); }
             catch (Throwable failure) { LoggerFactory.getLogger("TheLadsCore").error("Lads durability tooltip probe FAILED after {} checks", passed, failure); }
@@ -133,7 +133,7 @@ public final class NativeDurabilityProbe {
                 for (var component : components) {
                     var tooltip = ClientTooltipComponent.create(component.getVisualOrderText());
                     check(tooltip.getWidth(mc.font) > 0 && tooltip.getHeight(mc.font) > 0, "style has actual native tooltip dimensions");
-                    tooltip.extractText(graphics, mc.font, 20, y); y += tooltip.getHeight(mc.font);
+                    tooltip.renderText(graphics, mc.font, 20, y); y += tooltip.getHeight(mc.font);
                 }
                 int[] extracted = {0};
                 // 26.2 queues text separately from textured GUI elements until glyph preparation.

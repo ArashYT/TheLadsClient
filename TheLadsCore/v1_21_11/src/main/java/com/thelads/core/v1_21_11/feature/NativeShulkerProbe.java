@@ -87,7 +87,7 @@ final class NativeShulkerProbe {
             require(state instanceof ShulkerIconState, "actual shulker render state implements icon snapshot"); passed++;
             var icon = (ShulkerIconState) state;
             Vec3 camera = Vec3.atCenterOf(position).add(0, 0, 3);
-            renderer.render(box, state, 0, camera, null);
+            renderer.extractRenderState(box, state, 0, camera, null);
             require(icon.lads$shulkerIcon().isEmpty(), "unknown box extracts no item geometry"); passed++;
 
             ItemStack placed = new ItemStack(Items.SHULKER_BOX);
@@ -95,7 +95,7 @@ final class NativeShulkerProbe {
             box.applyComponentsFromItemStack(placed);
             require(ShulkerContents.resolve(box).is(Items.DIAMOND), "transformed placement component hook captures actual stack contents"); passed++;
             size.setValue(80); height.setValue(50);
-            renderer.render(box, state, 0, camera, null);
+            renderer.extractRenderState(box, state, 0, camera, null);
             require(!icon.lads$shulkerIcon().isEmpty(), "real item model is prepared by transformed shulker extraction"); passed++;
             require(Math.abs(icon.lads$iconScale() - .8) < .00001 && Math.abs(icon.lads$iconHeight() - 1.5) < .00001,
                 "size and height settings change the extracted transform"); passed++;
@@ -110,22 +110,22 @@ final class NativeShulkerProbe {
             renderer.submit(state, pose, collector, new CameraRenderState());
             require(itemSubmissions[0] > 0 && pose.last().pose().equals(poseBefore), "real renderer submits icon geometry and restores pose"); passed++;
             mode.setIndex(1);
-            renderer.render(box, state, 0, camera, null);
+            renderer.extractRenderState(box, state, 0, camera, null);
             require(icon.lads$shulkerIcon().isEmpty(), "uniform mode hides mixed placed boxes"); passed++;
             mode.setIndex(0);
-            renderer.render(box, state, 0, camera, null);
+            renderer.extractRenderState(box, state, 0, camera, null);
             require(!icon.lads$shulkerIcon().isEmpty(), "first-item mode restores mixed-box icon"); passed++;
             worldIcon.set(false);
-            renderer.render(box, state, 0, camera, null);
+            renderer.extractRenderState(box, state, 0, camera, null);
             require(icon.lads$shulkerIcon().isEmpty(), "world-icon control independently disables world geometry"); passed++;
             worldIcon.set(true);
-            renderer.render(box, state, 0, camera, null);
+            renderer.extractRenderState(box, state, 0, camera, null);
             require(!icon.lads$shulkerIcon().isEmpty(), "world-icon control restores world geometry"); passed++;
             module.setEnabled(false);
-            renderer.render(box, state, 0, camera, null);
+            renderer.extractRenderState(box, state, 0, camera, null);
             require(icon.lads$shulkerIcon().isEmpty(), "disable clears previously prepared geometry"); passed++;
             module.setEnabled(true); distance.setValue(8);
-            renderer.render(box, state, 0, camera.add(20, 0, 0), null);
+            renderer.extractRenderState(box, state, 0, camera.add(20, 0, 0), null);
             require(icon.lads$shulkerIcon().isEmpty(), "configured distance culls icon extraction"); passed++;
             box.applyComponentsFromItemStack(new ItemStack(Items.SHULKER_BOX));
             require(ShulkerContents.resolve(box).isEmpty(), "empty placed container removes the previous preview"); passed++;

@@ -160,7 +160,7 @@ final class MouseTweaksCapture {
             }
             case 12 -> {
                 if (mc.screen instanceof CreativeModeInventoryScreen creative && !creative.isInventoryOpen()) {
-                    var select = CreativeModeInventoryScreen.class.getDeclaredMethod("selectTab", CreativeModeTab.class);
+                    var select = MemberQa12111.method(CreativeModeInventoryScreen.class, "method_2466", "(Lnet/minecraft/class_1761;)V", CreativeModeTab.class);
                     select.setAccessible(true);
                     for (CreativeModeTab tab : CreativeModeTabs.allTabs()) if (tab.getType() == CreativeModeTab.Type.INVENTORY) select.invoke(creative, tab);
                 }
@@ -266,8 +266,8 @@ final class MouseTweaksCapture {
 
     /** Screen position of a menu slot's centre: the screen's own leftPos and topPos. */
     private static double[] at(AbstractContainerScreen<?> screen, int slot) throws Exception {
-        var left = AbstractContainerScreen.class.getDeclaredField("leftPos");
-        var top = AbstractContainerScreen.class.getDeclaredField("topPos");
+        var left = MemberQa12111.field(AbstractContainerScreen.class, "field_2776", "I");
+        var top = MemberQa12111.field(AbstractContainerScreen.class, "field_2800", "I");
         left.setAccessible(true);
         top.setAccessible(true);
         var s = screen.getMenu().getSlot(slot);

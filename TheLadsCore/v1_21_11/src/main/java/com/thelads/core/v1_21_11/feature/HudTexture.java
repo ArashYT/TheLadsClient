@@ -2,7 +2,6 @@ package com.thelads.core.v1_21_11.feature;
 
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.textures.FilterMode;
 import java.util.ArrayList;
@@ -19,7 +18,6 @@ import net.minecraft.client.gui.render.state.BlitRenderState;
 import net.minecraft.client.gui.render.state.GuiElementRenderState;
 import net.minecraft.client.gui.render.state.GuiRenderState;
 import org.joml.Matrix3x2f;
-import org.joml.Vector4f;
 
 /**
  * 1.9.12 perf round 2: the capped HUD (HudCapture) kept as one texture between builds. A replayed HUD still went through the whole
@@ -42,7 +40,6 @@ public final class HudTexture {
     }
 
     private static final boolean ENABLED = Boolean.parseBoolean(System.getProperty("lads.hudTexture", "true"));
-    private static final Vector4f CLEAR = new Vector4f(0);
     private static final GuiRenderState STATE = new GuiRenderState();
     /** Elements of the last build that are drawn as they are every frame, in their order. */
     private static final List<GuiElementRenderState> LIVE = new ArrayList<>();
@@ -82,7 +79,7 @@ public final class HudTexture {
         var mc = Minecraft.getInstance();
         var window = mc.getWindow();
         int w = window.getWidth(), h = window.getHeight();
-        if (target == null) target = new TextureTarget("Lads HUD", w, h, GpuFormat.RGBA8_UNORM, GpuFormat.D32_FLOAT);
+        if (target == null) target = new TextureTarget("Lads HUD", w, h, true);
         else if (target.width != w || target.height != h) target.resize(w, h);
         float scale = window.getGuiScale();
         blit = new BlitRenderState(RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
@@ -107,7 +104,7 @@ public final class HudTexture {
     /** GuiRenderStateCaptureMixin: an element of the build that has to be drawn live (true: it is kept, not added to the HUD state). */
     public static boolean keepLive(GuiRenderState state, GuiElementRenderState element) {
         if (!building || state != STATE) return false;
-        var blend = element.pipeline().getColorTargetStates().getFirst().blendFunction().orElse(null);
+        var blend = element.pipeline().getBlendFunction().orElse(null);
         if (BlendFunction.TRANSLUCENT.equals(blend) || BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA.equals(blend)) return false;
         LIVE.add(element);
         return true;
@@ -133,8 +130,8 @@ public final class HudTexture {
     public static boolean show(GuiRenderState state) {
         if (blit == null) return false;
         if (empty) return true;
-        for (var element : LIVE) state.addGuiElement(element);
-        state.addGuiElement(blit);
+        for (var element : LIVE) state.submitGuiElement(element);
+        state.submitGuiElement(blit);
         qaShown++;
         return true;
     }
@@ -145,18 +142,19 @@ public final class HudTexture {
         if (renderer == null) {
             if (!ENABLED) return;
             var mainRenderer = (Renderer) main;
-            renderer = new GuiRenderer(STATE, mainRenderer.lads$features(), List.of());
+            var features = mainRenderer.lads$features();
+            renderer = new GuiRenderer(STATE, Minecraft.getInstance().renderBuffers().bufferSource(), features.getSubmitNodeStorage(), features, List.of());
             ((Renderer) renderer).lads$sharePictureRenderers(mainRenderer.lads$pictureRenderers());
             return; // the next capped build uses it
         }
         if (!dirty || target == null) return;
         dirty = false;
         if (empty) return; // nothing to draw: the image is not shown either
-        RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(target.getColorTexture(), CLEAR, target.getDepthTexture(), 0.0);
+        RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(target.getColorTexture(), 0, target.getDepthTexture(), 1.0);
         inHudPass = true;
         try {
-            renderer.render();
-            renderer.endFrame();
+            renderer.render(Minecraft.getInstance().gameRenderer.fogRenderer.getBuffer(net.minecraft.client.renderer.fog.FogRenderer.FogMode.NONE));
+            renderer.incrementFrameNumber();
             qaDrawn++;
         } finally {
             inHudPass = false;

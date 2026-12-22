@@ -23,7 +23,7 @@ dependencies {
     mappings loom.officialMojangMappings()
     modImplementation 'net.fabricmc:fabric-loader:0.19.3'
     // The version the 1.21.11 launcher pack ships (game-mods/1.21.11/client-mods.json).
-    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.141.6+1.21.11'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.141.7+1.21.11'
 
     implementation project(':common')
     // Retained MIT configuration libraries, as nested in Screenshot Viewer 1.3.5 for 1.21.11 (../v26_3/libs/README.md).

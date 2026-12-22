@@ -9,7 +9,7 @@ import java.util.function.Supplier;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.PlayerFaceExtractor;
+import net.minecraft.client.gui.components.PlayerFaceRenderer;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.GuiMessage;
 import net.minecraft.util.ARGB;
@@ -26,6 +26,12 @@ import net.minecraft.world.entity.player.PlayerSkin;
  */
 public final class NativeChatHeads {
     /** GuiMessage's sender skin, where its name starts and the message's first wrapped line (ChatHeadsMessageMixin). */
+    // 1.21.11: GuiMessage.Line has no parent(); a mixin on Line keeps the message it was split from.
+    public interface Parented {
+        GuiMessage lads$parent();
+        void lads$parent(GuiMessage message);
+    }
+
     public interface Sender {
         Supplier<PlayerSkin> lads$head();
         int lads$at();
@@ -93,8 +99,10 @@ public final class NativeChatHeads {
 
     /** Chat pixels this line's text moves right after the head (Before name: the first line only; its text before the name stays). */
     public static int shift(GuiMessage.Line line) {
-        int offset = offset(line.parent());
-        return offset == 0 || !beforeName() || line.content() == ((Sender) (Object) line.parent()).lads$first() ? offset : 0;
+        GuiMessage parent = ((Parented) (Object) line).lads$parent();
+        if (parent == null) return 0;
+        int offset = offset(parent);
+        return offset == 0 || !beforeName() || line.content() == ((Sender) (Object) parent).lads$first() ? offset : 0;
     }
 
     /** Code points of the first line before the head: the sender's name, or 0 when the name is not on that line. */
@@ -120,7 +128,7 @@ public final class NativeChatHeads {
     public static void draw(GuiMessage message, int x, int top, float opacity) {
         Supplier<PlayerSkin> head = ((Sender) (Object) message).lads$head();
         if (graphics != null && head != null && offset(message) > 0)
-            PlayerFaceExtractor.render(graphics, head.get(), x, top, 8, ARGB.white(opacity));
+            PlayerFaceRenderer.draw(graphics, head.get(), x, top, 8, ARGB.white(opacity));
     }
 
     /** Chat starts drawing into {@code target} (null: done); true when the layout changed and chat must wrap its lines again. */

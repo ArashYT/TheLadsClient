@@ -132,7 +132,7 @@ final class RaisedDollCapture {
                     mc.setScreen(null);
                     ((SliderOption) raised().getOption("Hotbar")).setValue(12);
                     ((SliderOption) raised().getOption("Chat")).setValue(24);
-                    mc.gui.getChat().addClientSystemMessage(Component.literal("Lads Raised QA: chat 24 px up"));
+                    mc.gui.getChat().addMessage(Component.literal("Lads Raised QA: chat 24 px up"));
                     mc.gui.setOverlayMessage(Component.literal("Lads Raised QA: action bar 12 px up"), false);
                 }
                 case 2 -> {

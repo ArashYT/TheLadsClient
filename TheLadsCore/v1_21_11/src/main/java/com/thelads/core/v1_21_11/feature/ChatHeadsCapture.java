@@ -190,7 +190,7 @@ final class ChatHeadsCapture {
     private static void checkHeads() {
         Minecraft mc = Minecraft.getInstance();
         try {
-            var field = ChatComponent.class.getDeclaredField("allMessages");
+            var field = MemberQa12111.field(ChatComponent.class, "field_2061", "Ljava/util/List;");
             field.setAccessible(true);
             @SuppressWarnings("unchecked") List<GuiMessage> messages = (List<GuiMessage>) field.get(mc.gui.getChat());
             if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("chat_heads")) {
@@ -246,8 +246,8 @@ final class ChatHeadsCapture {
     /** Adds (or removes) the second player in the client's own tab list; the server never hears of it. */
     @SuppressWarnings("unchecked")
     private static void tabList(ClientPacketListener connection, boolean add) throws ReflectiveOperationException {
-        var map = ClientPacketListener.class.getDeclaredField("playerInfoMap");
-        var listed = ClientPacketListener.class.getDeclaredField("listedPlayers");
+        var map = MemberQa12111.field(ClientPacketListener.class, "field_3693", "Ljava/util/Map;");
+        var listed = MemberQa12111.field(ClientPacketListener.class, "field_40489", "Ljava/util/Set;");
         map.setAccessible(true);
         listed.setAccessible(true);
         Map<UUID, PlayerInfo> infos = (Map<UUID, PlayerInfo>) map.get(connection);

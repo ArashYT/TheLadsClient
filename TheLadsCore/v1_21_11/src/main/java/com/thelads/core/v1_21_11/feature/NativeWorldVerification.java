@@ -38,7 +38,7 @@ public final class NativeWorldVerification {
     private static final Logger LOGGER = LoggerFactory.getLogger("TheLadsCore");
     private static final String VERSION = "1.21.11", SAVE = QaWorldGuard.saveName(VERSION);
     private static boolean initialized, verified, failed, opened, readyLogged, closing, originalPause, syntheticInput;
-    private static long titleSince, openedAt, nextStopCheck, captureAfter, frames;
+    private static long titleSince, openedAt, nextStopCheck, captureAfter, frames, slimesClearedAt;
     private static Path gameDirectory;
     private static boolean captureStarted;
     private static int chatCaptureStep;
@@ -68,8 +68,8 @@ public final class NativeWorldVerification {
         ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> close());
     }
 
-    private static void initialize() {
-        if (initialized) return;
+    public static void initialize() {
+        if (initialized || !Boolean.getBoolean("thelads.verifyAutoWorld")) return;
         initialized = true;
         try {
             gameDirectory = QaWorldGuard.gameDirectory(FabricLoader.getInstance().getGameDir(), VERSION);
@@ -180,10 +180,14 @@ public final class NativeWorldVerification {
                 throw new IllegalStateException("QA world did not become ready within 90 seconds; screen=" + (mc.screen == null ? "none" : mc.screen.getClass().getName()));
             Path menuRequest = gameDirectory.resolve(".lads-qa-capture-menu");
             Path hudRequest = gameDirectory.resolve(".lads-qa-capture-hud");
-            if (menuScreen == null && readyLogged && worldReady()
+            // A menu or HUD capture opens a screen, which zooms out and stops item use: never while a world capture runs.
+            if (menuScreen == null && readyLogged && worldReady() && !captureBusy()
+                && !com.thelads.core.v1_21_11.feature.screenshots.screen.manage_screenshots.NativeScreenshotsProbe.running()
                 && (Files.isRegularFile(menuRequest, LinkOption.NOFOLLOW_LINKS) || Files.isRegularFile(hudRequest, LinkOption.NOFOLLOW_LINKS))) {
                 boolean hud = Files.isRegularFile(hudRequest, LinkOption.NOFOLLOW_LINKS);
                 Files.delete(hud ? hudRequest : menuRequest);
+                // Superflat spawns slimes; a QA player slain while the screens are photographed stalls the run: peaceful from here on (the probes before need hostile mobs).
+                if (mc.getConnection() != null) mc.getConnection().sendCommand("difficulty peaceful");
                 previousScreen = mc.screen;
                 captureKind = hud ? "HUD" : "pause";
                 if (hud) {
@@ -197,6 +201,59 @@ public final class NativeWorldVerification {
             }
         } catch (Exception failure) { fail("world startup", failure); }
     }
+
+    static Path checkedGameDirectory(Path candidate) throws IOException { return QaWorldGuard.gameDirectory(candidate, VERSION); }
+
+    private static final java.util.Map<String, java.util.function.BooleanSupplier> BAR_RUNS = new java.util.LinkedHashMap<>();
+    static {
+        BAR_RUNS.put("HUD info", HudInfoCapture::busy); BAR_RUNS.put("kill banner", KillBannerCapture::busy); BAR_RUNS.put("kill streak", KillStreakCapture::busy);
+        BAR_RUNS.put("kill banner 1.9.1", KillBanner191Capture::busy); BAR_RUNS.put("old animations", OldAnimationsCapture::busy);
+        BAR_RUNS.put("1.7.2 animations", Anim172Capture::busy); BAR_RUNS.put("zoom", ZoomCapture::busy); BAR_RUNS.put("server features", ServerFeaturesCapture::busy);
+        BAR_RUNS.put("chat heads", ChatHeadsCapture::busy); BAR_RUNS.put("F3 FOV", F3FovCapture::busy); BAR_RUNS.put("raised doll", RaisedDollCapture::busy);
+        BAR_RUNS.put("HUD layout", HudLayoutCapture::busy); BAR_RUNS.put("mouse tweaks", MouseTweaksCapture::busy);
+        BAR_RUNS.put("resolution", ResolutionCapture::busy); BAR_RUNS.put("dynamic lights", DynamicLightsCapture::busy);
+        BAR_RUNS.put("AppleSkin sync", com.thelads.core.v1_21_11.feature.food.AppleSkinSyncCapture::busy); BAR_RUNS.put("skin layers", SkinLayersCapture::busy);
+        BAR_RUNS.put("sprint", SprintCapture::busy); BAR_RUNS.put("HUD 1.7.0", Hud170Capture::busy); BAR_RUNS.put("UI", UiCapture::busy);
+        BAR_RUNS.put("item physics", ItemPhysicsCapture::busy);
+        BAR_RUNS.put("inventory", InventoryCapture::busy); BAR_RUNS.put("particle core", ParticleCoreCapture::busy); BAR_RUNS.put("sounds", SoundsCapture::busy);
+        BAR_RUNS.put("Hypixel", HypixelCapture::busy); BAR_RUNS.put("action bar", ActionBarCapture::busy); BAR_RUNS.put("world", WorldCapture::busy);
+        BAR_RUNS.put("items", ItemsCapture::busy); BAR_RUNS.put("fixes", FixesCapture::busy); BAR_RUNS.put("f1914", F1914Capture12111::busy);
+    }
+    private static String barPrev;
+    /** Once per tick: a capture that became busy and reported no run of its own gets a bar run until it is not busy any more. */
+    private static void barRuns() {
+        if (!com.thelads.core.client.qa.QaProgress.on()) return;
+        String busy = null;
+        for (var run : BAR_RUNS.entrySet()) if (run.getValue().getAsBoolean()) { busy = run.getKey(); break; }
+        if (busy != null && !busy.equals(barPrev) && !com.thelads.core.client.qa.QaProgress.running()) {
+            com.thelads.core.client.qa.QaProgress.begin(busy, 0);
+            com.thelads.core.client.qa.QaProgress.step("running");
+        } else if (busy == null && barPrev != null && barPrev.equals(com.thelads.core.client.qa.QaProgress.run())) com.thelads.core.client.qa.QaProgress.done();
+        barPrev = busy;
+    }
+    static boolean captureBusy() {
+        return HudInfoCapture.busy() || KillBannerCapture.busy() || KillStreakCapture.busy() || KillBanner191Capture.busy() || OldAnimationsCapture.busy() || Anim172Capture.busy() || ZoomCapture.busy() || ServerFeaturesCapture.busy() ||
+            ChatHeadsCapture.busy() || F3FovCapture.busy() || RaisedDollCapture.busy() || HudLayoutCapture.busy() || MouseTweaksCapture.busy() ||
+            ResolutionCapture.busy() || DynamicLightsCapture.busy() || com.thelads.core.v1_21_11.feature.food.AppleSkinSyncCapture.busy() ||
+            SkinLayersCapture.busy() || SprintCapture.busy() || Hud170Capture.busy() || UiCapture.busy() || ItemPhysicsCapture.busy() || InventoryCapture.busy() || ParticleCoreCapture.busy() || SoundsCapture.busy() || HypixelCapture.busy()
+            || ActionBarCapture.busy()
+            || WorldCapture.busy()
+            || ItemsCapture.busy()
+            || FixesCapture.busy()
+            || F1914Capture12111.busy()
+            || P2PCapture12111.busy()
+            || com.thelads.core.v1_21_11.cosmetics.anim.EmoteCapture12111.busy();
+    }
+    /** A client-only QA fixture of this type, even while the level is Peaceful (a reused QA world may still be; hostile types return null). */
+    public static <T extends net.minecraft.world.entity.Entity> T fixture(net.minecraft.world.entity.EntityType<T> type) {
+        var level = Minecraft.getInstance().level;
+        var data = level.getLevelData();
+        var was = data.getDifficulty();
+        if (was == Difficulty.PEACEFUL) data.setDifficulty(Difficulty.NORMAL);
+        try { return type.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD); }
+        finally { data.setDifficulty(was); }
+    }
+    public static boolean menuCaptureActive() { return menuScreen != null; }
 
     /** Opens this version's QA save, or creates it in the checked saves folder on the first run. */
     private static void openOrCreate(Minecraft mc, long now) throws IOException {

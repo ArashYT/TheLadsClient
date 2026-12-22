@@ -10,7 +10,7 @@ import net.minecraft.world.item.ItemStack;
 public record ShulkerTooltip(ShulkerSummary contents) implements TooltipComponent, ClientTooltipComponent {
     @Override public int getWidth(Font font) { return 174; }
     @Override public int getHeight(Font font) { return 76; }
-    @Override public void extractImage(Font font, int x, int y, int width, int height, GuiGraphics graphics) {
+    @Override public void renderImage(Font font, int x, int y, int width, int height, GuiGraphics graphics) {
         graphics.fill(x, y, x + 174, y + 73, 0xff151a21);
         graphics.fill(x, y, x + 174, y + 1, 0xff61d9b4);
         graphics.drawString(font, contents.occupied() + "/27 slots  ·  " + contents.count() + " items", x + 6, y + 4, 0xffb8c9d0, false);

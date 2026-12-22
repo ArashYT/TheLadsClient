@@ -29,7 +29,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityType;
@@ -110,7 +110,7 @@ public final class NativeDynamicLights {
     /** Packed light coordinates with the dynamic block light at this block (any thread). */
     public static int coords(int coords, BlockPos pos) {
         int light = DynamicLights.WORLD.at(pos.getX(), pos.getY(), pos.getZ());
-        return light > LightCoordsUtil.block(coords) ? LightCoordsUtil.withBlock(coords, light) : coords;
+        return light > LightTexture.block(coords) ? LightTexture.pack(light, LightTexture.sky(coords)) : coords;
     }
 
     /** An entity's block light with the dynamic light at its light probe. */

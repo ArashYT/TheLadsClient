@@ -17,7 +17,7 @@ public class NarratorShortcutMixin {
         Minecraft mc = Minecraft.getInstance();
         Screen screen = mc.gui != null ? mc.screen : null;
         return !NativeQualityOfLife.enabled("DisableNarrator")
-            && (screen == null || !screen.isInputCaptured())
+            && (screen == null || !com.thelads.core.v1_21_11.gui.InputCapture.captured(screen))
             && narrator.isActive();
     }
 }

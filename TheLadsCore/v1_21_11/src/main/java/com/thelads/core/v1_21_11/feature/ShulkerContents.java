@@ -32,7 +32,7 @@ public final class ShulkerContents {
     }
 
     public static ItemStack first(ItemContainerContents contents) {
-        return contents == null ? ItemStack.EMPTY : contents.nonEmptyItemCopyStream().findFirst().orElse(ItemStack.EMPTY);
+        return contents == null ? ItemStack.EMPTY : contents.nonEmptyStream().findFirst().orElse(ItemStack.EMPTY);
     }
 
     public static ItemStack first(List<ItemStack> slots, int count) {

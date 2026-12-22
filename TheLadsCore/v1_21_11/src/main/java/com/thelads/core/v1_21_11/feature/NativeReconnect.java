@@ -112,7 +112,7 @@ public final class NativeReconnect {
 
     /** Below the screen's last button. Fabric runs this again on a resize: the old pair is replaced, the countdown goes on. */
     private static void addButtons(DisconnectedScreen screen) {
-        List<AbstractWidget> widgets = Screens.getWidgets(screen);
+        List<AbstractWidget> widgets = Screens.getButtons(screen);
         widgets.remove(retry);
         widgets.remove(cancel);
         retry = cancel = null;

@@ -10,7 +10,6 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.debug.DebugEntrySystemSpecs;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
@@ -87,14 +86,13 @@ public final class NativeBetterF3 {
         info.fps = mc.getFps();
         info.fpsLimit = mc.getFramerateLimitTracker().getFramerateLimit();
         info.particles = mc.particleEngine.countParticles();
-        info.entities = mc.levelExtractor.entityStatistics();
-        info.cpu = DebugEntrySystemSpecs.getCpuInfo();
+        info.entities = mc.levelRenderer.getEntityStatistics();
+        info.cpu = com.mojang.blaze3d.platform.GLX._getCpuInfo();
         var device = RenderSystem.tryGetDevice();
         if (device != null) {
-            var gpu = device.getDeviceInfo();
-            info.gpu = gpu.name();
-            info.gpuVendor = gpu.vendorName();
-            info.glVersion = gpu.driverInfo().lines().findFirst().orElse(gpu.driverInfo());
+            info.gpu = device.getRenderer();
+            info.gpuVendor = device.getVendor();
+            info.glVersion = device.getVersion().lines().findFirst().orElse(device.getVersion());
         }
         info.displayWidth = mc.getWindow().getWidth();
         info.displayHeight = mc.getWindow().getHeight();

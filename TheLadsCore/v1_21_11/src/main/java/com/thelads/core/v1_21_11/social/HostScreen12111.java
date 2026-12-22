@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.storage.LevelResource;
 
 /** Multiplayer Options (replaces Open to LAN) on 26.3: host screen for the common HostScreenLogic, forwards render and input only. */
-public final class HostScreen12111 extends Screen {
+public final class HostScreen12111 extends Screen implements com.thelads.core.v1_21_11.gui.InputCapture {
     private final HostScreenLogic ui;
 
     public HostScreen12111(Screen parent) {
@@ -24,9 +24,8 @@ public final class HostScreen12111 extends Screen {
             () -> Minecraft.getInstance().setScreen(parent));
     }
 
-    @Override
     public boolean isInputCaptured() {
-        return ui.isEditingText() || super.isInputCaptured();
+        return ui.isEditingText();
     }
 
     @Override

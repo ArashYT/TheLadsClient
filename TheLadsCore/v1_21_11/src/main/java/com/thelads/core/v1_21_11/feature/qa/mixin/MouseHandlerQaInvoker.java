@@ -11,4 +11,6 @@ public interface MouseHandlerQaInvoker {
     @Invoker("onScroll") void ladsQaScroll(long window, double horizontal, double vertical);
     @Accessor("xpos") void ladsQaXpos(double value);
     @Accessor("ypos") void ladsQaYpos(double value);
+    @org.spongepowered.asm.mixin.gen.Invoker("onButton") void ladsQaButton(long window, net.minecraft.client.input.MouseButtonInfo info, int action);
+    @org.spongepowered.asm.mixin.gen.Invoker("onMove") void ladsQaMove(long window, double x, double y);
 }

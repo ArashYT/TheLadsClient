@@ -9,7 +9,7 @@ import com.thelads.core.client.social.SocialState;
 import com.thelads.core.client.social.ui.SocialToasts;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.networking.v1.ServerboundPlayChannelEvents;
+import net.fabricmc.fabric.api.client.networking.v1.C2SPlayChannelEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -108,8 +108,8 @@ public final class HostPacks12111 {
 
     public static void init() {
         try {
-            PayloadTypeRegistry.clientboundPlay().register(Payload.TYPE, Payload.CODEC);
-            PayloadTypeRegistry.serverboundPlay().register(Payload.TYPE, Payload.CODEC);
+            PayloadTypeRegistry.playS2C().register(Payload.TYPE, Payload.CODEC);
+            PayloadTypeRegistry.playC2S().register(Payload.TYPE, Payload.CODEC);
         } catch (RuntimeException e) {
             LOGGER.warn("Host packs channel not registered: {}", e.toString());
             return;
@@ -117,7 +117,7 @@ public final class HostPacks12111 {
         // Our integrated server: announced to the players who join it (guests), so they know this host can share packs
         ServerPlayNetworking.registerGlobalReceiver(Payload.TYPE, (payload, ctx) -> onHost(payload, ctx.player()));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> offers.remove(handler.getPlayer().getUUID()));
-        ServerboundPlayChannelEvents.REGISTER.register((handler, sender, client, channels) -> {
+        C2SPlayChannelEvents.REGISTER.register((handler, sender, client, channels) -> {
             if (channels.contains(Payload.TYPE.id())) client.execute(HostPacks12111::hello);
         });
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> client.execute(HostPacks12111::hello));

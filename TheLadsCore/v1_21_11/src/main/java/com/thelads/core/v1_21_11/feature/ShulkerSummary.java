@@ -15,7 +15,7 @@ public record ShulkerSummary(List<ItemStack> slots, ItemStack first, int occupie
 
     public static ShulkerSummary of(ItemContainerContents contents) {
         if (contents == null) return EMPTY;
-        return CACHE.computeIfAbsent(contents, c -> build(c.itemCopies().limit(27).toList(), false));
+        return CACHE.computeIfAbsent(contents, c -> build(c.stream().limit(27).toList(), false));
     }
 
     public static ShulkerSummary of(List<ItemStack> items) {

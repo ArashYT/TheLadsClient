@@ -43,7 +43,7 @@ public final class NativeSharedContentProbe {
     static void tick() {
         if (done || !SharedContentQa.requested()) return;
         Minecraft mc = Minecraft.getInstance();
-        if (!mc.isGameLoadFinished() || mc.gui.overlay() != null) return;
+        if (!mc.isGameLoadFinished() || mc.getOverlay() != null) return;
         if ("create".equals(System.getProperty(SharedContentQa.ROLE)) && (mc.level == null || mc.getSingleplayerServer() == null)) return;
         done = true;
         SharedContentQa.run(qa -> run(mc, qa));

@@ -18,7 +18,7 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.Entity;
 import org.joml.Matrix4f;
@@ -72,7 +72,7 @@ public final class World12111 {
         if (outline != 0 && type.outline().isPresent()) { // glowing: the same mesh in the outline pass, as submitModel does for models
             if (emitter.outline == null) emitter.outline = new Emitter(emitter.cape);
             emitter.outline.quads = emitter.quads;
-            emitter.outline.light = LightCoordsUtil.FULL_BRIGHT;
+            emitter.outline.light = LightTexture.FULL_BRIGHT;
             emitter.outline.overlay = overlay;
             emitter.outline.color = outline;
             collector.submitCustomGeometry(pose, type.outline().get(), emitter.outline);
@@ -97,8 +97,8 @@ public final class World12111 {
         Font.DisplayMode mode = module.seeThrough() ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.POLYGON_OFFSET;
         float x = -mc.font.width(text) / 2f;
         if (module.background.get())
-            collector.submitTextBackground(pose, x - 1, -1, -x, 9, mc.options.getBackgroundColor(0.25f), mode, LightCoordsUtil.FULL_BRIGHT);
-        collector.submitText(pose, x, 0, FormattedCharSequence.forward(text, Style.EMPTY), module.shadow.get(), mode, LightCoordsUtil.FULL_BRIGHT,
+            collector.submitTextBackground(pose, x - 1, -1, -x, 9, mc.options.getBackgroundColor(0.25f), mode, LightTexture.FULL_BRIGHT);
+        collector.submitText(pose, x, 0, FormattedCharSequence.forward(text, Style.EMPTY), module.shadow.get(), mode, LightTexture.FULL_BRIGHT,
             TntTimerModule.color(ticksLeft), 0, 0);
         pose.popPose();
         timersDrawn++;

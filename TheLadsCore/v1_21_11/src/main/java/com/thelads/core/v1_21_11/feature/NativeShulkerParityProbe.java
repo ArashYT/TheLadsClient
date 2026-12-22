@@ -77,13 +77,13 @@ final class NativeShulkerParityProbe {
             check(tooltip instanceof ShulkerTooltip && tooltip.getWidth(minecraft.font) == 174 && tooltip.getHeight(minecraft.font) == 76,
                 "real tooltip factory recognizes native grid");
             var grid = new GuiRenderState();
-            tooltip.extractImage(minecraft.font, 4, 4, 174, 76, new GuiGraphics(minecraft, grid, 0, 0));
+            tooltip.renderImage(minecraft.font, 4, 4, 174, 76, new GuiGraphics(minecraft, grid, 0, 0));
             check(items(grid) == 2, "actual grid extracts both occupied item models");
             check(texts(grid) == 3, "actual grid extracts stack counts and totals");
             check(elements(grid) == 29, "actual grid draws 27 slots and Lads panel");
             set("Item Counts", false);
             var noCounts = new GuiRenderState();
-            tooltip.extractImage(minecraft.font, 4, 4, 174, 76, new GuiGraphics(minecraft, noCounts, 0, 0));
+            tooltip.renderImage(minecraft.font, 4, 4, 174, 76, new GuiGraphics(minecraft, noCounts, 0, 0));
             check(texts(noCounts) == 1 && items(noCounts) == 2, "count toggle removes count text while preserving item models");
             set("Item Counts", true);
             int gridLines = box.getTooltipLines(Item.TooltipContext.of(minecraft.level), minecraft.player, TooltipFlag.NORMAL).size();

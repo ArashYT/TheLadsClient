@@ -33,6 +33,8 @@ public final class NativeQualityOfLife {
             if (VoiceChatIntegration.loaded()) ModuleSupport.registerBuiltIn(voice);
             else ModuleSupport.registerUnavailable(voice, "Simple Voice Chat is not installed in this game.");
         // The Entity Culling switch is the 1.8.9 Core's own culling; 26.x culls hidden entities by itself, with no switch.
+        // 1.21.11: not possible because vanilla InterpolationHandler already smooths linearly; there is nothing to restore.
+        ModuleSupport.registerUnavailable("Smooth Movement", "Minecraft 1.21.11 already moves other entities this smoothly.");
         ModuleSupport.registerUnavailable("EntityCulling", "Only for Minecraft 1.8.9: this version already skips drawing hidden entities by itself.");
         NativeHudInfo.register();
         NativeConnectionStatus.register();

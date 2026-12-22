@@ -1,18 +1,18 @@
 package com.thelads.core.v1_21_11.feature;
 
-import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.ColorTargetState;
-import com.mojang.blaze3d.pipeline.CompiledRenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
-import java.util.Optional;
+import com.mojang.blaze3d.platform.DepthTestFunction;
+import com.mojang.blaze3d.shaders.UniformType;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import java.util.OptionalInt;
 import java.util.stream.Stream;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import com.thelads.core.client.RenderScalePolicy;
@@ -63,12 +63,12 @@ public final class NativeRenderScale {
         nativeWidth = destination.width;
         nativeHeight = destination.height;
         if (!settings.enabled() || Math.abs(effectiveScale - 1) < .0001 || mc.getWindow().isIconified()) return destination;
-        int limit = RenderSystem.getDevice().getDeviceInfo().limits().maxTextureSize();
+        int limit = RenderSystem.getDevice().getMaxTextureSize();
         RenderScalePolicy.Size size = RenderScalePolicy.size(destination.width, destination.height, effectiveScale, limit);
         if (!ready(world) || world.width != size.width() || world.height != size.height()
             || world.getColorTexture().getFormat() != destination.getColorTexture().getFormat()) {
             discardWorldTarget();
-            world = new TextureTarget("Lads scaled world", size.width(), size.height(), destination.getColorTexture().getFormat(), destination.getDepthTexture().getFormat());
+            world = new TextureTarget("Lads scaled world", size.width(), size.height(), true);
         }
         // The outline target is the only persistent LevelRenderer attachment. Frame-graph
         // transparency, weather and particle targets derive their size from mainRenderTarget.
@@ -88,14 +88,14 @@ public final class NativeRenderScale {
     /** Shared by the world pass and the opt-in GPU pixel readback checks. */
     static void blit(RenderTarget source, RenderTarget destination, int method) {
         try (var pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
-            () -> "Lads world resolution composite", destination.getColorTextureView(), Optional.empty())) {
+            () -> "Lads world resolution composite", destination.getColorTextureView(), OptionalInt.empty())) {
             // Vanilla's unblended fullscreen triangle. No vertex buffer, raw GL state,
             // or Sodium-specific render backend is needed.
             pass.setPipeline(compiled(method));
             RenderSystem.bindDefaultUniforms(pass);
-            pass.setUniform("InSampler", source.getColorTextureView(), RenderSystem.getSamplerCache()
+            pass.bindTexture("InSampler", source.getColorTextureView(), RenderSystem.getSamplerCache()
                 .getClampToEdge(method == RenderScalePolicy.NEAREST ? FilterMode.NEAREST : FilterMode.LINEAR));
-            pass.draw(3, 1, 0, 0);
+            pass.draw(0, 3);
         }
     }
 
@@ -105,23 +105,24 @@ public final class NativeRenderScale {
             .withLocation(Identifier.fromNamespaceAndPath("theladscore", "pipeline/world_" + (sharp ? "sharp" : "smooth")))
             .withVertexShader("core/screenquad")
             .withFragmentShader(Identifier.fromNamespaceAndPath("theladscore", "core/world_upscale"))
-            .withBindGroupLayout(BindGroupLayouts.GLOBALS)
-            .withBindGroupLayout(BindGroupLayouts.IN_SAMPLER)
-            .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
-            .withColorTargetState(ColorTargetState.DEFAULT);
+            .withUniform("Globals", UniformType.UNIFORM_BUFFER)
+            .withSampler("InSampler")
+            .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST).withDepthWrite(false)
+            .withoutBlend()
+            .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES);
         if (sharp) builder.withShaderDefine("LADS_SHARP");
         return builder.build();
     }
 
     /** The method's compiled pass. Linear, Nearest and a shader that does not compile (logged once) use vanilla's blit. */
-    static CompiledRenderPipeline compiled(int method) {
+    static RenderPipeline compiled(int method) {
         RenderPipeline custom = method == RenderScalePolicy.SMOOTH ? SMOOTH : method == RenderScalePolicy.SHARP ? SHARP : null;
-        var pass = custom == null || upscaleFailed ? null : RenderSystem.getCompiledPipelineNullable(custom);
-        if (custom != null && pass == null && !upscaleFailed) {
+        boolean valid = custom != null && !upscaleFailed && RenderSystem.getDevice().precompilePipeline(custom).isValid();
+        if (custom != null && !valid && !upscaleFailed) {
             upscaleFailed = true;
             org.slf4j.LoggerFactory.getLogger("TheLadsCore").error("Better Resolution: the {} shader did not compile; using Linear", custom.getLocation());
         }
-        return pass != null ? pass : RenderSystem.getCompiledPipeline(RenderPipelines.TRACY_BLIT);
+        return valid ? custom : RenderPipelines.TRACY_BLIT;
     }
 
     /** QA: whether Smooth and Sharp compiled (blit falls back to Linear otherwise). */
@@ -156,7 +157,7 @@ public final class NativeRenderScale {
         return target != null && target.width > 0 && target.height > 0
             && target.getColorTexture() != null && !target.getColorTexture().isClosed()
             && target.getColorTextureView() != null
-            && (!target.hasDepth() || target.getDepthTexture() != null && !target.getDepthTexture().isClosed()
+            && (!target.useDepth || target.getDepthTexture() != null && !target.getDepthTexture().isClosed()
                 && target.getDepthTextureView() != null);
     }
 

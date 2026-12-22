@@ -262,10 +262,10 @@ final class ItemsCapture implements ItemsQa.Driver {
     private static void pointer(Slot slot) {
         try {
             AbstractContainerScreen<?> screen = screen();
-            var left = AbstractContainerScreen.class.getDeclaredField("leftPos");
-            var top = AbstractContainerScreen.class.getDeclaredField("topPos");
-            var x = net.minecraft.client.MouseHandler.class.getDeclaredField("xpos");
-            var y = net.minecraft.client.MouseHandler.class.getDeclaredField("ypos");
+            var left = MemberQa12111.field(AbstractContainerScreen.class, "field_2776", "I");
+            var top = MemberQa12111.field(AbstractContainerScreen.class, "field_2800", "I");
+            var x = MemberQa12111.field(net.minecraft.client.MouseHandler.class, "field_1795", "D");
+            var y = MemberQa12111.field(net.minecraft.client.MouseHandler.class, "field_1794", "D");
             for (var field : List.of(left, top, x, y)) field.setAccessible(true);
             var window = mc().getWindow();
             x.setDouble(mc().mouseHandler, (left.getInt(screen) + slot.x + 8) * (double) window.getScreenWidth() / window.getGuiScaledWidth());

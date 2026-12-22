@@ -80,7 +80,7 @@ public final class ShaderToggleQa12111 {
         switch (step) {
             case "world" -> {
                 if (!started) {
-                    if (!(screen instanceof TitleScreen) || mc.gui.overlay() != null || !mc.isGameLoadFinished() || ++held < 100) return false;
+                    if (!(screen instanceof TitleScreen) || mc.getOverlay() != null || !mc.isGameLoadFinished() || ++held < 100) return false;
                     started = true;
                     Path saves = mc.gameDirectory.toPath().resolve("saves");
                     Files.createDirectories(saves);
@@ -174,7 +174,7 @@ public final class ShaderToggleQa12111 {
     }
 
     private static boolean worldReady(Minecraft mc) {
-        return mc.level != null && mc.player != null && mc.screen == null && mc.gui.overlay() == null && mc.player.tickCount >= 100 && !mc.isPaused();
+        return mc.level != null && mc.player != null && mc.screen == null && mc.getOverlay() == null && mc.player.tickCount >= 100 && !mc.isPaused();
     }
 
     private static boolean fail(String message) {
@@ -196,7 +196,7 @@ public final class ShaderToggleQa12111 {
     private static boolean shot(Minecraft mc, String name) throws Exception {
         Path output = mc.gameDirectory.toPath().resolve("screenshots").resolve("shaders-" + TAG + "-" + name + ".png");
         Files.createDirectories(output.getParent());
-        net.minecraft.client.Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), image -> {
+        net.minecraft.client.Screenshot.takeScreenshot(mc.getMainRenderTarget(), image -> {
             try { image.writeToFile(output); LOGGER.info("Lads qa shaders: shot {}", output.getFileName()); }
             catch (Exception failure) { LOGGER.error("Lads qa shaders FAILED: {}", output, failure); }
             finally { image.close(); }

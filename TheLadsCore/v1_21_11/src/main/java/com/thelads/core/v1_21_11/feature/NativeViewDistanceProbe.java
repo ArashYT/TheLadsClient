@@ -51,23 +51,23 @@ final class NativeViewDistanceProbe {
             require(world.last().pose().equals(hand.last().pose()), "world and held-item passes consume the same motion snapshot"); passed++;
 
             vertical.setEnabled(false);
-            minecraft.gameRenderer.mainCamera().render(camera, net.minecraft.client.DeltaTracker.ZERO);
+            minecraft.gameRenderer.getMainCamera().render(camera, net.minecraft.client.DeltaTracker.ZERO);
             require(bob.lads$verticalBob() == 0, "disabled module extracts no camera displacement"); passed++;
             vertical.setEnabled(true);
             minecraft.options.bobView().set(false);
-            minecraft.gameRenderer.mainCamera().render(camera, net.minecraft.client.DeltaTracker.ZERO);
+            minecraft.gameRenderer.getMainCamera().render(camera, net.minecraft.client.DeltaTracker.ZERO);
             require(bob.lads$verticalBob() == 0, "vanilla view-bobbing off suppresses extraction"); passed++;
             minecraft.options.bobView().set(true);
             minecraft.options.screenEffectScale().set(0d);
-            minecraft.gameRenderer.mainCamera().render(camera, net.minecraft.client.DeltaTracker.ZERO);
+            minecraft.gameRenderer.getMainCamera().render(camera, net.minecraft.client.DeltaTracker.ZERO);
             require(bob.lads$verticalBob() == 0, "zero screen-effect strength suppresses extraction"); passed++;
             minecraft.options.screenEffectScale().set(1d);
             minecraft.options.fovEffectScale().set(0d);
-            minecraft.gameRenderer.mainCamera().render(camera, net.minecraft.client.DeltaTracker.ZERO);
+            minecraft.gameRenderer.getMainCamera().render(camera, net.minecraft.client.DeltaTracker.ZERO);
             require(bob.lads$verticalBob() == 0, "zero FOV-effect strength suppresses extraction"); passed++;
             minecraft.options.fovEffectScale().set(1d);
             minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-            minecraft.gameRenderer.mainCamera().render(camera, net.minecraft.client.DeltaTracker.ZERO);
+            minecraft.gameRenderer.getMainCamera().render(camera, net.minecraft.client.DeltaTracker.ZERO);
             require(bob.lads$verticalBob() == 0, "third-person camera does not receive first-person bob"); passed++;
 
             ChestBlockEntity chest = new ChestBlockEntity(BlockPos.ZERO, Blocks.CHEST.defaultBlockState());

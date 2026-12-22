@@ -27,14 +27,13 @@ final class QaAreaA12111 {
                 try { samples.add(new com.mojang.blaze3d.platform.NativeImage(16, 16, false)); } catch (Throwable ignored) { /* no sample */ }
                 QaAreaA.openRow(s[1], s[2], Screen.class, samples, o -> mc.setScreen((Screen) o));
             }
-            case "screenverify" -> QaAreaA.verifyRow(s[1], mc.gui::screen, ""); // screenverify <row>
+            case "screenverify" -> QaAreaA.verifyRow(s[1], () -> mc.screen, ""); // screenverify <row>
             case "hudrow" -> QaAreaA.hudOn(s[1], rest(s, 2));
             case "hudcheck" -> QaAreaA.hudCheck(s[1], rest(s, 2));
             case "hudoff" -> QaAreaA.hudOff(rest(s, 1));
             case "chatlink" -> { // chatlink <row>: a real /lads:social link clicked through Screen.clickCommandAction
                 String tok = QaAreaA.chatLinkToken();
-                var m = Screen.class.getDeclaredMethod("clickCommandAction", net.minecraft.client.player.LocalPlayer.class, String.class, Screen.class);
-                m.setAccessible(true);
+                var m = QaReflect12111.method(Screen.class, "method_71844", void.class, net.minecraft.client.player.LocalPlayer.class, String.class, Screen.class);
                 m.invoke(null, mc.player, "/lads:social " + tok, null);
                 QaAreaA.chatLinkResult(s[1], tok, "Screen.clickCommandAction");
             }
@@ -63,14 +62,14 @@ final class QaAreaA12111 {
         KeyMapping k = find(mc, pendingName);
         if (k == null) { QaAreaA.log("FAIL", s[1], "no key binding " + pendingName + " is registered"); return; }
         pendingOriginal = k.isUnbound() ? InputConstants.UNKNOWN : InputConstants.getKey(k.saveString());
-        pendingSpare = k.isUnbound() ? InputConstants.Type.KEYBOARD.getOrCreate(302 + (Math.abs(pendingName.hashCode()) % 12)) : pendingOriginal; // F13..F24 when unbound
+        pendingSpare = k.isUnbound() ? InputConstants.Type.KEYSYM.getOrCreate(302 + (Math.abs(pendingName.hashCode()) % 12)) : pendingOriginal; // F13..F24 when unbound
         if (k.isUnbound()) { k.setKey(pendingSpare); KeyMapping.resetMapping(); }
         pendingKey = k;
         pendingClash.clear(); // other mappings on the same key (e.g. a mod default on B): parked in memory for the press, restored in keyVerify
         for (KeyMapping o : mc.options.keyMappings) if (o != k && !o.isUnbound() && o.same(k)) pendingClash.put(o, InputConstants.getKey(o.saveString()));
         if (!pendingClash.isEmpty()) { pendingClash.keySet().forEach(o -> o.setKey(InputConstants.UNKNOWN)); KeyMapping.resetMapping(); }
         long win = mc.getWindow().handle();
-        mc.keyboardHandler.keyPress(win, 1, new KeyEvent(pendingSpare.getValue(), 0, 0));
+        ((com.thelads.core.v1_21_11.feature.qa.mixin.KeyboardHandlerQaInvoker) mc.keyboardHandler).ladsQaKeyPress(win, 1, new KeyEvent(pendingSpare.getValue(), 0, 0));
     }
 
     private static void keyVerify(Minecraft mc, String[] s) {
@@ -80,7 +79,7 @@ final class QaAreaA12111 {
         String scr = mc.screen == null ? "none" : mc.screen.getClass().getSimpleName();
         String want = s.length > 2 && s[2].startsWith("screen=") ? s[2].substring(7) : null;
         long win = mc.getWindow().handle();
-        mc.keyboardHandler.keyPress(win, 0, new KeyEvent(pendingSpare.getValue(), 0, 0));
+        ((com.thelads.core.v1_21_11.feature.qa.mixin.KeyboardHandlerQaInvoker) mc.keyboardHandler).ladsQaKeyPress(win, 0, new KeyEvent(pendingSpare.getValue(), 0, 0));
         String defKey = k.getDefaultKey().getName();
         boolean was = pendingOriginal == InputConstants.UNKNOWN;
         if (was) { k.setKey(InputConstants.UNKNOWN); KeyMapping.resetMapping(); }

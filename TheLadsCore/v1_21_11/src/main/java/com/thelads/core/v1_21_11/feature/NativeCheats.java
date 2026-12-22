@@ -26,8 +26,7 @@ public final class NativeCheats {
         if (server == null || mc.player == null) { opened = null; return; }
         if (server != opened) {
             opened = server;
-            Boolean guests = WorldCheats.guests(folder(server));
-            if (guests != null) server.setGuestCommandAccess(guests);
+            // 1.21.11: not possible because there is no per-world Guest Command Access; Open to LAN / publishServer takes the choice each time.
         }
     }
 

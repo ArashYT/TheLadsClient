@@ -177,7 +177,7 @@ public final class NativeCrosshair {
         if(held.getItem() instanceof ProjectileWeaponItem weapon){
             var projectile=player.getProjectile(held);int count=0;var inventory=player.getInventory();
             for(int i=0;i<inventory.getContainerSize();i++){var stack=inventory.getItem(i);if(weapon.getAllSupportedProjectiles().test(stack))count+=stack.getCount();}
-            var loaded=held.get(DataComponents.CHARGED_PROJECTILES);if(loaded!=null&&!loaded.isEmpty()){for(var stack:loaded.getItems().toList())count+=stack.getCount();if(projectile.isEmpty())projectile=loaded.getItems().findFirst().orElse(ItemStack.EMPTY);}
+            var loaded=held.get(DataComponents.CHARGED_PROJECTILES);if(loaded!=null&&!loaded.isEmpty()){for(var stack:loaded.getItems().stream().toList())count+=stack.getCount();if(projectile.isEmpty())projectile=loaded.getItems().stream().findFirst().orElse(ItemStack.EMPTY);}
             boolean infinite=player.getAbilities().instabuild;
             if(held.getItem() instanceof BowItem&&projectile.is(Items.ARROW)){var enchants=held.get(DataComponents.ENCHANTMENTS);if(enchants!=null)infinite|=enchants.keySet().stream().anyMatch(holder->holder.is(net.minecraft.world.item.enchantment.Enchantments.INFINITY));}
             if(projectile.isEmpty())projectile=new ItemStack(Items.ARROW);return new Ammo(projectile,count,infinite);

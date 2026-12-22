@@ -107,7 +107,7 @@ final class QaTce1Ext12111 {
         if (n.equalsIgnoreCase("use")) return mc.options.keyUse.getDefaultKey();
         if (n.equalsIgnoreCase("attack")) return mc.options.keyAttack.getDefaultKey();
         if (n.length() == 1 && n.charAt(0) >= '1' && n.charAt(0) <= '9') return mc.options.keyHotbarSlots[n.charAt(0) - '1'].getDefaultKey();
-        if (n.length() == 1) return InputConstants.Type.KEYBOARD.getOrCreate(Character.toUpperCase(n.charAt(0)));
+        if (n.length() == 1) return InputConstants.Type.KEYSYM.getOrCreate(Character.toUpperCase(n.charAt(0)));
         throw new IllegalArgumentException("key: one character, use or attack");
     }
 }

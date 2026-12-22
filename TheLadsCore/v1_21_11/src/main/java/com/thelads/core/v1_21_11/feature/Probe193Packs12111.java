@@ -254,7 +254,7 @@ public final class Probe193Packs12111 {
     private static void screenshot(Minecraft mc, String file) throws Exception {
         Path output = FabricLoader.getInstance().getGameDir().resolve("screenshots").resolve(file + ".png");
         Files.createDirectories(output.getParent());
-        net.minecraft.client.Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), image -> {
+        net.minecraft.client.Screenshot.takeScreenshot(mc.getMainRenderTarget(), image -> {
             try {
                 image.writeToFile(output);
             } catch (Exception ignored) {}

@@ -187,7 +187,7 @@ final class InventoryCapture {
         AbstractContainerScreen<?> container = (AbstractContainerScreen<?>) screen;
         int left = left(screen), top = field(container, "topPos"), image = field(container, "imageWidth"), high = field(container, "imageHeight");
         int expectedLeft = (screen.width - image) / 2, expectedTop = (screen.height - high) / 2;
-        Method hovered = AbstractContainerScreen.class.getDeclaredMethod("getHoveredSlot", double.class, double.class);
+        Method hovered = MemberQa12111.method(AbstractContainerScreen.class, "method_64240", "(DD)Lnet/minecraft/class_1735;", double.class, double.class);
         hovered.setAccessible(true);
         int slots = 0, found = 0;
         for (Slot slot : container.getMenu().slots) {
@@ -205,7 +205,9 @@ final class InventoryCapture {
     private static int left(Screen screen) throws ReflectiveOperationException { return field(screen, "leftPos"); }
 
     private static int field(Object screen, String name) throws ReflectiveOperationException {
-        var field = AbstractContainerScreen.class.getDeclaredField(name);
+        var field = MemberQa12111.field(AbstractContainerScreen.class, switch (name) { // 1.21.11: by intermediary name
+            case "leftPos" -> "field_2776"; case "topPos" -> "field_2800"; case "imageWidth" -> "field_2792"; default -> "field_2779";
+        }, "I");
         field.setAccessible(true);
         return field.getInt(screen);
     }

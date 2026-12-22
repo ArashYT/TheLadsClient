@@ -14,7 +14,7 @@ public final class NativeWelcomeProbe {
         tick(Minecraft.getInstance(), target);
     }
     private static void tick(Minecraft mc, RenderTarget target) {
-        if (done || !mc.isGameLoadFinished() || mc.gui.overlay() != null) return;
+        if (done || !mc.isGameLoadFinished() || mc.getOverlay() != null) return;
         if (started == 0) started = System.nanoTime();
         if (System.nanoTime() - started < 20_000_000_000L) return;
         done = true;

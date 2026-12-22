@@ -1,23 +1,34 @@
 package com.thelads.core.v1_21_11.feature;
 
-import com.thelads.core.v1_21_11.gui.AccountSwitcherScreen12111;
+import com.thelads.core.client.ladsapi.LadsApiQa;
+import com.thelads.core.client.qa.QaProgress;
+import com.thelads.core.v1_21_11.gui.LadsSettingsScreen12111;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** QA script (-Dthelads.qaScript), the verbs of 26.3's QaProbe26 this version's title and switcher need: wait, world, shot, screen, press, notice, titlelayout, account, session, quit. */
+/**
+ * Scripted QA runner for 1.21.11 driven by -Dthelads.qaScript.
+ * Executes verification steps (ladsapi probe, settings, shot, disconnect, connect, cmd, wait, quit)
+ * and updates the live QA boss bar.
+ */
 public final class QaProbe12111 {
-    private static final Logger LOGGER = LoggerFactory.getLogger("TheLadsCore-26.3");
+    private static final Logger LOGGER = LoggerFactory.getLogger("TheLadsCore-1.21.11");
 
     private enum Phase { TITLE, SCRIPT, DONE }
 
@@ -36,8 +47,9 @@ public final class QaProbe12111 {
     private QaProbe12111() {}
 
     public static void register() {
+        if (registered) return;
         String script = System.getProperty("thelads.qaScript");
-        if (script == null || script.isBlank()) script = System.getenv("LADS_QA_SCRIPT");
+        if (script == null || script.isBlank()) script = System.getenv("LADS_QA_SCRIPT"); // the launcher drops -D flags but keeps the environment
         if (script == null || script.isBlank()) return;
         registered = true;
         ClientLifecycleEvents.CLIENT_STARTED.register(QaProbe12111::begin);
@@ -57,12 +69,15 @@ public final class QaProbe12111 {
 
     private static void begin(Minecraft mc) {
         try {
-            for (String line : Files.readAllLines(Path.of(script))) if (!line.isBlank() && !line.strip().startsWith("#")) steps.add(line.strip());
+            gameDir = FabricLoader.getInstance().getGameDir().toRealPath();
+            active = true;
+            String script = System.getProperty("thelads.qaScript");
+            if (script == null || script.isBlank()) script = System.getenv("LADS_QA_SCRIPT");
+            if (script != null && !script.isBlank()) steps = parse(Path.of(script));
+            LOGGER.info("Lads 1.21.11 QA script BEGIN: {} steps from {}", steps.size(), script);
         } catch (Exception e) {
-            LOGGER.error("Lads qa step FAILED: reading {}: {}", script, e.toString());
-            failed++;
+            fail("begin", e);
         }
-        ClientTickEvents.START_CLIENT_TICK.register(QaProbe12111::tick);
     }
 
     private static void tick(Minecraft mc) {
@@ -72,7 +87,7 @@ public final class QaProbe12111 {
         if (now >= nextStopCheck) {
             nextStopCheck = now + 250_000_000L;
             if (Files.isRegularFile(gameDir.resolve(".lads-qa-stop"))) {
-                LOGGER.info("Lads 26.3 QA STOP: graceful stop request received");
+                LOGGER.info("Lads 1.21.11 QA STOP: graceful stop request received");
                 active = false;
                 mc.stop();
                 return;
@@ -91,13 +106,13 @@ public final class QaProbe12111 {
 
     private static void title(Minecraft mc) {
         if (mc.level != null && mc.player != null && mc.screen == null && mc.player.tickCount >= 20) {
-            LOGGER.info("Lads 26.3 QA READY: joined server/world alive and unpaused");
+            LOGGER.info("Lads 1.21.11 QA READY: joined server/world alive and unpaused");
             phase = Phase.SCRIPT;
             return;
         }
-        if (mc.screen instanceof TitleScreen && mc.gui.overlay() == null) {
+        if (mc.screen instanceof TitleScreen && mc.getOverlay() == null) {
             if (++titleTicks >= 65) {
-                LOGGER.info("Lads 26.3 QA READY: title screen script ready");
+                LOGGER.info("Lads 1.21.11 QA READY: title screen script ready");
                 phase = Phase.SCRIPT;
             }
         }
@@ -108,7 +123,7 @@ public final class QaProbe12111 {
             if (!scriptDone) {
                 scriptDone = true;
                 phase = Phase.DONE;
-                QaProgress.begin("26.3 QA", 1);
+                QaProgress.begin("1.21.11 QA", 1);
                 QaProgress.step("empty script");
                 QaProgress.done();
             }
@@ -116,19 +131,18 @@ public final class QaProbe12111 {
         }
         if (!scriptStarted) {
             scriptStarted = true;
-            LOGGER.info("Lads 26.3 qa script BEGIN: {} steps", steps.size());
-            QaProgress.begin("26.3 script", steps.size());
+            LOGGER.info("Lads 1.21.11 qa script BEGIN: {} steps", steps.size());
+            QaProgress.begin("1.21.11 script", steps.size());
             QaProgress.slowAfter(600_000);
         }
         if (hudEdit) {
             try {
-                if (!com.thelads.core.client.hud.HudEditorQa.tick(HudLayoutQa12111.DRIVER)) return;
+                if (!com.thelads.core.client.hud.HudEditorQa.tick(HudLayoutCapture.DRIVER)) return;
             } catch (RuntimeException e) {
-                LOGGER.error("Lads qa step FAILED: hudedit: {}", e.toString(), e);
-                failed++;
+                stepFailed("hudedit", e);
             }
             hudEdit = false;
-            if (com.thelads.core.client.hud.HudEditorQa.failed() > 0) { failed++; LOGGER.error("Lads qa step FAILED: {} HUD editor checks failed (Lads hud layout FAILED)", com.thelads.core.client.hud.HudEditorQa.failed()); }
+            if (com.thelads.core.client.hud.HudEditorQa.failed() > 0) stepFailed("hudedit", new IllegalStateException(com.thelads.core.client.hud.HudEditorQa.failed() + " HUD editor checks failed (Lads hud layout FAILED)"));
             waitTicks = 10;
             return;
         }
@@ -152,7 +166,7 @@ public final class QaProbe12111 {
             pendingShot = null;
             try {
                 shot(mc, name);
-                LOGGER.info("Lads 26.3 qa shot: {}", name);
+                LOGGER.info("Lads 1.21.11 qa shot: {}", name);
                 passed++;
             } catch (Exception e) {
                 stepFailed("shot " + name, e);
@@ -164,7 +178,7 @@ public final class QaProbe12111 {
             }
             String[] step = steps.get(index++);
             String label = String.join(" ", step);
-            LOGGER.info("Lads 26.3 qa step {}/{}: {}", index, steps.size(), label);
+            LOGGER.info("Lads 1.21.11 qa step {}/{}: {}", index, steps.size(), label);
             QaProgress.step(label);
             try {
                 run(mc, step);
@@ -182,9 +196,13 @@ public final class QaProbe12111 {
             scriptDone = true;
             phase = Phase.DONE;
             QaProgress.done();
-            LOGGER.info("Lads 26.3 qa script END: {} passed, {} failed", passed, failedSteps);
+            LOGGER.info("Lads 1.21.11 qa script END: {} passed, {} failed", passed, failedSteps);
             LOGGER.info("Lads qa script END: {} passed, {} failed", passed, failedSteps);
         }
+    }
+
+    private static com.thelads.core.v1_21_11.feature.qa.mixin.KeyboardHandlerQaInvoker keys(Minecraft mc) {
+        return (com.thelads.core.v1_21_11.feature.qa.mixin.KeyboardHandlerQaInvoker) mc.keyboardHandler;
     }
 
     private static void friendso(Minecraft mc) {
@@ -196,20 +214,43 @@ public final class QaProbe12111 {
         int[] keys = new int[] { com.mojang.blaze3d.platform.InputConstants.KEY_B, com.mojang.blaze3d.platform.InputConstants.KEY_O, com.mojang.blaze3d.platform.InputConstants.KEY_B, com.mojang.blaze3d.platform.InputConstants.KEY_O };
         char[] chars = new char[] { 'B', 'o', 'b', 'o' };
         for (int i = 0; i < keys.length; i++) {
-            mc.keyboardHandler.keyPress(win, 1, new net.minecraft.client.input.KeyEvent(keys[i], 0, 0));
-            mc.keyboardHandler.charTyped(win, new net.minecraft.client.input.CharacterEvent(chars[i]));
-            mc.keyboardHandler.keyPress(win, 0, new net.minecraft.client.input.KeyEvent(keys[i], 0, 0));
+            keys(mc).ladsQaKeyPress(win, 1, new net.minecraft.client.input.KeyEvent(keys[i], 0, 0));
+            keys(mc).ladsQaCharTyped(win, new net.minecraft.client.input.CharacterEvent(chars[i], 0));
+            keys(mc).ladsQaKeyPress(win, 0, new net.minecraft.client.input.KeyEvent(keys[i], 0, 0));
         }
         String val = screen.ui().addFriendInput();
         if (mc.screen != screen || !"Bobo".equals(val)) {
             throw new IllegalStateException("friendso failed: screen=" + mc.screen + " input='" + val + "'");
         }
-        if (waitTicks == 0) waitTicks = 1;
+        LOGGER.info("Lads 1.21.11 qa friendso: screen={} input='{}' open=true", mc.screen.getClass().getSimpleName(), val);
     }
 
-    private static void end() {
-        done = true;
-        LOGGER.info("Lads qa script END: {} passed, {} failed", passed, failed);
+    private static void stepFailed(String what, Exception e) {
+        failedSteps++;
+        QaProgress.result(QaProgress.Result.FAIL);
+        LOGGER.error("Lads 1.21.11 qa step FAILED: {}: {}", what, e.toString(), e);
+    }
+
+    /** QA: a servers.dat with no stored choice, Disabled and Enabled, read by the game's own list; the title Network button's entry. The file is put back. */
+    private static void packs113(Minecraft mc) throws IOException {
+        Path file = com.thelads.core.shared.SharedContentPaths.serversFile();
+        byte[] before = Files.exists(file) ? Files.readAllBytes(file) : null;
+        net.minecraft.nbt.ListTag servers = new net.minecraft.nbt.ListTag();
+        for (String kind : List.of("none", "false", "true")) {
+            net.minecraft.nbt.CompoundTag entry = new net.minecraft.nbt.CompoundTag();
+            entry.putString("name", "QA " + kind);
+            entry.putString("ip", "qa-" + kind + ".invalid");
+            if (!kind.equals("none")) entry.putBoolean("acceptTextures", kind.equals("true"));
+            servers.add(entry);
+        }
+        net.minecraft.nbt.CompoundTag root = new net.minecraft.nbt.CompoundTag();
+        root.put("servers", servers);
+        net.minecraft.nbt.NbtIo.write(root, file);
+        net.minecraft.client.multiplayer.ServerList list = new net.minecraft.client.multiplayer.ServerList(mc);
+        list.load();
+        for (int i = 0; i < list.size(); i++) LOGGER.info("Lads qa packs113: {} = {}", list.get(i).ip, list.get(i).getResourcePackStatus());
+        LOGGER.info("Lads qa packs113: Network button entry = {}", new ServerData(com.thelads.core.client.LadsNetwork.NAME, com.thelads.core.client.LadsNetwork.ADDRESS, ServerData.Type.OTHER).getResourcePackStatus());
+        if (before != null) Files.write(file, before); else Files.delete(file);
     }
 
     private static void run(Minecraft mc, String[] s) throws Exception {
@@ -267,7 +308,9 @@ public final class QaProbe12111 {
                 else throw new IllegalArgumentException("unknown screen '" + target + "'");
             }
             case "disconnect" -> {
-                if (mc.level != null) mc.disconnectFromWorld(net.minecraft.client.multiplayer.ClientLevel.DEFAULT_QUIT_MESSAGE);
+                if (mc.level != null) {
+                    mc.disconnectFromWorld(ClientLevel.DEFAULT_QUIT_MESSAGE);
+                }
                 mc.setScreen(new TitleScreen());
             }
             case "connect" -> {
@@ -310,16 +353,17 @@ public final class QaProbe12111 {
             case "assertshots" -> {
                 List<String> names = com.thelads.core.client.qa.QaScreenshotFixtures.extractManageScreenNames(mc.screen);
                 com.thelads.core.client.qa.QaScreenshotFixtures.assertNewestFirst(names);
-                LOGGER.info("Lads 26.3 qa newest-first: {}", names);
+                LOGGER.info("Lads 1.21.11 qa newest-first: {}", names);
             }
-            case "log" -> LOGGER.info("Lads 26.3 qa log: {}", rest(s, 1));
-            case "vanilla" -> LOGGER.info("Lads 26.3 qa vanilla: {}", NativeServerOptions.qa(rest(s, 1))); // vanilla <options.txt names>: effective values
-            case "sodium" -> LOGGER.info("Lads 26.3 qa sodium: savedOption={} rule={} epoch={}", sodiumVisibleOnly(), com.thelads.core.client.ladsapi.ServerSettings.sodiumAnimatesAll(), com.thelads.core.client.ladsapi.SodiumAnimation.epoch);
+            case "log" -> LOGGER.info("Lads 1.21.11 qa log: {}", rest(s, 1));
+            case "vanilla" -> LOGGER.info("Lads 1.21.11 qa vanilla: {}", NativeServerOptions.qa(rest(s, 1))); // vanilla <options.txt names>: effective values
+            case "sodium" -> LOGGER.info("Lads 1.21.11 qa sodium: savedOption={} rule={} epoch={}", sodiumVisibleOnly(), com.thelads.core.client.ladsapi.ServerSettings.sodiumAnimatesAll(), com.thelads.core.client.ladsapi.SodiumAnimation.epoch);
             case "textui" -> textUi(mc, s);
-            case "gui" -> { mc.options.guiScale().set(Integer.parseInt(arg(s, 1))); mc.resizeGui(); } // the GUI scale, 0 = auto
+            case "gui" -> { mc.options.guiScale().set(Integer.parseInt(arg(s, 1))); mc.resizeDisplay(); } // the GUI scale, 0 = auto
             case "pointer" -> { // where a real mouse would be, in window pixels: hover states and tooltips render for a shot
-                pointer("xpos", Double.parseDouble(arg(s, 1)));
-                pointer("ypos", Double.parseDouble(arg(s, 2)));
+                var mouse = (com.thelads.core.v1_21_11.feature.qa.mixin.MouseHandlerQaInvoker) mc.mouseHandler;
+                mouse.ladsQaXpos(Double.parseDouble(arg(s, 1)));
+                mouse.ladsQaYpos(Double.parseDouble(arg(s, 2)));
             }
             case "click" -> qaClick(mc, Double.parseDouble(arg(s, 1)), Double.parseDouble(arg(s, 2))); // click x y: GUI pixels, through the open screen's own mouse handlers
             case "titlerow" -> { // titlerow layout|panorama <i>: a click on that row of the open title list
@@ -328,10 +372,10 @@ public final class QaProbe12111 {
                 qaClick(mc, at[0], at[1]);
             }
             case "titlekey" -> com.thelads.core.client.title.TitleOverlay.keyPressed(Integer.parseInt(arg(s, 1))); // titlekey <GLFW code>: a key for the open title list (264 Down, 257 Enter)
-            case "keypress" -> { // keypress <InputConstants code, an SDL scancode>: a press and release through the keyboard handler, as a real key (43 Tab, 41 Esc, 77 End)
+            case "keypress" -> { // keypress <InputConstants code, a GLFW key code>: a press and release through the keyboard handler, as a real key (258 Tab, 256 Esc, 269 End)
                 var ev = new net.minecraft.client.input.KeyEvent(Integer.parseInt(arg(s, 1)), 0, 0);
-                mc.keyboardHandler.keyPress(mc.getWindow().handle(), 1, ev);
-                mc.keyboardHandler.keyPress(mc.getWindow().handle(), 0, ev);
+                keys(mc).ladsQaKeyPress(mc.getWindow().handle(), 1, ev);
+                keys(mc).ladsQaKeyPress(mc.getWindow().handle(), 0, ev);
             }
             case "focus" -> { // log the open screen's focused element
                 var f = mc.screen.getFocused();
@@ -358,23 +402,18 @@ public final class QaProbe12111 {
             case "panoramaversion" -> {
                 var mod = com.thelads.core.config.ModuleManager.getInstance().getModule("TitleScreen");
                 if (mod != null && mod.getOption(com.thelads.core.modules.TitleScreenModule.PANORAMA_VERSION) instanceof com.thelads.core.config.DropdownOption opt) {
-                    opt.select(arg);
+                    opt.select(arg(s, 1));
                     com.thelads.core.config.ConfigManager.save();
                 }
             }
-            case "settings" -> { // the modules menu, optionally opened on a page or module: settings page:HUD | open:HUD/PvP | search:color | Hit Color
-                var screen = new com.thelads.core.v1_21_11.gui.LadsSettingsScreen12111(mc.screen);
-                mc.setScreen(screen);
-                if (!arg.isEmpty()) screen.openModule(arg);
-            }
             case "settingsclick" -> {
-                var screen = (com.thelads.core.v1_21_11.gui.LadsSettingsScreen12111) mc.screen;
-                String id = arg;
+                var screen = (LadsSettingsScreen12111) mc.screen;
+                String id = rest(s, 1);
                 var rect = screen.ui().controlBounds(id);
                 if (rect == null) {
                     for (String cid : screen.ui().controlIds()) if (cid.startsWith(id)) { id = cid; rect = screen.ui().controlBounds(cid); break; }
                 }
-                if (rect == null) throw new IllegalStateException("settingsclick: no control " + arg + " in " + screen.ui().controlIds());
+                if (rect == null) throw new IllegalStateException("settingsclick: no control " + id + " in " + screen.ui().controlIds());
                 var ev = new net.minecraft.client.input.MouseButtonEvent(rect.x() + rect.width() / 2.0, rect.y() + rect.height() / 2.0,
                     new net.minecraft.client.input.MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0));
                 screen.mouseClicked(ev, false);
@@ -382,9 +421,16 @@ public final class QaProbe12111 {
                 LOGGER.info("Lads qa settingsclick: {} at {},{}", id, rect.x() + rect.width() / 2, rect.y() + rect.height() / 2);
             }
             case "settingstype" -> {
-                var screen = (com.thelads.core.v1_21_11.gui.LadsSettingsScreen12111) mc.screen;
-                arg.codePoints().forEach(c -> screen.charTyped(new net.minecraft.client.input.CharacterEvent(c, 0)));
-                LOGGER.info("Lads qa settingstype: '{}' query='{}'", arg, screen.ui().getSearchQuery());
+                var screen = (LadsSettingsScreen12111) mc.screen;
+                String text = rest(s, 1);
+                text.codePoints().forEach(c -> screen.charTyped(new net.minecraft.client.input.CharacterEvent(c, 0)));
+                LOGGER.info("Lads qa settingstype: '{}' query='{}'", text, screen.ui().getSearchQuery());
+            }
+            case "f2" -> Screenshot.grab(gameDir.toFile(), null, mc.getMainRenderTarget(), 1, m -> LOGGER.info("Lads 1.21.11 qa f2: {}", m.getString()));
+            case "dmshots" -> {
+                var all = com.thelads.core.client.social.DmMedia.screenshots(gameDir);
+                LOGGER.info("Lads 1.21.11 qa dmshots: count={}", all.size());
+                for (int i = 0; i < Math.min(3, all.size()); i++) LOGGER.info("Lads 1.21.11 qa dmshots: [{}] {} mtime={}", i, all.get(i), all.get(i).toFile().lastModified());
             }
             case "wintitle" -> {
                 new Thread(() -> {
@@ -400,31 +446,20 @@ public final class QaProbe12111 {
                 }, "LadsQaWinTitle").start();
                 waitTicks = 25;
             }
-            case "gui" -> { mc.options.guiScale().set(Integer.parseInt(arg)); mc.resizeDisplay(); } // the GUI scale, 0 = auto
-            case "pointer" -> { // where a real mouse would be, in window pixels: hover states and tooltips render for a shot
-                String[] xy = arg.split(" ");
-                var mouse = (com.thelads.core.v1_21_11.feature.qa.mixin.MouseHandlerQaInvoker) mc.mouseHandler;
-                mouse.ladsQaXpos(Double.parseDouble(xy[0]));
-                mouse.ladsQaYpos(Double.parseDouble(xy[1]));
+            case "press" -> mc.screen.children().stream().filter(c -> c instanceof net.minecraft.client.gui.components.Button b && b.getMessage().getString().equals(rest(s, 1)))
+                .map(c -> (net.minecraft.client.gui.components.Button) c).findFirst().orElseThrow(() -> new IllegalArgumentException("press: no button " + rest(s, 1)))
+                .onPress(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0));
+            case "account" -> { // account <offline name> | account ms <name>: the switcher open and that account clicked
+                if (!(mc.screen instanceof com.thelads.core.v1_21_11.gui.AccountSwitcherScreen12111)) mc.setScreen(new com.thelads.core.v1_21_11.gui.AccountSwitcherScreen12111(mc.screen));
+                com.thelads.core.client.auth.AccountSwitcherScreen ui = ((com.thelads.core.v1_21_11.gui.AccountSwitcherScreen12111) mc.screen).ui();
+                if (arg(s, 1).equals("ms")) { var ms = new com.thelads.core.client.auth.LadsAccount(arg(s, 2), "069a79f444e94726a5befca90e38aaf5", "microsoft", "0"); ui.getAccounts().add(ms); ui.selectAccount(ms); }
+                else ui.addOfflineAccount(arg(s, 1));
             }
-            case "account" -> { // the switcher open and this offline account added and clicked
-                if (!(mc.screen instanceof AccountSwitcherScreen12111)) mc.setScreen(new AccountSwitcherScreen12111(mc.screen));
-                ((AccountSwitcherScreen12111) mc.screen).ui().addOfflineAccount(arg);
-            }
-            case "session" -> LOGGER.info("Lads qa session: name={} uuid={} profile={} keys={} screen={} status={}", mc.getUser().getName(), mc.getUser().getProfileId(), mc.getGameProfile().name(),
+            case "session" -> LOGGER.info("Lads 1.21.11 qa session: name={} uuid={} profile={} keys={} screen={} status={}", mc.getUser().getName(), mc.getUser().getProfileId(), mc.getGameProfile().name(),
                 mc.getProfileKeyPairManager().getClass().getSimpleName(), mc.screen == null ? "none" : mc.screen.getClass().getSimpleName(),
-                mc.screen instanceof AccountSwitcherScreen12111 a ? a.ui().getStatusMessage() : "");
-            case "srv" -> ServerListQa12111.step(mc, step.split("\\s+"));
-            case "ladsui" -> com.thelads.core.v1_21_11.ladsapi.ui.LadsApiUiQa12111.step(mc, step.split("\\s+"));
-            case "seedshots" -> com.thelads.core.client.qa.QaScreenshotFixtures.seed(FabricLoader.getInstance().getGameDir());
-            case "restoreshots" -> com.thelads.core.client.qa.QaScreenshotFixtures.restore(FabricLoader.getInstance().getGameDir());
-            case "assertshots" -> {
-                List<String> names = com.thelads.core.client.qa.QaScreenshotFixtures.extractManageScreenNames(mc.screen);
-                com.thelads.core.client.qa.QaScreenshotFixtures.assertNewestFirst(names);
-                LOGGER.info("Lads 1.21.11 qa newest-first: {}", names);
-            }
+                mc.screen instanceof com.thelads.core.v1_21_11.gui.AccountSwitcherScreen12111 a ? a.ui().getStatusMessage() : "");
             case "spworld" -> {
-                String w = "qa_b1_sp_263";
+                String w = s.length > 1 ? rest(s, 1) : "qa_b1_sp"; // spworld [folder]: an existing world of this version opens, else a flat one is made
                 if (Files.exists(gameDir.resolve("saves").resolve(w).resolve("level.dat"))) {
                     mc.createWorldOpenFlows().openWorld(w, () -> {});
                 } else {
@@ -437,8 +472,10 @@ public final class QaProbe12111 {
                             .getOrThrow(net.minecraft.world.level.levelgen.presets.WorldPresets.FLAT).value().createWorldDimensions(), mc.screen);
                 }
             }
+            case "world" -> {}
+            case "notice" -> com.thelads.core.client.bridge.LadsGameBridge.get().displayChatMessage(rest(s, 1));
             case "rmspworld" -> {
-                Path sp = gameDir.resolve("saves").resolve("qa_b1_sp_263");
+                Path sp = gameDir.resolve("saves").resolve("qa_b1_sp");
                 if (Files.exists(sp)) {
                     try (var stream = Files.walk(sp)) {
                         for (Path p : stream.sorted(java.util.Comparator.reverseOrder()).toList()) Files.deleteIfExists(p);
@@ -446,11 +483,11 @@ public final class QaProbe12111 {
                 }
             }
             case "quit" -> {
-                LOGGER.info("Lads 26.3 qa quit requested");
+                LOGGER.info("Lads 1.21.11 qa quit requested");
                 scriptDone = true;
                 phase = Phase.DONE;
                 QaProgress.done();
-                LOGGER.info("Lads 26.3 qa script END: {} passed, {} failed", passed + 1, failedSteps);
+                LOGGER.info("Lads 1.21.11 qa script END: {} passed, {} failed", passed + 1, failedSteps);
                 LOGGER.info("Lads qa script END: {} passed, {} failed", passed + 1, failedSteps);
                 mc.stop();
             }
@@ -465,15 +502,9 @@ public final class QaProbe12111 {
         LOGGER.info("Lads qa click: {},{} screen={}", x, y, mc.screen.getClass().getSimpleName());
     }
 
-    private static void pointer(String field, double value) throws ReflectiveOperationException {
-        var f = net.minecraft.client.MouseHandler.class.getDeclaredField(field);
-        f.setAccessible(true);
-        f.setDouble(Minecraft.getInstance().mouseHandler, value);
-    }
-
     /**
-     * The custom text boxes on SDL: textui open friends|host|quickplay|hud, textui tab add, textui flag <the screen logic's private boolean> true|false,
-     * textui type <text> (keyboardHandler.charTyped, which SDL's gate does not stop, so also) textui expect on|off: the game's text input state and SDL's own.
+     * The custom text boxes: textui open friends|host|quickplay|hud, textui tab add, textui flag <the screen logic's private boolean> true|false,
+     * textui type <text> (keyboardHandler.charTyped)
      */
     private static void textUi(Minecraft mc, String[] s) throws ReflectiveOperationException {
         switch (arg(s, 1)) {
@@ -494,7 +525,7 @@ public final class QaProbe12111 {
                 flag.setAccessible(true);
                 flag.setBoolean(ui, Boolean.parseBoolean(arg(s, 3)));
             }
-            case "type" -> rest(s, 2).codePoints().forEach(c -> mc.keyboardHandler.charTyped(mc.getWindow().handle(), new net.minecraft.client.input.CharacterEvent(c)));
+            case "type" -> rest(s, 2).codePoints().forEach(c -> keys(mc).ladsQaCharTyped(mc.getWindow().handle(), new net.minecraft.client.input.CharacterEvent(c, 0)));
             case "dm" -> dmStep(mc, s);
             case "sidebar" -> com.thelads.core.client.title.TitleOverlay.qaSidebar("friends".equals(arg(s, 2))); // the title chat sidebar: textui sidebar friends|messages
             case "best" -> com.thelads.core.client.social.BestFriends.toggle(qaUuid(arg(s, 2))); // textui best <uuid>
@@ -509,20 +540,13 @@ public final class QaProbe12111 {
                     case "warp" -> st.warp(arg(s, 3));
                     default -> throw new IllegalArgumentException("textui party: " + s[2]);
                 }
-                LOGGER.info("Lads 26.3 qa party: {} leader={} invites={} warp={}", st.party(), st.isPartyLeader(), st.partyInvites(), st.pendingPartyWarp());
+                LOGGER.info("Lads 1.21.11 qa party: {} leader={} invites={} warp={}", st.party(), st.isPartyLeader(), st.partyInvites(), st.pendingPartyWarp());
             }
             case "toasts" -> { // textui toasts accept: the newest toast's Join/Accept, as its hotkey; textui toasts log
                 if ("accept".equals(arg(s, 2))) com.thelads.core.client.social.ui.SocialToasts.acceptNewest();
-                LOGGER.info("Lads 26.3 qa toasts: {}", com.thelads.core.client.social.ui.SocialToasts.activeToasts().stream().map(t -> t.title() + ": " + t.body()).toList());
+                LOGGER.info("Lads 1.21.11 qa toasts: {}", com.thelads.core.client.social.ui.SocialToasts.activeToasts().stream().map(t -> t.title() + ": " + t.body()).toList());
             }
-            case "expect" -> {
-                var enabled = com.mojang.blaze3d.platform.TextInputManager.class.getDeclaredField("textInputEnabled");
-                enabled.setAccessible(true);
-                boolean game = enabled.getBoolean(mc.textInputManager()), sdl = org.lwjgl.sdl.SDLKeyboard.SDL_TextInputActive(mc.getWindow().handle());
-                LOGGER.info("Lads 26.3 qa textinput: screen={} textInputEnabled={} SDL_TextInputActive={}", mc.screen.getClass().getSimpleName(), game, sdl);
-                boolean want = "on".equals(arg(s, 2));
-                if (game != want || sdl != want) throw new IllegalStateException("text input should be " + s[2] + ": game " + game + ", SDL " + sdl);
-            }
+            // 1.21.11: no "textui expect" (the game's text input state is 26.x/SDL only; GLFW always delivers chars)
             default -> throw new IllegalArgumentException("textui: " + s[1]);
         }
     }
@@ -543,13 +567,13 @@ public final class QaProbe12111 {
             case "paste" -> {
                 mc.keyboardHandler.setClipboard(rest(s, 3));
                 screen.keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_V, 'v', com.mojang.blaze3d.platform.InputConstants.MOD_CONTROL));
-                LOGGER.info("Lads 26.3 qa dm input after paste: '{}'", ui.dmInput());
+                LOGGER.info("Lads 1.21.11 qa dm input after paste: '{}'", ui.dmInput());
             }
             case "enter" -> screen.keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0));
             case "log" -> {
                 var friend = ui.activeDmFriend();
-                for (var dm : social.dms(friend.id())) LOGGER.info("Lads 26.3 qa dm: from={} text='{}' img={} gif={}", dm.from().equals(friend.id()) ? friend.name() : "me", dm.text(), dm.img(), dm.gif());
-                LOGGER.info("Lads 26.3 qa dm: picker open={}", ui.screenshotPickerOpen());
+                for (var dm : social.dms(friend.id())) LOGGER.info("Lads 1.21.11 qa dm: from={} text='{}' img={} gif={}", dm.from().equals(friend.id()) ? friend.name() : "me", dm.text(), dm.img(), dm.gif());
+                LOGGER.info("Lads 1.21.11 qa dm: picker open={}", ui.screenshotPickerOpen());
             }
             default -> throw new IllegalArgumentException("textui dm: " + arg(s, 2));
         }
@@ -565,7 +589,7 @@ public final class QaProbe12111 {
         Path output = p.isAbsolute() ? p : (name.contains("/") || name.contains("\\") ? gameDir.resolve(p) : gameDir.resolve("screenshots").resolve(name + ".png"));
         Files.createDirectories(output.getParent());
         try {
-            Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), image -> {
+            Screenshot.takeScreenshot(mc.getMainRenderTarget(), image -> {
                 try {
                     image.writeToFile(output);
                     if (!p.isAbsolute() && (name.startsWith("artifacts/") || name.startsWith("artifacts\\"))) {
@@ -628,5 +652,22 @@ public final class QaProbe12111 {
             tokens.set(0, tokens.get(0).toLowerCase(Locale.ROOT));
             out.add(tokens.toArray(new String[0]));
         }
+        return out;
+    }
+
+    private static void fail(String where, Exception e) {
+        failed = true;
+        QaProgress.result(QaProgress.Result.FAIL);
+        QaProgress.done();
+        LOGGER.error("Lads 1.21.11 QA FAILED: {}: {}", where, e.toString(), e);
+    }
+
+    /** QA: Sodium's in-memory "animate only visible textures" (the saved option the rule must never change), or "none". */
+    private static String sodiumVisibleOnly() {
+        try {
+            Object options = Class.forName("net.caffeinemc.mods.sodium.client.SodiumClientMod").getMethod("options").invoke(null);
+            Object performance = options.getClass().getField("performance").get(options);
+            return String.valueOf(performance.getClass().getField("animateOnlyVisibleTextures").getBoolean(performance));
+        } catch (Throwable absent) { return "none"; }
     }
 }

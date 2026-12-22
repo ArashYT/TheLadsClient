@@ -19,7 +19,7 @@ public interface LodFlags12111 {
         Minecraft mc = Minecraft.getInstance();
         if (entity == mc.player || mc.level == null || mc.level.getEntity(entity.getId()) != entity) return 0;
         PlayerLod.scoping = mc.player != null && mc.player.isScoping();
-        Vec3 camera = mc.gameRenderer.mainCamera().position();
+        Vec3 camera = mc.gameRenderer.getMainCamera().position();
         return PlayerLod.bits(camera.distanceToSqr(entity.getX(), entity.getY(), entity.getZ()));
     }
 }
