@@ -54,7 +54,9 @@ public final class EnumValuesRewriter {
         "org.lwjgl.",
         "org.joml.",
         "com.mojang.datafixers.",
-        "com.thelads.core."
+        "com.thelads.core.",
+        // UpgradeData (intermediary name, 1.21.11): with the shared array, Java 21's C2 compiler crashes the JVM in upgradeSides.
+        "net.minecraft.class_2843"
     };
 
     private EnumValuesRewriter() {}
