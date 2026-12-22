@@ -1,6 +1,6 @@
 # Bundled client mod pack
 
-Current 26.3 development build: see [CLIENT_26_3.md](CLIENT_26_3.md) and [MOD_COVERAGE.md](MOD_COVERAGE.md) for the 26.3 pack, native replacements, and missing upstream releases. Per-version pin tables for the dropped 1.21.11 and 26.2 packs were removed; the lockfile is TheLadsLauncher/game-mods/<version>/client-mods.json.
+Current supported versions: `26.4` (default), `26.3`, `1.21.11`, `1.21.1`, `1.20.1` (Fabric) and `1.8.9` (Forge). See [CLIENT_26_3.md](CLIENT_26_3.md) and [MOD_COVERAGE.md](MOD_COVERAGE.md) for the pack coverage, native replacements, and per-version pins (`1.21.11` and `1.21.1` match the 27-mod `26.4` client mod set). The lockfile for each version is `TheLadsLauncher/game-mods/<version>/client-mods.json`. Only `26.2` remains retired.
 
 Dynamic FPS, Raised, Custom Crosshair and Durability Tooltip have been replaced by native Lads features on 26.2; Modern Advancements and Resourcify are added as retained engines. See [NATIVE_MODULES_26_2.md](NATIVE_MODULES_26_2.md) and [REFERENCE_ENGINES_26_2.md](REFERENCE_ENGINES_26_2.md). The version table below retains the original upstream attribution for both packs. Nested library mods may make the in-game Mod Menu count higher. The launcher downloads original artifacts from Modrinth and verifies their SHA-512, size, and Fabric mod ID; it does not repackage them. Each upstream project retains its own license and authorship. The JSON manifests include exact version IDs, original filenames, source repositories, sizes and hashes.
 

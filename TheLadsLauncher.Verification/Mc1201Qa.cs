@@ -10,14 +10,17 @@
 /// </summary>
 static class Mc1201Qa
 {
-    public static string[] Prepare(string[] a)
+    public static string[] Prepare(string[] a) => PrepareFor("1.20.1", a);
+
+    public static string[] PrepareFor(string version, string[] a)
     {
+        string flag = "--mc" + version.Replace(".", "");
         string? root = a.Length > 0 && !a[0].StartsWith("--", StringComparison.Ordinal) ? a[0] : FindRoot(Environment.CurrentDirectory) ?? FindRoot(AppContext.BaseDirectory);
-        if (root == null) throw new ArgumentException("--mc1201: give the repository root, or run from inside the worktree.");
-        var result = new List<string> { "1.20.1", Path.GetFullPath(root), "--title" };
+        if (root == null) throw new ArgumentException($"{flag}: give the repository root, or run from inside the worktree.");
+        var result = new List<string> { version, Path.GetFullPath(root), "--title" };
         for (int i = a.Length > 0 && !a[0].StartsWith("--", StringComparison.Ordinal) ? 1 : 0; i < a.Length; i++)
         {
-            string Value() => i + 1 < a.Length ? a[++i] : throw new ArgumentException($"--mc1201: {a[i]} needs a value.");
+            string Value() => i + 1 < a.Length ? a[++i] : throw new ArgumentException($"{flag}: {a[i]} needs a value.");
             switch (a[i])
             {
                 case "--script": Environment.SetEnvironmentVariable("LADS_VERIFY_SCRIPT", Path.GetFullPath(Value())); break;
@@ -40,7 +43,7 @@ static class Mc1201Qa
                     Environment.SetEnvironmentVariable("LADS_VERIFY_AUTO_WORLD", "0");
                     break;
                 case "--expect-core-disabled": result.Add("--expect-core-disabled"); break;
-                default: throw new ArgumentException($"--mc1201: unknown option {a[i]}.");
+                default: throw new ArgumentException($"{flag}: unknown option {a[i]}.");
             }
         }
         if (Environment.GetEnvironmentVariable("LADS_VERIFY_AUTO_WORLD") is null or "") Environment.SetEnvironmentVariable("LADS_VERIFY_AUTO_WORLD", "1");
