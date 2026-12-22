@@ -27,6 +27,8 @@ namespace TheLadsLauncher.UpdateBridge
         DateTime _epoch;
         Bitmap _frame;
         int _frameIndex = -1;
+        int _drawn;   // pickaxe frames painted since _firstDrawnMs, for the log line at close
+        double _firstDrawnMs;
         readonly Stopwatch _clock = Stopwatch.StartNew();
         readonly System.Windows.Forms.Timer _timer = new System.Windows.Forms.Timer { Interval = 15 };
         EventWaitHandle _bridgeShown;   // kept open so a late waiter still sees it
@@ -58,6 +60,21 @@ namespace TheLadsLauncher.UpdateBridge
 
             _timer.Tick += (s, e) => Tick();
             _timer.Start();
+            if (_frames.Length > 0) new Thread(PaceMining) { IsBackground = true }.Start();
+        }
+
+        [DllImport("dwmapi.dll")] static extern int DwmFlush();
+
+        // The pickaxe is paced by the desktop compositor: the WinForms timer (15.6 ms steps, late under load) drops frames at 60 fps.
+        void PaceMining()
+        {
+            while (!IsDisposed)
+            {
+                if (DwmFlush() != 0) Thread.Sleep(8);
+                if (!IsHandleCreated) continue;
+                try { BeginInvoke((Action)InvalidateMining); }
+                catch (InvalidOperationException) { return; }   // the window closed meanwhile
+            }
         }
 
         // Written by the launcher (UpdateBridge.WriteMiningFrames): int count, double cycle seconds, long epoch ticks, then count x (int length, PNG).
@@ -94,6 +111,13 @@ namespace TheLadsLauncher.UpdateBridge
             _scale = GetDpiForWindow(Handle) / 96f;
         }
 
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            base.OnFormClosed(e);
+            double seconds = (_clock.Elapsed.TotalMilliseconds - _firstDrawnMs) / 1000;
+            if (_drawn > 1) Program.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "pickaxe {0:0.0} fps over {1:0.0} s", (_drawn - 1) / seconds, seconds));
+        }
+
         protected override void OnPaint(PaintEventArgs e)
         {
             Rectangle area = Rectangle.Intersect(e.ClipRectangle, new Rectangle(Point.Empty, _image.Size));
@@ -122,6 +146,7 @@ namespace TheLadsLauncher.UpdateBridge
                     if (_frame != null) _frame.Dispose();
                     _frame = next;
                     _frameIndex = index;
+                    if (_drawn++ == 0) _firstDrawnMs = _clock.Elapsed.TotalMilliseconds;
                 }
                 e.Graphics.InterpolationMode = InterpolationMode.NearestNeighbor;
                 e.Graphics.DrawImage(_frame, _mining, 0, 0, _frame.Width, _frame.Height, GraphicsUnit.Pixel);
@@ -139,11 +164,7 @@ namespace TheLadsLauncher.UpdateBridge
             KeepAboveLauncher();
             if (_fadeStartMs >= 0)
             {
-                if (now < _fadeStartMs)   // still holding fully opaque; the shine keeps moving
-                {
-                    if (!_reducedMotion) InvalidateMining();
-                    return;
-                }
+                if (now < _fadeStartMs) return;   // still holding fully opaque; the pickaxe keeps moving (PaceMining)
                 double opacity = 1 - (now - _fadeStartMs) / FadeMs;
                 if (opacity <= 0) Close();
                 else Opacity = opacity;
@@ -163,7 +184,6 @@ namespace TheLadsLauncher.UpdateBridge
                 if (now - _lastUpdateSeenMs >= _graceMs) { GiveUp("no Update.exe for " + (_graceMs / 1000).ToString(CultureInfo.InvariantCulture) + " s and no launcher signal", true); return; }
                 if (now >= HardCapMs) { GiveUp("10 min cap reached", !installing); return; }
             }
-            if (!_reducedMotion) InvalidateMining();
         }
 
         const string LauncherTitle = "The Lads Client";   // MainWindow.axaml Title
@@ -206,7 +226,7 @@ namespace TheLadsLauncher.UpdateBridge
             if (_frames.Length == 0) return;
             double seconds = (DateTime.UtcNow - _epoch).TotalSeconds;
             int index = (int)(((seconds % _cycleSeconds) + _cycleSeconds) % _cycleSeconds / _cycleSeconds * _frames.Length) % _frames.Length;
-            if (index == _lastDrawnFrame) return;   // 30 frames a second, not one repaint per 15 ms timer tick
+            if (index == _lastDrawnFrame) return;   // one repaint per new frame, whatever the monitor's refresh rate
             _lastDrawnFrame = index;
             Invalidate(_mining);
         }

@@ -22,7 +22,7 @@ public static class UpdateBridge
     public const string RestoreWindowArg = "--restore-window";
     /// <summary>Which block of the mining scene the bridge loops; the relaunched launcher pins its startup screen to the same one.</summary>
     public const string MiningCycleArg = "--mining-cycle";
-    public const int MiningFps = 30;
+    public const int MiningFps = 60;
     public static readonly string Folder = Path.Combine(Path.GetTempPath(), "TheLadsClient-update");
 
     /// <summary>Copies the bridge out of current\ (which Update.exe replaces), starts it over <paramref name="client"/> and waits up to 2 s for its first frame.</summary>
