@@ -78,6 +78,36 @@
       "projectUrl": "https://modrinth.com/mod/better-stats"
     },
     {
+      "projectId": "M08ruV16",
+      "projectSlug": "bobby",
+      "name": "Bobby",
+      "modId": "bobby",
+      "versionId": "a8r0n94h",
+      "version": "5.2.4.1+mc1.21",
+      "fileName": "bobby-5.2.4.1+mc1.21.jar",
+      "url": "https://cdn.modrinth.com/data/M08ruV16/versions/a8r0n94h/bobby-5.2.4.1%2Bmc1.21.jar",
+      "sha512": "06486e0510f8488223233017adeb976355a8793350cb682f3d026c7fa3884a44545697c81c1a65baad8edc0135662f73176a452ec6e577457bfbc5be4ed85c8b",
+      "size": 863337,
+      "license": "LGPL-3.0-only",
+      "sourceUrl": "https://github.com/Johni0702/bobby",
+      "projectUrl": "https://modrinth.com/mod/bobby"
+    },
+    {
+      "projectId": "9s6osm5g",
+      "projectSlug": "cloth-config",
+      "name": "Cloth Config API",
+      "modId": "cloth-config",
+      "versionId": "cJ3qekXn",
+      "version": "15.0.166+fabric",
+      "fileName": "cloth-config-15.0.166-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/cJ3qekXn/cloth-config-15.0.166-fabric.jar",
+      "sha512": "f6f45ffb35a534d86cffd04131109c5011843ce910a17599485a9658e0697528e2735e8f2253fd7fc3ec8f46d7e0404275ff1bac2327644ed7219961aeaf9551",
+      "size": 1157952,
+      "license": "LGPL-3.0-only",
+      "sourceUrl": "https://github.com/shedaniel/ClothConfig/",
+      "projectUrl": "https://modrinth.com/mod/cloth-config"
+    },
+    {
       "projectId": "VSNURh3q",
       "projectSlug": "c2me-fabric",
       "name": "Concurrent Chunk Management Engine (Fabric)",
@@ -91,6 +121,36 @@
       "license": "MIT",
       "sourceUrl": "https://github.com/RelativityMC/C2ME-fabric",
       "projectUrl": "https://modrinth.com/mod/c2me-fabric"
+    },
+    {
+      "projectId": "1IjD5062",
+      "projectSlug": "continuity",
+      "name": "Continuity",
+      "modId": "continuity",
+      "versionId": "kSPJ4hQv",
+      "version": "3.0.0+1.21",
+      "fileName": "continuity-3.0.0+1.21.jar",
+      "url": "https://cdn.modrinth.com/data/1IjD5062/versions/kSPJ4hQv/continuity-3.0.0%2B1.21.jar",
+      "sha512": "3601ddb50f19142c087d32525bc0afcfb5f49a2e7477b6645a98ec191218739fdf3c6ac95cd298e826eb34fc533af43bb0e78c64e51292866ecabade4d14b13a",
+      "size": 1014044,
+      "license": "LGPL-3.0-only",
+      "sourceUrl": "https://github.com/PepperCode1/Continuity",
+      "projectUrl": "https://modrinth.com/mod/continuity"
+    },
+    {
+      "projectId": "OoF97Pto",
+      "projectSlug": "effectual",
+      "name": "Effectual",
+      "modId": "effectual",
+      "versionId": "hw9yuzZL",
+      "version": "1.4.2-1.21.1",
+      "fileName": "effectual-fabric-1.4.2-1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/OoF97Pto/versions/hw9yuzZL/effectual-fabric-1.4.2-1.21.1.jar",
+      "sha512": "faaa50c58e9e8a4123460fb0347d25eb62a9d7a10b1e71d48396b10e800974dd9418befdfe4d215d7b18422ebb54b850a350edfcffb469ecb1bda0c70b2d5df2",
+      "size": 328861,
+      "license": "MIT",
+      "sourceUrl": "https://github.com/iMeeTake/Effectual",
+      "projectUrl": "https://modrinth.com/mod/effectual"
     },
     {
       "projectId": "4H6sumDB",
@@ -136,6 +196,36 @@
       "license": "Apache-2.0",
       "sourceUrl": "https://github.com/FabricMC/fabric-language-kotlin/",
       "projectUrl": "https://modrinth.com/mod/fabric-language-kotlin"
+    },
+    {
+      "projectId": "nSRLvOHG",
+      "projectSlug": "fism",
+      "name": "Faster Iris Shadow Mapper [FISM]",
+      "modId": "fism",
+      "versionId": "c8OUXP89",
+      "version": "1.0.5",
+      "fileName": "fism+1.21.1-1.0.5.jar",
+      "url": "https://cdn.modrinth.com/data/nSRLvOHG/versions/c8OUXP89/fism%2B1.21.1-1.0.5.jar",
+      "sha512": "4b204518cb1823ba02c19664f1b3cc954b5ff809a6ca49a8115026f835c7f5c2ee61cfcca82fbfcefa164f3a093fc1bb1ade39c82fb24a28ec08a91b5c764259",
+      "size": 24270,
+      "license": "MIT",
+      "sourceUrl": "https://github.com/maDU59/FasterIrisShadowMapper",
+      "projectUrl": "https://modrinth.com/mod/fism"
+    },
+    {
+      "projectId": "uXXizFIs",
+      "projectSlug": "ferrite-core",
+      "name": "FerriteCore",
+      "modId": "ferritecore",
+      "versionId": "sOzRw3CG",
+      "version": "7.0.3-fabric",
+      "fileName": "ferritecore-7.0.3-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/sOzRw3CG/ferritecore-7.0.3-fabric.jar",
+      "sha512": "3ad31620fac4ff44327dc7dedbe162b2d978f3f246dc16255a6e400ce9592a0d326fe36a626f3c1bf30a11f813093cbb4dcc107af039cff724d0cdf648541fdf",
+      "size": 123450,
+      "license": "MIT",
+      "sourceUrl": "https://github.com/malte0811/FerriteCore",
+      "projectUrl": "https://modrinth.com/mod/ferrite-core"
     },
     {
       "projectId": "4das1Fjq",
@@ -198,6 +288,36 @@
       "projectUrl": "https://modrinth.com/mod/iris"
     },
     {
+      "projectId": "p8RJPJIC",
+      "projectSlug": "ixeris",
+      "name": "Ixeris",
+      "modId": "ixeris",
+      "versionId": "7ipPUFsF",
+      "version": "4.7.1+1.21.1-fabric",
+      "fileName": "Ixeris-4.7.1+1.21.1-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/p8RJPJIC/versions/7ipPUFsF/Ixeris-4.7.1%2B1.21.1-fabric.jar",
+      "sha512": "e67bea7fbdc5e505307296a7bf79590dd0f2488e808cfc33d9b357bc5ae157730451d8f95dbb78ec712201462fc3c3f03189dcec584987c203781bc3f944737a",
+      "size": 785566,
+      "license": "LGPL-3.0-only",
+      "sourceUrl": "https://github.com/decce6/Ixeris",
+      "projectUrl": "https://modrinth.com/mod/ixeris"
+    },
+    {
+      "projectId": "u6dRKJwZ",
+      "projectSlug": "jei",
+      "name": "Just Enough Items (JEI)",
+      "modId": "jei",
+      "versionId": "VCxABAyw",
+      "version": "19.76.1.484",
+      "fileName": "jei-1.21.1-fabric-19.76.1.484.jar",
+      "url": "https://cdn.modrinth.com/data/u6dRKJwZ/versions/VCxABAyw/jei-1.21.1-fabric-19.76.1.484.jar",
+      "sha512": "8751468c71ff32b9e6f34a9826cefb971ba84981965e76e6cec10fa65aaa22fb2daaded42aa3a8983077917c1e3dd716b180be47ea8b7a4f0b70bc2a2a98edb2",
+      "size": 7141160,
+      "license": "MIT",
+      "sourceUrl": "https://github.com/mezz/JustEnoughItems",
+      "projectUrl": "https://modrinth.com/mod/jei"
+    },
+    {
       "projectId": "gvQqBUqZ",
       "projectSlug": "lithium",
       "name": "Lithium",
@@ -211,6 +331,21 @@
       "license": "LGPL-3.0-only",
       "sourceUrl": "https://github.com/caffeinemc/lithium-fabric",
       "projectUrl": "https://modrinth.com/mod/lithium"
+    },
+    {
+      "projectId": "7tEfOcA7",
+      "projectSlug": "mezzconfig",
+      "name": "MezzConfig",
+      "modId": "mezz_config",
+      "versionId": "PX8ilsBA",
+      "version": "0.7.6",
+      "fileName": "mezz_config-1.21.1-fabric-0.7.6.jar",
+      "url": "https://cdn.modrinth.com/data/7tEfOcA7/versions/PX8ilsBA/mezz_config-1.21.1-fabric-0.7.6.jar",
+      "sha512": "282826b74c87e2e6d5d15ae56de8d38f10474f16d42c20e437ccbcc1690fd5394fc655e6fad7c9c813089661a40e3417290bae192e22cfea4d6c0de6326cf7cf",
+      "size": 395153,
+      "license": "MIT",
+      "sourceUrl": "https://github.com/mezz/MezzConfig",
+      "projectUrl": "https://modrinth.com/mod/mezzconfig"
     },
     {
       "projectId": "mOgUt4GM",
@@ -228,6 +363,21 @@
       "projectUrl": "https://modrinth.com/mod/modmenu"
     },
     {
+      "projectId": "nmDcB62a",
+      "projectSlug": "modernfix",
+      "name": "ModernFix",
+      "modId": "modernfix",
+      "versionId": "NnNX8LBn",
+      "version": "5.25.1+mc1.21.1",
+      "fileName": "modernfix-fabric-5.25.1+mc1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/nmDcB62a/versions/NnNX8LBn/modernfix-fabric-5.25.1%2Bmc1.21.1.jar",
+      "sha512": "dc67d6e023e1fcdeaf7837917c477cba212c611dfc2463c6ea021319c644087c79b477e0ea8194e113ddd7332fd5c6d82baa47c291eaac7f4a86252507b4e19f",
+      "size": 471258,
+      "license": "LGPL-3.0-only",
+      "sourceUrl": "https://github.com/embeddedt/ModernFix",
+      "projectUrl": "https://modrinth.com/mod/modernfix"
+    },
+    {
       "projectId": "GRYu7wWv",
       "projectSlug": "modpack-core-essentials",
       "name": "Modpack Core Essentials",
@@ -241,6 +391,21 @@
       "license": "MIT",
       "sourceUrl": null,
       "projectUrl": "https://modrinth.com/mod/modpack-core-essentials"
+    },
+    {
+      "projectId": "51shyZVL",
+      "projectSlug": "moreculling",
+      "name": "More Culling",
+      "modId": "moreculling",
+      "versionId": "zze1l7gB",
+      "version": "1.0.11",
+      "fileName": "moreculling-fabric-1.21.1-1.0.11.jar",
+      "url": "https://cdn.modrinth.com/data/51shyZVL/versions/zze1l7gB/moreculling-fabric-1.21.1-1.0.11.jar",
+      "sha512": "f80cecf0b53c5e5bd2a16488545d5bbe634e858542c51d028b566aa8c8b196e533ec8b5957e5dfbf02a91cea63659a772067c25849a4ff96de4b8e787781e58e",
+      "size": 333742,
+      "license": "GPL-3.0-only",
+      "sourceUrl": "https://github.com/fxmorin/moreculling",
+      "projectUrl": "https://modrinth.com/mod/moreculling"
     },
     {
       "projectId": "Bh37bMuy",
@@ -363,6 +528,51 @@
       "projectUrl": "https://modrinth.com/mod/tcdcommons"
     },
     {
+      "projectId": "eXts2L7r",
+      "projectSlug": "placeholder-api",
+      "name": "Text Placeholder API",
+      "modId": "placeholder-api",
+      "versionId": "U5bhVym2",
+      "version": "2.4.2+1.21",
+      "fileName": "placeholder-api-2.4.2+1.21.jar",
+      "url": "https://cdn.modrinth.com/data/eXts2L7r/versions/U5bhVym2/placeholder-api-2.4.2%2B1.21.jar",
+      "sha512": "fc13d3a5c048dbaab86318edaf8b6c6b46ef9f1d367e8f063d19f5a9b0da66c5ae419d92c8c4608edc89a01eb44d91ffcf017fea73f39b222cbd85e82f70a233",
+      "size": 232325,
+      "license": "LGPL-3.0-only",
+      "sourceUrl": "https://github.com/Patbox/TextPlaceholderAPI",
+      "projectUrl": "https://modrinth.com/mod/placeholder-api"
+    },
+    {
+      "projectId": "sBn7rVvc",
+      "projectSlug": "tlib",
+      "name": "TLib",
+      "modId": "tlib",
+      "versionId": "A2LHY83S",
+      "version": "1.5.0-1.21.1",
+      "fileName": "tlib-fabric-1.5.0-1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/sBn7rVvc/versions/A2LHY83S/tlib-fabric-1.5.0-1.21.1.jar",
+      "sha512": "6f85bc8273d622c3c4c6b21e75d825bc5cc515c2f5052a4b7b40e403710180bc9ffd21a9a30633adc0e433c2b70269a0229ccc810d678bedc3713792f342c2d3",
+      "size": 228948,
+      "license": "MIT",
+      "sourceUrl": "https://github.com/iMeeTake/TLib",
+      "projectUrl": "https://modrinth.com/mod/tlib"
+    },
+    {
+      "projectId": "rIC2XJV4",
+      "projectSlug": "viafabricplus",
+      "name": "ViaFabricPlus",
+      "modId": "viafabricplus",
+      "versionId": "CW9eLvKd",
+      "version": "3.4.9",
+      "fileName": "ViaFabricPlus-3.4.9.jar",
+      "url": "https://cdn.modrinth.com/data/rIC2XJV4/versions/CW9eLvKd/ViaFabricPlus-3.4.9.jar",
+      "sha512": "2109f65f84d2b712c30e4b544740ac98ce149cc2bbf53ba52cf09ab0ae1b259e071e10d9008e279110a9815c6929f168e7423a892ba38ba872950d23af015abd",
+      "size": 11455157,
+      "license": "GPL-3.0-only",
+      "sourceUrl": "https://github.com/ViaVersion/ViaFabricPlus",
+      "projectUrl": "https://modrinth.com/mod/viafabricplus"
+    },
+    {
       "projectId": "1bokaNcj",
       "projectSlug": "xaeros-minimap",
       "name": "Xaero's Minimap",
@@ -459,6 +669,45 @@
     ],
     "xaeroworldmap": [
       "afca4f2f3ce3cc7e23df94447486fcc44fdb1f569c472fb0eed9f5c9961543ac3184a84b2058311b1d75d4b4071547e5703bbd90208208e8ad262ba308304a80"
+    ],
+    "cloth-config": [
+      "1b3f5db4fc1d481704053db9837d530919374bf7518d7cede607360f0348c04fc6347a3a72ccfef355559e1f4aef0b650cd58e5ee79c73b12ff0fc2746797a00"
+    ],
+    "continuity": [
+      "3601ddb50f19142c087d32525bc0afcfb5f49a2e7477b6645a98ec191218739fdf3c6ac95cd298e826eb34fc533af43bb0e78c64e51292866ecabade4d14b13a"
+    ],
+    "effectual": [
+      "faaa50c58e9e8a4123460fb0347d25eb62a9d7a10b1e71d48396b10e800974dd9418befdfe4d215d7b18422ebb54b850a350edfcffb469ecb1bda0c70b2d5df2"
+    ],
+    "ferritecore": [
+      "3ad31620fac4ff44327dc7dedbe162b2d978f3f246dc16255a6e400ce9592a0d326fe36a626f3c1bf30a11f813093cbb4dcc107af039cff724d0cdf648541fdf"
+    ],
+    "fism": [
+      "4b204518cb1823ba02c19664f1b3cc954b5ff809a6ca49a8115026f835c7f5c2ee61cfcca82fbfcefa164f3a093fc1bb1ade39c82fb24a28ec08a91b5c764259"
+    ],
+    "ixeris": [
+      "5b284351f91e60741d392be55a704d31d81b387df3f905fd5b62effde136f0c5e2a545b89d0ed4e2367c5c04a743240884930797e16d75068da3dde4a7d978e3"
+    ],
+    "jei": [
+      "0e9b50875904bb2f1e665b7aa63702c9f0acfe8cc78fc5b99cba3f98d65f576938212988cf0a59fe2054c178ba4c752bb92beb4fa59b183ce947d9b6472c5e6f"
+    ],
+    "mezz_config": [
+      "41a48b25f5892cbe2dba9a51eb489478b0bb9aa1c4ea1229cc90e8daf1162d1e9518c9432c929130e338a3880ac5b0b07babe07976413a1f1c89103fbb6f2f09"
+    ],
+    "modernfix": [
+      "dc67d6e023e1fcdeaf7837917c477cba212c611dfc2463c6ea021319c644087c79b477e0ea8194e113ddd7332fd5c6d82baa47c291eaac7f4a86252507b4e19f"
+    ],
+    "moreculling": [
+      "7f8f33e09a7b1952c4ae77843a28a5220fe9dd6436fda4b14edeb261a5ceb5468630c54ab3b8ec2c64a5c91f5b02f0246d17db57fa7fe11eb16ec9c745b9ae40"
+    ],
+    "placeholder-api": [
+      "fc13d3a5c048dbaab86318edaf8b6c6b46ef9f1d367e8f063d19f5a9b0da66c5ae419d92c8c4608edc89a01eb44d91ffcf017fea73f39b222cbd85e82f70a233"
+    ],
+    "tlib": [
+      "6f85bc8273d622c3c4c6b21e75d825bc5cc515c2f5052a4b7b40e403710180bc9ffd21a9a30633adc0e433c2b70269a0229ccc810d678bedc3713792f342c2d3"
+    ],
+    "viafabricplus": [
+      "2109f65f84d2b712c30e4b544740ac98ce149cc2bbf53ba52cf09ab0ae1b259e071e10d9008e279110a9815c6929f168e7423a892ba38ba872950d23af015abd"
     ]
   },
   "retired": [
@@ -469,7 +718,7 @@
       "sha512": [
         "accbb36b863bdeaaeb001f7552534f3bdf0f27556795cf8e813f9b32e7732450ec5133da5e0ec9b92dc22588c48ffb61577c375f596dc351f15c15ce6a6f4228"
       ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
+      "reason": "Not in the 1.21.1 client mod set, which matches 1.20.1."
     },
     {
       "modId": "asynclogger",
@@ -478,7 +727,7 @@
       "sha512": [
         "4b646de80bcab4a4662fd5e98b0ba2bde6548d2859cde648ace2ea8de123a9b00ef2fe4bdbfac61f9a3dc520cf7e522f20f955fe4cb2a1e0a2063f2be328a93b"
       ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
+      "reason": "Not in the 1.21.1 client mod set, which matches 1.20.1."
     },
     {
       "modId": "autohidehud",
@@ -496,7 +745,7 @@
       "sha512": [
         "c3f2b6ece4cc1b93810e451f398ac61bc317600ba4d40c728b03f093263cadbb0148377bed8f3a5085c166e4360f064ef6b6118bb4abcfd650e49a3d90730dac"
       ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
+      "reason": "Not in the 1.21.1 client mod set, which matches 1.20.1."
     },
     {
       "modId": "capes",
@@ -514,7 +763,7 @@
       "sha512": [
         "2d34ad4031fcf9f8cef8e88d3a69ed2c2d8e0ad32c5571f551e82f045a17c20ed896771c9cd731c8183a4a9134141172a4db733684adfb35e789237d30fec0a9"
       ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
+      "reason": "Not in the 1.21.1 client mod set, which matches 1.20.1."
     },
     {
       "modId": "chatsigninghider",
@@ -523,7 +772,7 @@
       "sha512": [
         "75fe09d0967b0395ad2987b98ca9c8ca90ae34a771350b5c098768d9f3036a8f2a3088e6ac7ee3f490c6a4c5e833dbb0fc3f0ffb73e170d4ed5b17475914e798"
       ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
+      "reason": "Not in the 1.21.1 client mod set, which matches 1.20.1."
     },
     {
       "modId": "classic_minecraft_icon",
@@ -544,22 +793,13 @@
       "reason": "Removed from The Lads Client pack in 1.4.6."
     },
     {
-      "modId": "cloth-config",
-      "projectId": "9s6osm5g",
-      "name": "Cloth Config API",
-      "sha512": [
-        "1b3f5db4fc1d481704053db9837d530919374bf7518d7cede607360f0348c04fc6347a3a72ccfef355559e1f4aef0b650cd58e5ee79c73b12ff0fc2746797a00"
-      ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
-    },
-    {
       "modId": "clumps",
       "projectId": "Wnxd13zP",
       "name": "Clumps",
       "sha512": [
         "0aa8e3508d0a40ef814d4064c0b6cadba6326128dd878fe69f30677c889cec4ccb8f639c22bdd7083a73ae8fa76e1c115b5e4b1885904dc1244b02ab2f728e78"
       ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
+      "reason": "Not in the 1.21.1 client mod set, which matches 1.20.1."
     },
     {
       "modId": "collective",
@@ -568,7 +808,7 @@
       "sha512": [
         "e3048f5dcd8047cbd2b0651e6ed1197b25536c271111f1b80f9a6b5f34c6098a9262f3401a35f82828922c0387351210d513abe0466eae159225400ce011dbe9"
       ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
+      "reason": "No mod in the 1.21.1 client mod set requires this library."
     },
     {
       "modId": "configureddefaults",
@@ -577,16 +817,7 @@
       "sha512": [
         "173285a8064733609ade0af7ea4504d0316034f93a9767f09aa854fc6abf0f92eef8c6d8d8c764d84895c6e57c885ba4e3f0c913d1e290f0179415c8f4524a73"
       ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
-    },
-    {
-      "modId": "continuity",
-      "projectId": "1IjD5062",
-      "name": "Continuity",
-      "sha512": [
-        "3601ddb50f19142c087d32525bc0afcfb5f49a2e7477b6645a98ec191218739fdf3c6ac95cd298e826eb34fc533af43bb0e78c64e51292866ecabade4d14b13a"
-      ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
+      "reason": "Not in the 1.21.1 client mod set, which matches 1.20.1."
     },
     {
       "modId": "controlling",
@@ -604,7 +835,7 @@
       "sha512": [
         "4e493d117ddd1738e2771dfcd82972830a9cdccb082e28012b6f7e1b4ed16f5805647b7416ffe607a380e2985f1899a8d5f6df8ed3dfac495be358304f0ce6ef"
       ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
+      "reason": "Not in the 1.21.1 client mod set, which matches 1.20.1."
     },
     {
       "modId": "customfov",
@@ -613,7 +844,7 @@
       "sha512": [
         "1ed3bf7029b87b40cea7f757acf8fe7384199a25b70b7a71c6fab2c1526d57564280ada55939368f8754b189f0bed621950eb04e1efcf26db4222e6123502775"
       ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
+      "reason": "Not in the 1.21.1 client mod set, which matches 1.20.1."
     },
     {
       "modId": "drippyloadingscreen",
@@ -622,7 +853,7 @@
       "sha512": [
         "452fea6aaed7e0ae82a805e315121a00a39143867e27ed1a003c9b8fad71a925b792a43fdffafa2ced3618ef1e77fcae1a4abcea5c4fec3128b565148a69e91b"
       ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
+      "reason": "Not in the 1.21.1 client mod set, which matches 1.20.1."
     },
     {
       "modId": "dynamic_fps",
@@ -631,16 +862,7 @@
       "sha512": [
         "42c7043517889274f2932f257a78d0a67c22f2bebb1385ab4d0ba7936da2163e907d63f22bfeed5126342b568ddf4d7bc576ab6e76401a07d20a4978ba61bf20"
       ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
-    },
-    {
-      "modId": "effectual",
-      "projectId": "OoF97Pto",
-      "name": "Effectual",
-      "sha512": [
-        "faaa50c58e9e8a4123460fb0347d25eb62a9d7a10b1e71d48396b10e800974dd9418befdfe4d215d7b18422ebb54b850a350edfcffb469ecb1bda0c70b2d5df2"
-      ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
+      "reason": "Not in the 1.21.1 client mod set, which matches 1.20.1."
     },
     {
       "modId": "entity_model_features",
@@ -676,7 +898,7 @@
       "sha512": [
         "5ff351d14af42e1f4d5e88998feb0a33629a9721e1d523699642766f66e80b3fd70222353f256316059315e2e4ce1119b73e6c6595709449ea173c81e5f7bf54"
       ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
+      "reason": "Not in the 1.21.1 client mod set, which matches 1.20.1."
     },
     {
       "modId": "fancymenu",
@@ -685,7 +907,7 @@
       "sha512": [
         "c730134bb63644e6f8a3dcdfe156215eb1664c436bffab3cc024e8ad44f613829ab774f2709c345af3e138609573bc068254f176630ce69a057d2e172dadb3e9"
       ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
+      "reason": "Not in the 1.21.1 client mod set, which matches 1.20.1."
     },
     {
       "modId": "fastipping",
@@ -695,24 +917,6 @@
         "05eaa8269bf71ae62c05ace92dde1e42105c96dadb0962d24c7399d3e4e001e28fbc5b2a3441384af1c9fd2a9e43c1b110c3c1942d5c7ae8434e6c38ff222e02"
       ],
       "reason": "Replaced by native Lads Core functionality in 1.4.6."
-    },
-    {
-      "modId": "ferritecore",
-      "projectId": "uXXizFIs",
-      "name": "FerriteCore",
-      "sha512": [
-        "3ad31620fac4ff44327dc7dedbe162b2d978f3f246dc16255a6e400ce9592a0d326fe36a626f3c1bf30a11f813093cbb4dcc107af039cff724d0cdf648541fdf"
-      ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
-    },
-    {
-      "modId": "fism",
-      "projectId": "nSRLvOHG",
-      "name": "Faster Iris Shadow Mapper [FISM]",
-      "sha512": [
-        "4b204518cb1823ba02c19664f1b3cc954b5ff809a6ca49a8115026f835c7f5c2ee61cfcca82fbfcefa164f3a093fc1bb1ade39c82fb24a28ec08a91b5c764259"
-      ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
     },
     {
       "modId": "fixbookgui",
@@ -760,22 +964,13 @@
       "reason": "Replaced by native Lads Core functionality in 1.4.6."
     },
     {
-      "modId": "ixeris",
-      "projectId": "p8RJPJIC",
-      "name": "Ixeris",
-      "sha512": [
-        "5b284351f91e60741d392be55a704d31d81b387df3f905fd5b62effde136f0c5e2a545b89d0ed4e2367c5c04a743240884930797e16d75068da3dde4a7d978e3"
-      ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
-    },
-    {
       "modId": "jade",
       "projectId": "nvQzSEkH",
       "name": "Jade \ud83d\udd0d",
       "sha512": [
         "fbae1c796368a09c579dd780a1d510fa5ab73f0eca370ddbfe0a9e6ca162e1b806261577306a259773f309dc4938a839b2065c5eef98b2810855c241addf17f5"
       ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
+      "reason": "Not in the 1.21.1 client mod set, which matches 1.20.1."
     },
     {
       "modId": "jasione",
@@ -784,16 +979,7 @@
       "sha512": [
         "bc67535dde06440702addd5608bfaeebf9311eb9cdd6379512e9bd08d3a6d8d3285f8a938f5cbf0f635043c79c24b159380ad087f8d011eb81038c70707606ba"
       ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
-    },
-    {
-      "modId": "jei",
-      "projectId": "u6dRKJwZ",
-      "name": "Just Enough Items (JEI)",
-      "sha512": [
-        "0e9b50875904bb2f1e665b7aa63702c9f0acfe8cc78fc5b99cba3f98d65f576938212988cf0a59fe2054c178ba4c752bb92beb4fa59b183ce947d9b6472c5e6f"
-      ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
+      "reason": "Not in the 1.21.1 client mod set, which matches 1.20.1."
     },
     {
       "modId": "konkrete",
@@ -802,7 +988,7 @@
       "sha512": [
         "6d4c65a0a9d51b2b956ba61f926f642e901573c9621289cf7a387996370fcab23c69ee6e698596965e9bd68b86b1e96e44295172a880a979105347719228ecf8"
       ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
+      "reason": "Not in the 1.21.1 client mod set, which matches 1.20.1."
     },
     {
       "modId": "ksyxis",
@@ -820,7 +1006,7 @@
       "sha512": [
         "0286076e8b2922dfbe90cd4544a0d16e6d07d7249c732a37479ea4281e9cf96c86dd2e1ce5261489bd5553ceba33044bc550a04b9eb582645eb97f15c9c6a64c"
       ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
+      "reason": "Not in the 1.21.1 client mod set, which matches 1.20.1."
     },
     {
       "modId": "lazy_ai_pixelindiedev",
@@ -838,7 +1024,7 @@
       "sha512": [
         "8e209148c313ecab6ac68d7980a2748efd415f956978076cd353c9daef39b005a19e342fa0c5a937be494c4921964c287ff22567e2417c1c83fc5f91101443fc"
       ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
+      "reason": "Not in the 1.21.1 client mod set, which matches 1.20.1."
     },
     {
       "modId": "melody",
@@ -847,34 +1033,7 @@
       "sha512": [
         "a7e13e66d3d406b26ee7e5394ae84653d1b9a4f1e4151a2f925fb07869576d6a3b419ba5702bd1ff5bad91054a66f5071720e17f85e1579e8e4f83664bc3dc5e"
       ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
-    },
-    {
-      "modId": "mezz_config",
-      "projectId": "7tEfOcA7",
-      "name": "MezzConfig",
-      "sha512": [
-        "41a48b25f5892cbe2dba9a51eb489478b0bb9aa1c4ea1229cc90e8daf1162d1e9518c9432c929130e338a3880ac5b0b07babe07976413a1f1c89103fbb6f2f09"
-      ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
-    },
-    {
-      "modId": "modernfix",
-      "projectId": "nmDcB62a",
-      "name": "ModernFix",
-      "sha512": [
-        "dc67d6e023e1fcdeaf7837917c477cba212c611dfc2463c6ea021319c644087c79b477e0ea8194e113ddd7332fd5c6d82baa47c291eaac7f4a86252507b4e19f"
-      ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
-    },
-    {
-      "modId": "moreculling",
-      "projectId": "51shyZVL",
-      "name": "More Culling",
-      "sha512": [
-        "7f8f33e09a7b1952c4ae77843a28a5220fe9dd6436fda4b14edeb261a5ceb5468630c54ab3b8ec2c64a5c91f5b02f0246d17db57fa7fe11eb16ec9c745b9ae40"
-      ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
+      "reason": "Not in the 1.21.1 client mod set, which matches 1.20.1."
     },
     {
       "modId": "motionblur",
@@ -892,7 +1051,7 @@
       "sha512": [
         "1744a48a47aedcbf19a0a93f78473cf0221fc4782852dca7fc02685719174664b4f9d95d353fcfc16902ac3815594511ba6d9ab14391f9b7e25ec9b2e777927a"
       ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
+      "reason": "Not in the 1.21.1 client mod set, which matches 1.20.1."
     },
     {
       "modId": "mru",
@@ -901,7 +1060,7 @@
       "sha512": [
         "5ba74b698a85675e8880ba29d9ea0ddfc526c9b3cef9e53b8e4271ff58a78925f91a4328c13b2445f7945859c9926108a3c7273185baaee689672f75b34513a2"
       ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
+      "reason": "No mod in the 1.21.1 client mod set requires this library."
     },
     {
       "modId": "nbtac",
@@ -919,7 +1078,7 @@
       "sha512": [
         "41f2c2ba301fe61440f90175f9623817dd661ef790272ffd1dcd74f83608b941613e18abc081e72ef9707de87b4cca9098e76d12c386caca60bff0b6d4a7f0d9"
       ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
+      "reason": "Not in the 1.21.1 client mod set, which matches 1.20.1."
     },
     {
       "modId": "no-resource-pack-warnings",
@@ -928,7 +1087,7 @@
       "sha512": [
         "d745582794be5103cd8d5c562f97e0d9001d36bc5421dbfa63b417cbf439d12ec2c0844a47da0c4c06d8c1c9224939d296285fb02216a7e86410765f4b2165ef"
       ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
+      "reason": "Not in the 1.21.1 client mod set, which matches 1.20.1."
     },
     {
       "modId": "nopackcompatcheck",
@@ -937,7 +1096,7 @@
       "sha512": [
         "64ce012e21c19f0cb317231d41f9a805c0e8dafe554cac421f447054f5a5571286bac879b71106db1ee0d7128ef4507a77a42ee33c7d31877c359e7dad03be25"
       ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
+      "reason": "Not in the 1.21.1 client mod set, which matches 1.20.1."
     },
     {
       "modId": "notenoughanimations",
@@ -946,7 +1105,7 @@
       "sha512": [
         "0e7da5238701c159f9a8e4f55ad48533a2228ff1b9f598ab420be737dfd25b840f950ad56cdf6be54177b92466063fdc6a9c86e4ab3bbcae5f22299e008dea85"
       ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
+      "reason": "Not in the 1.21.1 client mod set, which matches 1.20.1."
     },
     {
       "modId": "obe",
@@ -955,7 +1114,7 @@
       "sha512": [
         "3e2fadd25ce83960a022d5920efbe9a16f7e847301e783b68ac3a0b2d570f13450eac22fbc264d2d27de6a923b74f63fd18279f923873c8c04e0aef79838298d"
       ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
+      "reason": "Not in the 1.21.1 client mod set, which matches 1.20.1."
     },
     {
       "modId": "optimizedcushionsbackport",
@@ -965,15 +1124,6 @@
         "2fc0df5dceda73a585e82dca8cc968c4b4ddbc16ca9d0d677f7f22f35df48ff019b0631189ae1d725f031f1e486cd9e75854d9430ae253f8fcfdc51e3c10811f"
       ],
       "reason": "Replaced by native Lads Core functionality in 1.4.6."
-    },
-    {
-      "modId": "placeholder-api",
-      "projectId": "eXts2L7r",
-      "name": "Text Placeholder API",
-      "sha512": [
-        "fc13d3a5c048dbaab86318edaf8b6c6b46ef9f1d367e8f063d19f5a9b0da66c5ae419d92c8c4608edc89a01eb44d91ffcf017fea73f39b222cbd85e82f70a233"
-      ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
     },
     {
       "modId": "puzzleslib",
@@ -1030,15 +1180,6 @@
       "reason": "Removed from The Lads Client pack in 1.4.6."
     },
     {
-      "modId": "tlib",
-      "projectId": "sBn7rVvc",
-      "name": "TLib",
-      "sha512": [
-        "6f85bc8273d622c3c4c6b21e75d825bc5cc515c2f5052a4b7b40e403710180bc9ffd21a9a30633adc0e433c2b70269a0229ccc810d678bedc3713792f342c2d3"
-      ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
-    },
-    {
       "modId": "tooltipstxf",
       "projectId": "RJXFHzQ1",
       "name": "Tooltips TXF",
@@ -1048,22 +1189,13 @@
       "reason": "Replaced by native Lads Core functionality in 1.4.6."
     },
     {
-      "modId": "viafabricplus",
-      "projectId": "rIC2XJV4",
-      "name": "ViaFabricPlus",
-      "sha512": [
-        "2109f65f84d2b712c30e4b544740ac98ce149cc2bbf53ba52cf09ab0ae1b259e071e10d9008e279110a9815c6929f168e7423a892ba38ba872950d23af015abd"
-      ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
-    },
-    {
       "modId": "waveycapes",
       "projectId": "kYuIpRLv",
       "name": "Wavey Capes",
       "sha512": [
         "fb40dbad0f721b1314a0085d0277d7ec6e19f9d9c0f1eaa4c24bc80d2cebb933a5506993acb0381577c3aafec558df51cfea4f3260c016183e378b8770dfbd3f"
       ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
+      "reason": "Not in the 1.21.1 client mod set, which matches 1.20.1."
     },
     {
       "modId": "worldplaytime",
