@@ -9,5 +9,5 @@ public interface EmoteState12111 {
     void lads$setEmote(EmotePose pose);
 
     UUID lads$uuid();
-    void lads$setUuid(UUID uuid);
+    void lads$setEmoteUuid(UUID uuid);
 }

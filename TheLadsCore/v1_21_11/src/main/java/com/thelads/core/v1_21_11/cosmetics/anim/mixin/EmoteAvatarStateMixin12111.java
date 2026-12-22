@@ -16,5 +16,5 @@ public class EmoteAvatarStateMixin12111 implements EmoteState12111 {
     @Override public void lads$setEmote(EmotePose pose) { ladsEmote = pose; }
 
     @Override public UUID lads$uuid() { return ladsUuid; }
-    @Override public void lads$setUuid(UUID uuid) { ladsUuid = uuid; }
+    @Override public void lads$setEmoteUuid(UUID uuid) { ladsUuid = uuid; }
 }

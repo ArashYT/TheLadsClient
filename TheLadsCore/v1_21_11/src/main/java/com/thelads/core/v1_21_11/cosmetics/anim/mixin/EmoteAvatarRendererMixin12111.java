@@ -27,7 +27,7 @@ public abstract class EmoteAvatarRendererMixin12111 {
     private void lads$emotePose(Avatar entity, AvatarRenderState state, float partialTicks, CallbackInfo callback) {
         EmoteState12111 es = (EmoteState12111) state;
         es.lads$setEmote(EmoteAnim12111.pose(entity));
-        es.lads$setUuid(entity.getUUID());
+        es.lads$setEmoteUuid(entity.getUUID());
     }
 
     @Inject(method = "scale(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;)V", at = @At("TAIL"))

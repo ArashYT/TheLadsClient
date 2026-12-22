@@ -15,7 +15,7 @@
     "GameRendererProbeMixin",
     "GuiRendererProbeAccess",
     "ItemFeatureRendererCullMixin",
-    "ProjectionCullMixin",
+    "ProjectionCullMixin", "OrthoProjectionCullMixin",
     "RenderSystemCullMixin",
     "TextureAtlasAnimationMixin",
     "TextureAtlasSpriteAnimationAccess",

@@ -46,12 +46,14 @@ public class NametagBackgroundMixin {
         };
     }
 
+    /** The name's x, kept for the badge: the shipped game has no local variable table, so it cannot be captured at popPose. */
+    @Unique
+    private float lads$textX;
+
     @ModifyVariable(method = "add", at = @At(value = "STORE", ordinal = 0), ordinal = 0, require = 1)
     private float lads$shiftTextX(float vanillaX, @Local(argsOnly = true) Component name) {
-        if (NametagBadgeContext.isBadgeActive(name)) {
-            return vanillaX + (LadsBadge.NAMETAG_SIZE + LadsBadge.GAP) / 2.0F;
-        }
-        return vanillaX;
+        lads$textX = NametagBadgeContext.isBadgeActive(name) ? vanillaX + (LadsBadge.NAMETAG_SIZE + LadsBadge.GAP) / 2.0F : vanillaX;
+        return lads$textX;
     }
 
     @ModifyArg(method = "add", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/SubmitNodeStorage$NameTagSubmit;<init>(Lorg/joml/Matrix4f;FFLnet/minecraft/network/chat/Component;IIID)V"), index = 6, require = 1)
@@ -62,12 +64,11 @@ public class NametagBackgroundMixin {
 
     @Inject(method = "add", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;popPose()V"), require = 1)
     private void lads$submitBadge(PoseStack poseStack, Vec3 nameTagAttachment, int offset, Component name,
-                                  boolean seeThrough, int lightCoords, double distance, CameraRenderState camera, CallbackInfo ci,
-                                  @Local(ordinal = 0) float x) {
+                                  boolean seeThrough, int lightCoords, double distance, CameraRenderState camera, CallbackInfo ci) {
         SubmitNodeCollector collector = NametagBadgeContext.COLLECTOR;
         if (collector == null || !NametagBadgeContext.isBadgeActive(name)) return;
 
-        float badgeX = x - (LadsBadge.NAMETAG_SIZE + LadsBadge.GAP);
+        float badgeX = lads$textX - (LadsBadge.NAMETAG_SIZE + LadsBadge.GAP);
         float badgeY = (float) offset;
 
         poseStack.pushPose();
