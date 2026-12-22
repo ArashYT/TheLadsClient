@@ -112,6 +112,12 @@ public final class NativeFeatures {
         double fullbright = fullbrightGamma();
         return fullbright < 0 ? vanilla : (float) Math.max(vanilla, fullbright);
     }
+    /** The Night Vision strength Fullbright stands for under a shader pack (FullbrightShadersMixin), 0 while it is off. */
+    public static float fullbrightFactor() {
+        return module("Fullbright") instanceof FullbrightModule fullbright && fullbright.isEnabled() && Minecraft.getInstance().level != null
+            ? fullbright.lightmapFactor() : 0.0f;
+    }
+
     /** The gamma Fullbright gives the lightmap, or -1 while it is off; FullbrightLightmapHook watches it for BadOptimizations. */
     public static double fullbrightGamma() {
         if (!(module("Fullbright") instanceof FullbrightModule fullbright) || !fullbright.isEnabled()

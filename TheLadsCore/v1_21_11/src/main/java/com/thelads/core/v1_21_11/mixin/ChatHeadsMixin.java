@@ -1,5 +1,6 @@
 package com.thelads.core.v1_21_11.mixin;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import com.thelads.core.v1_21_11.feature.NativeChatHeads;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -16,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Chat Heads (NativeChatHeads): each new message's sender, and the graphics its heads are drawn into. */
 @Mixin(ChatComponent.class)
 public abstract class ChatHeadsMixin {
-    @Unique private static final String DRAW = "render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V";
+    @Unique private static final String DRAW = "render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/gui/Font;IIIZZ)V";
 
     @Shadow public abstract void rescaleChat();
 
@@ -26,12 +27,19 @@ public abstract class ChatHeadsMixin {
     }
 
     @Inject(method = DRAW, at = @At("HEAD"), require = 1)
-    private void lads$headsDraw(GuiGraphics graphics, Font font, int ticks, int mouseX, int mouseY, ChatComponent.DisplayMode mode, boolean cursor, CallbackInfo ci) {
+    private void lads$headsDraw(GuiGraphics graphics, Font font, int ticks, int mouseX, int mouseY, boolean focused, boolean cursor, CallbackInfo ci) {
         if (NativeChatHeads.drawing(graphics)) rescaleChat();
     }
 
     @Inject(method = DRAW, at = @At("RETURN"), require = 1)
     private void lads$headsDrawn(CallbackInfo ci) {
         NativeChatHeads.drawing(null);
+    }
+
+    /** 1.21.11: GuiMessage.Line does not keep its message; each new line is given it (ChatLineParentMixin). */
+    @ModifyArg(method = "addMessageToDisplayQueue", at = @At(value = "INVOKE", target = "Ljava/util/List;addFirst(Ljava/lang/Object;)V"), require = 1)
+    private Object lads$lineParent(Object line, @Local(argsOnly = true) GuiMessage message) {
+        ((NativeChatHeads.Parented) line).lads$parent(message);
+        return line;
     }
 }

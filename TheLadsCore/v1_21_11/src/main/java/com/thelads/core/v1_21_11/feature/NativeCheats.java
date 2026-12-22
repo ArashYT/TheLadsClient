@@ -26,7 +26,7 @@ public final class NativeCheats {
         if (server == null || mc.player == null) { opened = null; return; }
         if (server != opened) {
             opened = server;
-            // 1.21.11: not possible because there is no per-world Guest Command Access; Open to LAN / publishServer takes the choice each time.
+            // 1.21.11 has no per-world Guest Command Access: the choice is offered again in Open to LAN (ShareToLanCheatsMixin).
         }
     }
 

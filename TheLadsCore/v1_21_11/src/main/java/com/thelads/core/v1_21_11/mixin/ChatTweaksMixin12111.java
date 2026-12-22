@@ -1,5 +1,6 @@
 package com.thelads.core.v1_21_11.mixin;
 
+import com.thelads.core.v1_21_11.feature.NativeChatHeads;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.thelads.core.client.ChatAnimation;
 import com.thelads.core.client.ChatServerHistory;
@@ -14,7 +15,6 @@ import net.minecraft.client.GuiMessage;
 import net.minecraft.network.chat.Component;
 import com.thelads.core.client.ChatHistory;
 import java.util.List;
-import java.util.function.Predicate;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -34,7 +34,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(ChatComponent.class)
 public abstract class ChatTweaksMixin12111 implements ChatTweaks12111.Access {
-    @Unique private static final String RENDER = "render(Lnet/minecraft/client/gui/components/ChatComponent$ChatGraphicsAccess;IILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;)V";
+    @Unique private static final String RENDER = "render(Lnet/minecraft/client/gui/components/ChatComponent$ChatGraphicsAccess;IIZ)V";
     @Unique private static final String LINE = "Lnet/minecraft/client/gui/components/ChatComponent$LineConsumer;accept(Lnet/minecraft/client/multiplayer/chat/GuiMessage$Line;IF)V";
     @Unique private final ChatAnimation ladsAnimation = new ChatAnimation();
     @Unique private ChatComponent.ChatGraphicsAccess ladsGraphics;
@@ -42,15 +42,13 @@ public abstract class ChatTweaksMixin12111 implements ChatTweaks12111.Access {
     @Shadow @Final private List<GuiMessage> allMessages;
     @Shadow @Final private List<GuiMessage.Line> trimmedMessages;
     @Shadow private int chatScrollbarPos;
-    @Shadow private Predicate<GuiMessage> visibleMessageFilter;
     @Shadow @Final private net.minecraft.client.Minecraft minecraft;
     @Shadow private int getWidth() { throw new AssertionError(); }
     @Shadow private double getScale() { throw new AssertionError(); }
     @Shadow public abstract int getLinesPerPage();
     /** Infinite History: allMessages[0, ladsLaidOut) have their lines in trimmedMessages; -1 while every message has (vanilla). */
     @Unique private int ladsLaidOut = -1;
-    /** Timestamps: the last message they stamped and the message before; the newest stored message (Compact Chat stacks onto it) and its translation. */
-    @Unique private Component ladsStamped, ladsUnstamped;
+    /** The newest stored message (Compact Chat stacks onto it) and its translation. */
     @Unique private GuiMessage ladsNewest;
     @Unique private ChatTweaks12111.Pending ladsPending;
     @Shadow private void refreshTrimmedMessages() { throw new AssertionError(); }
@@ -76,7 +74,7 @@ public abstract class ChatTweaksMixin12111 implements ChatTweaks12111.Access {
         if (row < 0 || row >= Math.min(getLinesPerPage(), trimmedMessages.size() - chatScrollbarPos)) return null;
         ladsHoverTop = (int) Math.floor((chatBottom - (row + 1) * entry) * scale);
         ladsHoverRight = (int) Math.ceil((net.minecraft.util.Mth.ceil(getWidth() / scale) + 12) * scale);
-        return trimmedMessages.get(row + chatScrollbarPos).parent();
+        return ((NativeChatHeads.Parented) (Object) trimmedMessages.get(row + chatScrollbarPos)).lads$parent();
     }
 
     /** History per Server: the messages are kept for the server they came from before vanilla clears them (disconnect). */
@@ -137,30 +135,26 @@ public abstract class ChatTweaksMixin12111 implements ChatTweaks12111.Access {
     private void ladsLayOut(int lines) {
         if (ladsLaidOut < 0) return;
         int width = net.minecraft.util.Mth.floor(getWidth() / getScale());
-        ladsLaidOut = ChatHistory.layOut(allMessages, ladsLaidOut, trimmedMessages, lines, message -> visibleMessageFilter.test(message) && ChatTweaks12111.shown(message.content()), message -> {
+        ladsLaidOut = ChatHistory.layOut(allMessages, ladsLaidOut, trimmedMessages, lines, message -> ChatTweaks12111.shown(message.content()), message -> {
             var split = message.splitLines(minecraft.font, width);
             var parts = new java.util.ArrayList<GuiMessage.Line>(split.size());
-            for (int i = 0; i < split.size(); i++) parts.add(new GuiMessage.Line(message, split.get(i), i == split.size() - 1));
+            for (int i = 0; i < split.size(); i++) {
+                var line = new GuiMessage.Line(message.addedTime(), split.get(i), message.tag(), i == split.size() - 1);
+                ((NativeChatHeads.Parented) (Object) line).lads$parent(message);
+                parts.add(line);
+            }
             return parts;
         });
     }
 
-    @ModifyVariable(method = {"addClientSystemMessage", "addServerSystemMessage", "addPlayerMessage"},
-        at = @At("HEAD"), argsOnly = true, ordinal = 0, require = 3)
-    private Component ladsTimestamp(Component content) {
-        ladsUnstamped = content;
-        return ladsStamped = NativeHudInfo.timestamp(content);
-    }
-
     /**
      * Nametags renames and the chat tweaks (ChatTweaks12111: Compact Chat removes the copy before and counts, mentions, profanity,
-     * translation), rewritten once as a message arrives; they work on the message without its timestamp, which goes back on after.
+     * translation), rewritten once as a message arrives; the timestamp goes on last.
      */
-    @ModifyVariable(method = "addMessage", at = @At("HEAD"), argsOnly = true, require = 1)
+    @ModifyVariable(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V",
+        at = @At("HEAD"), argsOnly = true, require = 1)
     private Component ladsRename(Component content) {
-        boolean stamped = content == ladsStamped && ladsUnstamped != null;
-        Component renamed = NativeNicknames.rename(stamped ? ladsUnstamped : content);
-        ladsStamped = ladsUnstamped = null;
+        Component renamed = NativeNicknames.rename(content);
         ChatTweaks12111.server(this);
         String plain = renamed.getString();
         long now = System.currentTimeMillis();
@@ -174,10 +168,10 @@ public abstract class ChatTweaksMixin12111 implements ChatTweaks12111.Access {
         }
         ladsPending = ChatTweaks12111.translate(plain);
         Component message = ChatTweaks12111.incoming(renamed, plain, repeat);
-        return stamped ? NativeHudInfo.timestamp(message) : message;
+        return NativeHudInfo.timestamp(message);
     }
 
-    @ModifyArg(method = "addMessage", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;addMessageToDisplayQueue(Lnet/minecraft/client/multiplayer/chat/GuiMessage;)V"), require = 1)
+    @ModifyArg(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;addMessageToDisplayQueue(Lnet/minecraft/client/multiplayer/chat/GuiMessage;)V"), require = 1)
     private GuiMessage ladsNewestMessage(GuiMessage message) {
         ladsAnimation.start(message);
         ladsNewest = message;
@@ -207,8 +201,8 @@ public abstract class ChatTweaksMixin12111 implements ChatTweaks12111.Access {
     }
 
     @Inject(method = RENDER, at = @At("HEAD"), cancellable = true, require = 1)
-    private void ladsBeginChat(ChatComponent.ChatGraphicsAccess graphics, int screenHeight, int ticks, ChatComponent.DisplayMode mode, CallbackInfo ci) {
-        if (ChatTweaks.hidden && !mode.foreground) { // Toggle Chat: hidden unless typing in it or peeking (ChatTweaksHudMixin12111)
+    private void ladsBeginChat(ChatComponent.ChatGraphicsAccess graphics, int screenHeight, int ticks, boolean focused, CallbackInfo ci) {
+        if (ChatTweaks.hidden && !focused) { // Toggle Chat: hidden unless typing in it or peeking (ChatTweaksHudMixin12111)
             ci.cancel();
             return;
         }
@@ -227,7 +221,7 @@ public abstract class ChatTweaksMixin12111 implements ChatTweaks12111.Access {
     /** Only the newest message's lines slide and fade in, inside the chat's own pose; nothing else on the HUD moves. */
     @ModifyArg(method = "forEachLine", at = @At(value = "INVOKE", target = LINE), index = 2, require = 1)
     private float ladsAnimateLine(GuiMessage.Line line, int index, float alpha) {
-        float progress = ladsGraphics == null ? 1f : ladsAnimation.progress(line.parent());
+        float progress = ladsGraphics == null ? 1f : ladsAnimation.progress(((NativeChatHeads.Parented) (Object) line).lads$parent());
         if (progress >= 1f) return alpha;
         float slide = ladsSlide = ChatAnimation.slide(progress);
         ladsGraphics.updatePose(pose -> pose.translate(slide, 0f));

@@ -12,14 +12,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Gui.class)
 public class CrosshairHudMixin {
-    @Inject(method="extractCrosshair",at=@At("HEAD"),cancellable=true,require=1)
+    @Inject(method="renderCrosshair",at=@At("HEAD"),cancellable=true,require=1)
     private void lads$crosshair(GuiGraphics graphics,DeltaTracker delta,CallbackInfo callback){
         if(com.thelads.core.client.ladsapi.ServerSettings.hideCrosshair()){callback.cancel();return;}
         if(NativeCrosshair.active()){NativeCrosshair.extract(graphics,delta);callback.cancel();}
     }
     @Inject(method="render",at=@At("TAIL"),require=1)
     private void lads$hiddenHudCrosshair(GuiGraphics graphics,DeltaTracker delta,CallbackInfo callback){
-        if(Minecraft.getInstance().gui.isHidden()&&NativeCrosshair.active()&&!com.thelads.core.client.ladsapi.ServerSettings.hideCrosshair()&&NativeCrosshair.flag("Visible with Hidden HUD")&&!(Minecraft.getInstance().screen instanceof net.minecraft.client.gui.screens.LevelLoadingScreen))NativeCrosshair.extract(graphics,delta);
+        if(Minecraft.getInstance().options.hideGui&&NativeCrosshair.active()&&!com.thelads.core.client.ladsapi.ServerSettings.hideCrosshair()&&NativeCrosshair.flag("Visible with Hidden HUD")&&!(Minecraft.getInstance().screen instanceof net.minecraft.client.gui.screens.LevelLoadingScreen))NativeCrosshair.extract(graphics,delta);
     }
     @Inject(method="render",at=@At("TAIL"),require=1)
     private void lads$guiCursor(GuiGraphics graphics,DeltaTracker delta,CallbackInfo callback){

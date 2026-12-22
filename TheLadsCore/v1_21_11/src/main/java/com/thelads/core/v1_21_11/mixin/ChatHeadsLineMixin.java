@@ -27,7 +27,7 @@ public abstract class ChatHeadsLineMixin {
     @WrapOperation(method = "accept", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent$ChatGraphicsAccess;handleMessage(IFLnet/minecraft/util/FormattedCharSequence;)Z"), require = 1)
     private boolean lads$head(ChatComponent.ChatGraphicsAccess graphics, int top, float opacity, FormattedCharSequence text, Operation<Boolean> original,
                               @Local(argsOnly = true) GuiMessage.Line line) {
-        GuiMessage message = line.parent();
+        GuiMessage message = ((NativeChatHeads.Parented) (Object) line).lads$parent();
         boolean first = message != lads$above;
         lads$above = message;
         int offset = NativeChatHeads.shift(line);

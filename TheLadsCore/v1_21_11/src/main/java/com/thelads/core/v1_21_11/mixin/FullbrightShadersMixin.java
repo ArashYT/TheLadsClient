@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(GameRenderer.class)
 abstract class FullbrightShadersMixin {
-    @Inject(method = "nightVisionScale", at = @At("HEAD"), cancellable = true, require = 1)
+    @Inject(method = "getNightVisionScale", at = @At("HEAD"), cancellable = true, require = 1)
     private static void lads$fullbrightShaders(LivingEntity entity, float partialTick, CallbackInfoReturnable<Float> cir) {
         if (entity != null && entity == Minecraft.getInstance().player && !entity.hasEffect(MobEffects.NIGHT_VISION)) {
             float f = NativeFeatures.fullbrightFactor();
