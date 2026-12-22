@@ -161,9 +161,17 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Launcher publish failed.' }
     # Holds the "Installing update" screen while Update.exe swaps the launcher (UpdateBridge.cs); without it updates show nothing.
     if (-not (Test-Path -LiteralPath (Join-Path $publishDir 'LadsUpdateBridge.exe'))) { throw 'Missing LadsUpdateBridge.exe' }
+    $seenVersions = @()
     foreach ($gameVersion in @('1.8.9','1.20.1','1.21.1','1.21.11','26.3','26.4')) {
+        $seenVersions += $gameVersion
         foreach ($file in @('theladscore.jar','client-mods.json')) {
             if (-not (Test-Path -LiteralPath (Join-Path $publishDir "game-mods/$gameVersion/$file"))) { throw "Missing $gameVersion/$file" }
+        }
+    }
+    foreach ($jar in Get-ChildItem -LiteralPath (Join-Path $publishDir 'game-mods') -Filter 'theladscore.jar' -Recurse -File -ErrorAction SilentlyContinue) {
+        $verDir = Split-Path -Leaf (Split-Path -Parent $jar.FullName)
+        if ($seenVersions -notcontains $verDir) {
+            throw "Unexpected stale core jar in publish output: game-mods/$verDir/theladscore.jar"
         }
     }
     # Forge 1.20.1 packs' Lads early loading window; without it players silently get Forge's (ModpackLauncher.UseEarlyWindow).
