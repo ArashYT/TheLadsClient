@@ -16,6 +16,15 @@ public static class SceneRegistry
     public static readonly StartupScene[] All =
     [
         new MiningScene(),
+        new BlockLogoScene(),
+        new DayNightScene(),
+        new FurnaceScene(),
+        new CraftingScene(),
+        new OreToBarScene(),
+        new TntScene(),
+        new MinecartScene(),
+        new RedstoneScene(),
+        new ParkourScene(),
     ];
 
     public static StartupScene? Find(string? id) => All.FirstOrDefault(s => s.Id == id);
