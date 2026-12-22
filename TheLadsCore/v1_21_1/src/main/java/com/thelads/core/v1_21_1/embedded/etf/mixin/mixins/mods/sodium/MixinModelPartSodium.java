@@ -49,11 +49,8 @@ public abstract class MixinModelPartSodium {
 
     @Unique
     private static VertexBufferWriter etf$convertOrLog(VertexConsumer consumer) {
-        if (consumer instanceof VertexBufferWriter writer) {
-            if (writer.canUseIntrinsics()) {
-                return writer;
-            }
-        }
+        VertexBufferWriter writer = VertexBufferWriter.tryOf(consumer);
+        if (writer != null) return writer;
         if (once) {
             once = false;
             ETFUtils2.logWarn("Bad consumer for sodium MixinModelPartSodium");
