@@ -32,6 +32,9 @@ public class LauncherSettings
     public string Theme { get; set; } = "DarkRed";
     public bool ShowParticles { get; set; } = true;
     public bool ReducedMotion { get; set; }
+    // Startup animation shuffle bag (SceneRegistry): scene ids still to show, and the last one shown.
+    public List<string> StartupSceneBag { get; set; } = new();
+    public string? LastStartupScene { get; set; }
     /// <summary>Google Translate code of the launcher's language (Services.LauncherTranslator.Languages); "en" is untranslated.</summary>
     public string Language { get; set; } = "en";
     public string LoadingScreenBgColor { get; set; } = "";
@@ -153,6 +156,7 @@ public class LauncherSettings
                     // recorded acceptance it starts off again, so the question comes back the next time it is ticked.
                     if (loaded.UseHorizon && !loaded.HorizonRiskAccepted) loaded.UseHorizon = false;
                     loaded.ProfileLastPlayedUtc ??= new(); // an older file, or "null" in it
+                    loaded.StartupSceneBag ??= new();
                     return loaded;
                 }
                 catch (IOException) { System.Threading.Thread.Sleep(100); }

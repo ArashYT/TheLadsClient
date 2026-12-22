@@ -68,6 +68,14 @@ class Program
             return;
         }
 
+        // QA sheets of the startup scenes: drawn off-screen from code and assets alone, no window and no launcher data.
+        if (System.Linq.Enumerable.Contains(args, TheLadsLauncher.Controls.Scenes.ScenePreview.Arg))
+        {
+            BuildAvaloniaApp().SetupWithoutStarting();
+            Environment.Exit(TheLadsLauncher.Controls.Scenes.ScenePreview.Run(args));
+            return;
+        }
+
         // QA captures of the shared-content and Mods UI: only ever against sandbox folders, never the real .minecraft or launcher data.
         foreach (var preview in new[] { "--preview-shared", "--preview-mods", "--preview-worlds", "--preview-servers", "--preview-productivity", "--preview-discovery", "--preview-startup", "--preview-chrome", "--preview-content", "--preview-modpacks", "--preview-skins", "--preview-language", "--preview-page", "--preview-installing" })
         {
