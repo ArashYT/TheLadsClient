@@ -105,13 +105,54 @@ public final class EntityCulling {
         return !hidden;
     }
 
+    /** Per-entity exempt cache TTL (8 ticks / 400 ms); invalidated immediately on camera or MobOverlay change. */
+    private static final int EXEMPT_CACHE_TICKS = 8;
+    private static final long EXEMPT_CACHE_NS = 400_000_000L;
+    private static volatile long frameNow = System.nanoTime();
+    private static int frameMobOverlayMask;
+
+    /** Render thread, once per frame before its entities are extracted (LevelExtractorMixin): the frame's clock and per-frame exempt inputs. */
+    public static void frame() {
+        frameNow = System.nanoTime();
+        frameMobOverlayMask = computeMobOverlayMask();
+    }
+
+    private static int computeMobOverlayMask() {
+        if (!com.thelads.core.modules.MobOverlayModule.active()) return 0;
+        int m = 1;
+        if (com.thelads.core.modules.MobOverlayModule.outlined(com.thelads.core.modules.MobOverlayModule.HOSTILE)) m |= 2;
+        if (com.thelads.core.modules.MobOverlayModule.outlined(com.thelads.core.modules.MobOverlayModule.PASSIVE)) m |= 4;
+        if (com.thelads.core.modules.MobOverlayModule.outlined(com.thelads.core.modules.MobOverlayModule.BULLET)) m |= 8;
+        return m;
+    }
+
     private static boolean exempt(Entity entity) {
-        if (entity == Minecraft.getInstance().getCameraEntity() || entity instanceof Player || entity instanceof Display
-            || entity instanceof Projectile || entity instanceof Guardian || entity instanceof EndCrystal) return true;
-        if (entity.isCurrentlyGlowing() || entity.hasCustomName() || entity.isPassenger() || entity.isVehicle()) return true;
-        if (entity instanceof Leashable leashable && leashable.isLeashed()) return true;
+        if (entity == Minecraft.getInstance().getCameraEntity()) return true;
+        int mobMask = frameMobOverlayMask;
+        int tick = entity.tickCount;
+        long now = frameNow;
+        ExemptCache cache = (ExemptCache) entity;
+        int state = cache.lads$exemptState();
+        if (state >= 0 && (state >>> 1) == mobMask) {
+            int age = tick - cache.lads$exemptTick();
+            if (age >= 0 && age < EXEMPT_CACHE_TICKS && now - cache.lads$exemptAt() < EXEMPT_CACHE_NS) {
+                return (state & 1) != 0;
+            }
+        }
+        boolean result = computeExempt(entity, mobMask);
+        cache.lads$setExempt((mobMask << 1) | (result ? 1 : 0), tick, now);
+        return result;
+    }
+
+    private static boolean computeExempt(Entity entity, int mobMask) {
+        if (entity instanceof Player || entity instanceof Display || entity instanceof Projectile
+            || entity instanceof Guardian || entity instanceof EndCrystal) return true;
+        if (entity.isPassenger() || entity.isVehicle()) return true;
         AABB box = entity.getBoundingBox();
-        return box.getXsize() > MAX_EDGE || box.getYsize() > MAX_EDGE || box.getZsize() > MAX_EDGE;
+        if (box.getXsize() > MAX_EDGE || box.getYsize() > MAX_EDGE || box.getZsize() > MAX_EDGE) return true;
+        if (mobMask != 0 && com.thelads.core.modules.MobOverlayModule.outlined(com.thelads.core.v1_21_11.feature.pvp.PvpVisuals12111.mobKind(entity))) return true; // Mob Overlay's outline, as glowing
+        if (entity.isCurrentlyGlowing() || entity.hasCustomName()) return true;
+        return entity instanceof Leashable leashable && leashable.isLeashed();
     }
 
     private static boolean hidden(Cullable target) {

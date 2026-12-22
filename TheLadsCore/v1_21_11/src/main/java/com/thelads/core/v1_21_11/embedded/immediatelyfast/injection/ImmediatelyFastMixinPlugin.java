@@ -83,6 +83,11 @@ public class ImmediatelyFastMixinPlugin extends EmbeddedMixinPlugin {
         if (!ImmediatelyFast.config.fix_slow_buffer_upload_on_apple_gpu && packageName.startsWith("fix_slow_buffer_upload_on_apple_gpu")) {
             return false;
         }
+        if (packageName.startsWith("fix_slow_buffer_upload_on_apple_gpu")
+                && !System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("mac")) {
+            org.slf4j.LoggerFactory.getLogger("TheLadsCore").info("[Lads] skipped inert mixin immediatelyfast.{} (non-macOS)", mixinName);
+            return false;
+        }
         if (ImmediatelyFast.config.experimental_disable_resource_pack_conflict_handling && packageName.startsWith("resource_pack_conflict_handling")) {
             return false;
         }

@@ -190,3 +190,5 @@ accessible field net/minecraft/client/gui/screens/inventory/AbstractRecipeBookSc
 accessible field net/minecraft/client/gui/screens/recipebook/RecipeBookComponent searchBox Lnet/minecraft/client/gui/components/EditBox;
 accessible field net/minecraft/client/renderer/GameRenderer guiRenderState Lnet/minecraft/client/gui/render/state/GuiRenderState;
 accessible class net/minecraft/client/Minecraft$GameLoadCookie
+accessible class net/minecraft/client/resources/server/ServerPackManager$PackDownloadStatus
+accessible class net/minecraft/client/resources/server/ServerPackManager$ActivationStatus

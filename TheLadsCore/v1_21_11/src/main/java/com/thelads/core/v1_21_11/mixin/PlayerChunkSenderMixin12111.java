@@ -28,7 +28,7 @@ public abstract class PlayerChunkSenderMixin12111 {
         ChunkPriority12111.end();
     }
 
-    @Inject(method = "lambda$collectChunksToSend$0", at = @At("HEAD"), cancellable = true, require = 1)
+    @Inject(method = "method_52389", at = @At("HEAD"), cancellable = true, require = 1)
     private static void lads$key(ChunkPos center, LevelChunk chunk, CallbackInfoReturnable<Integer> cir) {
         if (!ChunkPriority12111.active()) return;
         ChunkPos pos = chunk.getPos();

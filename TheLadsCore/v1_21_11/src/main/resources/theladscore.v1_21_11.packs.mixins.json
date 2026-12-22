@@ -4,6 +4,11 @@
   "package": "com.thelads.core.v1_21_11.feature.packs.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "ServerPackManagerMixin",
+    "ServerPackDataMixin",
+    "DownloadedPackSourceMixin",
+    "SpriteLoaderParallelMipmapMixin",
+    "SpriteContentsAccessor",
     "DownloadQueueParallelMixin",
     "JsonEventLogLockMixin",
     "PackSelectionScreenIconMixin"

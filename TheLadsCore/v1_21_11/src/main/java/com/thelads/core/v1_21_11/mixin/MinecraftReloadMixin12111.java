@@ -1,6 +1,8 @@
 package com.thelads.core.v1_21_11.mixin;
 
 import com.thelads.core.client.pack.PackAssetMask;
+import com.thelads.core.perf.PackDiscoveryCache;
+import com.thelads.core.perf.ZipCentralDirIndex;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.client.Minecraft.GameLoadCookie;
 import net.minecraft.client.Minecraft;
@@ -23,7 +25,17 @@ public abstract class MinecraftReloadMixin12111 {
             boolean hasError,
             GameLoadCookie cookie,
             CallbackInfoReturnable<CompletableFuture<Void>> cir) {
-        PackAssetMask.onReloadStart();
+        if (hasError) {
+            PackAssetMask.endReload();
+            PackDiscoveryCache.clear();
+            ZipCentralDirIndex.clear();
+        } else {
+            PackAssetMask.onReloadStart();
+            if (!PackAssetMask.isPackSwitchReload()) {
+                PackDiscoveryCache.clear();
+                ZipCentralDirIndex.clear();
+            }
+        }
     }
 
     @Inject(
