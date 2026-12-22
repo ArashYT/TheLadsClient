@@ -1,6 +1,5 @@
 package com.thelads.core.v1_21_1.feature;
 
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.thelads.core.client.KillBannerTimeline;
 import com.thelads.core.client.killbanner.KillBannerPlayer;
@@ -9,93 +8,205 @@ import com.thelads.core.client.killbanner.KillBannerStyle;
 import com.thelads.core.client.killbanner.KillBanners;
 import com.thelads.core.client.killbanner.KillDetector;
 import com.thelads.core.config.HudSettings;
+import com.thelads.core.modules.ComboSoundsModule;
 import com.thelads.core.modules.KillBannerModule;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.EnderDragonPart;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.ElderGuardian;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
-import org.lwjgl.opengl.GL11;
+import net.minecraft.world.phys.Vec3;
 
-/**
- * Kill banners the moment the client sees a kill (KillDetector): the death of a player, mob or boss the local player hit last,
- * or a plugin server's kill message. Hooks: KillBannerAttackMixin (attacks) and KillBannerPacketsMixin (damage and death
- * events, health, server chat), all on the client thread as the packet is handled.
- */
 public final class NativeKillBanner {
     private static final ResourceLocation BASE = ResourceLocation.fromNamespaceAndPath("theladscore", "textures/gui/base_kill_banner.png");
+    private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger("TheLadsCore-1.21.1");
     private static final KillBannerTimeline BANNER = KillBanners.TIMELINE;
     private static ClientPacketListener trackedConnection;
+    private static ClientLevel trackedLevel;
     private static int lastLabelDelta;
     private static boolean lastLabelPreview;
     private static String label = "";
+
     private NativeKillBanner() {}
 
+    private static KillBannerModule module() {
+        return NativeQualityOfLife.module("KillBanner") instanceof KillBannerModule module ? module : null;
+    }
+
     public static void tick() {
+        KillBannerArt.sweep();
         if (NativeKillBannerPreview.tick()) return;
         Minecraft minecraft = Minecraft.getInstance();
-        if (!eligible()) { reset(); return; }
-        if (trackedConnection != minecraft.getConnection()) { reset(); trackedConnection = minecraft.getConnection(); }
-        if (!minecraft.player.isAlive()) BANNER.clear();
+        if (!eligible()) {
+            reset();
+            if (ComboSoundsModule.bowActive()) KillBannerArrows.tick(minecraft); // Combo Sounds' bow sounds, Kill Banner off
+            return;
+        }
+        if (trackedConnection != minecraft.getConnection() || trackedLevel != minecraft.level) {
+            reset();
+            trackedConnection = minecraft.getConnection();
+            trackedLevel = minecraft.level;
+        }
+        if (minecraft.player != null && !minecraft.player.isAlive()) {
+            BANNER.clear();
+            KillBannerModule module = module();
+            if (module != null) module.death();
+        }
+        KillBannerArrows.tick(minecraft);
+        KillBannerModule module = module();
+        if (module != null) {
+            play(module, KillBanners.poll(module, System.nanoTime()));
+            KillBannerModule.Pick pick = module.chosen();
+            if (pick != null && pick.style() != null) KillBannerArt.warm(pick.style(), pick.variant());
+        }
     }
 
-    /** MultiPlayerGameMode.attack: a hit whose crosshair point lands on the top quarter of the target's box is a head hit. */
+    /** MultiPlayerGameMode.attack: where the crosshair's point lands on the target says whether it is a head hit (headHit). */
     public static void attacked(Entity target) {
+        LivingEntity struck = victim(target);
+        if (struck != null) ComboSoundsModule.onAttack(struck.getId(), struck instanceof Player); // Combo Sounds, with Kill Banner on or off
         if (!eligible()) return;
         boolean head = Minecraft.getInstance().hitResult instanceof EntityHitResult hit && hit.getType() == HitResult.Type.ENTITY
-            && hit.getEntity() == target && hit.getLocation().y >= target.getY() + target.getBbHeight() * .75;
+            && hit.getEntity() == target && headHit(target, Minecraft.getInstance().player.getEyePosition(), hit.getLocation());
         LivingEntity victim = victim(target);
-        if (victim != null) KillBanners.DETECTOR.hitByMe(victim.getId(), names(victim), kind(victim), head, System.nanoTime());
+        if (victim != null && !victim.isDeadOrDying()) {
+            KillBanners.DETECTOR.hitByMe(victim.getId(), names(victim), kind(victim), head, System.nanoTime());
+        }
     }
 
-    /** A damage event: its cause (the attacker, or a projectile's owner) is the local player, someone else, or nobody. */
+    /** One of the local player's arrows, coming from {@code from}, crossed {@code target}'s box at {@code at} (KillBannerArrows). */
+    static void arrowHit(Entity target, Vec3 from, Vec3 at) {
+        if (!eligible()) return;
+        LivingEntity victim = victim(target);
+        if (victim == null || victim.isDeadOrDying()) return;
+        KillBanners.DETECTOR.hitByMe(victim.getId(), names(victim), kind(victim), headHit(target, from, at), System.nanoTime());
+    }
+
+    /**
+     * A hit coming from {@code from} through {@code at} on {@code target}: on a multipart mob's part, a head hit when the part is its head (the dragon's
+     * "head", Alex's Mobs' and Caves' headPart, from the field the mob holds it in); on anything else, when it lands in the
+     * head about the eyes of its box (KillDetector.headHit), wherever modded mobs keep their bodies.
+     */
+    static boolean headHit(Entity target, Vec3 from, Vec3 at) {
+        AABB box = target.getBoundingBox();
+        float yaw = target instanceof LivingEntity living ? living.yBodyRot : target.getYRot();
+        boolean head;
+        if (target instanceof EnderDragonPart part) head = KillDetector.headPart(part.name);
+        else if (KillDetector.part(target)) head = KillDetector.headPart(KillDetector.partName(KillDetector.parentOf(target), target));
+        else head = KillDetector.headHit(from.x, from.y, from.z, at.x, at.y, at.z, box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ, target.getEyeY(), yaw);
+        return head;
+    }
+
+    /**
+     * The server's arrow-hit-player event (KillBannerPacketsMixin): your arrows are looked at once more first (the one landing may
+     * not have crossed its victim on the client yet), then Combo Sounds hears it.
+     */
+    public static void arrowHitPlayer() {
+        if (!ComboSoundsModule.bowActive()) return;
+        KillBannerArrows.tick(Minecraft.getInstance());
+        ComboSoundsModule.onArrowHitPlayer();
+    }
+
     public static void damaged(int entityId, int causeId) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (!eligible() || causeId < 0) return;
+        if (minecraft.player != null) { // Combo Sounds: a combo hit, your hurt, or a bow hit (who, how far; never a hit the server says is someone else's)
+            Entity hurt = minecraft.level == null ? null : minecraft.level.getEntity(entityId);
+            boolean self = entityId == minecraft.player.getId();
+            if (causeId >= 0 && causeId != minecraft.player.getId()) ComboSoundsModule.onHurt(entityId, self);
+            else {
+                if (hurt != null && !self && (eligible() || ComboSoundsModule.bowActive())) KillBannerArrows.reach(minecraft, hurt); // an arrow of yours, a tick behind
+                ComboSoundsModule.onHurt(entityId, self, hurt instanceof Player, hurt == null ? 0 : minecraft.player.distanceTo(hurt));
+            }
+        }
+        if (!eligible() || causeId < 0 || minecraft.player == null || minecraft.level == null) return;
         if (causeId == minecraft.player.getId()) {
-            if (victim(minecraft.level.getEntity(entityId)) instanceof LivingEntity victim)
-                KillBanners.DETECTOR.hitByMe(victim.getId(), names(victim), kind(victim), false, System.nanoTime());
-        } else KillBanners.DETECTOR.hitByOther(entityId, System.nanoTime());
+            LivingEntity victim = victim(minecraft.level.getEntity(entityId));
+            if (victim != null) {
+                KillBanners.DETECTOR.damagedByMe(victim.getId(), names(victim), kind(victim), System.nanoTime());
+            }
+        } else {
+            KillBanners.DETECTOR.hitByOther(entityId, System.nanoTime());
+        }
     }
 
-    /** A death event, or a health update to zero. */
     public static void died(Entity entity) {
-        if (entity != null && eligible()) kill(KillBanners.DETECTOR.died(entity.getId(), System.nanoTime()));
+        if (entity != null && eligible()) {
+            kill(KillBanners.DETECTOR.died(entity.getId(), System.nanoTime()));
+        }
     }
 
-    /** A server (system) chat line, not the action bar. */
     public static void chat(Component message) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (message == null || !eligible()) return;
-        var info = minecraft.getConnection().getPlayerInfo(minecraft.player.getUUID());
-        Set<String> me = KillDetector.names(minecraft.player.getGameProfile().getName(),
-            info != null && info.getTabListDisplayName() != null ? info.getTabListDisplayName().getString() : minecraft.player.getDisplayName().getString());
-        kill(KillBanners.DETECTOR.chat(message.getString(), me, System.nanoTime()));
+        if (message == null || !eligible() || minecraft.player == null) return;
+        Set<String> me = names(minecraft.player);
+        String text = null;
+        if (message.getContents() instanceof TranslatableContents death) {
+            List<String> args = new ArrayList<>();
+            for (Object arg : death.getArgs()) args.add(arg instanceof Component part ? part.getString() : String.valueOf(arg));
+            text = KillDetector.deathLine(death.getKey(), args);
+        }
+        if (text == null) text = message.getString();
+        if (KillDetector.myDeath(text, me)) {
+            BANNER.endStreak();
+            KillBannerModule module = module();
+            if (module != null) module.death();
+            return;
+        } // the player's own death is never also a kill
+        kill(KillBanners.DETECTOR.chat(text, me, NativeKillBanner::players, System.nanoTime()));
+    }
+
+    /** The other players in the world, and in the tab list those the world does not hold (out of sight, already gone). */
+    private static Map<Integer, Set<String>> players() {
+        Map<Integer, Set<String>> players = new HashMap<>();
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null) {
+            for (Player player : mc.level.players()) {
+                if (player != mc.player) players.put(player.getId(), names(player));
+            }
+            if (mc.getConnection() != null) for (var info : mc.getConnection().getOnlinePlayers()) {
+                java.util.UUID id = info.getProfile().getId();
+                if (id == null || id.equals(mc.player.getUUID()) || mc.level.getPlayerByUUID(id) != null) continue;
+                players.put(KillDetector.tabId(id), KillDetector.names(info.getProfile().getName(),
+                    info.getTabListDisplayName() != null ? info.getTabListDisplayName().getString() : null));
+            }
+        }
+        return players;
     }
 
     private static void kill(KillDetector.Kill kill) {
-        if (kill == null || !(NativeQualityOfLife.module("KillBanner") instanceof KillBannerModule module)) return;
+        KillBannerModule module = module();
+        if (kill == null || module == null) return;
+        LOGGER.info("Lads killbanner: kill detected ({})", kill);
         play(module, KillBanners.fire(module, kill, System.nanoTime()));
     }
 
-    /** The living entity a hit lands on: the Ender Dragon for its parts. */
+    /** The living entity a hit lands on: a multipart mob for its parts (the Ender Dragon's, Forge's PartEntity). */
     private static LivingEntity victim(Entity entity) {
         if (entity instanceof EnderDragonPart part) return part.parentMob;
+        if (KillDetector.parentOf(entity) instanceof LivingEntity mob) entity = mob;
         return entity instanceof LivingEntity living && !(living instanceof ArmorStand) && living != Minecraft.getInstance().player ? living : null;
     }
 
@@ -105,93 +216,133 @@ public final class NativeKillBanner {
             ? KillDetector.Kind.BOSS : KillDetector.Kind.MOB;
     }
 
+    /** A player's account name and the names the tab list gives them (the local player's /nick on Hypixel is only there). */
     private static Set<String> names(LivingEntity entity) {
         if (!(entity instanceof Player player)) return Set.of();
-        var info = Minecraft.getInstance().getConnection().getPlayerInfo(player.getUUID());
-        return KillDetector.names(player.getGameProfile().getName(),
+        var conn = Minecraft.getInstance().getConnection();
+        var info = conn != null ? conn.getPlayerInfo(player.getUUID()) : null;
+        Set<String> names = KillDetector.names(player.getGameProfile().getName(),
             info != null && info.getTabListDisplayName() != null ? info.getTabListDisplayName().getString() : player.getDisplayName().getString());
+        if (info != null && info.getProfile().getName() != null && !info.getProfile().getName().isEmpty()) names.add(info.getProfile().getName());
+        return names;
     }
 
     private static boolean eligible() {
         Minecraft minecraft = Minecraft.getInstance();
-        return NativeQualityOfLife.enabled("KillBanner") && minecraft.level != null && minecraft.player != null
+        KillBannerModule mod = module();
+        return mod != null && mod.isEnabled() && minecraft.level != null && minecraft.player != null
             && minecraft.getConnection() != null && minecraft.getConnection().getConnection().isConnected();
-    }
-
-    /** QA: binds the current connection now, so the next tick does not reset a banner fired on purpose. */
-    static void bindCurrent() {
-        if (eligible()) trackedConnection = Minecraft.getInstance().getConnection();
     }
 
     static void reset() {
         trackedConnection = null;
+        trackedLevel = null;
         KillBanners.reset();
-    }
-
-    /** A preview or QA banner: {@code style} 0 Base, 1 Reaver, 2 Rogue, with the module's variant for that skin. */
-    static void trigger(int kills, boolean preview) {
-        trigger(kills, preview, false);
-    }
-
-    static void trigger(int kills, boolean preview, boolean headshot) {
-        if (!eligible() || !(NativeQualityOfLife.module("KillBanner") instanceof KillBannerModule module)) return;
-        play(module, KillBanners.show(module, kills, preview, headshot, module.chosen(), System.nanoTime()));
     }
 
     private static void play(KillBannerModule module, String sound) {
         if (sound == null) return;
+        LOGGER.info("Lads killbanner: banner shown, sound '{}' at volume {}", sound.isEmpty() ? "(base chime)" : sound, module.volume.getValue());
         SoundEvent event = sound.isEmpty() ? SoundEvents.EXPERIENCE_ORB_PICKUP : SoundEvent.createVariableRangeEvent(ResourceLocation.parse(sound));
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(event, 1, (float) module.volume.getValue()));
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(event, 1.0f, KillBanners.volume(sound, module.volume.getValue())));
+    }
+
+    static KillBannerTimeline timeline() { return BANNER; }
+
+    static void trigger(int kills, boolean preview) {
+        trigger(kills, preview, false);
+    }
+
+    /** A preview or QA banner: kills 1 to 5, with the module's pick (skin and variant) and its sound. */
+    public static void trigger(int kills, boolean preview, boolean headshot) {
+        KillBannerModule module = module();
+        if (module != null) trigger(kills, preview, headshot, module.chosen());
+    }
+
+    public static void trigger(int kills, boolean preview, boolean headshot, KillBannerModule.Pick pick) {
+        KillBannerModule module = module();
+        if (!eligible() || module == null) return;
+        play(module, KillBanners.show(module, kills, preview, headshot, pick, System.nanoTime()));
+    }
+
+    /** QA: binds the current connection now, so the next tick does not reset a banner fired on purpose. */
+    public static void bindCurrent() {
+        if (!eligible()) return;
+        trackedConnection = Minecraft.getInstance().getConnection();
+        trackedLevel = Minecraft.getInstance().level;
     }
 
     /** Kill Banner picker art (LadsGraphics.drawKillBanner). */
     public static boolean drawThumb(GuiGraphics g, String skin, int variant, int x, int y, int w, int h) {
         try {
-            KillBannerStyle style = "reaver".equals(skin) ? KillBannerStyle.REAVER : "rogue".equals(skin) ? KillBannerStyle.ROGUE : null;
-            if (style != null) { KillBannerArt.thumb(g, style, variant, x, y, w, h); return true; }
-            Minecraft.getInstance().getTextureManager().getTexture(BASE).bind();
-            int sourceWidth = GlStateManager._getTexLevelParameter(GL11.GL_TEXTURE_2D, 0, GL11.GL_TEXTURE_WIDTH);
-            int sourceHeight = GlStateManager._getTexLevelParameter(GL11.GL_TEXTURE_2D, 0, GL11.GL_TEXTURE_HEIGHT);
-            if (sourceWidth <= 0 || sourceHeight <= 0) return false;
-            float k = Math.min(w / (float) sourceWidth, h / (float) sourceHeight);
-            int width = Math.round(sourceWidth * k), height = Math.round(sourceHeight * k);
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
-            g.blit(BASE, x + (w - width) / 2, y + (h - height) / 2, width, height, 0, 0, sourceWidth, sourceHeight, sourceWidth, sourceHeight);
-            RenderSystem.disableBlend();
+            KillBannerArt.thumb(g, KillBannerStyle.fromId(skin), variant, x, y, w, h);
             return true;
         } catch (RuntimeException failure) {
             return false;
+        } finally {
+            RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
         }
     }
 
-    /** Kill Banner picker: a skin's one-kill sound ("base" the chime). */
-    public static void previewSound(String skin, float volume) {
-        SoundEvent event = "reaver".equals(skin) || "rogue".equals(skin)
-            ? SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath("theladscore", skin + "_kill_1")) : SoundEvents.EXPERIENCE_ORB_PICKUP;
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(event, 1, volume));
+    /** The Kill Banner settings preview: the skin's banners for 1 to 5 kills in turn, {@code clock} seconds into the loop. */
+    public static boolean drawPreview(GuiGraphics g, String skin, int variant, int x, int y, int w, int h, double clock) {
+        try {
+            RenderSystem.enableBlend();
+            RenderSystem.defaultBlendFunc();
+            KillBannerArt.preview(g, KillBannerStyle.fromId(skin), variant, x, y, w, h, clock);
+            return true;
+        } catch (RuntimeException failure) {
+            return false;
+        } finally {
+            RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
+        }
     }
 
-    static KillBannerTimeline timeline() { return BANNER; }
+    /** Kill Banner picker: a skin's one-kill sound. */
+    public static void previewSound(String skin, float volume) {
+        KillBannerStyle style = KillBannerStyle.fromId(skin);
+        SoundEvent event = SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath("theladscore", style.id + "_kill_1"));
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(event, 1.0f, volume));
+    }
 
-    /** At Gui.render TAIL (KillBannerHudMixin), over the rest of the HUD. */
     public static void render(GuiGraphics graphics) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (!eligible() || minecraft.options.hideGui
-            || !(NativeQualityOfLife.module("KillBanner") instanceof KillBannerModule module)) return;
+        KillBannerModule module = module();
+        if (!eligible() || minecraft.options.hideGui || module == null) return;
         double age = BANNER.age(System.nanoTime());
         if (age < 0) return;
-        KillBannerModule.Pick pick = KillBanners.shown(module);
-        KillBannerStyle style = pick.style();
-        if (style == null) {
-            renderBase(graphics, minecraft, module, age);
-            return;
+        graphics.flush();
+        RenderSystem.clear(256, Minecraft.ON_OSX); // over the HUD already drawn, its item icons included
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        graphics.pose().pushPose();
+        try {
+            KillBannerModule.Pick pick = KillBanners.shown(module);
+            KillBannerStyle style = pick != null ? pick.style() : null;
+            // Above an action bar that showed over it as it started, for its whole animation (KillBanners.lift).
+            graphics.pose().translate(0, -KillBanners.lift(new com.thelads.core.v1_21_1.adapter.GuiGraphicsLadsAdapter(graphics), style,
+                (float) module.size.getValue() / 100f), 0);
+            if (style == null) {
+                renderBase(graphics, minecraft, module, age);
+                return;
+            }
+            boolean headshot = BANNER.headshot(), mark = headshot && module.killMark.get(), label = module.headshotBanner.get();
+            float size = (float) module.size.getValue() / 100f;
+            int variant = pick != null ? pick.variant() : 0;
+            if (style.isAnimated()) {
+                KillBannerStrip strip = style.strip(BANNER.sequence());
+                KillBannerPlayer.Frame frame = KillBannerPlayer.at(style, strip, age, module.duration.getValue(), headshot, BANNER.cutAge());
+                if (frame != null) KillBannerArt.draw(graphics, style, variant, BANNER.sequence(), strip, frame, size, mark, label);
+            } else {
+                KillBannerPlayer.Layers layers = KillBannerPlayer.layers(style, BANNER.sequence(), age, module.duration.getValue(), headshot, BANNER.cutAge());
+                if (layers != null) KillBannerArt.draw(graphics, style, variant, BANNER.sequence(), layers, size, mark, label);
+            }
+        } finally {
+            graphics.pose().popPose();
+            RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
         }
-        KillBannerStrip strip = style.strip(BANNER.sequence());
-        KillBannerPlayer.Frame frame = KillBannerPlayer.at(style, strip, age, module.duration.getValue(),
-            BANNER.headshot() && module.headshotText.get());
-        if (frame == null) return;
-        KillBannerArt.draw(graphics, style, pick.variant(), BANNER.sequence(), strip, frame, (float) module.size.getValue() / 100f);
     }
 
     private static void renderBase(GuiGraphics graphics, Minecraft minecraft, KillBannerModule module, double age) {
@@ -202,33 +353,29 @@ public final class NativeKillBanner {
             lastLabelPreview = BANNER.preview();
             label = BANNER.preview() ? "PREVIEW" : BANNER.sequence() == 1 ? "KILL" : BANNER.sequence() + " KILLS";
         }
-        // 1.21.1 textures keep no size: read the resource texture's (a resource pack may replace it).
-        minecraft.getTextureManager().getTexture(BASE).bind();
-        int sourceWidth = GlStateManager._getTexLevelParameter(GL11.GL_TEXTURE_2D, 0, GL11.GL_TEXTURE_WIDTH);
-        int sourceHeight = GlStateManager._getTexLevelParameter(GL11.GL_TEXTURE_2D, 0, GL11.GL_TEXTURE_HEIGHT);
-        if (sourceWidth <= 0 || sourceHeight <= 0) return;
-        int height = Math.round(74 * (float) module.size.getValue() / 100f), width = Math.round(height * (float) sourceWidth / sourceHeight);
+        int sourceWidth = 256, sourceHeight = 64;
+        int height = Math.round(74 * (float) module.size.getValue() / 100f);
+        int width = Math.round(height * (float) sourceWidth / sourceHeight);
         float entrance = (float) (1 - Math.pow(1 - Math.min(1, age / .22), 3));
         float scale = .85f + .15f * entrance;
-        int alpha = (int) Math.round(255 * opacity);
+        float alpha = (float) Math.max(0, Math.min(1, opacity));
         int chosenColor = module.textColor.isUseGlobal() ? HudSettings.getInstance().getGlobalColor() : module.textColor.getColor();
         int textAlpha = (int) Math.round(((chosenColor >>> 24) & 255) * opacity);
-        graphics.pose().pushPose();
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
+
+        var pose = graphics.pose();
+        pose.pushPose();
         try {
-            graphics.pose().translate(graphics.guiWidth() / 2f, Math.max(12, graphics.guiHeight() - 80 - height) + (1 - entrance) * 8, 0);
-            graphics.pose().scale(scale, scale, 1);
-            graphics.setColor(1, 1, 1, alpha / 255f);
-            graphics.blit(BASE, -width / 2, 0, width, height, 0, 0, sourceWidth, sourceHeight, sourceWidth, sourceHeight);
-            graphics.setColor(1, 1, 1, 1);
-            // 1.21.1 draws text with an alpha under 4 opaque.
-            if (textAlpha > 3) graphics.drawString(minecraft.font, label, -minecraft.font.width(label) / 2, height + 3,
-                textAlpha << 24 | chosenColor & 0xffffff, true);
+            pose.translate(graphics.guiWidth() / 2f, Math.max(12, graphics.guiHeight() - 80 - height) + (1 - entrance) * 8, 0);
+            pose.scale(scale, scale, 1.0f);
+            RenderSystem.enableBlend();
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, alpha);
+            graphics.blit(BASE, -width / 2, 0, 0, 0, width, height, sourceWidth, sourceHeight);
+            RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
+            graphics.drawString(minecraft.font, label, -minecraft.font.width(label) / 2, height + 3,
+                textAlpha << 24 | (chosenColor & 0xffffff), true);
         } finally {
-            graphics.setColor(1, 1, 1, 1);
-            RenderSystem.disableBlend();
-            graphics.pose().popPose();
+            pose.popPose();
         }
     }
 }

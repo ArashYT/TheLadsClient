@@ -18,7 +18,7 @@ public final class NativeQualityOfLife {
         NativeKeyBindings.register();
         // ChatMixin / ChatIndicatorMixin / ScreenshotChatMixin and BorderlessWindowMixin, as on 26.x.
         ModuleSupport.registerBuiltIn("Chat", "BorderlessFullscreen");
-        // "Soon" card as on 26.x, whose presence tick sends nothing yet; no Discord connection is made.
+        // Discord presence (NativeDiscordPresence121, shared IPC client in common).
         ModuleSupport.registerBuiltIn("DiscordRPC");
         // U3 HUD pipeline: the hud mixins (Autohide scope, SmoothHotbar, BossBar overlay).
         ModuleSupport.registerBuiltIn("RawInput", "Autohide", "SmoothHotbar", "BossBar");
@@ -43,6 +43,7 @@ public final class NativeQualityOfLife {
         MinimapIntegration.tick();
         NativeKillBanner.tick();
         rawInput();
+        com.thelads.core.client.cosmetics.net.CosmeticsLink.tickProofOnly();
         NativeQualityProbe.tick();
         NativeMenuAccessProbe.tick();
         NativeHudProbe.tick();

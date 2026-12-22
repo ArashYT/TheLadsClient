@@ -1,21 +1,20 @@
 package com.thelads.core.v1_21_1.mixin;
 
 import com.thelads.core.v1_21_1.feature.NativeQualityOfLife;
+import com.thelads.core.v1_21_1.gui.Screenshots121;
 import java.io.File;
 import java.util.function.Consumer;
-import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.HoverEvent;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
-/** Chat "Screenshot Link Buttons": [Open File] [Open Folder] after the screenshot message (26.x adds Copy/Imgur through its Screenshot Viewer). */
+/** Chat "Screenshot Link Buttons": [Copy] [Open File] [Open Folder] [Upload to Imgur] after the screenshot message. */
 @Mixin(Screenshot.class)
 public abstract class ScreenshotChatMixin {
     @ModifyVariable(method = "grab(Ljava/io/File;Ljava/lang/String;Lcom/mojang/blaze3d/pipeline/RenderTarget;Ljava/util/function/Consumer;)V",
@@ -31,15 +30,7 @@ public abstract class ScreenshotChatMixin {
             || success.getArgs().length == 0 || !(success.getArgs()[0] instanceof Component name)) return message;
         ClickEvent open = name.getStyle().getClickEvent();
         if (open == null || open.getAction() != ClickEvent.Action.OPEN_FILE) return message;
-        File file = new File(open.getValue());
-        return message.copy().append(ladsButton(" [Open File]", ChatFormatting.GREEN, file, "Open screenshot file"))
-            .append(ladsButton(" [Open Folder]", ChatFormatting.AQUA, file.getParentFile(), "Open screenshots folder"));
+        return Screenshots121.appendScreenshotButtons(message.copy(), new File(open.getValue()));
     }
 
-    @Unique
-    private static MutableComponent ladsButton(String label, ChatFormatting color, File target, String hover) {
-        return Component.literal(label).withStyle(style -> style.withColor(color)
-            .withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, target.getAbsolutePath()))
-            .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(hover))));
-    }
 }

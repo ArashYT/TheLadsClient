@@ -217,6 +217,10 @@ public final class NativeHudProbe {
             check(record.buffers > 0, "vanilla's sidebar returns with Scoreboard off"); record.clear();
 
             mc.player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 600));
+            module("Potion Effects").setEnabled(true); ((GuiQaInvoker) mc.gui).ladsQaEffects(graphics, mc.getTimer());
+            check(record.buffers == 0, "Potion Effects replaces vanilla's top-right effect icons");
+            module("Potion Effects").setEnabled(false); ((GuiQaInvoker) mc.gui).ladsQaEffects(graphics, mc.getTimer());
+            check(record.buffers > 0, "vanilla's top-right effect icons return with Potion Effects off"); record.clear();
             var data = new VanillaGameBridge121();
             var effects = data.getActivePotionEffects();
             check(effects.contains(Component.translatable("effect.minecraft.speed").getString() + " (30s)") && effects.stream().noneMatch(e -> e.startsWith("effect.")),

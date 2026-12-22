@@ -9,12 +9,16 @@
   "client": [
     "TitleWidgetMixin",
     "GlobalButtonMixin",
+    "GlobalSliderMixin",
+    "GlobalTabMixin",
+    "AbstractWidgetScrollingInvoker",
     "SmoothScrollMixin",
     "SmoothScrollWidgetMixin",
     "SelectionListInvoker",
     "KeyEntryAccessor",
     "KeySearchMixin",
     "ControlsScreenMixin",
-    "PackFilterMixin"
+    "PackFilterMixin",
+    "PackSelectionModelWarnMixin121"
   ]
 }

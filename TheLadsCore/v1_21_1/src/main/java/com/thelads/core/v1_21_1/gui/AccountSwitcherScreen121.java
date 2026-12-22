@@ -14,8 +14,17 @@ public class AccountSwitcherScreen121 extends Screen {
     public AccountSwitcherScreen121(Screen parent) {
         super(Component.literal("Account Switcher"));
         this.parent = parent;
-        this.ui = new AccountSwitcherScreen();
+        this.ui = new AccountSwitcherScreen(new LiveSession121());
         this.ui.setOnClose(this::onClose);
+    }
+
+    public AccountSwitcherScreen ui() {
+        return ui;
+    }
+
+    @Override
+    public void tick() {
+        Minecraft.getInstance().tell(ui::tick); // queued: leaving a world runs game ticks of its own, so not from inside one
     }
 
     // Opaque common UI; 1.21.1 Screen.render would otherwise blur and cover it (as 1.21.11 and 26.x skip it).
@@ -37,7 +46,16 @@ public class AccountSwitcherScreen121 extends Screen {
     }
 
     @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        if (ui.mouseScrolled(mouseX, mouseY, verticalAmount)) {
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
+    }
+
+    @Override
     public void onClose() {
+        ui.cancel();
         Minecraft.getInstance().setScreen(parent);
     }
 }

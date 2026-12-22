@@ -1,5 +1,6 @@
 package com.thelads.core.v1_21_1.adapter;
 
+import com.thelads.core.client.bridge.IconAtlas;
 import com.thelads.core.client.bridge.LadsGraphics;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -33,8 +34,18 @@ public class GuiGraphicsLadsAdapter implements LadsGraphics {
         return guiGraphics;
     }
 
+    @Override public boolean drawKillBannerPreview(String skin, int variant, int x, int y, int width, int height, double clock) {
+        return com.thelads.core.v1_21_1.feature.NativeKillBanner.drawPreview(guiGraphics, skin, variant, x, y, width, height, clock);
+    }
+
     @Override public boolean drawKillBanner(String skin, int variant, int x, int y, int width, int height) {
         return com.thelads.core.v1_21_1.feature.NativeKillBanner.drawThumb(guiGraphics, skin, variant, x, y, width, height);
+    }
+    @Override public boolean drawImage(String source, int x, int y, int width, int height) {
+        return com.thelads.core.v1_21_1.gui.CrosshairBackdrop121.draw(guiGraphics, source, x, y, width, height);
+    }
+    @Override public boolean drawImageCell(String source, int cols, int rows, int cell, int x, int y, int width, int height) {
+        return com.thelads.core.v1_21_1.gui.CrosshairBackdrop121.drawCell(guiGraphics, source, cols, rows, cell, x, y, width, height);
     }
     @Override public void drawModIcon(String id, int x, int y, int size) {
         if (!com.thelads.core.v1_21_1.gui.ModIcons.draw(guiGraphics, id, x, y, size)) LadsGraphics.super.drawModIcon(id, x, y, size);
@@ -53,6 +64,13 @@ public class GuiGraphicsLadsAdapter implements LadsGraphics {
             overlay.ladsDrawBar(guiGraphics, x, yy + 10, event);
             if (names) guiGraphics.drawString(font, event.getName(), x + (182 - font.width(event.getName())) / 2, yy, 0xFFFFFFFF);
         }
+    }
+
+    @Override public void drawItemIcon(String itemKey, int x, int y) {
+        if (itemKey == null) return;
+        ResourceLocation id = ResourceLocation.tryParse(itemKey.indexOf(':') > 0 ? itemKey : "minecraft:" + itemKey);
+        var item = id == null ? java.util.Optional.<net.minecraft.world.item.Item>empty() : net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(id);
+        guiGraphics.renderItem(new net.minecraft.world.item.ItemStack(item.orElse(net.minecraft.world.item.Items.COMPASS)), x, y);
     }
 
     @Override public void drawArmorItem(int index, int x, int y, boolean preview) {
@@ -146,15 +164,57 @@ public class GuiGraphicsLadsAdapter implements LadsGraphics {
         }
     }
 
+    private static final com.thelads.core.client.auth.SkinProfiles<com.mojang.authlib.GameProfile> SKIN_PROFILES = new com.thelads.core.client.auth.SkinProfiles<>(id -> {
+        var result = Minecraft.getInstance().getMinecraftSessionService().fetchProfile(id, false);
+        return result == null ? null : result.profile();
+    });
+
+    private static final ResourceLocation ICONS = ResourceLocation.fromNamespaceAndPath(IconAtlas.NAMESPACE, IconAtlas.PATH);
+
+    /** A glyph of the Flaticon atlas, its white tinted by {@code color}: the cell's square scaled to size by size (linear filter: lads_icons.png.mcmeta). */
+    @Override
+    public boolean drawIcon(int cell, int x, int y, int size, int color) {
+        guiGraphics.flush();
+        guiGraphics.setColor((color >> 16 & 255) / 255f, (color >> 8 & 255) / 255f, (color & 255) / 255f, (color >>> 24) / 255f);
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        guiGraphics.blit(ICONS, x, y, size, size, IconAtlas.u(cell), IconAtlas.v(cell), IconAtlas.CELL, IconAtlas.CELL, IconAtlas.SIZE, IconAtlas.SIZE);
+        guiGraphics.flush();
+        guiGraphics.setColor(1f, 1f, 1f, 1f);
+        return true;
+    }
+
+    private static final java.util.Map<java.util.UUID, PlayerSkin> LAST_SKIN = new java.util.concurrent.ConcurrentHashMap<>();
+
     @Override
     public void drawHead(String username, String uuid, int x, int y, int size) {
         try {
             Minecraft mc = Minecraft.getInstance();
-            PlayerSkin skin = mc.getSkinManager().getInsecureSkin(new com.mojang.authlib.GameProfile(
-                (uuid != null && !uuid.isBlank()) ? java.util.UUID.fromString(uuid) : java.util.UUID.randomUUID(),
-                username != null ? username : "Player"
-            ));
-            PlayerFaceRenderer.draw(guiGraphics, skin.texture(), x, y, size);
+            uuid = com.thelads.core.client.auth.SkinProfiles.orSession(username, uuid, mc.getUser().getName(), mc.getUser().getProfileId());
+            java.util.UUID parsedUuid = null;
+            if (uuid != null && !uuid.isBlank()) {
+                String clean = uuid.replace("-", "").trim();
+                try {
+                    parsedUuid = java.util.UUID.fromString(clean.length() == 32
+                        ? clean.replaceFirst("(\\p{XDigit}{8})(\\p{XDigit}{4})(\\p{XDigit}{4})(\\p{XDigit}{4})(\\p{XDigit}+)", "$1-$2-$3-$4-$5")
+                        : uuid.trim());
+                } catch (IllegalArgumentException ignored) {}
+            }
+            if (parsedUuid == null) {
+                parsedUuid = java.util.UUID.nameUUIDFromBytes(("OfflinePlayer:" + (username != null ? username : "Player")).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            }
+            com.mojang.authlib.GameProfile profile = new com.mojang.authlib.GameProfile(parsedUuid, username != null ? username : "Player");
+            com.mojang.authlib.GameProfile real = SKIN_PROFILES.get(parsedUuid);
+            com.mojang.authlib.GameProfile shown = real != null ? real : profile;
+            PlayerSkin skin = mc.getSkinManager().getInsecureSkin(shown);
+            if (skin == null || skin.equals(net.minecraft.client.resources.DefaultPlayerSkin.get(shown))) {
+                // Vanilla answers with the default skin while its skin cache reloads: keep the last real one on screen
+                PlayerSkin kept = LAST_SKIN.get(shown.getId());
+                skin = kept != null ? kept : net.minecraft.client.resources.DefaultPlayerSkin.get(profile);
+            } else {
+                if (LAST_SKIN.size() > 256) LAST_SKIN.clear();
+                LAST_SKIN.put(shown.getId(), skin);
+            }
+            PlayerFaceRenderer.draw(guiGraphics, skin, x, y, size);
         } catch (Exception e) {
             // Fallback square if skin lookup fails
             fill(x, y, x + size, y + size, 0xFF6C63FF);

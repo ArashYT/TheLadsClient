@@ -10,6 +10,24 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class VanillaGameBridge121 implements LadsGameBridge {
+    public VanillaGameBridge121() {
+        com.thelads.core.client.LadsNetwork.installCommandLookup(com.thelads.core.v1_21_1.gui.PauseMultiplayer::serverHas);
+        com.thelads.core.client.LadsNetwork.installConnector(this::connectToServer);
+    }
+
+    public void connectToServer(String name, String address) {
+        Minecraft mc = Minecraft.getInstance();
+        Runnable run = () -> com.thelads.core.v1_21_1.gui.PauseMultiplayer.connectToServer(
+            new net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen(new net.minecraft.client.gui.screens.TitleScreen()), name, address);
+        if (mc.isSameThread()) run.run();
+        else mc.execute(run);
+    }
+
+    @Override
+    public void tickClient() {
+        LadsGameBridge.super.tickClient();
+        com.thelads.core.client.LadsNetwork.tick(this);
+    }
     @Override public boolean hasMinimap() { return com.thelads.core.v1_21_1.feature.MinimapIntegration.available(); }
     @Override public int[] minimapSize() { return com.thelads.core.v1_21_1.feature.MinimapIntegration.size(); }
     @Override public void positionMinimap(int x, int y) { com.thelads.core.v1_21_1.feature.MinimapIntegration.position(x, y); }
@@ -233,6 +251,62 @@ public class VanillaGameBridge121 implements LadsGameBridge {
         return 0;
     }
 
+    @Override public List<com.thelads.core.client.hypixel.NickDetector.Profile> getTabProfiles() {
+        var mc = Minecraft.getInstance();
+        if (mc.getConnection() == null || mc.player == null) return List.of();
+        List<com.thelads.core.client.hypixel.NickDetector.Profile> profiles = new ArrayList<>();
+        for (var info : mc.getConnection().getOnlinePlayers()) {
+            var profile = info.getProfile();
+            if (profile == null || profile.getId() == null || profile.getId().equals(mc.player.getUUID())) continue;
+            var textures = profile.getProperties().get("textures");
+            profiles.add(new com.thelads.core.client.hypixel.NickDetector.Profile(profile.getId(), profile.getName(), textures.isEmpty() ? null : textures.iterator().next().value()));
+        }
+        return profiles;
+    }
+
+    @Override public Session session() {
+        var user = Minecraft.getInstance().getUser();
+        return user == null ? null : new Session(user.getProfileId(), user.getName(), user.getAccessToken());
+    }
+
+    @Override public String getServerAddress() {
+        var server = Minecraft.getInstance().getCurrentServer();
+        return server == null ? "Singleplayer" : server.ip;
+    }
+
+    @Override public String getPlayerName() {
+        var player = Minecraft.getInstance().player;
+        return player != null ? player.getScoreboardName() : "";
+    }
+
+    @Override public int[] getListedLatencies() {
+        var connection = Minecraft.getInstance().getConnection();
+        return connection == null ? new int[0] : connection.getListedOnlinePlayers().stream().mapToInt(PlayerInfo::getLatency).toArray();
+    }
+
+    @Override public java.net.InetSocketAddress getServerSocketAddress() {
+        var connection = Minecraft.getInstance().getConnection();
+        return connection != null && connection.getConnection().getRemoteAddress() instanceof java.net.InetSocketAddress address ? address : null;
+    }
+
+    @Override public void displayChatMessage(String text) {
+        var mc = Minecraft.getInstance();
+        Runnable line = () -> { if (mc.gui != null) mc.gui.getChat().addMessage(net.minecraft.network.chat.Component.literal(text)); };
+        if (mc.isSameThread()) line.run();
+        else mc.execute(line);
+    }
+
+    @Override public void sendChatLine(String text) {
+        var connection = Minecraft.getInstance().getConnection();
+        if (connection == null) return;
+        if (text.startsWith("/")) connection.sendCommand(text.substring(1));
+        else connection.sendChat(text);
+    }
+
+    @Override public boolean sendPluginMessage(String channel, byte[] data) {
+        return com.thelads.core.v1_21_1.feature.NativeHypixel.send(channel, data);
+    }
+
     @Override
     public double getSpeed() {
         Minecraft mc = Minecraft.getInstance();
@@ -329,4 +403,37 @@ public class VanillaGameBridge121 implements LadsGameBridge {
     }
 
     @Override public void previewKillBannerSound(String skin, float volume) { com.thelads.core.v1_21_1.feature.NativeKillBanner.previewSound(skin, volume); }
+
+    @Override
+    public void disconnectWithReason(String title, String message) {
+        Minecraft mc = Minecraft.getInstance();
+        mc.execute(() -> {
+            boolean local = mc.isLocalServer();
+            if (mc.level != null) {
+                mc.level.disconnect();
+        mc.disconnect();
+            }
+            net.minecraft.client.gui.screens.Screen parent = local
+                ? new net.minecraft.client.gui.screens.TitleScreen()
+                : new net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen(new net.minecraft.client.gui.screens.TitleScreen());
+            mc.setScreen(new net.minecraft.client.gui.screens.DisconnectedScreen(
+                parent,
+                net.minecraft.network.chat.Component.literal(title),
+                net.minecraft.network.chat.Component.literal(message)
+            ));
+        });
+    }
+
+    @Override
+    public void clearServerResourcePacks() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc == null) return;
+        if (!mc.isSameThread()) {
+            mc.execute(this::clearServerResourcePacks);
+            return;
+        }
+        if (mc.getResourcePackRepository().getSelectedIds().stream().noneMatch(id -> id.startsWith("server/"))) return;
+        org.slf4j.LoggerFactory.getLogger("TheLadsCore").info("Server resource packs were still loaded with no server connected (failed transfer): unloading them");
+        mc.clearDownloadedResourcePacks();
+    }
 }

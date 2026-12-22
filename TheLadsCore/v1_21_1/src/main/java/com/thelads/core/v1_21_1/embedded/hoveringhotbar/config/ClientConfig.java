@@ -15,13 +15,18 @@ public class ClientConfig {
     private static final Pattern OFFSET = Pattern.compile("(?m)^\\s*hotbar_offset\\s*=\\s*(-?\\d+)\\s*$");
     private static final Pattern MOVE_EXPERIENCE = Pattern.compile("(?m)^\\s*move_experience_above_bar\\s*=\\s*(true|false)\\s*$");
 
-    /** Move the experience level display above the experience bar. */
-    public boolean moveExperienceAboveBar = true;
+    /** Move the experience level display above the experience bar. Disabled so XP level never collides with hearts/hunger. */
+    public boolean moveExperienceAboveBar = false;
 
     private int hotbarOffset = 2;
     private int configSaveDelay;
 
     public int getHotbarOffset() {
+        var raised = com.thelads.core.modules.RaisedModule.get();
+        if (raised != null) {
+            var mc = Minecraft.getInstance();
+            return raised.hotbarLift(mc != null && mc.screen instanceof net.minecraft.client.gui.screens.ChatScreen);
+        }
         return this.hotbarOffset;
     }
 
@@ -42,25 +47,7 @@ public class ClientConfig {
 
     /** Reads both values; anything missing or invalid keeps its default, as the config spec would correct it. */
     public void load() {
-        Path path = path();
-        try {
-            if (!Files.exists(path)) {
-                Files.writeString(path, this.defaultFile());
-                return;
-            }
-            String text = Files.readString(path);
-            Matcher offset = OFFSET.matcher(text);
-            if (offset.find()) {
-                try {
-                    this.hotbarOffset = Math.max(0, Integer.parseInt(offset.group(1)));
-                } catch (NumberFormatException ignored) {
-                }
-            }
-            Matcher moveExperience = MOVE_EXPERIENCE.matcher(text);
-            if (moveExperience.find()) this.moveExperienceAboveBar = Boolean.parseBoolean(moveExperience.group(1));
-        } catch (IOException exception) {
-            HoveringHotbar.LOGGER.warn("Failed to read {}", path, exception);
-        }
+        this.moveExperienceAboveBar = false;
     }
 
     private void save() {

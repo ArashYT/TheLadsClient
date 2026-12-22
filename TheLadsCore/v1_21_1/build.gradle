@@ -1,5 +1,5 @@
 plugins {
-    id 'fabric-loom'
+    id 'net.fabricmc.fabric-loom-remap'
 }
 
 java {
@@ -8,7 +8,13 @@ java {
     }
 }
 
-loom { accessWidenerPath = file('src/main/resources/theladscore.accesswidener') }
+// Without the Mixin AP no refmap is written and every injector that names a method is silently skipped in production.
+loom {
+    mixin {
+        useLegacyMixinAp = true
+    }
+    accessWidenerPath = file('src/main/resources/theladscore.accesswidener')
+}
 
 tasks.withType(JavaCompile).configureEach {
     options.release = 21
@@ -18,7 +24,7 @@ tasks.withType(JavaCompile).configureEach {
 dependencies {
     minecraft "com.mojang:minecraft:1.21.1"
     mappings loom.officialMojangMappings()
-    implementation "net.fabricmc:fabric-loader:0.16.9"
+    modImplementation "net.fabricmc:fabric-loader:0.16.10"
     // The version the 1.21.1 launcher pack ships (game-mods/1.21.1/client-mods.json).
     modImplementation "net.fabricmc.fabric-api:fabric-api:0.116.17+1.21.1"
     compileOnly "net.fabricmc:sponge-mixin:0.15.4+mixin.0.8.7"
@@ -26,10 +32,6 @@ dependencies {
     compileOnly 'io.github.llamalad7:mixinextras-fabric:0.4.1'
 
     implementation project(':common')
-    // Common classes are merged below. Bundle the Discord binding and its native runtime;
-    // Minecraft supplies JNA, Gson and SLF4J. Loom include dependencies are non-transitive.
-    include 'club.minnced:java-discord-rpc:2.0.1'
-    include 'club.minnced:discord-rpc-release:v3.3.0'
 }
 
 processResources {
@@ -40,8 +42,11 @@ processResources {
 }
 
 jar {
-    archiveClassifier = "mc1.21.1"
     from(project(':common').sourceSets.main.output)
+}
+
+remapJar {
+    archiveClassifier = 'mc1.21.1'
 }
 
 // Embedded Entity Texture/Model Features (LGPL-3.0-only): upstream's compile-only APIs, and the modified sources in the jar.

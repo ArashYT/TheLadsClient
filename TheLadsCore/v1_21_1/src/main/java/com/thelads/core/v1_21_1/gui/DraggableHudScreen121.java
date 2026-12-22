@@ -28,6 +28,10 @@ public class DraggableHudScreen121 extends Screen {
         });
     }
 
+    public DraggableHudScreen ui() {
+        return ui;
+    }
+
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float delta) {}
 
@@ -64,6 +68,14 @@ public class DraggableHudScreen121 extends Screen {
             return true;
         }
         return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        if (ui.mouseScrolled(mouseX, mouseY, verticalAmount, net.minecraft.client.gui.screens.Screen.hasControlDown() ? 2 : 0)) {
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
     }
 
     @Override

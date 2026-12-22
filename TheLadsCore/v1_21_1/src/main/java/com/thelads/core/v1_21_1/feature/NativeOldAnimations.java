@@ -28,9 +28,11 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.item.UseAnim;
 import org.joml.Matrix4f;
 
@@ -51,6 +53,8 @@ public final class NativeOldAnimations {
     static final Matrix4f LAST = new Matrix4f();
     /** QA: the pitch blockingArm last gave an arm, before other mods (NotEnoughAnimations smooths arms afterwards). */
     static float armPitch;
+    /** Swing while using items: the attack key was pressed during the current use (cleared once no item is in use). */
+    private static boolean attacked;
 
     private NativeOldAnimations() {}
 
@@ -84,10 +88,19 @@ public final class NativeOldAnimations {
             || stack.is(Items.BREEZE_ROD) || stack.is(Items.MACE) ? Held.TOOL : Held.ITEM;
     }
 
-    /** The shield-triggered sword block: a sword in the main hand while an off-hand shield blocks. */
+    /**
+     * The shield-triggered sword block: any item in the main hand (a sword, a tool, a block, a mod's item) while an off-hand shield
+     * blocks. An empty main hand has nothing to block with: the shield stays.
+     */
     static boolean swordBlock(LivingEntity entity) {
         return entity.isUsingItem() && entity.getUsedItemHand() == InteractionHand.OFF_HAND && entity.getUseItemRemainingTicks() > 0
-            && entity.getUseItem().getUseAnimation() == UseAnim.BLOCK && entity.getMainHandItem().is(ItemTags.SWORDS);
+            && entity.getUseItem().getUseAnimation() == UseAnim.BLOCK && !entity.getMainHandItem().isEmpty()
+            && !kept(entity, entity.getMainHandItem());
+    }
+
+    /** Always vanilla's placement: vanilla aims a loaded crossbow, and the riptide spin. */
+    private static boolean kept(LivingEntity entity, ItemStack stack) {
+        return stack.getItem() instanceof CrossbowItem && CrossbowItem.isCharged(stack) || entity.isAutoSpinAttack();
     }
 
     /** A hand's use as 1.7 saw it: NONE while idle, null for uses 1.7 did not have (vanilla keeps them). */
@@ -96,7 +109,7 @@ public final class NativeOldAnimations {
         return switch (stack.getUseAnimation()) {
             case EAT, DRINK -> Use.EAT_DRINK;
             case BOW -> stack.is(Items.BOW) ? Use.BOW : null;
-            case BLOCK -> stack.is(ItemTags.SWORDS) ? Use.BLOCK : null;
+            case BLOCK -> stack.getItem() instanceof ShieldItem ? null : Use.BLOCK; // any item that blocks by itself (a server's, a mod's)
             default -> null;
         };
     }
@@ -107,6 +120,7 @@ public final class NativeOldAnimations {
      */
     public static boolean firstPerson(ItemInHandRenderer renderer, AbstractClientPlayer player, float partial, InteractionHand hand,
                                       float swing, ItemStack stack, float equip, PoseStack pose, MultiBufferSource buffers, int light) {
+        if (!player.isUsingItem()) attacked = false; // a new use starts without an attack
         if (!MODULE.isEnabled() || stack.isEmpty()) return false;
         boolean main = hand == InteractionHand.MAIN_HAND;
         boolean block = swordBlock(player) && (active(Feature.BLOCKHIT) || active(Feature.BLOCK_POSE));
@@ -117,9 +131,25 @@ public final class NativeOldAnimations {
         // Blockhitting without the block pose: the sword stays in its idle (1.7 held item) place, swinging.
         Use use = block ? active(Feature.BLOCK_POSE) ? Use.BLOCK : Use.NONE : use(player, hand, stack);
         Held held = use == null ? null : held(stack, player);
-        if (held == null || !MODULE.iconPlacement(PLATFORM, use, held)) return false;
         int side = (main ? player.getMainArm() : player.getMainArm().getOpposite()) == HumanoidArm.RIGHT ? 1 : -1;
         OldAnimations.Sink sink = sink(pose);
+        if (held == null && use == Use.BLOCK && active(Feature.BLOCK_POSE) && !kept(player, stack)) {
+            // A block or a 3D model (a pack's, a mod's) blocks: the 1.7 block and its swing move it from where vanilla holds it.
+            OldAnimations.hand(sink, side, equip, MODULE.swingShown(PLATFORM, use, swing), use, player.getUseItemRemainingTicks(), partial,
+                stack.getUseDuration(player));
+            OldAnimations.toModernHand(sink, side);
+            renderer.renderItem(player, stack, side == 1 ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND,
+                side != 1, pose, buffers, light);
+            hit(Hook.FP_HAND);
+            return true;
+        }
+        if (held == null || !MODULE.iconPlacement(PLATFORM, use, held)) {
+            // Any other use vanilla or a mod draws (a spyglass, a trident, a shield, a 3D bow): the attack swing turns the whole use
+            // pose, which vanilla puts on the arm origin right after this, about the hand.
+            if (attacked && swing > 0 && player.isUsingItem() && player.getUsedItemHand() == hand
+                && active(use == Use.BLOCK ? Feature.BLOCKHIT : Feature.SWING_WHILE_USING)) OldAnimations.swingOverUse(sink, side, swing);
+            return false;
+        }
         if (OldAnimations.legacySwingShown(NativeQualityOfLife.enabled("LegacySwing"), use))
             OldAnimations.legacySwingHand(sink, side, equip, swing); // Legacy Swing swings the idle hand (placing blocks too)
         else OldAnimations.hand(sink, side, equip, MODULE.swingShown(PLATFORM, use, swing), use, player.getUseItemRemainingTicks(), partial,
@@ -155,6 +185,7 @@ public final class NativeOldAnimations {
     /** Minecraft.handleKeybinds consumed an attack click while an item is in use: 1.7 still swung (shown locally, nothing is sent). */
     public static void attackWhileUsing(LocalPlayer player) {
         if (!(swordBlock(player) ? active(Feature.BLOCKHIT) : active(Feature.SWING_WHILE_USING))) return;
+        attacked = true;
         player.swing(InteractionHand.MAIN_HAND, false);
         hit(Hook.SWING_USING);
     }
@@ -190,7 +221,8 @@ public final class NativeOldAnimations {
 
     /** HumanoidModel.setupAnim: the arm posed as 1.7's sword block, or null. */
     public static HumanoidArm swordArm(LivingEntity entity) {
-        return entity instanceof Player && active(Feature.THIRD_PERSON) && swordBlock(entity) ? entity.getMainArm() : null;
+        if (!(entity instanceof Player) || !active(Feature.THIRD_PERSON) || !swordBlock(entity)) return null;
+        return entity.getMainHandItem().getItem() instanceof ShieldItem ? null : entity.getMainArm();
     }
 
     /** 1.7.10 ModelBiped blocking arm: only pitched (x * 0.5 - 3π/10); 1.8+ also turns it 30° inward and follows the head. */

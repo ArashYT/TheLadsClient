@@ -1,11 +1,9 @@
 package com.thelads.core.v1_21_1.feature;
 
-import com.thelads.core.config.DropdownOption;
+import com.thelads.core.config.ConfigManager;
 import com.thelads.core.config.Module;
 import com.thelads.core.config.ModuleManager;
-import com.thelads.core.config.SliderOption;
 import com.thelads.core.modules.FullbrightModule;
-import com.thelads.core.modules.ToggleSneakModule;
 import com.thelads.core.modules.ToggleSprintModule;
 import com.thelads.core.modules.ZoomModule;
 import net.minecraft.client.Minecraft;
@@ -15,7 +13,7 @@ import org.lwjgl.glfw.GLFW;
 /** Client-thread state. Never writes vanilla options or bypasses vanilla movement eligibility. Same rules as 1.21.11 and 26.x. */
 public final class NativeFeatures {
     private static Object player;
-    private static boolean sprintHeld, sneakHeld, sprintRequested;
+    private static boolean sprintHeld, sneakHeld;
     /** QA: the world FOV of the last rendered frame, zoom included, and when Zoom computed it. */
     static double lastWorldFov;
     static long lastWorldNanos;
@@ -28,23 +26,18 @@ public final class NativeFeatures {
         Module module = module(name);
         return module != null && module.isEnabled();
     }
-    private static int mode(Module module) {
-        return module.getOption("Mode") instanceof DropdownOption value ? value.getIndex() : 0;
-    }
+    private static ToggleSprintModule toggles() { return (ToggleSprintModule) module(ToggleSprintModule.NAME); }
     public static boolean interactive() {
         Minecraft mc = Minecraft.getInstance();
         return mc.player != null && mc.level != null && !mc.player.isDeadOrDying()
             && mc.screen == null && NativeWorldVerification.windowActive() && !mc.isPaused();
     }
-    public static void reset(boolean clearToggles) {
-        if (clearToggles) {
-            stopOwnedSprint();
-            if (module("ToggleSprint") instanceof ToggleSprintModule sprint && sprint.isToggled()) sprint.onToggleKey();
-            if (module("ToggleSneak") instanceof ToggleSneakModule sneak && sneak.isToggled()) sneak.onToggleKey();
-        }
+    /** 1.21.1 is frozen: Toggle Sprint &amp; Sneak toggles with the Sprint and Sneak keys only; toggles are never cleared. */
+    public static void reset(boolean newPlayer) {
         // Another player or world starts unzoomed; anything else (a screen, focus loss) zooms out smoothly.
-        if (clearToggles) zoom().reset(); else zoom().release();
+        if (newPlayer) zoom().reset(); else zoom().release();
         sprintHeld = sneakHeld = false;
+        sprintKey = null;
     }
     public static void reset() {
         reset(false);
@@ -56,19 +49,7 @@ public final class NativeFeatures {
             player = currentPlayer;
             return;
         }
-        if (!interactive()) {
-            zoom().release();
-            return;
-        }
-        if (!enabled("ToggleSprint") && module("ToggleSprint") instanceof ToggleSprintModule sprint) {
-            stopOwnedSprint();
-            sprint.evaluateSprint(false);
-            sprintHeld = false;
-        }
-        if (!enabled("ToggleSneak") && module("ToggleSneak") instanceof ToggleSneakModule sneak) {
-            sneak.evaluateSneak(false);
-            sneakHeld = false;
-        }
+        if (!interactive()) zoom().release();
     }
     public static void key(int key, int scancode, int action) {
         if (action == GLFW.GLFW_REPEAT) return;
@@ -88,40 +69,34 @@ public final class NativeFeatures {
         if (mc.options.keyShift.matchesMouse(button)) sneakKey(down);
     }
     private static void sprintKey(boolean down) {
-        if (down && !sprintHeld && module("ToggleSprint") instanceof ToggleSprintModule sprint
-            && sprint.isEnabled() && mode(sprint) == 0) sprint.onToggleKey();
+        if (down && !sprintHeld && toggles().pressSprint()) ConfigManager.save();
         sprintHeld = down;
     }
     private static void sneakKey(boolean down) {
-        if (down && !sneakHeld && module("ToggleSneak") instanceof ToggleSneakModule sneak
-            && sneak.isEnabled() && mode(sneak) == 0) sneak.onToggleKey();
+        if (down && !sneakHeld && toggles().pressSneak()) ConfigManager.save();
         sneakHeld = down;
     }
-    /** KeyboardInput.tick TAIL. 1.21.1's Input is mutable and has no sprint flag, so the sprint request waits for sprintInput. */
+    /** The Sprint key as this player tick reads it (LocalPlayer.aiStep); null until a tick went through {@link #movement}. */
+    private static Boolean sprintKey;
+    /**
+     * KeyboardInput.tick TAIL. 1.21.1's Input is mutable and has no sprint flag, so the Sneak key goes into the input and the
+     * Sprint key's value for this tick waits for {@link #sprintInput}.
+     */
     public static void movement(Input input) {
-        if (!interactive()) { reset(); return; }
-        boolean shift = input.shiftKeyDown;
-        if (module("ToggleSneak") instanceof ToggleSneakModule sneak && sneak.isEnabled()) {
-            // Use physical hold state in Hold mode, independent of vanilla's toggle preference.
-            shift = sneak.evaluateSneak(mode(sneak) == 1 && sneakHeld);
-        }
-        if (module("ToggleSprint") instanceof ToggleSprintModule sprint && sprint.isEnabled()) {
-            boolean sprinting = sprint.evaluateSprint(shift);
-            // Vanilla continues sprinting after the input is released; explicitly end our latch.
-            if (sprintRequested && !sprinting) stopOwnedSprint();
-            sprintRequested = sprinting;
-        }
+        ToggleSprintModule toggles = toggles();
+        Minecraft mc = Minecraft.getInstance();
+        boolean shift = toggles.sneakInput(input.shiftKeyDown, false);
+        boolean held = mc.options.keySprint.isDown();
+        sprintKey = toggles.sprintInput(held, false, shift);
+        var player = mc.player;
+        // Vanilla keeps sprinting after the key is released: a toggle that ends stops it, once.
+        if (toggles.sprintEnded(held, false, shift) && player != null) player.setSprinting(false);
+        toggles.observe(player != null && player.isSprinting(), shift, held);
         input.shiftKeyDown = shift;
     }
-    /** LocalPlayer.aiStep's keySprint.isDown() reads, after movement() ran in the same tick: the 1.21.11 Input.sprint() equivalent. */
+    /** LocalPlayer.aiStep's keySprint.isDown() reads, after movement() ran in the same tick. */
     public static boolean sprintInput(boolean vanilla) {
-        return interactive() && enabled("ToggleSprint") ? sprintRequested : vanilla;
-    }
-    private static void stopOwnedSprint() {
-        if (sprintRequested && Minecraft.getInstance().player != null) {
-            Minecraft.getInstance().player.setSprinting(false);
-        }
-        sprintRequested = false;
+        return sprintKey != null ? sprintKey : vanilla;
     }
     /** MouseHandler.onScroll: true when Zoom used the scroll, so the hotbar does not move. */
     public static boolean scroll(double amount) {
@@ -150,7 +125,6 @@ public final class NativeFeatures {
     public static double fullbrightGamma() {
         if (!(module("Fullbright") instanceof FullbrightModule fullbright) || !fullbright.isEnabled()
             || Minecraft.getInstance().level == null) return -1;
-        double multiplier = fullbright.getOption("Brightness Multiplier") instanceof SliderOption value ? value.getValue() : 1;
-        return fullbright.getGamma() * multiplier;
+        return fullbright.effectiveGamma();
     }
 }

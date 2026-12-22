@@ -10,7 +10,6 @@ import com.thelads.core.config.Module;
 import com.thelads.core.config.ModuleManager;
 import com.thelads.core.config.Option;
 import com.thelads.core.config.SliderOption;
-import com.thelads.core.modules.ToggleSneakModule;
 import com.thelads.core.modules.ToggleSprintModule;
 import com.thelads.core.v1_21_1.feature.qa.mixin.GameRendererQaInvoker;
 import com.thelads.core.v1_21_1.feature.qa.mixin.KeyboardHandlerQaInvoker;
@@ -129,7 +128,7 @@ final class NativeMenuAccessProbe {
         try {
             if (step == 0) {
                 if (!NativeWorldVerification.worldReady()) return;
-                for (String name : List.of("Zoom", "Fullbright", "ToggleSprint", "ToggleSneak", "FPS")) save(module(name));
+                for (String name : List.of("Zoom", "Fullbright", ToggleSprintModule.NAME, "FPS")) save(module(name));
                 restored = false;
             } else check(NativeWorldVerification.active() && mc.level != null && mc.player != null, "the isolated QA world is still open");
             if (!STEPS.get(step).run(mc)) return;
@@ -257,11 +256,11 @@ final class NativeMenuAccessProbe {
 
     private static boolean sneakOn(Minecraft mc) {
         // ToggleSneak in Toggle mode: one tap of the real sneak key latches crouching until the next tap.
-        module("ToggleSneak").setEnabled(true);
-        ((DropdownOption) module("ToggleSneak").getOption("Mode")).setIndex(0);
+        module(ToggleSprintModule.NAME).setEnabled(true);
+        ((DropdownOption) module(ToggleSprintModule.NAME).getOption("Sneak")).setIndex(ToggleSprintModule.TOGGLE);
         NativeWorldVerification.syntheticInput(true);
         tap(key(mc.options.keyShift), 0);
-        check(((ToggleSneakModule) module("ToggleSneak")).isToggled(), "ToggleSneak latches on a sneak-key tap");
+        check(((ToggleSprintModule) module(ToggleSprintModule.NAME)).isSneakToggled(), "ToggleSneak latches on a sneak-key tap");
         return after(2, 0);
     }
 
@@ -272,12 +271,11 @@ final class NativeMenuAccessProbe {
     }
 
     private static boolean sneakReleased(Minecraft mc) {
-        check(!((ToggleSneakModule) module("ToggleSneak")).isToggled() && !mc.player.isShiftKeyDown(), "a second sneak-key tap releases the latch");
+        check(!((ToggleSprintModule) module(ToggleSprintModule.NAME)).isSneakToggled() && !mc.player.isShiftKeyDown(), "a second sneak-key tap releases the latch");
         // ToggleSprint in Toggle mode: one tap of the real sprint key, then walking forward sprints without holding it.
-        module("ToggleSprint").setEnabled(true);
-        ((DropdownOption) module("ToggleSprint").getOption("Mode")).setIndex(0);
+        ((DropdownOption) module(ToggleSprintModule.NAME).getOption("Sprint")).setIndex(ToggleSprintModule.TOGGLE);
         tap(key(mc.options.keySprint), 0);
-        check(((ToggleSprintModule) module("ToggleSprint")).isToggled(), "ToggleSprint latches on a sprint-key tap");
+        check(((ToggleSprintModule) module(ToggleSprintModule.NAME)).isSprintToggled(), "ToggleSprint latches on a sprint-key tap");
         press(key(mc.options.keyUp), true);
         return after(10, 0);
     }
@@ -292,35 +290,29 @@ final class NativeMenuAccessProbe {
     }
 
     private static boolean sprintReleased(Minecraft mc) {
-        check(!((ToggleSprintModule) module("ToggleSprint")).isToggled() && !mc.player.isSprinting(), "a second sprint-key tap ends the sprint");
+        check(!((ToggleSprintModule) module(ToggleSprintModule.NAME)).isSprintToggled() && !mc.player.isSprinting(), "a second sprint-key tap ends the sprint");
         return true;
     }
 
     // ---- U4: title, pause and GUI chrome (the 26.x NativeRequestProbe and Version133Probe checks, driven through real frames) ----
 
-    /** On the real title screen: the Lads layout keeps six main actions, More holds the rest, Replays opens Flashback's browser. */
+    /** On the real title screen: the Lads layout keeps six main actions with Network, Switch and the layout toggle, More holds the rest, Replays opens Flashback's browser. */
     private static void titleChrome(Minecraft mc, Screen title) {
         // The layout is arranged on the first draw or click; a click on no widget arranges the re-opened title.
         title.mouseClicked(-1, -1, 0);
         // FancyMenu customization-overlay tools (Drippy's edit tab, shown while FancyMenu's overlay is on) stay where FancyMenu keeps them.
         var tools = visible(title).stream().filter(NativeMenuAccessProbe::overlayTool).toList();
-        // Essential's actions: a row of compact buttons above the account name, apart from the six main actions.
-        var row = visible(title).stream().filter(widget -> widget instanceof com.thelads.core.v1_21_1.gui.CompactButton121).toList();
-        var main = visible(title).stream().filter(widget -> !overlayTool(widget) && !row.contains(widget)).toList();
+        var main = visible(title).stream().filter(widget -> !overlayTool(widget)).toList();
         var labels = main.stream().map(widget -> widget.getMessage().getString()).toList();
         LOGGER.info("Lads menu access probe: the Lads title shows {} and leaves {} FancyMenu overlay tool(s) in place", labels, tools.size());
-        for (String label : List.of("Lads Mods", "More...", Component.translatable("menu.singleplayer").getString(),
+        for (String label : List.of("Lads Mods", "More...", "Network", "Switch", Component.translatable("menu.singleplayer").getString(),
                 Component.translatable("menu.multiplayer").getString(), Component.translatable("menu.options").getString(),
                 Component.translatable("menu.quit").getString()))
             check(labels.contains(label), "the Lads title shows " + label + " " + labels);
-        check(labels.size() == 6, "only the six main actions stay on the Lads title, found " + labels);
-        var rowLabels = row.stream().map(widget -> widget.getMessage().getString()).toList();
-        check(!FabricLoader.getInstance().isModLoaded("essential") || rowLabels.contains("Essential"),
-            "Essential's actions sit in a row above the account name " + rowLabels);
-        check(row.stream().allMatch(widget -> widget.getBottom() <= title.height - 30), "the Essential row ends above the account name");
+        check(labels.size() == 9, "only the six main actions, Network, Switch and the layout toggle stay on the Lads title, found " + labels);
         check(title.children().stream().noneMatch(child -> child.getClass().getName().startsWith("gg.essential.")),
             "no Essential widget is left on the Lads title (Essential overlap fix)");
-        apart(java.util.stream.Stream.concat(main.stream(), row.stream()).toList(), title, "title");
+        apart(main, title, "title");
         button(title, "More...").onPress();
         check(mc.screen instanceof TitleExtrasScreen121, "More... opens the Lads extras page, found " + mc.screen);
         LOGGER.info("Lads menu access probe: the title's More page holds {}", originals(mc.screen));
@@ -379,25 +371,10 @@ final class NativeMenuAccessProbe {
             return names;
         } catch (ReflectiveOperationException failure) { return List.of("unreadable: " + failure); }
     }
-    /** Whether Essential's menu layer for this screen is currently in its overlay manager (reflection, QA only). */
-    static boolean essentialOverlayShown(Screen screen) {
-        if (!FabricLoader.getInstance().isModLoaded("essential")) return false;
-        try {
-            Object handler = screen.getClass().getMethod("essential$getProxyHandler").invoke(screen);
-            Object layer = handler == null ? null : handler.getClass().getMethod("getLayer").invoke(handler);
-            if (layer == null) return false;
-            var layers = Class.forName("gg.essential.gui.overlay.OverlayManagerImpl").getDeclaredField("layers");
-            layers.setAccessible(true);
-            return ((List<?>) layers.get(null)).contains(layer);
-        } catch (ReflectiveOperationException failure) {
-            throw new IllegalStateException("Essential's overlay state could not be read", failure);
-        }
-    }
 
     private static boolean pauseOpen(Minecraft mc) {
         pause = new PauseScreen(true);
         mc.setScreen(pause);
-        // The Lads pause layout is arranged when the menu first draws; Essential re-adds its menu layer once after init.
         return after(0, 3);
     }
 
@@ -414,11 +391,6 @@ final class NativeMenuAccessProbe {
                 "the Lads Client and Multiplayer rows survive the relayout");
             check(!FlashbackScreens.available() || button(pause, "Replays") != null, "the pause menu has Replays with Flashback installed");
             apart(pause, "pause");
-            check(!essentialOverlayShown(pause), "Essential's menu layer is not drawn over the Lads pause menu");
-            var row = visible(pause).stream().filter(widget -> widget instanceof com.thelads.core.v1_21_1.gui.CompactButton121)
-                .map(widget -> widget.getMessage().getString()).toList();
-            check(!FabricLoader.getInstance().isModLoaded("essential") || row.contains("Essential"),
-                "Essential's pause actions sit in a row above the account name " + row);
             Button fullscreen = button(pause, Component.translatable("options.fullscreen").getString());
             check(fullscreen instanceof com.thelads.core.v1_21_1.gui.CompactButton121 && fullscreen.getRight() <= pause.width && fullscreen.getY() < 30,
                 "the pause menu has the fullscreen toggle at its top right");
