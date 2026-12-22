@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
  */
 @Mixin(Gui.class)
 public class HudScopeMixin {
-    @WrapOperation(method = "extractCameraOverlays", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;lerp(FFF)F", ordinal = 0), require = 1)
+    @WrapOperation(method = "renderCameraOverlays", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;lerp(FFF)F", ordinal = 0), require = 1)
     private float lads$scopeSteps(float share, float from, float to, Operation<Float> lerp) {
         int frames = HudCapture.catchUpFrames();
         float sum = HudCapture.gameStep(0);

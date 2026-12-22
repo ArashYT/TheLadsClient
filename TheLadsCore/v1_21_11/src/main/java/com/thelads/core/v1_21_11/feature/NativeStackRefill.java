@@ -59,7 +59,7 @@ public final class NativeStackRefill {
             if (shouldRefill) {
                 int matchSlot = findMatchingInventorySlot(inv, lastMainHandStack);
                 if (matchSlot != -1) {
-                    mc.gameMode.handleClickType(
+                    mc.gameMode.handleInventoryMouseClick(
                             player.inventoryMenu.containerId,
                             matchSlot,
                             currentSlot,
@@ -77,7 +77,7 @@ public final class NativeStackRefill {
             if (shouldRefill) {
                 int matchSlot = findMatchingInventorySlot(inv, lastOffHandStack);
                 if (matchSlot != -1) {
-                    mc.gameMode.handleClickType(
+                    mc.gameMode.handleInventoryMouseClick(
                             player.inventoryMenu.containerId,
                             matchSlot,
                             40,

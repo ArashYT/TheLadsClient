@@ -205,7 +205,6 @@
     "ServerOptionsSaveMixin",
     "ScreenChatClickMixin",
     "ClientPacketListenerChatMixin",
-    "GameRendererHudCapMixin",
     "ServerListDragMixin12111",
     "WorldListEntryWidgetsAccessor",
     "WorldListDragMixin12111",

@@ -34,7 +34,6 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
-import net.minecraft.client.renderer.LightmapRenderStateExtractor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -74,7 +73,6 @@ final class UiCapture {
     private static Module fullbright;
     private static int timeBefore = Integer.MIN_VALUE;
     private static Map<String, int[]> layout;
-    private static Field extractorField;
     private static final Headless HEADLESS = new Headless();
     private UiCapture() {}
 
@@ -370,7 +368,7 @@ final class UiCapture {
         });
         steps.add(mc -> {
             if (control) {
-                long time = Math.floorMod(mc.level.getDefaultClockTime(), 24000L);
+                long time = Math.floorMod(mc.level.getDayTime(), 24000L);
                 check(Math.abs(time - 18000) <= 1500, "the QA world is at night (clock " + time + ")");
             }
             check(mc.isPaused(), "the game is paused under the menu, so vanilla's lightmap tick does not run");
@@ -442,17 +440,12 @@ final class UiCapture {
     }
 
     /**
-     * The brightness the lightmap extractor computes when the game asks it, which is what the next frame would draw with: a frame
-     * extracts the lightmap, and vanilla's own tick (which sets its needs-update flag) does not run under a menu in a paused world.
+     * 1.21.11: LightTexture draws the lightmap on the GPU and keeps no brightness, so without frames the gamma it is given is read
+     * (Fullbright's, else the option's). The control run can only be judged from the preview's pixels.
      */
-    private static double sample(Minecraft mc) throws Exception {
-        if (extractorField == null) {
-            extractorField = net.minecraft.client.renderer.GameRenderer.class.getDeclaredField("lightmapRenderStateExtractor");
-            extractorField.setAccessible(true);
-        }
-        var state = mc.gameRenderer.gameRenderState().lightmapRenderState;
-        ((LightmapRenderStateExtractor) extractorField.get(mc.gameRenderer)).extract(state, 1f);
-        return state.brightness;
+    private static double sample(Minecraft mc) {
+        double gamma = NativeFeatures.fullbrightGamma();
+        return gamma >= 0 ? gamma : mc.options.gamma().get();
     }
 
     /** The mouse wheel over the options list (x 300 is the live preview at GUI width 472), to its end. */
@@ -512,7 +505,7 @@ final class UiCapture {
     /** Clicks the value field, types the text one character at a time and presses Enter. */
     private static void typed(String text) {
         click(menu, ui().controlBounds("option:Brightness:field"));
-        text.codePoints().forEach(codepoint -> menu.charTyped(new CharacterEvent(codepoint)));
+        text.codePoints().forEach(codepoint -> menu.charTyped(new CharacterEvent(codepoint, 0)));
         key(menu, 257);
     }
 

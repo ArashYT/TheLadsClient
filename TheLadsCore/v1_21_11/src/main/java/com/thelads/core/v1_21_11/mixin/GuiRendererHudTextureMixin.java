@@ -8,7 +8,6 @@ import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.render.GuiRenderer;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.gui.render.state.GuiRenderState;
 import net.minecraft.client.gui.render.state.pip.PictureInPictureRenderState;
@@ -29,12 +28,12 @@ public class GuiRendererHudTextureMixin implements HudTexture.Renderer {
 
     @Inject(method = "render", at = @At("HEAD"), require = 1)
     private void lads$hudFirst(CallbackInfo ci) {
-        if (renderState == Minecraft.getInstance().gameRenderer.gameRenderState().guiRenderState) HudTexture.beforeGui((GuiRenderer) (Object) this);
+        if (renderState == Minecraft.getInstance().gameRenderer.guiRenderState) HudTexture.beforeGui((GuiRenderer) (Object) this);
     }
 
-    @WrapOperation(method = "draw", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;mainRenderTarget()Lcom/mojang/blaze3d/pipeline/RenderTarget;"), require = 1)
-    private RenderTarget lads$hudTarget(GameRenderer gameRenderer, Operation<RenderTarget> original) {
-        return HudTexture.isHudRenderer((GuiRenderer) (Object) this) ? HudTexture.target() : original.call(gameRenderer);
+    @WrapOperation(method = "draw", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;getMainRenderTarget()Lcom/mojang/blaze3d/pipeline/RenderTarget;"), require = 1)
+    private RenderTarget lads$hudTarget(Minecraft mc, Operation<RenderTarget> original) {
+        return HudTexture.isHudRenderer((GuiRenderer) (Object) this) ? HudTexture.target() : original.call(mc);
     }
 
     @Override

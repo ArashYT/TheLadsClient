@@ -17,6 +17,7 @@ final class NativeRenderScaleProbe {
     private static boolean checkedDirectory, done, active, gpuStarted;
     private static int stage, frames, passed, pendingReadbacks;
     private static long warmup, stageStart, worldFramesBefore;
+    private static int guiScaleBefore;
     private static Throwable gpuFailure;
     private static RenderTarget priorWorld;
     private static RenderScalePolicy.Settings savedSettings;
@@ -55,7 +56,7 @@ final class NativeRenderScaleProbe {
                 stageStart = now;
                 savedSettings = actual;
                 worldFramesBefore = owner.completedWorldFrames();
-                guiScaleBefore = mc.getWindow().getGuiScale();
+                guiScaleBefore = Minecraft.getInstance().getWindow().getGuiScale();
             }
             require(savedSettings.equals(actual), "QA does not mutate declared settings");
             return switch (stage) {

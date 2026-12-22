@@ -32,7 +32,6 @@ import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.GuiMessage;
-import net.minecraft.client.multiplayer.chat.GuiMessageSource;
 import net.minecraft.client.GuiMessageTag;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.Connection;
@@ -178,10 +177,10 @@ final class ServerFeaturesCapture {
     /** Hide Signing Indicators: a not-secure chat line has no tag, and the unverified-chat toast is dropped while others show. */
     private static boolean signing() {
         Minecraft mc = Minecraft.getInstance();
-        GuiMessage message = new GuiMessage(0, Component.literal("Lads QA unsigned chat"), null, GuiMessageSource.PLAYER, GuiMessageTag.chatNotSecure());
-        check(new GuiMessage.Line(message, Component.literal("x").getVisualOrderText(), true).tag() == null, "chat signing: a not-secure line shows no indicator");
-        mc.gui.getChat().addPlayerMessage(Component.literal("<Lads QA> unsigned chat, no indicator bar"), null, GuiMessageTag.chatNotSecure());
-        var toasts = mc.gui.toastManager();
+        GuiMessage message = new GuiMessage(0, Component.literal("Lads QA unsigned chat"), null, GuiMessageTag.chatNotSecure());
+        check(new GuiMessage.Line(message.addedTime(), Component.literal("x").getVisualOrderText(), message.tag(), true).tag() == null, "chat signing: a not-secure line shows no indicator");
+        mc.gui.getChat().addMessage(Component.literal("<Lads QA> unsigned chat, no indicator bar"), null, GuiMessageTag.chatNotSecure());
+        var toasts = mc.getToastManager();
         toasts.addToast(new SystemToast(SystemToast.SystemToastId.UNSECURE_SERVER_WARNING, Component.literal("Chat messages can't be verified"), Component.literal("Lads QA")));
         toasts.addToast(new SystemToast(SystemToast.SystemToastId.PERIODIC_NOTIFICATION, Component.literal("Lads QA control toast"), Component.literal("other toasts still show")));
         check(toasts.getToast(SystemToast.class, SystemToast.SystemToastId.UNSECURE_SERVER_WARNING) == null
@@ -352,10 +351,9 @@ final class ServerFeaturesCapture {
 
     private static void press(KeyEvent key) throws ReflectiveOperationException {
         Minecraft mc = Minecraft.getInstance();
-        Method keyPress = KeyboardHandler.class.getDeclaredMethod("keyPress", long.class, int.class, KeyEvent.class);
-        keyPress.setAccessible(true);
-        keyPress.invoke(mc.keyboardHandler, mc.getWindow().handle(), InputConstants.PRESS, key);
-        keyPress.invoke(mc.keyboardHandler, mc.getWindow().handle(), InputConstants.RELEASE, key);
+        var keyboard = (com.thelads.core.v1_21_11.feature.qa.mixin.KeyboardHandlerQaInvoker) mc.keyboardHandler;
+        keyboard.ladsQaKeyPress(mc.getWindow().handle(), InputConstants.PRESS, key);
+        keyboard.ladsQaKeyPress(mc.getWindow().handle(), InputConstants.RELEASE, key);
     }
 
     private static Module module(String name) { return ModuleManager.getInstance().getModule(name); }

@@ -34,6 +34,7 @@ final class ResolutionCapture {
     private static boolean capturing, autohide, flying;
     private static long autohideModified;
     private static TimerQuery timer;
+    private static TimerQuery.FrameProfile timed;
     private static NativeRenderScale owner;
     private ResolutionCapture() {}
 
@@ -65,9 +66,10 @@ final class ResolutionCapture {
     static RenderScalePolicy.Settings settings(NativeRenderScale scale, RenderScalePolicy.Settings actual) {
         if (!busy()) return actual;
         owner = scale;
-        if (timer.getStatus() == TimerQuery.Status.NOT_RECORDING) {
-            // get() averages the last three timed frames: after SETTLE they are all this stage's.
-            if (System.nanoTime() - stageStart > SETTLE) { gpuNanos += timer.get(); gpuSamples++; }
+        if (!timer.isRecording() && (timed == null || timed.isDone())) {
+            // 1.21.11: get() is the one frame timed last: after SETTLE it is this stage's.
+            if (timed != null && System.nanoTime() - stageStart > SETTLE) { gpuNanos += timed.get(); gpuSamples++; }
+            timed = null;
             timer.beginProfile();
         }
         return STAGES[step];
@@ -76,7 +78,7 @@ final class ResolutionCapture {
     /** Each completed game frame (NativeWorldVerification.renderedFrame): counted, and photographed when the stage ends. */
     static void frame(RenderTarget target, Path game) {
         if (!busy()) return;
-        if (timer.getStatus() == TimerQuery.Status.STARTED) timer.endProfile();
+        if (timer.isRecording()) timed = timer.endProfile();
         long now = System.nanoTime();
         if (now - stageStart > SETTLE) frames++;
         if (capturing || now - stageStart < STAGE) return;
@@ -108,8 +110,9 @@ final class ResolutionCapture {
         capturing = false;
         if (step + 1 < NAMES.length) { start(step + 1); return; }
         step = NAMES.length;
-        if (timer.getStatus() == TimerQuery.Status.STARTED) timer.endProfile();
-        timer.close();
+        if (timer.isRecording()) timed = timer.endProfile();
+        if (timed != null) timed.cancel();
+        timed = null;
         Module hide = ModuleManager.getInstance().getModule("Autohide");
         hide.setEnabled(autohide);
         hide.setLastModified(autohideModified);

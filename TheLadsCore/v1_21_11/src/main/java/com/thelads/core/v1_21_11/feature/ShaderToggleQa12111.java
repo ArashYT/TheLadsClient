@@ -90,7 +90,8 @@ public final class ShaderToggleQa12111 {
                     } else {
                         LOGGER.info("Lads qa shaders: creating {}", SAVE);
                         var settings = new net.minecraft.world.level.LevelSettings("Lads shader QA", net.minecraft.world.level.GameType.CREATIVE,
-                            new net.minecraft.world.level.LevelSettings.DifficultySettings(net.minecraft.world.Difficulty.PEACEFUL, false, true), true,
+                            false, net.minecraft.world.Difficulty.PEACEFUL, true,
+                            new net.minecraft.world.level.gamerules.GameRules(net.minecraft.world.level.WorldDataConfiguration.DEFAULT.enabledFeatures()),
                             net.minecraft.world.level.WorldDataConfiguration.DEFAULT);
                         mc.createWorldOpenFlows().createFreshLevel(SAVE, settings, new net.minecraft.world.level.levelgen.WorldOptions(135L, false, false),
                             registries -> registries.lookupOrThrow(net.minecraft.core.registries.Registries.WORLD_PRESET)

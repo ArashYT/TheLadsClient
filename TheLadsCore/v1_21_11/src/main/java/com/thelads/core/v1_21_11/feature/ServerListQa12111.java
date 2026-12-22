@@ -202,11 +202,11 @@ final class ServerListQa12111 {
                 LOGGER.info("Lads qa srv: memhog {} blocks, used {} / {} MB", HOG.size(), (r.totalMemory() - r.freeMemory()) >> 20, r.maxMemory() >> 20);
             }
             case "swing" -> { // swing: swings the main hand and logs swingTime / attack progress on the next 8 ticks (HasteAnimFix QA)
-                mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
+                mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, false);
                 int[] left = {8};
                 net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(new net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.EndTick() {
                     @Override public void onEndTick(Minecraft m) {
-                        if (left[0] > 0 && m.player != null) LOGGER.info("Lads qa swing: tick {} swinging={} duration={} progress={}", 9 - left[0], m.player.isSwinging(), m.player.getCurrentSwing() == null ? -1 : m.player.getCurrentSwing().durationTicks(), m.player.getSwingAnimation(0f));
+                        if (left[0] > 0 && m.player != null) LOGGER.info("Lads qa swing: tick {} swinging={} swingTime={} progress={}", 9 - left[0], m.player.swinging, m.player.swingTime, m.player.getAttackAnim(0f));
                         left[0]--;
                     }
                 });
@@ -228,13 +228,14 @@ final class ServerListQa12111 {
                     }
                 });
             }
-            case "mouse" -> { // mouse <events> <xrel>: SDL motion events pushed into SDL's queue, as a real mouse; logs the yaw now (and "yaw" later)
+            case "mouse" -> { // mouse <events> <xrel>: cursor moves through the GLFW callback, as a real mouse; logs the yaw now (and "yaw" later)
                 if (!mc.mouseHandler.isMouseGrabbed()) mc.mouseHandler.grabMouse();
-                int window = org.lwjgl.sdl.SDLVideo.SDL_GetWindowID(mc.getWindow().handle());
-                try (var event = org.lwjgl.sdl.SDL_Event.calloc()) {
-                    event.motion().type(org.lwjgl.sdl.SDLEvents.SDL_EVENT_MOUSE_MOTION).windowID(window).x(100).y(100).xrel(Float.parseFloat(s[3])).yrel(0);
-                    for (int i = 0; i < Integer.parseInt(s[2]); i++) { event.motion().timestamp(0); org.lwjgl.sdl.SDLEvents.SDL_PushEvent(event); }
-                }
+                // 1.21.11 is GLFW: the game's own cursor callback is fetched and called, one position per event.
+                long window = mc.getWindow().handle();
+                var moved = org.lwjgl.glfw.GLFW.glfwSetCursorPosCallback(window, null);
+                org.lwjgl.glfw.GLFW.glfwSetCursorPosCallback(window, moved);
+                double x = mc.mouseHandler.xpos(), y = mc.mouseHandler.ypos();
+                for (int i = 0; i < Integer.parseInt(s[2]); i++) moved.invoke(window, x += Float.parseFloat(s[3]), y);
                 LOGGER.info("Lads qa mouse: pushed {} events, yaw {} grabbed={}", s[2], mc.player.getYRot(), mc.mouseHandler.isMouseGrabbed());
             }
             case "yaw" -> LOGGER.info("Lads qa yaw: {} pitch {} fps {}", mc.player.getYRot(), mc.player.getXRot(), mc.getFps());

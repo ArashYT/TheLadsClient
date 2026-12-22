@@ -77,9 +77,9 @@ final class Version134HudProbe {
                 Float alpha=NativeAutohide.PICTURES.get(map[0]);
                 check(alpha!=null&&alpha>0&&alpha<1,"the minimap picture keeps the partial HUD opacity for its blit ("+alpha+")");
                 state.reset();
-                var renderer=new net.minecraft.client.gui.render.pip.PictureInPictureRenderer<net.minecraft.client.gui.render.state.pip.PictureInPictureRenderState>(){
+                var renderer=new net.minecraft.client.gui.render.pip.PictureInPictureRenderer<net.minecraft.client.gui.render.state.pip.PictureInPictureRenderState>(mc.renderBuffers().bufferSource()){
                     public Class<net.minecraft.client.gui.render.state.pip.PictureInPictureRenderState> getRenderStateClass(){return net.minecraft.client.gui.render.state.pip.PictureInPictureRenderState.class;}
-                    protected void renderToTexture(net.minecraft.client.gui.render.state.pip.PictureInPictureRenderState picture,com.mojang.blaze3d.vertex.PoseStack pose,net.minecraft.client.renderer.SubmitNodeCollector nodes){}
+                    protected void renderToTexture(net.minecraft.client.gui.render.state.pip.PictureInPictureRenderState picture,com.mojang.blaze3d.vertex.PoseStack pose){}
                     protected String getTextureLabel(){return "lads qa";}
                     void blit(net.minecraft.client.gui.render.state.pip.PictureInPictureRenderState picture,GuiRenderState target){blitTexture(picture,target);}
                 };
