@@ -1,6 +1,5 @@
 package com.thelads.core.v1_21_11.feature;
 
-import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -56,6 +55,7 @@ final class NativeRenderScaleProbe {
                 stageStart = now;
                 savedSettings = actual;
                 worldFramesBefore = owner.completedWorldFrames();
+                guiScaleBefore = mc.getWindow().getGuiScale();
             }
             require(savedSettings.equals(actual), "QA does not mutate declared settings");
             return switch (stage) {
@@ -79,18 +79,17 @@ final class NativeRenderScaleProbe {
             var mc = Minecraft.getInstance();
             require(mc != null && mc.gameRenderer != null && mc.levelRenderer != null
                 && mc.getWindow() != null && NativeRenderScale.ready(nativeTarget), "world renderer lifecycle is ready");
-            var window = mc.gameRenderer.gameRenderState().windowRenderState;
             var outline = NativeRenderScale.persistentOutline();
             require(NativeRenderScale.ready(outline), "persistent outline attachment is available outside the frame graph");
-            require(mc.gameRenderer.mainRenderTarget() == nativeTarget, "GUI/presentation uses the original target");
-            require(nativeTarget.width == window.width && nativeTarget.height == window.height,
+            require(mc.getMainRenderTarget() == nativeTarget, "GUI/presentation uses the original target");
+            require(nativeTarget.width == mc.getWindow().getWidth() && nativeTarget.height == mc.getWindow().getHeight(),
                 "native GUI dimensions survive scaled world rendering");
-            require(window.guiScale == mc.getWindow().getGuiScale(), "GUI scale is unchanged");
+            require(guiScaleBefore == mc.getWindow().getGuiScale(), "GUI scale is unchanged");
             var target = owner.worldTarget();
             if (stage <= 2 || stage == 5) {
                 double scale = stage == 2 ? 1.5 : stage == 5 ? owner.effectiveScale() : .5;
                 var size = RenderScalePolicy.size(nativeTarget.width, nativeTarget.height, scale,
-                    RenderSystem.getDevice().getDeviceInfo().limits().maxTextureSize());
+                    RenderSystem.getDevice().getMaxTextureSize());
                 require(owner.scaledThisFrame() && target != null && target.width == size.width() && target.height == size.height(),
                     "world render uses real scaled color/depth attachments");
                 require(target.getDepthTexture().getWidth(0) == size.width() && target.getDepthTexture().getHeight(0) == size.height(),
@@ -133,7 +132,7 @@ final class NativeRenderScaleProbe {
     private static void startGpuChecks() {
         require(NativeRenderScale.upscaleReady(), "Better Resolution's Smooth and Sharp shaders compile");
         int[] middles = new int[4];
-        TextureTarget source = new TextureTarget("Lads scale QA source", 2, 2, GpuFormat.RGBA8_UNORM, null);
+        TextureTarget source = new TextureTarget("Lads scale QA source", 2, 2, false);
         try (NativeImage pixels = new NativeImage(2, 2, false)) {
             for (int y = 0; y < 2; y++) {
                 pixels.setPixel(0, y, 0xffff0000);
@@ -145,7 +144,7 @@ final class NativeRenderScaleProbe {
         for (int method = 0; method < 4; method++) {
             boolean nearest = method == RenderScalePolicy.NEAREST;
             int index = method;
-            TextureTarget destination = new TextureTarget("Lads scale QA destination", 8, 4, GpuFormat.RGBA8_UNORM, null);
+            TextureTarget destination = new TextureTarget("Lads scale QA destination", 8, 4, false);
             NativeRenderScale.blit(source, destination, method);
             Screenshot.takeScreenshot(destination, pixels -> {
                 try (pixels) {

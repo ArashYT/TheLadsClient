@@ -7,7 +7,8 @@ import com.thelads.core.config.ModuleManager;
 import com.thelads.core.config.Option;
 import com.thelads.core.modules.ZoomModule;
 import com.thelads.core.modules.ZoomTrace;
-import java.lang.reflect.Method;
+import com.thelads.core.v1_21_11.feature.qa.mixin.KeyboardHandlerQaInvoker;
+import com.thelads.core.v1_21_11.feature.qa.mixin.MouseHandlerQaInvoker;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
@@ -17,10 +18,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.MouseHandler;
 import net.minecraft.client.input.KeyEvent;
+import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -102,9 +102,7 @@ final class ZoomCapture {
                 }
                 case 1 -> {
                     double notches = mc.options.mouseWheelSensitivity().get();
-                    Method scroll = MouseHandler.class.getDeclaredMethod("onScroll", long.class, double.class, double.class);
-                    scroll.setAccessible(true);
-                    for (int i = 0; i < 3; i++) scroll.invoke(mc.mouseHandler, mc.getWindow().handle(), 0.0, 1.0);
+                    for (int i = 0; i < 3; i++) ((MouseHandlerQaInvoker) mc.mouseHandler).ladsQaScroll(mc.getWindow().handle(), 0, 1);
                     check(mc.player.getInventory().getSelectedSlot() == slot, "scrolling while zoomed leaves the hotbar slot alone");
                     TRACE.phase("scroll-in", fov, (float) (base * ZoomModule.DEFAULT_ZOOM * Math.pow(1.25, -3 * notches)));
                 }
@@ -148,12 +146,8 @@ final class ZoomCapture {
     private static void key(boolean down) {
         Minecraft mc = Minecraft.getInstance();
         int key = InputConstants.getKey(NativeKeyBindings.ZOOM.saveString()).getValue();
-        try {
-            Method press = KeyboardHandler.class.getDeclaredMethod("keyPress", long.class, int.class, KeyEvent.class);
-            press.setAccessible(true);
-            press.invoke(mc.keyboardHandler, mc.getWindow().handle(), down ? InputConstants.PRESS : InputConstants.RELEASE,
-                new KeyEvent(key, 0, 0)); // 26.3 (SDL): the physical key and no character
-        } catch (ReflectiveOperationException failure) { throw new IllegalStateException(failure); }
+        ((KeyboardHandlerQaInvoker) mc.keyboardHandler).ladsQaKeyPress(mc.getWindow().handle(), down ? GLFW.GLFW_PRESS : GLFW.GLFW_RELEASE,
+            new KeyEvent(key, GLFW.glfwGetKeyScancode(key), 0));
     }
 
     private static ZoomModule zoom() { return (ZoomModule) ModuleManager.getInstance().getModule("Zoom"); }

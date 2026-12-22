@@ -94,14 +94,14 @@ final class ChatHeadsCapture {
             chat.clearMessages(false);
             String own = mc.getUser().getName();
             mc.getConnection().sendChat("my own chat, signed and sent back by the server");
-            mc.gui.chatListener().handlePlayerChatMessage(PlayerChatMessage.unsigned(TESTER.id(), "hi, this is a second player's signed chat"),
+            mc.getChatListener().handlePlayerChatMessage(PlayerChatMessage.unsigned(TESTER.id(), "hi, this is a second player's signed chat"),
                 TESTER, ChatType.bind(ChatType.CHAT, mc.level.registryAccess(), Component.literal(TESTER.name())));
-            mc.gui.chatListener().handleSystemMessage(Component.literal("§c[Admin] §fLads_Tester§7: §fplugin chat with a rank and colour codes"), true);
-            mc.gui.chatListener().handleSystemMessage(Component.empty().append(Component.literal("[VIP+] ").withStyle(ChatFormatting.GOLD))
+            mc.getChatListener().handleSystemMessage(Component.literal("§c[Admin] §fLads_Tester§7: §fplugin chat with a rank and colour codes"), true);
+            mc.getChatListener().handleSystemMessage(Component.empty().append(Component.literal("[VIP+] ").withStyle(ChatFormatting.GOLD))
                 .append(Component.literal(own).withStyle(ChatFormatting.WHITE)).append(Component.literal(" » a long plugin line from me that "
                     + "wraps onto more lines: only its first line has the head, the rest lines up after it")), true);
-            mc.gui.chatListener().handleSystemMessage(Component.literal("Lads_Tester2 joined the game").withStyle(ChatFormatting.YELLOW), true);
-            mc.gui.chatListener().handleSystemMessage(Component.literal("Server restarting in 5 minutes"), true);
+            mc.getChatListener().handleSystemMessage(Component.literal("Lads_Tester2 joined the game").withStyle(ChatFormatting.YELLOW), true);
+            mc.getChatListener().handleSystemMessage(Component.literal("Server restarting in 5 minutes"), true);
             LOGGER.info("Lads chat heads capture BEGIN: {} shots; own player {}, second player {} (Testy)", SHOTS.length, own, TESTER.name());
             step = 0;
             due = System.nanoTime() + PHASE;
@@ -168,7 +168,7 @@ final class ChatHeadsCapture {
                     ((BoolOption) heads.getOption(ChatHeads.ENABLED)).set(true);
                     guiScaleWas = mc.options.guiScale().get();
                     mc.options.guiScale().set(1);
-                    mc.resizeGui();
+                    mc.resizeDisplay();
                     scrolled = false;
                     mc.setScreen(new com.thelads.core.v1_21_11.gui.LadsSettingsScreen12111(null));
                     ((com.thelads.core.v1_21_11.gui.LadsSettingsScreen12111) mc.screen).openModule("Chat");
@@ -270,7 +270,7 @@ final class ChatHeadsCapture {
         ENABLED.forEach(Module::setEnabled);
         HudSettings.getInstance().setHudFpsCapEnabled(hudCap);
         HudSettings.getInstance().setHudFpsLimit(hudLimit);
-        if (guiScaleWas != 0) { mc.options.guiScale().set(guiScaleWas); mc.resizeGui(); }
+        if (guiScaleWas != 0) { mc.options.guiScale().set(guiScaleWas); mc.resizeDisplay(); }
         step = SHOTS.length;
         if (FAILURES.isEmpty()) LOGGER.info("Lads chat heads capture END: {} frames saved, 0 failed", saved);
         else LOGGER.error("Lads chat heads capture FAILED: {}", String.join(" | ", FAILURES));

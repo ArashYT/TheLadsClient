@@ -30,9 +30,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(SelectWorldScreen.class)
 public abstract class WorldListMenuMixin extends Screen {
     @Shadow private Button deleteButton;
-    @Shadow private Button playWorldButton;
-    @Shadow private Button editButton;
-    @Shadow private Button recreateButton;
+    @Shadow private Button selectButton;
+    @Shadow private Button renameButton;
+    @Shadow private Button copyButton;
     @Shadow private WorldSelectionList list;
     @Unique private Button ladsColumnsButton;
     @Unique private final ListContextMenu ladsMenu = new ListContextMenu();
@@ -75,7 +75,7 @@ public abstract class WorldListMenuMixin extends Screen {
             && list.getChildAt(event.x(), event.y()).orElse(null) instanceof WorldSelectionList.WorldListEntry entry) {
             list.setSelected(entry);
             ladsMenu.open((int) event.x(), (int) event.y(),
-                ServerListEntryUi.worldMenu(playWorldButton.active, editButton.active, deleteButton.active, recreateButton.active), id -> ladsPick(id, entry));
+                ServerListEntryUi.worldMenu(selectButton.active, renameButton.active, deleteButton.active, copyButton.active), id -> ladsPick(id, entry));
             return true;
         }
         return super.mouseClicked(event, doubleClick);
@@ -85,11 +85,11 @@ public abstract class WorldListMenuMixin extends Screen {
     private void ladsPick(String id, WorldSelectionList.WorldListEntry entry) {
         KeyEvent press = new KeyEvent(InputConstants.KEY_RETURN, 0, 0);
         switch (id) {
-            case "play" -> playWorldButton.onPress(press);
-            case "edit" -> editButton.onPress(press);
+            case "play" -> selectButton.onPress(press);
+            case "edit" -> renameButton.onPress(press);
             case "delete" -> deleteButton.onPress(press);
-            case "recreate" -> recreateButton.onPress(press);
-            case "folder" -> com.mojang.blaze3d.Blaze3D.openPath(minecraft.getLevelSource().getBaseDir().resolve(entry.getLevelSummary().getLevelId()));
+            case "recreate" -> copyButton.onPress(press);
+            case "folder" -> net.minecraft.util.Util.getPlatform().openPath(minecraft.getLevelSource().getBaseDir().resolve(entry.getLevelSummary().getLevelId()));
             case "copy" -> minecraft.keyboardHandler.setClipboard(entry.getLevelName());
             default -> {}
         }

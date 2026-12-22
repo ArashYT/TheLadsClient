@@ -20,7 +20,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -120,7 +120,7 @@ final class DynamicLightsCapture {
             moved = true;
             command(mc, String.format(Locale.ROOT, "tp %s %.1f %d %.1f %.1f 50", mc.player.getUUID(), stand.getX() + 0.5, stand.getY() + 1, stand.getZ() + 0.5, yawBefore));
         }
-        long time = Math.floorMod(mc.level.getDefaultClockTime(), 24000L);
+        long time = Math.floorMod(mc.level.getDayTime(), 24000L);
         boolean night = Math.abs(time - 18000) <= 1000;
         // Standing on the stand's stone (anywhere on its 15 x 15 blocks: the client may carry the player a little after the teleport).
         BlockPos under = BlockPos.containing(mc.player.getX(), mc.player.getY() - 0.2, mc.player.getZ());
@@ -273,13 +273,13 @@ final class DynamicLightsCapture {
         Entity source = switch (shot.scene()) { case HELD -> mc.player; case DROPPED -> dropped; case BURNING -> burning; case TNT -> tnt; case EXPLOSION -> null; };
         if (source == null && blast == null) { fail(shot.name() + ": no light source in the scene"); return; }
         BlockPos at = source != null ? BlockPos.containing(source.getX(), source.getEyeY(), source.getZ()) : BlockPos.containing(blast);
-        int world = mc.level.getBrightness(LightLayer.BLOCK, at), lit = LightCoordsUtil.block(LightCoordsUtil.getLightCoords(mc.level, at));
+        int world = mc.level.getBrightness(LightLayer.BLOCK, at), lit = LightTexture.block(net.minecraft.client.renderer.LevelRenderer.getLightColor(mc.level, at));
         int expected = shot.scene() == Scene.HELD ? 14 : shot.scene() == Scene.EXPLOSION ? 13 : 15; // a torch; a flash a tick old; glowstone, fire, TNT
         if (shot.on()) check(lit >= expected - 1 && DynamicLights.WORLD.at(at.getX(), at.getY(), at.getZ()) >= expected - 1,
             shot.name() + ": the light at the source is " + lit + " (world " + world + ")");
         else check(lit == Math.max(world, mc.level.getBlockState(at).getLightEmission()), shot.name() + ": only the world's own light (" + lit + ")");
         if (shot.scene() == Scene.HELD) {
-            int hand = LightCoordsUtil.block(mc.getEntityRenderDispatcher().getPackedLightCoords(mc.player, 1));
+            int hand = LightTexture.block(mc.getEntityRenderDispatcher().getPackedLightCoords(mc.player, 1));
             int probe = mc.level.getBrightness(LightLayer.BLOCK, BlockPos.containing(mc.player.getLightProbePosition(1)));
             if (shot.on()) check(hand >= 13, shot.name() + ": the player and the held torch are lit " + hand);
             else check(hand == probe, shot.name() + ": the player is lit only by the world (" + hand + ")");

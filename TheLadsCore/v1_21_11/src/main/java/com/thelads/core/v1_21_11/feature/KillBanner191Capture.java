@@ -174,7 +174,7 @@ final class KillBanner191Capture implements KillBanner191Qa.Driver {
         LoggerFactory.getLogger("TheLadsCore").info("Lads kb191 sound state for {}: paused {}, master {} (final players {}, ui {}), Dynamic FPS {} , channels {}, listener {} / eyes {}",
             what, mc.isPaused(), options.getSoundSourceVolume(SoundSource.MASTER), options.getFinalSoundSourceVolume(SoundSource.PLAYERS),
             options.getFinalSoundSourceVolume(SoundSource.UI), com.thelads.core.v1_21_11.feature.dynamicfps.DynamicFPSMod.powerState(),
-            mc.getSoundManager().getChannelDebugString(), mc.getSoundManager().getListenerTransform().position(), mc.player.getEyePosition());
+            mc.getSoundManager().getDebugString(), mc.getSoundManager().getListenerTransform().position(), mc.player.getEyePosition());
     }
 
     @Override public void banner(KillBannerModule.Pick pick) {

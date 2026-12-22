@@ -10,7 +10,6 @@ import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.sdl.SDLVideo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -86,13 +85,13 @@ final class HudLayoutCapture implements HudLayoutQa.Driver {
         var window = Minecraft.getInstance().getWindow();
         if (width > 0 && windowWidth == 0) { windowWidth = window.getWidth(); windowHeight = window.getHeight(); }
         if (width == 0) { width = windowWidth; height = windowHeight; }
-        if (width > 0) SDLVideo.SDL_SetWindowSize(window.handle(), width, height);
+        if (width > 0) org.lwjgl.glfw.GLFW.glfwSetWindowSize(window.handle(), width, height);
     }
 
     @Override public void guiScale(int scale) {
         Minecraft mc = Minecraft.getInstance();
         mc.options.guiScale().set(scale);
-        mc.resizeGui();
+        mc.resizeDisplay();
     }
 
     @Override public void command(String command) {

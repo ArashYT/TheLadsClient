@@ -7,7 +7,7 @@ import com.thelads.core.v1_21_11.adapter.GuiGraphicsLadsAdapter;
 import com.thelads.core.v1_21_11.gui.DraggableHudScreen12111;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.state.gui.*;
+import net.minecraft.client.gui.render.state.*;
 import net.minecraft.client.gui.render.state.pip.GuiEntityRenderState;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.*;
@@ -53,7 +53,7 @@ final class Version134HudProbe {
             NativeAutohide.renderLadsHud(graphics);
             boolean[] faded={false,false,false,false};
             state.forEachElement(element->faded[0]|=element instanceof FadedElement,GuiRenderState.TraverseRange.ALL);
-            var color=GuiTextRenderState.class.getDeclaredField("color");color.setAccessible(true);
+            var color=QaReflect12111.field(GuiTextRenderState.class,"field_60747",int.class);
             state.forEachText(text->{try{int alpha=color.getInt(text)>>>24;faded[1]|=alpha>0&&alpha<255;}catch(IllegalAccessException failure){throw new IllegalStateException(failure);}});
             state.forEachItem(item->faded[2]|=((FadedItem)(Object)item).ladsOpacity()>0&&((FadedItem)(Object)item).ladsOpacity()<1);
             state.forEachPictureInPicture(picture->{if(picture instanceof GuiEntityRenderState){Float alpha=NativeAutohide.PICTURES.get(picture);faded[3]|=alpha!=null&&alpha>0&&alpha<1;}});

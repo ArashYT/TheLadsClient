@@ -1,411 +1,385 @@
 package com.thelads.core.v1_21_11.feature;
 
-import com.google.gson.JsonElement;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.thelads.core.config.Module;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.thelads.core.config.ModuleSupport;
-import com.thelads.core.config.Option;
 import com.thelads.core.modules.OldAnimationsModule;
 import com.thelads.core.modules.OldAnimationsModule.Feature;
-import java.lang.reflect.Field;
-import java.lang.reflect.InvocationHandler;
+import com.thelads.core.v1_21_11.feature.NativeOldAnimations.Hook;
+import com.thelads.core.v1_21_11.feature.qa.mixin.GuiQaInvoker;
+import com.thelads.core.v1_21_11.feature.qa.mixin.OldAnimationsQaInvoker;
+import com.thelads.core.v1_21_11.feature.qa.mixin.ScreenEffectQaInvoker;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import net.minecraft.client.Camera;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.Gui;
-import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.player.FirstPersonHandsAndItems;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.render.state.GuiRenderState;
+import net.minecraft.client.model.HumanoidModel.ArmPose;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.ScreenEffectRenderer;
+import net.minecraft.client.renderer.ItemInHandRenderer;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.state.gui.GuiRenderState;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.client.renderer.state.level.PlayerRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.Pose;
-import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.slf4j.LoggerFactory;
 
 /**
- * Opt-in QA for 1.7 Animations: drives each hooked game method with the module off, then on, and requires the hook to have run
- * and changed what the game produced (recorded submissions, flags and values). Held items, use, pose and fire are set on this
- * client only and restored; nothing is sent to the server.
+ * 1.7 Animations through the real hooks, each option on against off: first-person hands through renderArmWithItem with every
+ * item draw recorded and skipped at renderItem, the player and a client-only dropped item extracted and submitted through
+ * their renderers into a collector that keeps nothing, then the hand tick, camera tick, HUD hearts and fire overlay. Held
+ * items, use, hurt time, tickers, hand and camera heights and the module's settings are restored.
  */
 final class NativeOldAnimationsProbe {
-    private static final int LIGHT = 0xF000F0;
-    private static final String[] HEIGHTS = {"mainHandHeight", "oMainHandHeight", "offHandHeight", "oOffHandHeight"};
+    private static final SubmitNodeCollector NOWHERE = (SubmitNodeCollector) Proxy.newProxyInstance(SubmitNodeCollector.class.getClassLoader(),
+        new Class<?>[] {SubmitNodeCollector.class}, NativeOldAnimationsProbe::nothing);
+    private static final VertexConsumer NO_VERTICES = (VertexConsumer) Proxy.newProxyInstance(VertexConsumer.class.getClassLoader(),
+        new Class<?>[] {VertexConsumer.class}, NativeOldAnimationsProbe::nothing);
+    private static final MultiBufferSource NO_BUFFERS = type -> NO_VERTICES;
+    private static final InteractionHand MAIN = InteractionHand.MAIN_HAND, OFF = InteractionHand.OFF_HAND;
     private static int passed;
+    private static EntityRenderState lastState;
     private NativeOldAnimationsProbe() {}
 
-    /** One recorded submission: the collector method, its display context (items), colour (models) and matrix. */
-    private record Call(String method, ItemDisplayContext context, int tint, Matrix4f pose) {}
-
-    static int run() throws ReflectiveOperationException {
+    static int run() {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         OldAnimationsModule module = NativeOldAnimations.module();
-        Module legacy = NativeQualityOfLife.module("LegacySwing");
-        Module itemPhysics = NativeQualityOfLife.module(com.thelads.core.modules.ItemPhysicsModule.NAME);
-        boolean enabledBefore = module.isEnabled(), legacyBefore = legacy.isEnabled(),
-            itemPhysicsBefore = itemPhysics != null && itemPhysics.isEnabled();
-        long modifiedBefore = module.getLastModified(), legacyModified = legacy.getLastModified(),
-            itemPhysicsModified = itemPhysics != null ? itemPhysics.getLastModified() : 0L;
-        Map<Option, JsonElement> options = new LinkedHashMap<>();
-        for (Option option : module.getOptions()) options.put(option, option.save().deepCopy());
-        Map<EquipmentSlot, ItemStack> worn = new LinkedHashMap<>();
-        for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND, EquipmentSlot.CHEST})
-            worn.put(slot, player.getItemBySlot(slot));
-        FirstPersonHandsAndItems hands = player.firstPersonHandsAndItems();
-        Object mainShown = get(hands, "mainHandItem"), offShown = get(hands, "offHandItem");
-        float[] heights = new float[HEIGHTS.length];
-        for (int i = 0; i < HEIGHTS.length; i++) heights[i] = (float) get(hands, HEIGHTS[i]);
-        Camera camera = mc.gameRenderer.mainCamera();
-        float eye = (float) get(camera, "eyeHeight"), eyeOld = (float) get(camera, "eyeHeightOld");
-        Gui hud = mc.gui;
-        Object blinkTime = get(hud, "healthBlinkTime"), lastHealth = get(hud, "lastHealth"), displayHealth = get(hud, "displayHealth"),
-            healthTime = get(hud, "lastHealthTime");
-        Pose poseBefore = player.getPose();
-        Object strength = get(player, "attackStrengthTicker"), swap = get(player, "itemSwapTicker");
+        Feature[] features = Feature.values();
+        boolean[] options = new boolean[features.length];
+        for (Feature feature : features) options[feature.ordinal()] = module.option(feature).get();
+        boolean enabled = module.isEnabled(), swinging = player.swinging;
+        long modified = module.getLastModified();
+        ItemStack main = player.getMainHandItem(), off = player.getOffhandItem(), chest = player.getItemBySlot(EquipmentSlot.CHEST);
+        int hurt = player.hurtTime, ticker = player.attackStrengthTicker, swapTicker = player.itemSwapTicker, swingTime = player.swingTime;
+        InteractionHand swingingArm = player.swingingArm;
+        float attackAnim = player.attackAnim, oAttackAnim = player.oAttackAnim;
+        Pose pose = player.getPose();
         passed = 0;
         try {
-            require(ModuleSupport.isBuiltIn(OldAnimationsModule.NAME), "1.7 Animations is built in on this version");
-            legacy.setEnabled(false); // the pure 1.7 swing, not Legacy Console's
-            if (itemPhysics != null) itemPhysics.setEnabled(false); // 2D dropped items yield when Item Physics is on
-            module.getOptions().forEach(Option::reset); // every option on
-            ItemStack sword = new ItemStack(Items.DIAMOND_SWORD), shield = new ItemStack(Items.SHIELD), beef = new ItemStack(Items.COOKED_BEEF);
-
-            // First person: the item draw with the module off is vanilla's; on, the 1.7 placement draws with no display transform.
-            List<Call> off = hands(false, new ItemStack(Items.BOW), ItemStack.EMPTY, InteractionHand.MAIN_HAND, 20, 0);
-            changed(Feature.BOW, off, hands(true, new ItemStack(Items.BOW), ItemStack.EMPTY, InteractionHand.MAIN_HAND, 20, 0));
-            off = hands(false, beef, ItemStack.EMPTY, InteractionHand.MAIN_HAND, 10, 0);
-            changed(Feature.EAT_DRINK, off, hands(true, beef, ItemStack.EMPTY, InteractionHand.MAIN_HAND, 10, 0));
-            List<Call> eaten = hands(true, beef, ItemStack.EMPTY, InteractionHand.MAIN_HAND, 10, 0);
-            require(!moved(eaten, hands(true, beef, ItemStack.EMPTY, InteractionHand.MAIN_HAND, 10, 0.5f))
-                && !NativeOldAnimations.APPLIED.contains(Feature.SWING_WHILE_USING), "eating while clicking shows only the eating pose, no swing");
-            ItemStack bow = new ItemStack(Items.BOW);
-            List<Call> swung = hands(true, bow, ItemStack.EMPTY, InteractionHand.MAIN_HAND, 10, 0.5f);
-            require(NativeOldAnimations.APPLIED.contains(Feature.SWING_WHILE_USING), "Swing while using items: the swing shows while drawing a bow");
-            module.option(Feature.SWING_WHILE_USING).set(false);
-            require(moved(swung, hands(true, bow, ItemStack.EMPTY, InteractionHand.MAIN_HAND, 10, 0.5f))
-                && !NativeOldAnimations.APPLIED.contains(Feature.SWING_WHILE_USING), "Swing while using items: off hides the swing (1.8)");
-            module.option(Feature.SWING_WHILE_USING).set(true);
-            off = hands(false, new ItemStack(Items.FISHING_ROD), ItemStack.EMPTY, null, 0, 0);
-            changed(Feature.ROD, off, hands(true, new ItemStack(Items.FISHING_ROD), ItemStack.EMPTY, null, 0, 0));
-            off = hands(false, sword, ItemStack.EMPTY, null, 0, 0);
-            changed(Feature.HELD_ITEMS, off, hands(true, sword, ItemStack.EMPTY, null, 0, 0)); // the idle sword sits where 1.7 held it
-            require(!icon(hands(true, new ItemStack(Items.STONE), ItemStack.EMPTY, null, 0, 0))
-                && !icon(hands(true, ItemStack.EMPTY, shield, null, 0, 0)), "held blocks and shields keep vanilla's 3D placement");
-            ItemStack torch = new ItemStack(Items.TORCH);
-            require(icon(hands(true, torch, ItemStack.EMPTY, null, 0, 0)), "Legacy Swing off: the torch is held where 1.7 held it");
-            legacy.setEnabled(true);
-            require(!icon(hands(true, torch, ItemStack.EMPTY, null, 0, 0)) && icon(hands(true, sword, ItemStack.EMPTY, null, 0, 0)),
-                "Legacy Swing on: a block item keeps vanilla's placement, so Legacy Swing alone animates placing it; the sword stays 1.7's");
-            legacy.setEnabled(false);
-
-            // The modern sword block: a sword while the off hand blocks with a shield; the shield hides and the sword blocks.
-            off = hands(false, sword, shield, InteractionHand.OFF_HAND, 5, 0);
-            List<Call> block = hands(true, sword, shield, InteractionHand.OFF_HAND, 5, 0);
-            changed(Feature.BLOCK_POSE, off, block);
-            require(off.size() > block.size() && block.size() == 1, "the shield is hidden while the sword blocks");
-            List<Call> blockhit = hands(true, sword, shield, InteractionHand.OFF_HAND, 5, 0.5f);
-            require(NativeOldAnimations.APPLIED.contains(Feature.BLOCKHIT) && moved(block, blockhit), "Blockhitting: the swing shows on the blocking sword");
-            module.option(Feature.BLOCKHIT).set(false);
-            require(!moved(block, hands(true, sword, shield, InteractionHand.OFF_HAND, 5, 0.5f)), "Blockhitting off: no swing while blocking (1.8)");
-            module.option(Feature.BLOCKHIT).set(true);
-            List<Call> low = hands(true, ItemStack.EMPTY, shield, null, 0, 0);
-            require(NativeOldAnimations.APPLIED.contains(Feature.LOW_SHIELD), "Low Shield applies to a held shield");
-            module.option(Feature.LOW_SHIELD).set(false);
-            require(moved(low, hands(true, ItemStack.EMPTY, shield, null, 0, 0)), "Low Shield lowers the shield");
-            module.option(Feature.LOW_SHIELD).set(true);
-
-            // No attack-cooldown dip: just after an attack the equip animation keeps the item up.
-            float dipped = equipAfterAttack(false, sword), kept = equipAfterAttack(true, sword);
-            require(kept > dipped && NativeOldAnimations.APPLIED.contains(Feature.NO_COOLDOWN_DIP), "No attack-cooldown dip keeps the item up");
-
-            // Instant sneak camera: one camera tick reaches the sneaking eye height.
-            require(camera.entity() == player, "the camera follows the player");
-            player.setPose(Pose.STANDING);
-            float standing = player.getEyeHeight();
-            float eased = sneakTick(false, camera, standing), instant = sneakTick(true, camera, standing);
-            require(instant == player.getEyeHeight() && eased > instant && NativeOldAnimations.APPLIED.contains(Feature.INSTANT_SNEAK),
-                "Instant sneak camera drops within one tick (instant=" + instant + ", eyeHeight=" + player.getEyeHeight() + ", eased=" + eased + ", standing=" + standing + ", applied=" + NativeOldAnimations.APPLIED + ", pose=" + player.getPose() + ", shift=" + player.isShiftKeyDown() + ")");
-            // A crouch the server echoes after the sneak key is up (a quick tap): the 1.7 camera stays up; vanilla eases down.
-            player.input.keyPresses = Input.EMPTY;
-            NativeOldAnimations.module().setEnabled(true);
-            set(camera, "eyeHeight", standing);
-            set(camera, "eyeHeightOld", standing);
-            camera.tick();
-            require((float) get(camera, "eyeHeight") == standing, "Instant sneak camera: a server's late crouch echo does not drop the camera");
-            player.setPose(poseBefore);
-
-            // No heart flashing: the health bar's blink flag.
-            require(heartsBlink(false, hud) && !heartsBlink(true, hud) && NativeOldAnimations.APPLIED.contains(Feature.NO_HEART_FLASH),
-                "No heart flashing clears the hearts' blink");
-
-            // Low Fire: the burning overlay is drawn lower.
-            CameraRenderState view = new CameraRenderState();
-            camera.render(view, DeltaTracker.ONE);
-            off = fire(false, view);
-            List<Call> lowered = fire(true, view);
-            require(NativeOldAnimations.APPLIED.contains(Feature.LOW_FIRE) && moved(off, lowered), "Low Fire lowers the fire overlay");
-
-            // Third person, through the real entity renderer: the sword block, 1.7 held items and red armour on hurt.
-            player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
-            float[] armOff = new float[2], armOn = new float[2];
-            int[] redOff = new int[1], redOn = new int[1];
-            off = player(false, sword, shield, view, armOff, redOff);
-            List<Call> third = player(true, sword, shield, view, armOn, redOn);
-            require(!icon(off) && icon(third) && NativeOldAnimations.APPLIED.contains(Feature.THIRD_PERSON), "1.7 third-person items: the 1.7 held sword");
-            // 1.7's blocking arm, read from the model after the whole setupAnim (other mods' arm animations included): pitched
-            // 3π/10 down without the head's pitch (the standing player's walk and idle bob add a few hundredths) and no inward turn.
-            require(Math.abs(armOn[0] + 0.9424779f) < 0.15f && Math.abs(armOn[1] - com.thelads.core.client.OldAnimations.BLOCKING_ARM_YAW) < 1e-3f,
-                "1.7 third-person items: the 1.7 blocking arm (pitch " + armOn[0] + ", yaw " + armOn[1] + ", swinging " + mc.player.isSwinging() + ")");
-            require(redOn[0] > redOff[0] && NativeOldAnimations.APPLIED.contains(Feature.RED_ARMOUR), "Red armour on hurt tints the armour");
-
-            // 2D dropped items: flat items become the 1.7 icon; blocks stay 3D.
-            off = dropped(false, Items.APPLE, view);
-            changed(Feature.DROPPED_2D, off, dropped(true, Items.APPLE, view));
-            require(!icon(dropped(true, Items.STONE, view)), "dropped blocks keep their 3D model");
-
-            LoggerFactory.getLogger("TheLadsCore").info("Lads 1.7 animations probe END: {} passed, 0 failed (real game methods, module off then on;"
-                + " client-only items, use and pose, all restored)", passed);
+            require(ModuleSupport.isBuiltIn(OldAnimationsModule.NAME), "1.7 Animations is a built-in module");
+            module.setEnabled(true);
+            for (Feature feature : features) module.option(feature).set(true);
+            NativeOldAnimations.recording = true;
+            firstPerson(module, player);
+            thirdPerson(module, player);
+            world(module, player, mc);
+            LoggerFactory.getLogger("TheLadsCore").info("Lads 1.7 animations probe END: {} passed, 0 failed (each option against off; held items, use, "
+                + "hurt time, tickers, hand and camera heights and the module's settings restored)", passed);
             return passed;
         } finally {
-            player.stopUsingItem();
-            worn.forEach(player::setItemSlot);
-            set(hands, "mainHandItem", mainShown);
-            set(hands, "offHandItem", offShown);
-            for (int i = 0; i < HEIGHTS.length; i++) set(hands, HEIGHTS[i], heights[i]);
-            set(camera, "eyeHeight", eye);
-            set(camera, "eyeHeightOld", eyeOld);
-            set(hud, "healthBlinkTime", blinkTime);
-            set(hud, "lastHealth", lastHealth);
-            set(hud, "displayHealth", displayHealth);
-            set(hud, "lastHealthTime", healthTime);
-            player.setPose(poseBefore);
-            set(player, "attackStrengthTicker", strength);
-            set(player, "itemSwapTicker", swap);
-            options.forEach(Option::load);
-            module.setEnabled(enabledBefore);
-            module.setLastModified(modifiedBefore);
-            legacy.setEnabled(legacyBefore);
-            legacy.setLastModified(legacyModified);
-            if (itemPhysics != null) {
-                itemPhysics.setEnabled(itemPhysicsBefore);
-                itemPhysics.setLastModified(itemPhysicsModified);
-            }
-            NativeOldAnimations.APPLIED.clear();
+            NativeOldAnimations.recording = false;
+            NativeOldAnimations.DRAWN.clear();
+            hold(player, main, off);
+            player.setItemSlot(EquipmentSlot.CHEST, chest);
+            player.hurtTime = hurt;
+            player.attackStrengthTicker = ticker;
+            player.itemSwapTicker = swapTicker;
+            player.swinging = swinging;
+            player.swingTime = swingTime;
+            player.swingingArm = swingingArm;
+            player.attackAnim = attackAnim;
+            player.oAttackAnim = oAttackAnim;
+            player.setPose(pose);
+            for (Feature feature : features) module.option(feature).set(options[feature.ordinal()]);
+            module.setEnabled(enabled);
+            module.setLastModified(modified);
         }
     }
 
-    /** First-person hands, extracted and submitted as the game does (FirstPersonHandsAndItemsRenderer), with these items, use ticks and swing. */
-    private static List<Call> hands(boolean enabled, ItemStack main, ItemStack offhand, InteractionHand use, int usedTicks, float swing)
-            throws ReflectiveOperationException {
-        Minecraft mc = Minecraft.getInstance();
-        LocalPlayer player = prepare(enabled, main, offhand, use, usedTicks);
-        FirstPersonHandsAndItems shown = player.firstPersonHandsAndItems();
-        set(shown, "mainHandItem", main);
-        set(shown, "offHandItem", offhand);
-        for (String height : HEIGHTS) set(shown, height, 1f); // fully raised
-        PlayerRenderState state = new PlayerRenderState();
-        AvatarRenderState avatar = new AvatarRenderState();
-        state.hasPlayer = true;
-        state.avatarRenderState = avatar;
-        avatar.mainArm = player.getMainArm();
-        avatar.isUsingItem = player.isUsingItem();
-        avatar.useItemHand = player.getUsedItemHand();
-        avatar.lightCoords = LIGHT;
-        avatar.swingAnimation = swing;
-        shown.render(player, 1, state.firstPersonHandsAndItems);
-        state.firstPersonHandsAndItems.attackHand = InteractionHand.MAIN_HAND;
-        List<Call> calls = new ArrayList<>();
-        try { mc.gameRenderer.firstPersonHandsAndItemsRenderer.submitHandsWithItems(1, new PoseStack(), recorder(calls), state, state.firstPersonHandsAndItems); }
-        finally { player.stopUsingItem(); }
-        return calls;
+    private static void firstPerson(OldAnimationsModule module, LocalPlayer player) {
+        hold(player, new ItemStack(Items.BOW), ItemStack.EMPTY);
+        require(icon(hand(MAIN, 0)), "an idle bow takes 1.7's hand and icon placement (no display transform)");
+        Matrix4f idle = last();
+        module.option(Feature.BOW).set(false);
+        require(!icon(hand(MAIN, 0)), "1.7 bow position off: vanilla's first-person bow");
+        module.option(Feature.BOW).set(true);
+        use(player, MAIN, 72000 - 15);
+        require(icon(hand(MAIN, 0)) && !last().equals(idle, 1e-4f), "a drawn bow follows 1.7's draw");
+        module.setEnabled(false);
+        require(!icon(hand(MAIN, 0)), "module off: vanilla's drawn bow");
+        module.setEnabled(true);
+
+        hold(player, new ItemStack(Items.FISHING_ROD), ItemStack.EMPTY);
+        require(icon(hand(MAIN, 0)), "a fishing rod takes 1.7's placement");
+        module.option(Feature.ROD).set(false);
+        require(!icon(hand(MAIN, 0)), "1.7 fishing rod position off: vanilla's rod");
+        module.option(Feature.ROD).set(true);
+
+        hold(player, new ItemStack(Items.DIAMOND_SWORD), ItemStack.EMPTY);
+        require(icon(hand(MAIN, 0)), "an idle sword sits where 1.7 held it");
+        module.option(Feature.HELD_ITEMS).set(false);
+        require(!icon(hand(MAIN, 0)), "1.7 held item positions off: vanilla's idle sword");
+        module.option(Feature.HELD_ITEMS).set(true);
+
+        hold(player, new ItemStack(Items.APPLE), ItemStack.EMPTY);
+        use(player, MAIN, 16);
+        require(icon(hand(MAIN, 0)), "eating takes 1.7's eating transform");
+        Matrix4f eating = last();
+        require(icon(hand(MAIN, 0.5f)) && !last().equals(eating, 1e-4f), "Swing while using items: the swing shows while eating");
+        module.option(Feature.SWING_WHILE_USING).set(false);
+        hand(MAIN, 0.5f);
+        require(last().equals(eating, 1e-4f), "Swing while using items off: no swing while eating");
+        require(!swings(player), "Swing while using items off: an attack click while eating does not swing");
+        module.option(Feature.SWING_WHILE_USING).set(true);
+        require(swings(player), "an attack click while eating swings (ClientTickMixin hands it to attackWhileUsing)");
+        module.option(Feature.EAT_DRINK).set(false);
+        require(!icon(hand(MAIN, 0)), "1.7 eating and drinking off: vanilla's eating");
+        module.option(Feature.EAT_DRINK).set(true);
+
+        hold(player, new ItemStack(Items.DIAMOND_SWORD), new ItemStack(Items.SHIELD));
+        use(player, OFF, 72000);
+        require(icon(hand(MAIN, 0)), "blocking with a shield while holding a sword: the sword takes 1.7's block pose");
+        Matrix4f block = last();
+        require(hand(OFF, 0).isEmpty(), "the blocking shield is hidden");
+        require(icon(hand(MAIN, 0.5f)) && !last().equals(block, 1e-4f), "Blockhitting: the blocking sword swings");
+        require(swings(player), "an attack click while blocking swings");
+        module.option(Feature.BLOCKHIT).set(false);
+        hand(MAIN, 0.5f);
+        require(last().equals(block, 1e-4f) && !swings(player), "Blockhitting off: the blocking sword holds still");
+        module.option(Feature.BLOCKHIT).set(true);
+        module.setEnabled(false);
+        require(!icon(hand(MAIN, 0)) && hand(OFF, 0).size() == 1, "module off: vanilla's sword and shield");
+        module.setEnabled(true);
+
+        hold(player, new ItemStack(Items.SHIELD), ItemStack.EMPTY);
+        hand(MAIN, 0);
+        float low = NativeOldAnimations.LAST.m31();
+        module.option(Feature.LOW_SHIELD).set(false);
+        hand(MAIN, 0);
+        require(Math.abs(NativeOldAnimations.LAST.m31() - low - 0.25f) < 1e-3f, "Low Shield lowers a held shield");
+        module.option(Feature.LOW_SHIELD).set(true);
     }
 
-    /** This client's held items and use for one probe run; clears the applied-feature record. */
-    private static LocalPlayer prepare(boolean enabled, ItemStack main, ItemStack offhand, InteractionHand use, int usedTicks)
-            throws ReflectiveOperationException {
-        LocalPlayer player = Minecraft.getInstance().player;
-        NativeOldAnimations.module().setEnabled(enabled);
-        NativeOldAnimations.APPLIED.clear();
-        player.stopUsingItem();
-        player.setItemInHand(InteractionHand.MAIN_HAND, main);
-        player.setItemInHand(InteractionHand.OFF_HAND, offhand);
-        if (use != null) {
-            player.startUsingItem(use);
-            set(player, "useItemRemaining", player.getUseItem().getUseDuration(player) - usedTicks);
-        }
-        return player;
+    private static void thirdPerson(OldAnimationsModule module, LocalPlayer player) {
+        // The arm is read where the 1.7 hook set it and from the extracted arm pose: NotEnoughAnimations (in the pack) smooths
+        // player arm angles after setupAnim and replays its stored angles for every further render in the same tick.
+        boolean right = player.getMainArm() == HumanoidArm.RIGHT;
+        player.swinging = false;
+        player.swingTime = 0;
+        player.attackAnim = player.oAttackAnim = 0; // a swing left by earlier probes would pitch the arm too
+        hold(player, new ItemStack(Items.DIAMOND_SWORD), new ItemStack(Items.SHIELD));
+        use(player, OFF, 72000);
+        int arm = NativeOldAnimations.hits(Hook.TP_ARM);
+        List<ItemDisplayContext> drawn = render(player);
+        require(swordArmPose(right) == ArmPose.BLOCK && NativeOldAnimations.hits(Hook.TP_ARM) > arm && NativeOldAnimations.armPitch < -0.7f,
+            "third person: the sword arm blocks as 1.7's did (" + swordArmPose(right) + ", " + NativeOldAnimations.armPitch + ")");
+        require(icon(drawn), "third person: the shield is hidden and the sword takes 1.7's block placement " + drawn);
+        module.setEnabled(false);
+        arm = NativeOldAnimations.hits(Hook.TP_ARM);
+        drawn = render(player);
+        require(drawn.size() == 2 && !drawn.contains(ItemDisplayContext.NONE) && swordArmPose(right) != ArmPose.BLOCK
+            && NativeOldAnimations.hits(Hook.TP_ARM) == arm, "module off: vanilla's arms, sword and shield " + drawn);
+        module.setEnabled(true);
+
+        hold(player, new ItemStack(Items.APPLE), ItemStack.EMPTY);
+        require(icon(render(player)), "third person: a held flat item takes 1.7's placement");
+        module.option(Feature.THIRD_PERSON).set(false);
+        require(!icon(render(player)), "1.7 third-person items off: vanilla's placement");
+        module.option(Feature.THIRD_PERSON).set(true);
+        hold(player, new ItemStack(Items.STONE), ItemStack.EMPTY);
+        require(!icon(render(player)), "a held block keeps vanilla's 3D placement");
+
+        player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+        player.hurtTime = 10;
+        require(tints(player), "Red armour on hurt: armour takes the hurt tint");
+        module.option(Feature.RED_ARMOUR).set(false);
+        require(!tints(player), "Red armour on hurt off: armour keeps its colour");
+        module.option(Feature.RED_ARMOUR).set(true);
+        player.hurtTime = 0;
+        require(!tints(player), "unhurt armour keeps its colour");
     }
 
-    /** The main hand's equip height one tick after an attack. */
-    private static float equipAfterAttack(boolean enabled, ItemStack sword) throws ReflectiveOperationException {
-        LocalPlayer player = prepare(enabled, sword, ItemStack.EMPTY, null, 0);
-        FirstPersonHandsAndItems hands = player.firstPersonHandsAndItems();
-        set(hands, "mainHandItem", sword);
-        set(hands, "mainHandHeight", 1f);
-        // The attack cooldown restarts as an attack restarts it: 26.3's equip dip reads itemSwapTicker (getItemSwapScale), not
-        // attackStrengthTicker, so setting only the latter left the dip to however long ago the QA world last swapped items.
-        set(player, "attackStrengthTicker", 0);
-        set(player, "itemSwapTicker", 0);
-        hands.tick(player);
-        return (float) get(hands, "mainHandHeight");
-    }
+    private static void world(OldAnimationsModule module, LocalPlayer player, Minecraft mc) {
+        ItemEntity drop = new ItemEntity(mc.level, player.getX(), player.getY(), player.getZ(), new ItemStack(Items.APPLE));
+        require(flatDrop(drop), "2D dropped items: a flat item is drawn as 1.7's camera-facing icon");
+        module.option(Feature.DROPPED_2D).set(false);
+        require(!flatDrop(drop), "2D dropped items off: vanilla's spinning item");
+        module.option(Feature.DROPPED_2D).set(true);
+        drop.setItem(new ItemStack(Items.STONE));
+        require(!flatDrop(drop), "a dropped block stays 3D");
 
-    /** The camera's eye height one tick after the player starts sneaking. */
-    private static float sneakTick(boolean enabled, Camera camera, float standing) throws ReflectiveOperationException {
-        NativeOldAnimations.module().setEnabled(enabled);
-        NativeOldAnimations.APPLIED.clear();
-        Minecraft.getInstance().player.setPose(Pose.CROUCHING);
-        Minecraft.getInstance().player.input.keyPresses = new Input(false, false, false, false, false, true, false); // the sneak key
-        set(camera, "eyeHeight", standing);
-        set(camera, "eyeHeightOld", standing);
-        camera.tick();
-        return (float) get(camera, "eyeHeight");
-    }
-
-    /** The blink flag Gui.extractPlayerHealth passes to the hearts while vanilla blinks. */
-    private static boolean heartsBlink(boolean enabled, Gui hud) throws ReflectiveOperationException {
-        NativeOldAnimations.module().setEnabled(enabled);
-        NativeOldAnimations.APPLIED.clear();
-        set(hud, "healthBlinkTime", (long) (int) get(hud, "tickCount") + 3); // (blink - tick) / 3 is odd: vanilla blinks
-        NativeOldAnimations.lastHeartsBlink = enabled;
-        Method health = Gui.class.getDeclaredMethod("extractPlayerHealth", GuiGraphics.class);
-        health.setAccessible(true);
-        health.invoke(hud, new GuiGraphics(Minecraft.getInstance(), new GuiRenderState(), 0, 0));
-        return NativeOldAnimations.lastHeartsBlink;
-    }
-
-    /** The first-person screen effects while burning. */
-    private static List<Call> fire(boolean enabled, CameraRenderState view) throws ReflectiveOperationException {
-        NativeOldAnimations.module().setEnabled(enabled);
-        NativeOldAnimations.APPLIED.clear();
-        ScreenEffectRenderer effects = (ScreenEffectRenderer) get(Minecraft.getInstance().gameRenderer, "screenEffectRenderer");
-        List<Call> calls = new ArrayList<>();
-        PlayerRenderState state = new PlayerRenderState();
-        state.hasPlayer = true;
-        state.avatarRenderState = new AvatarRenderState();
-        state.isOnFire = true;
-        view.isFirstPerson = true;
-        effects.submit(1, recorder(calls), state, view, true); // true: GUI hidden, no totem animation
-        return calls;
-    }
-
-    /** This player through the entity render dispatcher, hurt, holding a sword while blocking with a shield. */
-    private static List<Call> player(boolean enabled, ItemStack sword, ItemStack shield, CameraRenderState view, float[] arm, int[] red)
-            throws ReflectiveOperationException {
-        Minecraft mc = Minecraft.getInstance();
-        LocalPlayer player = prepare(enabled, sword, shield, InteractionHand.OFF_HAND, 5);
-        // Standing still for the arm reading: a QA world that is still settling (slow start) left the walk swing in the arm pitch.
-        player.walkAnimation.stop();
-        List<Call> calls = new ArrayList<>();
+        ItemInHandRenderer hands = mc.getEntityRenderDispatcher().getItemInHandRenderer();
+        ItemStack mainItem = hands.mainHandItem, offItem = hands.offHandItem;
+        float[] heights = {hands.mainHandHeight, hands.oMainHandHeight, hands.offHandHeight, hands.oOffHandHeight};
         try {
-            var dispatcher = mc.getEntityRenderDispatcher();
-            EntityRenderState state = dispatcher.extractEntity(player, 1);
-            AvatarRenderState avatar = (AvatarRenderState) state;
-            int flags = ((NativeOldAnimations.State) state).lads$oldAnimations();
-            if (enabled) require((flags & NativeOldAnimations.SWORD_BLOCK) != 0 && avatar.leftHandItemState.isEmpty() != avatar.rightHandItemState.isEmpty()
-                && (avatar.mainArm == net.minecraft.world.entity.HumanoidArm.RIGHT ? avatar.rightArmPose : avatar.leftArmPose) == HumanoidModel.ArmPose.BLOCK,
-                "third person: the sword blocks and the shield hides");
-            else require(flags == 0, "module off: no 1.7 third-person flags");
-            avatar.hasRedOverlay = true;
-            dispatcher.submit(state, view, 0, 0, 0, new PoseStack(), recorder(calls));
-            var limb = ((HumanoidModel<?>) ((LivingEntityRenderer<?, ?, ?>) dispatcher.getRenderer(state)).getModel()).getArm(avatar.mainArm);
-            arm[0] = limb.xRot;
-            arm[1] = limb.yRot;
-            // Undyed iron armour is drawn white; hurt, it takes the body's red.
-            red[0] = (int) calls.stream().filter(call -> call.method().equals("submitModel") && call.tint() == NativeOldAnimations.HURT_TINT).count();
-        } finally { player.stopUsingItem(); }
-        return calls;
-    }
-
-    /** A client-only dropped item (never added to the level) through the entity render dispatcher. */
-    private static List<Call> dropped(boolean enabled, net.minecraft.world.item.Item item, CameraRenderState view) {
-        Minecraft mc = Minecraft.getInstance();
-        NativeOldAnimations.module().setEnabled(enabled);
-        NativeOldAnimations.APPLIED.clear();
-        ItemEntity entity = new ItemEntity(mc.level, mc.player.getX(), mc.player.getY(), mc.player.getZ(), new ItemStack(item));
-        entity.setId(Integer.MAX_VALUE - 160); // extraction seeds the model by entity id; the entity is never added to the level
-        List<Call> calls = new ArrayList<>();
-        var dispatcher = mc.getEntityRenderDispatcher();
-        dispatcher.submit(dispatcher.extractEntity(entity, 1), view, 0, 0, 0, new PoseStack(), recorder(calls));
-        return calls;
-    }
-
-    private static void changed(Feature feature, List<Call> off, List<Call> on) {
-        require(!icon(off) && icon(on) && moved(off, on) && NativeOldAnimations.APPLIED.contains(feature),
-            feature.option + ": vanilla with the module off, the 1.7 placement with it on");
-    }
-
-    /** An item drawn with no display transform: the 1.7 placement. */
-    private static boolean icon(List<Call> calls) {
-        return calls.stream().anyMatch(call -> call.context() == ItemDisplayContext.NONE);
-    }
-
-    private static boolean moved(List<Call> a, List<Call> b) {
-        if (a.size() != b.size()) return true;
-        for (int i = 0; i < a.size(); i++) {
-            Matrix4f left = a.get(i).pose(), right = b.get(i).pose();
-            if (left != null && right != null && !left.equals(right, 1e-4f)) return true;
+            hold(player, new ItemStack(Items.DIAMOND_SWORD), ItemStack.EMPTY);
+            player.resetAttackStrengthTicker();
+            float up = equip(hands, player);
+            module.option(Feature.NO_COOLDOWN_DIP).set(false);
+            float dipped = equip(hands, player);
+            module.option(Feature.NO_COOLDOWN_DIP).set(true);
+            require(up == 1 && dipped < 1, "No attack-cooldown dip: the hand stays up (" + up + ", vanilla " + dipped + ")");
+        } finally {
+            hands.mainHandItem = mainItem;
+            hands.offHandItem = offItem;
+            hands.mainHandHeight = heights[0];
+            hands.oMainHandHeight = heights[1];
+            hands.offHandHeight = heights[2];
+            hands.oOffHandHeight = heights[3];
         }
-        return false;
+
+        Camera camera = mc.gameRenderer.getMainCamera();
+        float eye = camera.eyeHeight, eyeOld = camera.eyeHeightOld;
+        try {
+            player.setPose(Pose.CROUCHING);
+            float sneak = player.getEyeHeight(), instant = sneakTick(camera, sneak);
+            module.option(Feature.INSTANT_SNEAK).set(false);
+            float eased = sneakTick(camera, sneak);
+            module.option(Feature.INSTANT_SNEAK).set(true);
+            require(instant == sneak && eased > sneak, "Instant sneak camera: the eye reaches sneak height in one tick (" + instant + ", vanilla " + eased + ")");
+        } finally {
+            camera.eyeHeight = eye;
+            camera.eyeHeightOld = eyeOld;
+        }
+
+        Gui gui = mc.gui;
+        long blink = gui.healthBlinkTime;
+        try {
+            int hearts = NativeOldAnimations.hits(Hook.HEARTS);
+            hud(mc);
+            require(NativeOldAnimations.hits(Hook.HEARTS) > hearts, "No heart flashing: the damage blink is not drawn");
+            module.option(Feature.NO_HEART_FLASH).set(false);
+            hearts = NativeOldAnimations.hits(Hook.HEARTS);
+            hud(mc);
+            require(NativeOldAnimations.hits(Hook.HEARTS) == hearts, "No heart flashing off: the hearts flash");
+            module.option(Feature.NO_HEART_FLASH).set(true);
+        } finally {
+            gui.healthBlinkTime = blink;
+        }
+
+        var fireSprite = mc.getBlockRenderer().getBlockModelShaper().getParticleIcon(Blocks.FIRE.defaultBlockState());
+        int fire = NativeOldAnimations.hits(Hook.LOW_FIRE);
+        ScreenEffectQaInvoker.ladsQaFire(new PoseStack(), NO_BUFFERS, fireSprite);
+        require(NativeOldAnimations.hits(Hook.LOW_FIRE) > fire, "Low Fire lowers the fire overlay");
+        module.option(Feature.LOW_FIRE).set(false);
+        fire = NativeOldAnimations.hits(Hook.LOW_FIRE);
+        ScreenEffectQaInvoker.ladsQaFire(new PoseStack(), NO_BUFFERS, fireSprite);
+        require(NativeOldAnimations.hits(Hook.LOW_FIRE) == fire, "Low Fire off: vanilla's fire overlay");
+        module.option(Feature.LOW_FIRE).set(true);
     }
 
-    /** A collector that records each submission instead of drawing it. */
-    private static SubmitNodeCollector recorder(List<Call> calls) {
-        InvocationHandler handler = (proxy, method, args) -> {
-            if (method.getName().equals("order")) return proxy;
-            if (method.getDeclaringClass() == Object.class)
-                return method.getName().equals("equals") ? proxy == args[0] : method.getName().equals("hashCode") ? System.identityHashCode(proxy) : "QA recorder";
-            if (method.isDefault()) return InvocationHandler.invokeDefault(proxy, method, args);
-            ItemDisplayContext context = null;
-            Matrix4f pose = null;
-            for (Object arg : args) {
-                if (arg instanceof PoseStack stack && pose == null) pose = new Matrix4f(stack.last().pose());
-                if (arg instanceof ItemDisplayContext display) context = display;
-            }
-            calls.add(new Call(method.getName(), context, method.getName().equals("submitModel") ? (int) args[6] : -1, pose));
-            return null;
+    private static void hold(LocalPlayer player, ItemStack main, ItemStack off) {
+        player.stopUsingItem();
+        player.setItemInHand(MAIN, main);
+        player.setItemInHand(OFF, off);
+    }
+
+    private static void use(LocalPlayer player, InteractionHand hand, int remaining) {
+        player.startUsingItem(hand);
+        player.useItemRemaining = remaining;
+    }
+
+    /** One first-person hand through renderArmWithItem; returns the item draws renderItem recorded (and skipped). */
+    private static List<ItemDisplayContext> hand(InteractionHand hand, float swing) {
+        Minecraft mc = Minecraft.getInstance();
+        NativeOldAnimations.DRAWN.clear();
+        ((OldAnimationsQaInvoker) mc.getEntityRenderDispatcher().getItemInHandRenderer()).ladsQaArm(mc.player, 0, 0, hand, swing,
+            mc.player.getItemInHand(hand), 0, new PoseStack(), NOWHERE, LightTexture.FULL_BRIGHT);
+        return List.copyOf(NativeOldAnimations.DRAWN);
+    }
+
+    /** An entity extracted and submitted through its renderer; returns the held-item draws the hand layer recorded. */
+    private static List<ItemDisplayContext> render(Entity entity) {
+        NativeOldAnimations.DRAWN.clear();
+        EntityRenderDispatcher dispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
+        lastState = dispatcher.extractEntity(entity, 0);
+        submit(dispatcher, lastState);
+        return List.copyOf(NativeOldAnimations.DRAWN);
+    }
+
+    /** The main arm's pose in the player state render() last extracted. */
+    private static ArmPose swordArmPose(boolean right) {
+        AvatarRenderState state = (AvatarRenderState) lastState;
+        return right ? state.rightArmPose : state.leftArmPose;
+    }
+
+    private static <S extends EntityRenderState> void submit(EntityRenderDispatcher dispatcher, S state) {
+        CameraRenderState camera = new CameraRenderState();
+        camera.orientation = new Quaternionf();
+        camera.pos = Vec3.ZERO;
+        dispatcher.getRenderer(state).submit(state, new PoseStack(), NOWHERE, camera);
+    }
+
+    private static boolean tints(LocalPlayer player) {
+        int armour = NativeOldAnimations.hits(Hook.ARMOUR);
+        render(player);
+        return NativeOldAnimations.hits(Hook.ARMOUR) > armour;
+    }
+
+    private static boolean flatDrop(ItemEntity drop) {
+        int drops = NativeOldAnimations.hits(Hook.DROP);
+        render(drop);
+        return NativeOldAnimations.hits(Hook.DROP) > drops;
+    }
+
+    /** One attack click while using, as ClientTickMixin passes it on: true when the player started swinging. */
+    private static boolean swings(LocalPlayer player) {
+        player.swinging = false;
+        NativeOldAnimations.attackWhileUsing(player);
+        boolean swung = player.swinging;
+        player.swinging = false;
+        return swung;
+    }
+
+    /** The real hand tick with the hand up and the item settled: returns the equip height it leaves. */
+    private static float equip(ItemInHandRenderer hands, LocalPlayer player) {
+        hands.mainHandItem = player.getMainHandItem();
+        hands.mainHandHeight = 1;
+        hands.tick();
+        return hands.mainHandHeight;
+    }
+
+    private static float sneakTick(Camera camera, float sneak) {
+        camera.eyeHeight = sneak + 0.35f;
+        camera.tick();
+        return camera.eyeHeight;
+    }
+
+    /** The real hotbar and status bars, into a render state nothing draws, with vanilla's damage blink due ((blink - tick) / 3 odd). */
+    private static void hud(Minecraft mc) {
+        mc.gui.healthBlinkTime = mc.gui.tickCount + 4;
+        ((GuiQaInvoker) mc.gui).ladsQaHotbar(new GuiGraphics(mc, new GuiRenderState(), 0, 0), mc.getDeltaTracker());
+    }
+
+    /** Proxies that keep nothing: chained calls return the proxy, the rest nothing. */
+    private static Object nothing(Object proxy, Method method, Object[] args) {
+        return switch (method.getName()) {
+            case "hashCode" -> System.identityHashCode(proxy);
+            case "equals" -> proxy == args[0];
+            case "toString" -> "nowhere";
+            default -> method.getReturnType().isInstance(proxy) ? proxy : null;
         };
-        return (SubmitNodeCollector) Proxy.newProxyInstance(SubmitNodeCollector.class.getClassLoader(), new Class<?>[]{SubmitNodeCollector.class}, handler);
     }
 
-    private static Field field(Class<?> type, String name) throws NoSuchFieldException {
-        for (Class<?> at = type; at != null; at = at.getSuperclass())
-            try {
-                Field field = at.getDeclaredField(name);
-                field.setAccessible(true);
-                return field;
-            } catch (NoSuchFieldException ignored) {}
-        throw new NoSuchFieldException(type.getName() + "." + name);
+    private static boolean icon(List<ItemDisplayContext> drawn) {
+        return drawn.equals(List.of(ItemDisplayContext.NONE));
     }
 
-    private static Object get(Object owner, String name) throws ReflectiveOperationException { return field(owner.getClass(), name).get(owner); }
-
-    private static void set(Object owner, String name, Object value) throws ReflectiveOperationException { field(owner.getClass(), name).set(owner, value); }
+    private static Matrix4f last() {
+        return new Matrix4f(NativeOldAnimations.LAST);
+    }
 
     private static void require(boolean value, String name) {
-        if (!value) throw new IllegalStateException("1.7 Animations: " + name);
+        if (!value) throw new IllegalStateException(name);
         passed++;
     }
 }

@@ -161,7 +161,7 @@ final class InventoryCapture {
         Minecraft mc = Minecraft.getInstance();
         try {
             mc.getWindow().setGuiScale(scaleWas);
-            mc.resizeGui();
+            mc.resizeDisplay();
         } catch (Throwable failure) { fail("restoring the GUI scale: " + failure); }
         if (mc.screen != null) mc.setScreen(null);
         command("effect clear @a");

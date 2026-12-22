@@ -84,7 +84,7 @@ public final class HudInfoCapture {
             Path folder = FabricLoader.getInstance().getGameDir().resolve("screenshots");
             Files.createDirectories(folder);
             Path output = folder.resolve("hudinfo-" + shot.name + ".png");
-            net.minecraft.client.Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), image -> {
+            net.minecraft.client.Screenshot.takeScreenshot(mc.getMainRenderTarget(), image -> {
                 try { image.writeToFile(output); saved++; LOGGER.info("Lads HUD info frame {}", output); }
                 catch (Exception failure) { fail(shot.name + ": " + failure); }
                 finally { image.close(); mc.execute(HudInfoCapture::next); }

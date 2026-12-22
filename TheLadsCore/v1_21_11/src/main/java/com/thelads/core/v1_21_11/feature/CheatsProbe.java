@@ -41,18 +41,15 @@ final class CheatsProbe {
             }
             if (System.nanoTime() < due) return;
             boolean on = !phase.equals("off");
-            if (!phase.equals("check") && !acted) {
-                LOGGER.info("Lads cheats probe: before turning cheats {}: {}", on ? "on" : "off", state(mc, server));
-                server.setWorldAllowCommands(on);              // World Options: Allow Commands
-                server.setGuestCommandAccess(on);              // World Options: Guest Command Access
-                acted = true;
-                due = System.nanoTime() + 2_000_000_000L;
+            // 1.21.11: not possible to switch: no World Options Allow Commands / Guest Command Access (only Open to LAN chooses cheats).
+            if (!phase.equals("check")) {
+                done = true;
+                LOGGER.info("Lads cheats probe END: 0 passed, 0 failed; skipped on 1.21.11 (no World Options cheat switches); {}", state(mc, server));
                 return;
             }
             done = true;
             boolean pass = server.getWorldData().isAllowCommands() == on && NativeCheats.own(server) == on
-                && mc.player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER) == on
-                && server.getGuestCommandAccess() == on;
+                && mc.player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER) == on;
             String line = phase + "; " + state(mc, server);
             if (pass) LOGGER.info("Lads cheats probe END: 1 passed, 0 failed; {}", line);
             else LOGGER.error("Lads cheats probe FAILED: cheats did not stay {}; {}", on ? "on" : "off", line);
@@ -65,7 +62,6 @@ final class CheatsProbe {
     private static String state(Minecraft mc, IntegratedServer server) {
         return "world switch " + NativeCheats.own(server) + ", answered " + server.getWorldData().isAllowCommands()
             + ", host commands " + mc.player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)
-            + ", other players " + server.getGuestCommandAccess()
             + ", kept choice for them " + WorldCheats.guests(server.getWorldPath(LevelResource.ROOT));
     }
 }

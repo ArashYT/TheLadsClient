@@ -4,18 +4,21 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.thelads.core.config.BoolOption;
 import com.thelads.core.config.Module;
 import com.thelads.core.modules.ToggleNametagsModule;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.font.TextRenderable;
-import net.minecraft.client.renderer.SubmitNodeCollection;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.feature.TextFeatureRenderer;
-import net.minecraft.client.renderer.feature.phase.FeatureRenderPhase;
-import net.minecraft.client.renderer.feature.phase.TranslucentFeatureRenderPhase;
+import net.minecraft.client.renderer.feature.NameTagFeatureRenderer;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
@@ -43,8 +46,7 @@ final class NativeNametagConnectionProbe {
         CameraType cameraBefore = minecraft.options.getCameraType();
         int passed = 0;
         try {
-            Method nameVisible = LivingEntityRenderer.class.getDeclaredMethod("shouldShowName", LivingEntity.class, double.class);
-            nameVisible.setAccessible(true);
+            Method nameVisible = QaReflect12111.method(LivingEntityRenderer.class, "method_4055", boolean.class, LivingEntity.class, double.class);
             var renderer = minecraft.getEntityRenderDispatcher().getRenderer(minecraft.player);
             minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             tags.setEnabled(false);
@@ -104,7 +106,7 @@ final class NativeNametagConnectionProbe {
     }
 
     /** Background and Text Shadow on the real name-tag submission, and renames through the real tab list. */
-    private static int submittedTags(Minecraft minecraft, ToggleNametagsModule tags) {
+    private static int submittedTags(Minecraft minecraft, ToggleNametagsModule tags) throws ReflectiveOperationException {
         BoolOption background = (BoolOption) tags.getOption("Render Background"), shadow = (BoolOption) tags.getOption("Text Shadow");
         boolean backgroundBefore = background.get(), shadowBefore = shadow.get();
         String nicknamesBefore = tags.nicknames.getValue(), displayBefore = tags.displayName.getValue();
@@ -113,11 +115,14 @@ final class NativeNametagConnectionProbe {
             background.set(false);
             shadow.set(true);
             var text = submitted();
-            require(text.backgroundColor() == 0 && text.dropShadow(), "background off and text shadow on the submitted name tag"); passed++;
+            shadow.set(false);
+            require(text.backgroundColor() == 0 && text.vertices() > submitted().vertices(), "background off and text shadow on the submitted name tag"); passed++;
             background.set(true);
+            shadow.set(true);
+            int shadowed = submitted().vertices();
             shadow.set(false);
             text = submitted();
-            require(text.backgroundColor() != 0 && !text.dropShadow(), "vanilla background and flat text restored"); passed++;
+            require(text.backgroundColor() != 0 && text.vertices() < shadowed, "vanilla background and flat text restored"); passed++;
             tags.nicknames.setValue("QaNickTarget=QaNick");
             tags.displayName.setValue("QaSelf");
             require(NativeNicknames.rename(Component.literal("<QaNickTarget> hi QaNickTargets")).getString().equals("<QaNick> hi QaNickTargets"), "nicknames replace whole names only"); passed++;
@@ -132,19 +137,33 @@ final class NativeNametagConnectionProbe {
         }
     }
 
-    private static TextFeatureRenderer.Content.Text submitted() {
-        var collection = new SubmitNodeCollection(false, new TranslucentFeatureRenderPhase());
+    /** The one submitted name tag; the shadow is applied while drawing (NametagShadowMixin), so it is told from the vertices drawn. */
+    private record Submitted(int backgroundColor, int vertices) {}
+
+    private static Submitted submitted() throws ReflectiveOperationException {
+        var collection = new SubmitNodeStorage().order(0);
         var camera = new CameraRenderState();
         camera.orientation = new Quaternionf();
-        collection.submitNameTag(new PoseStack(), Vec3.ZERO, 0, Component.literal("LadsQA"), false, 0xf000f0, camera);
-        List<TextFeatureRenderer.Content.Text> texts = new ArrayList<>();
-        FeatureRenderPhase.Output output = (node, ordered) -> {
-            if (node instanceof TextFeatureRenderer.Submit submit && submit.content() instanceof TextFeatureRenderer.Content.Text text) texts.add(text);
+        collection.submitNameTag(new PoseStack(), Vec3.ZERO, 0, Component.literal("LadsQA"), false, 0xf000f0, 0d, camera);
+        List<SubmitNodeStorage.NameTagSubmit> tags = new ArrayList<>();
+        for (var field : NameTagFeatureRenderer.Storage.class.getDeclaredFields()) {
+            if (field.getType() != List.class) continue;
+            field.setAccessible(true);
+            for (Object tag : (List<?>) field.get(collection.getNameTagSubmits())) tags.add((SubmitNodeStorage.NameTagSubmit) tag);
+        }
+        require(tags.size() == 1, "one name tag submitted, got " + tags.size());
+        int[] vertices = {0};
+        VertexConsumer counter = (VertexConsumer) Proxy.newProxyInstance(VertexConsumer.class.getClassLoader(), new Class<?>[]{VertexConsumer.class},
+            (proxy, method, arguments) -> {
+                if (method.isDefault()) return InvocationHandler.invokeDefault(proxy, method, arguments);
+                if (method.getDeclaringClass() == VertexConsumer.class && method.getParameterTypes().length == 3 && method.getParameterTypes()[0] == float.class) vertices[0]++;
+                return method.getReturnType() == VertexConsumer.class ? proxy : null;
+            });
+        var buffers = new MultiBufferSource.BufferSource(null, null) {
+            @Override public VertexConsumer getBuffer(RenderType type) { return counter; }
         };
-        collection.solid.sortInto(output);
-        collection.nameTags.sortInto(output);
-        require(texts.size() == 1, "one name tag submitted, got " + texts.size());
-        return texts.get(0);
+        new NameTagFeatureRenderer().render(collection, buffers, Minecraft.getInstance().font);
+        return new Submitted(tags.get(0).backgroundColor(), vertices[0]);
     }
 
     private static int effects(Font.PreparedText text) {

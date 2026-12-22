@@ -113,7 +113,7 @@ final class Hud170Capture {
                     check(board != null && board.title().contains("§6") && board.lines().get(0).name().contains("§c"),
                         "Scoreboard keeps the gold title and the red team colour: " + board);
                     check(LadsGameBridge.get().getArmor().size() == 3, "Armor HUD: the server's helmet, leggings and boots reached the client");
-                    for (int i = 1; i <= 150; i++) mc.gui.getChat().addClientSystemMessage(Component.literal("QA chat line " + i));
+                    for (int i = 1; i <= 150; i++) mc.gui.getChat().addMessage(Component.literal("QA chat line " + i));
                     mc.setScreen(new net.minecraft.client.gui.screens.ChatScreen("", false));
                     mc.gui.getChat().scrollChat(130);
                     at(800, "hud170-chat-scrolled");

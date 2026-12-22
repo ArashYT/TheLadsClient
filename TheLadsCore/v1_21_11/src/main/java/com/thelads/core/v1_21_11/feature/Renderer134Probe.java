@@ -16,8 +16,8 @@ public final class Renderer134Probe {
             try {
             NativeWorldVerification.checkedGameDirectory(client.gameDirectory.toPath());
             String device = RenderSystem.getDevice().getClass().getName();
-            String description = RenderSystem.getDevice().getDeviceInfo().backendName();
-            String expected = System.getProperty("thelads.verifyRenderer", "vulkan");
+            String description = RenderSystem.getDevice().getBackendName();
+            String expected = System.getProperty("thelads.verifyRenderer", "opengl") /* 1.21.11: OpenGL only */;
             boolean vulkan = (device + " " + description).toLowerCase(java.util.Locale.ROOT).contains("vulkan");
             if (vulkan != expected.equalsIgnoreCase("vulkan"))
                 throw new IllegalStateException("Expected " + expected + " renderer, got " + device + " / " + description);

@@ -220,17 +220,22 @@ final class ItemsCapture implements ItemsQa.Driver {
         return id(slot.getItem());
     }
 
-    @Override public void mouse(int button) { // 26.3 numbers buttons from 1 (InputConstants.MOUSE_BUTTON_4 = 4)
+    @Override public void mouse(int button) { // 1.21.11: GLFW numbers buttons from 0
         long window = mc().getWindow().handle();
-        mc().mouseHandler.onButton(window, new MouseButtonInfo(button, 0), InputConstants.PRESS);
-        mc().mouseHandler.onButton(window, new MouseButtonInfo(button, 0), InputConstants.RELEASE);
+        click(window, new MouseButtonInfo(button, 0), InputConstants.PRESS);
+        click(window, new MouseButtonInfo(button, 0), InputConstants.RELEASE);
+    }
+
+    /** 1.21.11: MouseHandler.onButton is private. */
+    private static void click(long window, MouseButtonInfo info, int action) {
+        ((com.thelads.core.v1_21_11.feature.qa.mixin.MouseHandlerQaInvoker) mc().mouseHandler).ladsQaButton(window, info, action);
     }
 
     @Override public void key(String key) {
         int code = InputConstants.getKey("key.keyboard." + key).getValue();
         long window = mc().getWindow().handle();
-        mc().keyboardHandler.keyPress(window, InputConstants.PRESS, new KeyEvent(code, 0, 0));
-        mc().keyboardHandler.keyPress(window, InputConstants.RELEASE, new KeyEvent(code, 0, 0));
+        ((com.thelads.core.v1_21_11.feature.qa.mixin.KeyboardHandlerQaInvoker) mc().keyboardHandler).ladsQaKeyPress(window, InputConstants.PRESS, new KeyEvent(code, 0, 0));
+        ((com.thelads.core.v1_21_11.feature.qa.mixin.KeyboardHandlerQaInvoker) mc().keyboardHandler).ladsQaKeyPress(window, InputConstants.RELEASE, new KeyEvent(code, 0, 0));
     }
 
     @Override public void bind(int hotbar, String key) {

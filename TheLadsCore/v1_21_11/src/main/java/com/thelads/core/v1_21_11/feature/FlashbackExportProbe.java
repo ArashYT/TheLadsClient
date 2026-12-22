@@ -1,7 +1,6 @@
 package com.thelads.core.v1_21_11.feature;
 
 import com.moulberry.flashback.Flashback;
-import com.moulberry.flashback.combo_options.ExportProjection;
 import com.moulberry.flashback.combo_options.VideoCodec;
 import com.moulberry.flashback.combo_options.VideoContainer;
 import com.moulberry.flashback.exporting.ExportJob;
@@ -140,13 +139,14 @@ public final class FlashbackExportProbe {
         camera = mc.player.position().add(0, mc.player.getEyeHeight(), 0);
         cameraYaw = mc.player.getYRot();
         cameraPitch = mc.player.getXRot();
+        // 1.21.11 (Flashback 0.39.10): no projection setting and no PNG codec (PNG_SEQUENCE ignores the codec).
         VideoContainer png = VideoContainer.PNG_SEQUENCE, mp4 = VideoContainer.MP4;
         runs = List.of(
-            new Run("warmup", true, png, VideoCodec.PNG, "png", 320, 180, 20, 20),
-            new Run("png-stock", true, png, VideoCodec.PNG, "png", 1920, 1080, 30, 70),
-            new Run("png-lads", false, png, VideoCodec.PNG, "png", 1920, 1080, 30, 70),
-            new Run("png-stock-2", true, png, VideoCodec.PNG, "png", 1920, 1080, 30, 70),
-            new Run("png-lads-2", false, png, VideoCodec.PNG, "png", 1920, 1080, 30, 70),
+            new Run("warmup", true, png, VideoCodec.H264, "png", 320, 180, 20, 20),
+            new Run("png-stock", true, png, VideoCodec.H264, "png", 1920, 1080, 30, 70),
+            new Run("png-lads", false, png, VideoCodec.H264, "png", 1920, 1080, 30, 70),
+            new Run("png-stock-2", true, png, VideoCodec.H264, "png", 1920, 1080, 30, 70),
+            new Run("png-lads-2", false, png, VideoCodec.H264, "png", 1920, 1080, 30, 70),
             new Run("mp4-openh264-stock", true, mp4, VideoCodec.H264, "libopenh264", 1920, 1080, 30, 70),
             new Run("mp4-openh264-lads", false, mp4, VideoCodec.H264, "libopenh264", 1920, 1080, 30, 70),
             new Run("mp4-openh264-stock-1440p60", true, mp4, VideoCodec.H264, "libopenh264", 2560, 1440, 60, 90),
@@ -159,8 +159,8 @@ public final class FlashbackExportProbe {
         Run run = runs.get(runIndex);
         NativeFlashback.qaStock = run.stock();
         output = run.png() ? Files.createDirectories(exports.resolve(run.name())) : exports.resolve(run.name() + ".mp4");
-        var settings = new ExportSettings(run.name(), server.getEditorState(), camera, cameraYaw, cameraPitch, run.width(), run.height(), 10, run.end(), ExportProjection.PERSPECTIVE, 1f, run.fps(),
-            true, false, run.container(), run.codec(), run.encoder(), run.png() ? 0 : 20_000_000, false, false, true, false, null, output, "frame-%04d");
+        var settings = new ExportSettings(run.name(), server.getEditorState(), camera, cameraYaw, cameraPitch, run.width(), run.height(), 10, run.end(), run.fps(),
+            true, run.container(), run.codec(), run.encoder(), run.png() ? 0 : 20_000_000, false, false, true, false, false, null, output, "frame-%04d");
         check(Flashback.EXPORT_JOB == null, "no other export is running");
         Flashback.EXPORT_JOB = new ExportJob(settings);
         runStarted = System.nanoTime();
@@ -245,7 +245,7 @@ public final class FlashbackExportProbe {
 
     private static void shot(Minecraft mc, String name) throws Exception {
         Path file = Files.createDirectories(game.resolve("screenshots")).resolve(name + "-" + System.currentTimeMillis() + ".png");
-        net.minecraft.client.Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), image -> {
+        net.minecraft.client.Screenshot.takeScreenshot(mc.getMainRenderTarget(), image -> {
             try { image.writeToFile(file); results.add(name + " screenshot -> " + file); } catch (Exception e) { NativeFlashback.LOGGER.warn(name + " capture", e); }
             finally { image.close(); }
         });

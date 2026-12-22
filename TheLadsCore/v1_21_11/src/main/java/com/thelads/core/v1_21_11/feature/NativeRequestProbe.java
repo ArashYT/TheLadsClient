@@ -10,21 +10,15 @@ import net.minecraft.client.gui.render.state.GuiRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.client.telemetry.*;
 import com.thelads.core.client.LegacyVerticalBob;
-import com.thelads.core.v1_21_11.mixin.BossBarAccessor;
+import com.thelads.core.v1_21_11.mixin.hud.BossBarAccessor;
 import java.util.*;
 public final class NativeRequestProbe {
     public static int run() throws Exception {
         var mc=Minecraft.getInstance();var original=mc.screen;int passed=0;
         try{
-            var expectedRenderer=Boolean.getBoolean("thelads.verify134")?switch(System.getProperty("thelads.verifyRenderer","vulkan").toLowerCase(Locale.ROOT)){
-                case "opengl" -> net.minecraft.client.PreferredGraphicsApi.OPENGL;
-                case "default" -> net.minecraft.client.PreferredGraphicsApi.DEFAULT;
-                default -> net.minecraft.client.PreferredGraphicsApi.VULKAN;
-            }:GraphicsCompatibility.firstLaunchApi();
-            require(mc.options.preferredGraphicsBackend().get()==expectedRenderer,"launch respects the requested renderer after option migrations");passed++;
-            if(Boolean.getBoolean("thelads.verify134"))passed+=rendererMigration();
+            // 1.21.11: OpenGL only (no preferredGraphicsBackend option), so there is no renderer request or renderer option migration to check.
             require(mc.getTelemetryManager().getOutsideSessionSender()==TelemetryEventSender.DISABLED,"telemetry event sender disabled");passed++;
-            var logs=ClientTelemetryManager.class.getDeclaredField("logManager");logs.setAccessible(true);
+            var logs=QaReflect12111.field(ClientTelemetryManager.class,"field_41429",java.util.concurrent.CompletableFuture.class);
             require(((java.util.concurrent.CompletableFuture<java.util.Optional<?>>)logs.get(mc.getTelemetryManager())).join().isEmpty(),"telemetry log creation disabled");passed++;
             Screen pause=new PauseScreen(true);mc.setScreen(pause);
             for(String key:List.of("menu.sendFeedback","menu.reportBugs","menu.playerReporting")){
@@ -55,7 +49,7 @@ public final class NativeRequestProbe {
             var list=keys.children().stream().filter(c->c instanceof KeyBindsList).map(c->(KeyBindsList)c).findFirst().orElseThrow();
             int total=list.children().size();
             keys.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(search.getX()+8,search.getY()+8,new net.minecraft.client.input.MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT,0)),false);
-            for(char c:"Lads".toCharArray()) keys.charTyped(new net.minecraft.client.input.CharacterEvent(c));
+            for(char c:"Lads".toCharArray()) keys.charTyped(new net.minecraft.client.input.CharacterEvent(c,0));
             require(search.getValue().equals("Lads"),"mouse focus and typed characters reach controls search");passed++;
             require(!list.children().isEmpty()&&list.children().size()<total,"controls search filters real bindings");passed++;
             search.setValue("no_control_should_match_this_309127");require(list.children().isEmpty(),"controls search empty state");passed++;
@@ -76,7 +70,7 @@ public final class NativeRequestProbe {
             require(list.scrollAmount()==scrollBefore,"ordinary controls click keeps scroll position");passed++;
             var entry=(com.thelads.core.v1_21_11.embedded.controlling.api.entries.IKeyEntry)list.children().stream().filter(c->c instanceof com.thelads.core.v1_21_11.embedded.controlling.api.entries.IKeyEntry).findFirst().orElseThrow();
             var key=entry.getKey();
-            var keyField=net.minecraft.client.KeyMapping.class.getDeclaredField("key");keyField.setAccessible(true);
+            var keyField=QaReflect12111.field(net.minecraft.client.KeyMapping.class,"field_1655",com.mojang.blaze3d.platform.InputConstants.Key.class);
             var oldKey=(com.mojang.blaze3d.platform.InputConstants.Key)keyField.get(key);
             try {
                 entry.getBtnChangeKeyBinding().onPress(null);
@@ -104,49 +98,10 @@ public final class NativeRequestProbe {
             return passed;
         }finally{mc.setScreen(original);}
     }
-    private static int rendererMigration()throws Exception{
-        var mc=Minecraft.getInstance();
-        NativeWorldVerification.checkedGameDirectory(mc.gameDirectory.toPath());
-        var options=mc.options;
-        var fileField=net.minecraft.client.Options.class.getDeclaredField("optionsFile");fileField.setAccessible(true);
-        var path=((java.io.File)fileField.get(options)).toPath();
-        var startupField=net.minecraft.client.Options.class.getDeclaredField("preferredGraphicsBackendFromStartup");startupField.setAccessible(true);
-        var preference=options.preferredGraphicsBackend().get();var startup=startupField.get(options);
-        byte[] disk=java.nio.file.Files.exists(path)?java.nio.file.Files.readAllBytes(path):null;
-        byte[] memory=null;int passed=0;
-        try{
-            // Save the live values before loading versionless fixtures; finally restores both
-            // the live settings and exact original file bytes, including a saved crash fallback.
-            options.save();memory=java.nio.file.Files.readAllBytes(path);
-            String fixture=new String(memory,java.nio.charset.StandardCharsets.UTF_8).lines()
-                .filter(line->!line.startsWith("version:")&&!line.startsWith("preferredGraphicsBackend:"))
-                .collect(java.util.stream.Collectors.joining("\n","","\n"));
-            for(String name:List.of("vulkan","opengl","default","missing")){
-                var expected=switch(name){
-                    case "vulkan" -> net.minecraft.client.PreferredGraphicsApi.VULKAN;
-                    case "opengl" -> net.minecraft.client.PreferredGraphicsApi.OPENGL;
-                    case "default" -> net.minecraft.client.PreferredGraphicsApi.DEFAULT;
-                    default -> GraphicsCompatibility.firstLaunchApi();
-                };
-                java.nio.file.Files.writeString(path,fixture+(name.equals("missing")?"":"preferredGraphicsBackend:\""+name+"\"\n"));
-                options.load();
-                require(options.preferredGraphicsBackend().get()==expected,"versionless migration preserves "+name+" renderer preference");passed++;
-                require(startupField.get(options)==expected,"versionless migration preserves "+name+" startup renderer");passed++;
-            }
-        }finally{
-            try{if(memory!=null){java.nio.file.Files.write(path,memory);options.load();}}
-            finally{
-                options.preferredGraphicsBackend().set(preference);startupField.set(options,startup);
-                if(disk==null)java.nio.file.Files.deleteIfExists(path);else java.nio.file.Files.write(path,disk);
-            }
-        }
-        org.slf4j.LoggerFactory.getLogger("TheLadsCore").info("Lads 1.3.4 renderer options migration END: {} passed, 0 failed",passed);
-        return passed;
-    }
     private static int swing()throws Exception{
         var module=NativeQualityOfLife.module("LegacySwing");boolean enabled=module.isEnabled();long modified=module.getLastModified();
-        var method=net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer.class.getDeclaredMethod("swingArm",float.class,com.mojang.blaze3d.vertex.PoseStack.class,int.class,net.minecraft.world.entity.HumanoidArm.class);method.setAccessible(true);
-        Object renderer=Minecraft.getInstance().gameRenderer.firstPersonHandsAndItemsRenderer;
+        var method=QaReflect12111.method(net.minecraft.client.renderer.ItemInHandRenderer.class,"method_65816",void.class,float.class,com.mojang.blaze3d.vertex.PoseStack.class,int.class,net.minecraft.world.entity.HumanoidArm.class);
+        Object renderer=Minecraft.getInstance().gameRenderer.itemInHandRenderer;
         try{
             module.setEnabled(false);var vanilla=new com.mojang.blaze3d.vertex.PoseStack();method.invoke(renderer,.5F,vanilla,1,net.minecraft.world.entity.HumanoidArm.RIGHT);
             module.setEnabled(true);var console=new com.mojang.blaze3d.vertex.PoseStack();method.invoke(renderer,.5F,console,1,net.minecraft.world.entity.HumanoidArm.RIGHT);

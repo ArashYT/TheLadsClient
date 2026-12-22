@@ -182,7 +182,7 @@ final class ItemPhysicsCapture {
 
     /** F1: the HUD hidden (true) or shown. */
     private static void hud(Minecraft mc, boolean hidden) {
-        if (mc.gui.isHidden() != hidden) mc.gui.toggle();
+        mc.options.hideGui = hidden;
     }
 
     private static void frozen(boolean frozen) {
@@ -207,7 +207,7 @@ final class ItemPhysicsCapture {
             pitchBefore = mc.player.getXRot();
             modeBefore = mc.gameMode.getPlayerMode();
             cameraBefore = mc.options.getCameraType();
-            hideGuiBefore = mc.gui.isHidden();
+            hideGuiBefore = mc.options.hideGui;
             flyingBefore = mc.player.getAbilities().flying;
             mc.options.setCameraType(CameraType.FIRST_PERSON);
             mc.level.setRainLevel(0);
@@ -224,9 +224,7 @@ final class ItemPhysicsCapture {
                     if (room(level, at)) base = at;
                 }
                 if (base == null) throw new IllegalStateException("no room for the arena above " + player.blockPosition());
-                level.getWeatherData().setRaining(false); // no rain moving between the compared frames
-                level.getWeatherData().setThundering(false);
-                level.getWeatherData().setClearWeatherTime(6000);
+                level.setWeatherParameters(6000, 0, false, false); // no rain moving between the compared frames
                 level.setRainLevel(0);
                 level.setThunderLevel(0);
                 for (int x = -6; x <= 16; x++)
@@ -299,7 +297,7 @@ final class ItemPhysicsCapture {
             view(mc, 3.5, 3.2, -0.6, 180, 50);
             onServer(player -> {
                 ServerLevel level = player.level();
-                Item[] items = {Items.OAK_PLANKS, Items.STICK, Items.WOOL.white(), Items.STONE, Items.IRON_INGOT, Items.DIAMOND};
+                Item[] items = {Items.OAK_PLANKS, Items.STICK, Items.WHITE_WOOL, Items.STONE, Items.IRON_INGOT, Items.DIAMOND};
                 for (int i = 0; i < items.length; i++) { // at the surface (0.89; the floor's top is 1, the pool's bottom -1)
                     ItemEntity entity = spawn(level, items[i], 1, 2.5 + i % 3, 0.8, -4.5 + i / 3, 0, 0, 0); // half a block from the walls
                     FACTS.put("water-id-" + i, entity.getId());

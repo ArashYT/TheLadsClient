@@ -33,41 +33,42 @@ final class NativeViewDistanceProbe {
         CameraType cameraBefore = minecraft.options.getCameraType();
         int passed = 0;
         try {
-            var camera = new CameraRenderState();
+            // 1.21.11: the snapshot is the level render state's camera, filled by GameRenderer.extractCamera; bobView takes (PoseStack, partial).
+            minecraft.gameRenderer.getMainCamera();
+            CameraRenderState camera = minecraft.gameRenderer.getLevelRenderState().cameraRenderState;
+            Method extract = QaReflect12111.method(GameRenderer.class, "method_74920", void.class, float.class);
             require(camera instanceof VerticalBobState, "camera render snapshot implements vertical motion state"); passed++;
-            camera.entityRenderState.isPlayer = true;
             VerticalBobState bob = (VerticalBobState) camera;
-            Method transform = GameRenderer.class.getDeclaredMethod("bobView", CameraRenderState.class, PoseStack.class);
-            transform.setAccessible(true);
+            Method transform = QaReflect12111.method(GameRenderer.class, "method_3186", void.class, PoseStack.class, float.class);
             PoseStack neutral = new PoseStack();
-            transform.invoke(minecraft.gameRenderer, camera, neutral);
+            transform.invoke(minecraft.gameRenderer, neutral, 0f);
             require(Math.abs(neutral.last().pose().m31()) < .000001, "zero vertical offset preserves vanilla pose"); passed++;
             bob.lads$verticalBob(.025f);
             PoseStack world = new PoseStack();
-            transform.invoke(minecraft.gameRenderer, camera, world);
+            transform.invoke(minecraft.gameRenderer, world, 0f);
             require(Math.abs(world.last().pose().m12() - Math.sin(Math.toRadians(.025))) < .000001 && Math.abs(world.last().pose().m31()) < .000001, "real game-renderer pose contains legacy pitch without vertical translation"); passed++;
             PoseStack hand = new PoseStack();
-            transform.invoke(minecraft.gameRenderer, camera, hand);
+            transform.invoke(minecraft.gameRenderer, hand, 0f);
             require(world.last().pose().equals(hand.last().pose()), "world and held-item passes consume the same motion snapshot"); passed++;
 
             vertical.setEnabled(false);
-            minecraft.gameRenderer.getMainCamera().render(camera, net.minecraft.client.DeltaTracker.ZERO);
+            extract.invoke(minecraft.gameRenderer, 0f);
             require(bob.lads$verticalBob() == 0, "disabled module extracts no camera displacement"); passed++;
             vertical.setEnabled(true);
             minecraft.options.bobView().set(false);
-            minecraft.gameRenderer.getMainCamera().render(camera, net.minecraft.client.DeltaTracker.ZERO);
+            extract.invoke(minecraft.gameRenderer, 0f);
             require(bob.lads$verticalBob() == 0, "vanilla view-bobbing off suppresses extraction"); passed++;
             minecraft.options.bobView().set(true);
             minecraft.options.screenEffectScale().set(0d);
-            minecraft.gameRenderer.getMainCamera().render(camera, net.minecraft.client.DeltaTracker.ZERO);
+            extract.invoke(minecraft.gameRenderer, 0f);
             require(bob.lads$verticalBob() == 0, "zero screen-effect strength suppresses extraction"); passed++;
             minecraft.options.screenEffectScale().set(1d);
             minecraft.options.fovEffectScale().set(0d);
-            minecraft.gameRenderer.getMainCamera().render(camera, net.minecraft.client.DeltaTracker.ZERO);
+            extract.invoke(minecraft.gameRenderer, 0f);
             require(bob.lads$verticalBob() == 0, "zero FOV-effect strength suppresses extraction"); passed++;
             minecraft.options.fovEffectScale().set(1d);
             minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-            minecraft.gameRenderer.getMainCamera().render(camera, net.minecraft.client.DeltaTracker.ZERO);
+            extract.invoke(minecraft.gameRenderer, 0f);
             require(bob.lads$verticalBob() == 0, "third-person camera does not receive first-person bob"); passed++;
 
             ChestBlockEntity chest = new ChestBlockEntity(BlockPos.ZERO, Blocks.CHEST.defaultBlockState());
