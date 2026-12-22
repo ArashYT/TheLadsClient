@@ -72,6 +72,6 @@ public class FramerateLimitTrackerMixin {
 
 	@Unique
 	private boolean isInLevel() {
-		return this.minecraft.level != null || this.minecraft.screen == null && this.minecraft.gui.overlay() == null;
+		return this.minecraft.level != null || this.minecraft.screen == null && this.minecraft.getOverlay() == null;
 	}
 }

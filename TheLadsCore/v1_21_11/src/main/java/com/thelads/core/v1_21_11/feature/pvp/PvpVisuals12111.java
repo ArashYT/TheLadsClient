@@ -84,7 +84,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * (scanned each tick), Loot Beams and Item Despawn (ItemEntityVisualsMixin12111 queues the beams, the despawn blink skips the item), Mob
  * Overlay and shulker bullets (the glowing outline: MinecraftGlowMixin12111, EntityTeamColorMixin12111), Mob Size (LivingEntityScaleMixin12111)
  * and UHC Overlay (GuiItemUhcMixin12111). The overlay's lines and the frame's beams are two custom-geometry submits once the level's
- * features are in (Fabric's COLLECT_SUBMITS), drawn from fixed arrays by non-capturing method references: nothing is allocated per frame.
+ * features are in (Fabric's BEFORE_ENTITIES), drawn from fixed arrays by non-capturing method references: nothing is allocated per frame.
  */
 public final class PvpVisuals12111 {
     /** OverlayTexture's own hurt pixel (ARGB): red at 70% alpha, a 30% red flash. */
@@ -146,7 +146,7 @@ public final class PvpVisuals12111 {
         ModuleSupport.registerBuiltIn(PvpVisuals.MODULES);
         ModuleSupport.registerBuiltIn(PvpVisuals.TOTEM);
         ClientTickEvents.END_CLIENT_TICK.register(PvpVisuals12111::tick);
-        WorldRenderEvents.COLLECT_SUBMITS.register(PvpVisuals12111::submit);
+        WorldRenderEvents.BEFORE_ENTITIES.register(PvpVisuals12111::submit);
     }
 
     /**
@@ -162,7 +162,7 @@ public final class PvpVisuals12111 {
         Vec3 at = state.nameTagAttachment;
         pose.pushPose();
         pose.translate(at.x, at.y + 0.5, at.z);
-        pose.rotate(camera.orientation);
+        pose.mulPose(camera.orientation);
         float scale = 0.025f * PvpVisuals.tagScale;
         pose.scale(scale, -scale, scale);
         // the tag shows the renamed name (NametagBackgroundMixin), moved right by the Lads badge: Ping and Health follow it
@@ -407,13 +407,13 @@ public final class PvpVisuals12111 {
     }
 
     private static void submit(WorldRenderContext context) {
-        Vec3 camera = context.levelState().cameraRenderState.pos;
+        Vec3 camera = context.worldState().cameraRenderState.pos;
         camX = camera.x; camY = camera.y; camZ = camera.z;
-        if (LightOverlay.active()) context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.lines(), PvpVisuals12111::drawLightOverlay);
+        if (LightOverlay.active()) context.commandQueue().submitCustomGeometry(context.matrices(), RenderTypes.lines(), PvpVisuals12111::drawLightOverlay);
         MlgClutch12111.renderWorld(context);
         drawn = beams;
         beams = 0; // the next frame queues its own
-        if (drawn > 0) context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.beaconBeam(BeaconRenderer.BEAM_LOCATION, true),
+        if (drawn > 0) context.commandQueue().submitCustomGeometry(context.matrices(), RenderTypes.beaconBeam(BeaconRenderer.BEAM_LOCATION, true),
             PvpVisuals12111::drawBeams);
     }
 

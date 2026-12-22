@@ -127,7 +127,7 @@ public final class ShowcaseEmote12111 {
         boolean title = screen instanceof TitleScreen || screen != null && screen.getClass().getSimpleName().equals("LadsTitleScreen26");
         long now = System.currentTimeMillis();
         if (ROLE.equals("join") && screen instanceof DisconnectedScreen && now > connectAt) { mc.setScreen(new TitleScreen()); return; }
-        if (!title || mc.gui.overlay() != null || !mc.isGameLoadFinished()) { titleSince = 0; return; }
+        if (!title || mc.getOverlay() != null || !mc.isGameLoadFinished()) { titleSince = 0; return; }
         if (titleSince == 0) { titleSince = now; status("title"); }
         if (now - titleSince < 3000) return;
         if (ROLE.equals("host") && !worldAsked) {
@@ -139,7 +139,7 @@ public final class ShowcaseEmote12111 {
             long seed = Long.parseLong(System.getenv().getOrDefault("LADS_SHOWCASE_SEED", "20261018"));
             LOGGER.info("Lads showcase: new natural world, seed {}", seed);
             var settings = new net.minecraft.world.level.LevelSettings("Lads Showcase", net.minecraft.world.level.GameType.CREATIVE,
-                new net.minecraft.world.level.LevelSettings.DifficultySettings(net.minecraft.world.Difficulty.PEACEFUL, false, true), true,
+                false, net.minecraft.world.Difficulty.PEACEFUL, true, new net.minecraft.world.level.gamerules.GameRules(net.minecraft.world.flag.FeatureFlags.DEFAULT_FLAGS),
                 net.minecraft.world.level.WorldDataConfiguration.DEFAULT);
             mc.createWorldOpenFlows().createFreshLevel(SAVE, settings, new net.minecraft.world.level.levelgen.WorldOptions(seed, true, false),
                 registries -> registries.lookupOrThrow(net.minecraft.core.registries.Registries.WORLD_PRESET)
@@ -202,7 +202,7 @@ public final class ShowcaseEmote12111 {
                     return;
                 }
                 server.setUsesAuthentication(false); // offline showcase accounts on our own LAN game
-                boolean published = server.publishServer(MinecraftServer.MultiplayerScope.LAN, true, port);
+                boolean published = server.publishServer(server.getWorldData().getGameType(), true, port);
                 server.setUsesAuthentication(false);
                 LOGGER.info("Lads showcase: LAN on port {}: {}", port, published);
                 write("host-ready", "port " + port);
@@ -347,7 +347,7 @@ public final class ShowcaseEmote12111 {
         hud(mc, hudHidden);
     }
 
-    private static void hud(Minecraft mc, boolean hidden) { if (mc.gui.isHidden() != hidden) mc.gui.toggle(); }
+    private static void hud(Minecraft mc, boolean hidden) { if (mc.options.hideGui != hidden) mc.options.hideGui = !mc.options.hideGui; }
 
     /** The wheel's virtual pointer from its middle to the Floss slot, eased. */
     private static void glide(Minecraft mc, long now) {

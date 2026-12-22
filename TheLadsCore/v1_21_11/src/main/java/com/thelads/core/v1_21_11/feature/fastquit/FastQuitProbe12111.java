@@ -82,7 +82,7 @@ public final class FastQuitProbe12111 {
             Files.createDirectories(folder);
             waitFor("the game", 180, () -> Minecraft.getInstance() != null);
             Minecraft mc = Minecraft.getInstance();
-            waitFor("the title screen", 180, () -> mc.level == null && mc.isGameLoadFinished() && mc.gui.overlay() == null
+            waitFor("the title screen", 180, () -> mc.level == null && mc.isGameLoadFinished() && mc.getOverlay() == null
                 && mc.screen != null && mc.screen.getClass().getSimpleName().contains("TitleScreen"));
             Thread.sleep(8000); // the title screen's own QA reports first
             LOGGER.info("Lads fast quit probe BEGIN: phase {}, FastQuit {}", PHASE, FastQuit.enabled() ? "on" : "off");
@@ -308,8 +308,8 @@ public final class FastQuitProbe12111 {
     }
 
     private static void create(Minecraft mc, String world) {
-        LevelSettings settings = new LevelSettings(world, GameType.CREATIVE, new LevelSettings.DifficultySettings(Difficulty.PEACEFUL, false, false),
-            true, WorldDataConfiguration.DEFAULT);
+        LevelSettings settings = new LevelSettings(world, GameType.CREATIVE, false, Difficulty.PEACEFUL, true,
+            new net.minecraft.world.level.gamerules.GameRules(net.minecraft.world.flag.FeatureFlags.DEFAULT_FLAGS), WorldDataConfiguration.DEFAULT);
         mc.createWorldOpenFlows().createFreshLevel(world, settings, new WorldOptions(20261008L, false, false),
             registries -> registries.lookupOrThrow(net.minecraft.core.registries.Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions(),
             new TitleScreen());

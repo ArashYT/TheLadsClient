@@ -18,7 +18,6 @@
     "fields.TextColorFields",
     "fields.TextureAtlasFields",
     "misc.ArgumentCommandNodeMixin",
-    "misc.EditBoxMixin",
     "suggestions.SuggestionsListMixin",
     "suggestions.arguments.ComponentArgumentMixin",
     "suggestions.arguments.CompoundTagArgumentMixin",

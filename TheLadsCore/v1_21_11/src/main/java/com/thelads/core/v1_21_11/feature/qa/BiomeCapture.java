@@ -91,7 +91,7 @@ public final class BiomeCapture {
         switch (phase) {
             case TITLE -> {
                 boolean title = mc.screen instanceof TitleScreen || mc.screen != null && mc.screen.getClass().getSimpleName().startsWith("LadsTitleScreen");
-                if (!mc.isGameLoadFinished() || mc.gui.overlay() != null || !title) { titleSince = 0; return; }
+                if (!mc.isGameLoadFinished() || mc.getOverlay() != null || !title) { titleSince = 0; return; }
                 if (firstTitle == 0) firstTitle = now;
                 if (titleSince == 0) titleSince = now;
                 // The title-screen probes of a --title run (reconnect, narrator, shared content) go first.
@@ -114,7 +114,7 @@ public final class BiomeCapture {
                 } else {
                     LOG.info("Lads biome capture: creating {} (normal terrain, seed {}, creative, peaceful, cheats on)", WORLD, SEED);
                     var settings = new net.minecraft.world.level.LevelSettings(WORLD, net.minecraft.world.level.GameType.CREATIVE,
-                        new net.minecraft.world.level.LevelSettings.DifficultySettings(net.minecraft.world.Difficulty.PEACEFUL, false, false), true,
+                        false, net.minecraft.world.Difficulty.PEACEFUL, true, new net.minecraft.world.level.gamerules.GameRules(net.minecraft.world.flag.FeatureFlags.DEFAULT_FLAGS),
                         net.minecraft.world.level.WorldDataConfiguration.DEFAULT);
                     mc.createWorldOpenFlows().createFreshLevel(WORLD, settings, new net.minecraft.world.level.levelgen.WorldOptions(SEED, true, false),
                         registries -> registries.lookupOrThrow(Registries.WORLD_PRESET)
@@ -159,7 +159,7 @@ public final class BiomeCapture {
                     command(server, "weather clear");
                     command(server, "time set 6000");
                     command(server, "time pause");
-                    server.getGameRules().set(GameRules.ADVANCE_WEATHER, false, server);
+                    server.overworld().getGameRules().set(GameRules.ADVANCE_WEATHER, false, server);
                     try { targets = scan(server); } catch (Throwable failure) { serverFailure = String.valueOf(failure); LOG.error("Lads biome capture scan", failure); }
                 });
                 next(Phase.SCAN, now);
@@ -242,7 +242,7 @@ public final class BiomeCapture {
                 String camera = mc.level.getBiome(BlockPos.containing(eye)).unwrapKey().map(k -> k.identifier().getPath()).orElse("?");
                 MANIFEST.append(String.format(Locale.ROOT, "%s,%s,%s,%.1f,%.1f,%.1f,%.1f,%.1f,%d,%s%n", output.getFileName(), t.biome(),
                     t.dimension().identifier().getPath(), eye.x, eye.y, eye.z, mc.player.getYRot(), mc.player.getXRot(), single(t) ? -1 : TICKS[shot], camera));
-                mc.gui.toastManager().clear();
+                mc.getToastManager().clear();
                 hideHud(mc);
                 next(Phase.SAVING, now);
                 Screenshot.takeScreenshot(target, image -> {
@@ -381,7 +381,7 @@ public final class BiomeCapture {
         return true;
     }
 
-    private static void hideHud(Minecraft mc) { if (!mc.gui.isHidden()) mc.gui.toggle(); }
+    private static void hideHud(Minecraft mc) { if (!mc.options.hideGui) mc.options.hideGui = !mc.options.hideGui; }
     private static void next(Phase to, long now) { phase = to; since = now; }
 
     private static void finish(String result) {
@@ -521,7 +521,9 @@ public final class BiomeCapture {
         p = centre;
         if (id.equals("deep_dark")) {
             // Its open halls with sculk are in its ancient cities (floors at y -51); the biome's nearest point is mostly solid rock.
-            BlockPos city = level.findNearestMapStructure(net.minecraft.tags.StructureTags.ON_ANCIENT_CITY_MAPS, BlockPos.ZERO, 100, false);
+            var ancient = level.getChunkSource().getGenerator().findNearestMapStructure(level, net.minecraft.core.HolderSet.direct(level.registryAccess() // 1.21.11: no ancient city tag
+                .lookupOrThrow(Registries.STRUCTURE).getOrThrow(net.minecraft.world.level.levelgen.structure.BuiltinStructures.ANCIENT_CITY)), BlockPos.ZERO, 100, false);
+            BlockPos city = ancient == null ? null : ancient.getFirst();
             if (city != null) p = new BlockPos(city.getX(), -40, city.getZ());
             LOG.info("Lads biome capture: deep_dark ancient city {}", city == null ? "not found" : city.toShortString());
         }

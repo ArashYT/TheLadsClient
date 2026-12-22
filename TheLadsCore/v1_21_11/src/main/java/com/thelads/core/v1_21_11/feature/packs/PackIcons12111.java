@@ -74,7 +74,7 @@ public final class PackIcons12111 {
         Identifier location = Identifier.withDefaultNamespace("pack/" + Util.sanitizeName(id, Identifier::validPathChar) + "/"
             + Hashing.sha1().hashUnencodedChars(id) + "/icon");
         NativeImage image = null;
-        try (var resources = pack.openMetadata()) {
+        try (var resources = pack.open()) {
             IoSupplier<InputStream> png = resources.getRootResource("pack.png");
             if (png != null) {
                 try (InputStream in = png.get()) {

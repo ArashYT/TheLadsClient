@@ -17,6 +17,6 @@ public class ErrorToast extends BaseToast {
 	 */
 	public static void queueToast(Component description) {
 		ErrorToast toast = new ErrorToast(description);
-		Minecraft.getInstance().gui.toastManager().addToast(toast);
+		Minecraft.getInstance().getToastManager().addToast(toast);
 	}
 }

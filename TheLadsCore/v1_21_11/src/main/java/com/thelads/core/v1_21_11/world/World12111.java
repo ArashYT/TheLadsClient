@@ -65,7 +65,7 @@ public final class World12111 {
         pose.pushPose();
         if (state.isCrouching) { // the body as HumanoidModel.setupAnim tilts it; the cape hangs from the body (PlayerCapeModel)
             pose.translate(0, 3.2f / 16, 0);
-            pose.rotate(Axis.XP, 0.5f);
+            pose.mulPose(Axis.XP.rotation(0.5f));
         }
         pose.translate(0, 0, 0.125f); // the cape's pivot, 2 pixels behind the body's centre
         collector.submitCustomGeometry(pose, type, emitter);
@@ -86,18 +86,27 @@ public final class World12111 {
     public static void tnt(EntityRenderState state, float ticksLeft, boolean minecart, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
         TntTimerModule module = TntTimerModule.active();
         Minecraft mc = Minecraft.getInstance();
-        if (module == null || minecart && !module.minecarts.get() || mc.gui.isHidden() || !module.shows(state.distanceToCameraSq)) return;
+        if (module == null || minecart && !module.minecarts.get() || mc.options.hideGui || !module.shows(state.distanceToCameraSq)) return;
         String text = TntTimerModule.label(ticksLeft);
         pose.pushPose();
         pose.translate(0, state.boundingBoxHeight + 0.5f, 0); // where its name tag would be
-        pose.rotate(camera.orientation);
+        pose.mulPose(camera.orientation);
         float scale = module.scale();
         pose.scale(scale, -scale, scale);
         // background and text submitted as vanilla's text displays do (a background inside the text submit hid the text)
         Font.DisplayMode mode = module.seeThrough() ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.POLYGON_OFFSET;
         float x = -mc.font.width(text) / 2f;
-        if (module.background.get())
-            collector.submitTextBackground(pose, x - 1, -1, -x, 9, mc.options.getBackgroundColor(0.25f), mode, LightTexture.FULL_BRIGHT);
+        if (module.background.get()) { // 1.21.11: no submitTextBackground; the quad as vanilla's TextDisplayRenderer draws it
+            int color = mc.options.getBackgroundColor(0.25f);
+            float x0 = x - 1, x1 = -x;
+            collector.submitCustomGeometry(pose, module.seeThrough() ? net.minecraft.client.renderer.rendertype.RenderTypes.textBackgroundSeeThrough()
+                : net.minecraft.client.renderer.rendertype.RenderTypes.textBackground(), (p, buffer) -> {
+                buffer.addVertex(p, x0, -1, 0).setColor(color).setLight(LightTexture.FULL_BRIGHT);
+                buffer.addVertex(p, x0, 9, 0).setColor(color).setLight(LightTexture.FULL_BRIGHT);
+                buffer.addVertex(p, x1, 9, 0).setColor(color).setLight(LightTexture.FULL_BRIGHT);
+                buffer.addVertex(p, x1, -1, 0).setColor(color).setLight(LightTexture.FULL_BRIGHT);
+            });
+        }
         collector.submitText(pose, x, 0, FormattedCharSequence.forward(text, Style.EMPTY), module.shadow.get(), mode, LightTexture.FULL_BRIGHT,
             TntTimerModule.color(ticksLeft), 0, 0);
         pose.popPose();

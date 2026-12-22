@@ -72,10 +72,10 @@ public final class MlgClutch12111 {
         MlgCobwebModule mod = MlgCobwebModule.get();
         if (mod == null || !mod.ghostBox.get()) return;
 
-        Vec3 camera = context.levelState().cameraRenderState.pos;
+        Vec3 camera = context.worldState().cameraRenderState.pos;
         camX = camera.x; camY = camera.y; camZ = camera.z;
 
-        context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.lines(), MlgClutch12111::drawBoxLines);
+        context.commandQueue().submitCustomGeometry(context.matrices(), RenderTypes.lines(), MlgClutch12111::drawBoxLines);
     }
 
     private static void drawBoxLines(PoseStack.Pose pose, VertexConsumer lines) {

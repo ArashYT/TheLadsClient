@@ -35,7 +35,7 @@ public final class HostScreen12111 extends Screen implements com.thelads.core.v1
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float delta) {
-        minecraft.textInputManager().onTextInputFocusChange(this, ui.isEditingText());
+        // 1.21.11: no text input manager (GLFW delivers characters without it)
         ui.render(new GuiGraphicsLadsAdapter(g, font), mx, my);
         super.render(g, mx, my, delta);
     }
@@ -76,7 +76,7 @@ public final class HostScreen12111 extends Screen implements com.thelads.core.v1
         return super.charTyped(event);
     }
 
-    @Override public void removed() { minecraft.textInputManager().stopTextInput(this); super.removed(); }
+    
 
     @Override
     public void onClose() {

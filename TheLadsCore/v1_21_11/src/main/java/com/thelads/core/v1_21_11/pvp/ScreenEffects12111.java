@@ -6,13 +6,12 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
-import com.mojang.renderpearl.api.pipeline.ColorTargetState;
-import com.mojang.blaze3d.pipeline.CompiledRenderPipeline;
-import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.blaze3d.platform.DepthTestFunction;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.shaders.UniformType;
 import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.thelads.core.client.ColorGrade;
 import com.thelads.core.client.ScreenEffects;
 import com.thelads.core.config.ModuleManager;
@@ -20,10 +19,9 @@ import com.thelads.core.modules.ColorSaturationModule;
 import com.thelads.core.modules.MotionBlurModule;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
-import java.util.Optional;
+import java.util.OptionalInt;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.resources.Identifier;
 import org.slf4j.LoggerFactory;
 
@@ -37,10 +35,7 @@ import org.slf4j.LoggerFactory;
  */
 public final class ScreenEffects12111 {
     private static final boolean IRIS = FabricLoader.getInstance().isModLoaded("iris");
-    private static final BindGroupLayout COLOR_UNIFORMS = BindGroupLayout.builder().withUniform("LadsColor", UniformType.UNIFORM_BUFFER).build();
-    private static final BindGroupLayout MOTION_UNIFORMS = BindGroupLayout.builder().withUniform("LadsMotion", UniformType.UNIFORM_BUFFER)
-        .withUniform("PrevSampler", UniformType.COMBINED_IMAGE_SAMPLER).build();
-    private static final RenderPipeline COLOR = pipeline("screen_color", COLOR_UNIFORMS), MOTION = pipeline("screen_motion", MOTION_UNIFORMS);
+    private static final RenderPipeline COLOR = pipeline("screen_color", "LadsColor"), MOTION = pipeline("screen_motion", "LadsMotion", "PrevSampler");
     /** std140: three vec4 rows and a float (vibrance) for color; one float (how much of the last frame stays) for motion. */
     private static final int COLOR_BYTES = 64, MOTION_BYTES = 16;
     private static final ColorGrade GRADE = new ColorGrade();
@@ -56,17 +51,18 @@ public final class ScreenEffects12111 {
 
     private ScreenEffects12111() {}
 
-    private static RenderPipeline pipeline(String name, BindGroupLayout uniforms) {
-        return RenderPipeline.builder()
+    private static RenderPipeline pipeline(String name, String uniform, String... extraSamplers) {
+        var builder = RenderPipeline.builder()
             .withLocation(Identifier.fromNamespaceAndPath("theladscore", "pipeline/" + name))
             .withVertexShader("core/screenquad")
             .withFragmentShader(Identifier.fromNamespaceAndPath("theladscore", "core/" + name))
-            .withBindGroupLayout(BindGroupLayouts.GLOBALS)
-            .withBindGroupLayout(BindGroupLayouts.IN_SAMPLER)
-            .withBindGroupLayout(uniforms)
-            .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
-            .withColorTargetState(ColorTargetState.DEFAULT)
-            .build();
+            .withSampler("InSampler")
+            .withUniform(uniform, UniformType.UNIFORM_BUFFER)
+            .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST).withDepthWrite(false)
+            .withoutBlend()
+            .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES);
+        for (String sampler : extraSamplers) builder.withSampler(sampler);
+        return builder.build();
     }
 
     /** GameRenderer.render: the world is done on {@code main}, the HUD comes next. */
@@ -92,37 +88,37 @@ public final class ScreenEffects12111 {
             var sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
             if (color) {
                 if (colorStale) uploadColor();
-                scene.copyColorFrom(main);
-                CompiledRenderPipeline compiled = RenderSystem.getCompiledPipelineNullable(COLOR);
-                if (compiled == null) throw new IllegalStateException("theladscore:core/screen_color did not compile");
-                try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Lads color saturation", main.getColorTextureView(), Optional.empty())) {
-                    pass.setPipeline(compiled);
+                copyColor(main, scene);
+                boolean compiled = RenderSystem.getDevice().precompilePipeline(COLOR).isValid();
+                if (!compiled) throw new IllegalStateException("theladscore:core/screen_color did not compile");
+                try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Lads color saturation", main.getColorTextureView(), OptionalInt.empty())) {
+                    pass.setPipeline(COLOR);
                     RenderSystem.bindDefaultUniforms(pass);
-                    pass.setUniform("InSampler", scene.getColorTextureView(), sampler);
+                    pass.bindTexture("InSampler", scene.getColorTextureView(), sampler);
                     pass.setUniform("LadsColor", colorBuffer);
-                    pass.draw(3, 1, 0, 0);
+                    pass.draw(0, 3);
                 }
             }
             if (motion) {
                 if (historyFresh) {
-                    history.copyColorFrom(main);
+                    copyColor(main, history);
                     historyFresh = false;
                     return;
                 }
                 MOTION_DATA.putFloat(0, ScreenEffects.motionRetain(motionModule.strength.getValue(), frame));
                 RenderSystem.getDevice().createCommandEncoder().writeToBuffer(motionSlice, MOTION_DATA);
-                scene.copyColorFrom(main);
-                CompiledRenderPipeline compiled = RenderSystem.getCompiledPipelineNullable(MOTION);
-                if (compiled == null) throw new IllegalStateException("theladscore:core/screen_motion did not compile");
-                try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Lads motion blur", main.getColorTextureView(), Optional.empty())) {
-                    pass.setPipeline(compiled);
+                copyColor(main, scene);
+                boolean compiled = RenderSystem.getDevice().precompilePipeline(MOTION).isValid();
+                if (!compiled) throw new IllegalStateException("theladscore:core/screen_motion did not compile");
+                try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Lads motion blur", main.getColorTextureView(), OptionalInt.empty())) {
+                    pass.setPipeline(MOTION);
                     RenderSystem.bindDefaultUniforms(pass);
-                    pass.setUniform("InSampler", scene.getColorTextureView(), sampler);
-                    pass.setUniform("PrevSampler", history.getColorTextureView(), sampler);
+                    pass.bindTexture("InSampler", scene.getColorTextureView(), sampler);
+                    pass.bindTexture("PrevSampler", history.getColorTextureView(), sampler);
                     pass.setUniform("LadsMotion", motionBuffer);
-                    pass.draw(3, 1, 0, 0);
+                    pass.draw(0, 3);
                 }
-                history.copyColorFrom(main);
+                copyColor(main, history);
             }
         } catch (RuntimeException broken) {
             LoggerFactory.getLogger("TheLadsCore").error("Screen effects failed; Color Saturation and Motion Blur stay off until the next restart", broken);
@@ -134,9 +130,8 @@ public final class ScreenEffects12111 {
     /** The window changed size: the copies follow it (and the motion trail starts again). */
     private static void resize(RenderTarget main) {
         release();
-        var format = main.getColorTexture().getFormat();
-        scene = new TextureTarget("Lads screen effects", main.width, main.height, format, null);
-        history = new TextureTarget("Lads motion blur", main.width, main.height, format, null);
+        scene = new TextureTarget("Lads screen effects", main.width, main.height, false);
+        history = new TextureTarget("Lads motion blur", main.width, main.height, false);
         var device = RenderSystem.getDevice();
         colorBuffer = device.createBuffer(() -> "Lads color saturation", GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_COPY_DST, COLOR_BYTES);
         motionBuffer = device.createBuffer(() -> "Lads motion blur", GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_COPY_DST, MOTION_BYTES);
@@ -144,6 +139,11 @@ public final class ScreenEffects12111 {
         motionSlice = motionBuffer.slice();
         colorStale = true;
         historyFresh = true;
+    }
+
+    private static void copyColor(RenderTarget from, RenderTarget to) {
+        RenderSystem.getDevice().createCommandEncoder().copyTextureToTexture(from.getColorTexture(), to.getColorTexture(),
+            0, 0, 0, 0, 0, to.width, to.height);
     }
 
     private static void uploadColor() {

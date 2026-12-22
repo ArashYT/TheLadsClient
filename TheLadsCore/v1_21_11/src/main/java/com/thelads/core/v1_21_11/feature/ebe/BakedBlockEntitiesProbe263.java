@@ -127,7 +127,7 @@ public final class BakedBlockEntitiesProbe263 {
             case 480 + BENCH_TICKS -> {
                 phase = "vanilla";
                 BakedBlockEntities.setSuspended(true);
-                mc.levelExtractor.allChanged();
+                mc.levelRenderer.allChanged();
             }
             case 600 + BENCH_TICKS -> shot(mc, "closed");
             case 610 + BENCH_TICKS -> forced = 0.5f;
@@ -145,7 +145,7 @@ public final class BakedBlockEntitiesProbe263 {
             case 820 + 2 * BENCH_TICKS -> {
                 phase = "baked";
                 BakedBlockEntities.setSuspended(false);
-                mc.levelExtractor.allChanged();
+                mc.levelRenderer.allChanged();
             }
             case 920 + 2 * BENCH_TICKS -> {
                 phase = "reload";
@@ -284,7 +284,7 @@ public final class BakedBlockEntitiesProbe263 {
         return mc.reloadResourcePacks();
     }
 
-    private static void allChanged(Minecraft mc) { mc.levelExtractor.allChanged(); }
+    private static void allChanged(Minecraft mc) { mc.levelRenderer.allChanged(); }
 
     private static void command(IntegratedServer server, String command) {
         server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), command));
@@ -297,7 +297,7 @@ public final class BakedBlockEntitiesProbe263 {
         shots++;
         try {
             Files.createDirectories(out.getParent());
-            net.minecraft.client.Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), image -> {
+            net.minecraft.client.Screenshot.takeScreenshot(mc.getMainRenderTarget(), image -> {
                 try { image.writeToFile(out); shotsSaved++; LOG.info("Lads EBE probe frame {}", out); }
                 catch (Exception e) { LOG.error("Lads EBE probe FAILED: frame {}", file, e); }
                 finally { image.close(); }

@@ -17,7 +17,7 @@ public final class HudInfoRenderer {
 	public static void renderInfo(GuiGraphics guiGraphics) {
 		Minecraft minecraft = Minecraft.getInstance();
 
-		if (com.thelads.core.v1_21_11.feature.dynamicfps.LadsBackgroundBridge.disabled() || minecraft.gui.isHidden() || minecraft.screen != null) {
+		if (com.thelads.core.v1_21_11.feature.dynamicfps.LadsBackgroundBridge.disabled() || minecraft.options.hideGui || minecraft.screen != null) {
 			return;
 		}
 

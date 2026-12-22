@@ -84,7 +84,7 @@ public final class EmoteCapture12111 {
             command("tp @p ~40 ~ ~");
             keyConflicts(mc);
             mc.gui.getChat().clearMessages(false);
-            hudWas = mc.gui.isHidden();
+            hudWas = mc.options.hideGui;
             // The checkerboard QA skin (3D Skin Layers draws its outer layer as cubes, they must follow the dance) and a test cape.
             try {
                 Path png = game.resolve(".lads-qa-emote-skin.png");
@@ -250,7 +250,7 @@ public final class EmoteCapture12111 {
         at(base, () -> {
             command("time set noon"); command("weather clear");
             mc.player.setYRot(180); mc.player.setYHeadRot(180); mc.player.setYBodyRot(180); mc.player.setXRot(0);
-            hudWas = mc.gui.isHidden();
+            hudWas = mc.options.hideGui;
             hud(mc, true);
         });
         long t = base + 800;
@@ -317,7 +317,7 @@ public final class EmoteCapture12111 {
             command("time set noon"); command("weather clear"); command("clear @p"); command("effect clear @p");
             command("tp @p ~40 ~ ~");
             mc.gui.getChat().clearMessages(false);
-            hudWas = mc.gui.isHidden();
+            hudWas = mc.options.hideGui;
         });
         at(1500, () -> {
             mc.player.setYRot(180); mc.player.setYHeadRot(180); mc.player.setYBodyRot(180); mc.player.setXRot(0);
@@ -405,7 +405,7 @@ public final class EmoteCapture12111 {
     }
 
     /** The HUD hidden (F1) for clean third-person frames. */
-    private static void hud(Minecraft mc, boolean hidden) { if (mc.gui.isHidden() != hidden) mc.gui.toggle(); }
+    private static void hud(Minecraft mc, boolean hidden) { if (mc.options.hideGui != hidden) mc.options.hideGui = !mc.options.hideGui; }
 
     private static void command(String command) {
         var server = Minecraft.getInstance().getSingleplayerServer();

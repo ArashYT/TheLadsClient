@@ -25,7 +25,22 @@ public final class NativeAutohide {
     public static void renderLadsHud(GuiGraphics graphics) {
         var mc = Minecraft.getInstance();
         if (mc.screen instanceof com.thelads.core.v1_21_11.gui.DraggableHudScreen12111) return;
-        scoped(() -> com.thelads.core.client.hud.HudManager.getInstance().render(new com.thelads.core.v1_21_11.adapter.GuiGraphicsLadsAdapter(graphics, mc.font)));
+        float previous = scopeOpacity;
+        try {
+            float shown = update();
+            scopeOpacity = NativeQualityOfLife.bool("Autohide", "Fade Lads HUD", true) ? shown : 1;
+            if (scopeOpacity > 0) com.thelads.core.client.hud.HudManager.getInstance().render(new com.thelads.core.v1_21_11.adapter.GuiGraphicsLadsAdapter(graphics, mc.font));
+            scopeOpacity = 1;
+            if (com.thelads.core.client.qa.QaProgress.on()) com.thelads.core.client.qa.QaProgress.draw(new com.thelads.core.v1_21_11.adapter.GuiGraphicsLadsAdapter(graphics, mc.font)); // QA only
+        } finally { scopeOpacity = previous; }
+    }
+    /** QA only: the QA progress bar over the screens that show without a world (with one, the HUD draws it). */
+    public static void registerQaBarScreens() {
+        if (!com.thelads.core.client.qa.QaProgress.on()) return;
+        net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register((client, screen, width, height) ->
+            net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.afterRender(screen).register((s, graphics, mx, my, delta) -> {
+                if (client.level == null) com.thelads.core.client.qa.QaProgress.draw(new com.thelads.core.v1_21_11.adapter.GuiGraphicsLadsAdapter(graphics, client.font));
+            }));
     }
     /** Runs a HUD draw at the current Autohide opacity: its submissions fade, and a hidden HUD submits nothing. */
     public static void scoped(Runnable draw) {
@@ -45,11 +60,13 @@ public final class NativeAutohide {
         int nextFood = p.getFoodData().getFoodLevel(), nextSlot = p.getInventory().getSelectedSlot();
         boolean changed = player != p || health != p.getHealth() || food != nextFood || air != p.getAirSupply() || slot != nextSlot || xp != p.totalExperience;
         player = p; health = p.getHealth(); food = nextFood; air = p.getAirSupply(); slot = nextSlot; xp = p.totalExperience;
-        boolean action = mc.screen != null || p.isUsingItem() || mc.options.keyAttack.isDown() || mc.options.keyUse.isDown();
+        boolean action = mc.screen != null;
+        // Swinging, placing and using items bring the HUD back only when asked to.
+        if (NativeQualityOfLife.bool("Autohide", "Show when swinging or placing", false)) action |= p.isUsingItem() || mc.options.keyAttack.isDown() || mc.options.keyUse.isDown();
         if (NativeQualityOfLife.bool("Autohide", "Show while moving", false)) action |= p.getDeltaMovement().lengthSqr() > .001;
         if (NativeQualityOfLife.bool("Autohide", "Show when hurt or hungry", true)) action |= health < p.getMaxHealth() || food < 20 || air < p.getMaxAirSupply();
         if (changed || action || activity == 0) activity = now;
-        float target = (now - activity) / 1e9 < NativeQualityOfLife.number("Autohide", "Hide after seconds", 4) ? 1 : 0;
+        float target = (now - activity) / 1e9 < NativeQualityOfLife.number("Autohide", "Hide after seconds", 4) ? 1 : (float) NativeQualityOfLife.number("Autohide", "Faded opacity", 0) / 100f;
         double duration = NativeQualityOfLife.number("Autohide", "Fade milliseconds", 350) / 1000;
         // Called by the hotbar and again by the Lads HUD each frame; each call steps by its own elapsed time, so a frame steps once.
         opacity = AutohideFade.step(opacity, target, (now - frame) / 1e9, duration); frame = now;

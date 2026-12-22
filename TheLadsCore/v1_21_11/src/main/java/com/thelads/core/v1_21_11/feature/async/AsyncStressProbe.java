@@ -329,14 +329,14 @@ final class AsyncStressProbe {
         level.getEntitiesOfClass(Entity.class, platform()).forEach(entity -> EXISTING.add(entity.getUUID()));
         modeBefore = player.gameMode();
         difficultyBefore = level.getDifficulty();
-        griefingBefore = server.getGameRules().get(GameRules.MOB_GRIEFING);
-        spawningBefore = server.getGameRules().get(GameRules.SPAWN_MOBS);
+        griefingBefore = server.overworld().getGameRules().get(GameRules.MOB_GRIEFING);
+        spawningBefore = server.overworld().getGameRules().get(GameRules.SPAWN_MOBS);
         REPORT.add("world: " + (level.isBrightOutside() ? "day" : "night") + ", mob griefing was " + griefingBefore + ", difficulty was " + difficultyBefore
             + "; probe sets creative, normal difficulty, mob griefing on, mob spawning off, noon with the clock paused, Item Physics on");
         player.setGameMode(GameType.CREATIVE);
         server.setDifficulty(Difficulty.NORMAL, true);
-        server.getGameRules().set(GameRules.MOB_GRIEFING, true, server); // mobs pick up items only with mob griefing
-        server.getGameRules().set(GameRules.SPAWN_MOBS, false, server); // no natural spawns on the platform
+        server.overworld().getGameRules().set(GameRules.MOB_GRIEFING, true, server); // mobs pick up items only with mob griefing
+        server.overworld().getGameRules().set(GameRules.SPAWN_MOBS, false, server); // no natural spawns on the platform
         command(server, "time set 6000"); // villagers keep their day schedule (they idle at night) and every round sees the same light
         command(server, "time pause");
         for (int x = -45; x <= 45; x++) for (int z = -53; z <= 53; z++) place(level, at(x, 0, z), Blocks.SMOOTH_STONE.defaultBlockState());
@@ -457,7 +457,7 @@ final class AsyncStressProbe {
         Round soak = ROUNDS[r];
         soak.cobble = items(level, Items.COBBLESTONE);
         soak.stacks = level.getEntitiesOfClass(ItemEntity.class, pens(), item -> item.getItem().is(Items.COBBLESTONE)).size();
-        soak.orbs = level.getEntitiesOfClass(ExperienceOrb.class, pens(), orb -> orb.entityTags().contains(TAG)).size();
+        soak.orbs = level.getEntitiesOfClass(ExperienceOrb.class, pens(), orb -> orb.getTags().contains(TAG)).size();
         soak.pigs = level.getEntitiesOfClass(Pig.class, pens()).size();
         soak.calves = level.getEntitiesOfClass(Cow.class, pens(), Cow::isBaby).size();
         soak.jobs = level.getEntitiesOfClass(Villager.class, pens(), tagged("job" + r).and(villager -> !((Villager) villager).getVillagerData().profession().is(VillagerProfession.NONE))).size();
@@ -524,8 +524,8 @@ final class AsyncStressProbe {
                     List<Map.Entry<BlockPos, BlockState>> changed = new ArrayList<>(ORIGINAL.entrySet());
                     for (int i = changed.size() - 1; i >= 0; i--) level.setBlock(changed.get(i).getKey(), changed.get(i).getValue(), 2);
                     if (difficultyBefore != null) server.setDifficulty(difficultyBefore, true);
-                    server.getGameRules().set(GameRules.MOB_GRIEFING, griefingBefore, server);
-                    server.getGameRules().set(GameRules.SPAWN_MOBS, spawningBefore, server);
+                    server.overworld().getGameRules().set(GameRules.MOB_GRIEFING, griefingBefore, server);
+                    server.overworld().getGameRules().set(GameRules.SPAWN_MOBS, spawningBefore, server);
                     command(server, "time resume");
                     if (modeBefore != null) server.getPlayerList().getPlayers().forEach(player -> player.setGameMode(modeBefore));
                     return null;
@@ -628,7 +628,7 @@ final class AsyncStressProbe {
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), command);
     }
 
-    private static Predicate<Entity> tagged(String group) { return entity -> entity.entityTags().contains(TAG + "_" + group); }
+    private static Predicate<Entity> tagged(String group) { return entity -> entity.getTags().contains(TAG + "_" + group); }
 
     private static Map<UUID, double[]> positions(MinecraftServer server) {
         Map<UUID, double[]> map = new HashMap<>();

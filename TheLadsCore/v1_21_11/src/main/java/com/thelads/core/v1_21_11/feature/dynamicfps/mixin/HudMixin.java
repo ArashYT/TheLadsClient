@@ -12,8 +12,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Gui.class)
 public class HudMixin {
-	@Inject(method = "extractCrosshair", at = @At("RETURN"))
-	private void extractCrosshair(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo callbackInfo) {
+	@Inject(method = "renderCrosshair", at = @At("RETURN"))
+	private void renderCrosshair(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo callbackInfo) {
 		HudInfoRenderer.renderInfo(graphics);
 	}
 }

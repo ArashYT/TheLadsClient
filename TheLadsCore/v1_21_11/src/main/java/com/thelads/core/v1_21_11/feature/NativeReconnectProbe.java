@@ -115,7 +115,7 @@ final class NativeReconnectProbe {
     /** A key press through KeyboardHandler, where Fabric's screen key events run. */
     private static void press(int key) throws ReflectiveOperationException {
         Minecraft mc = Minecraft.getInstance();
-        Method keyPress = KeyboardHandler.class.getDeclaredMethod("keyPress", long.class, int.class, KeyEvent.class);
+        Method keyPress = QaReflect12111.method(KeyboardHandler.class, "method_1466", void.class, long.class, int.class, KeyEvent.class);
         keyPress.setAccessible(true);
         keyPress.invoke(mc.keyboardHandler, mc.getWindow().handle(), InputConstants.PRESS, new KeyEvent(key, 0, 0));
         keyPress.invoke(mc.keyboardHandler, mc.getWindow().handle(), InputConstants.RELEASE, new KeyEvent(key, 0, 0));

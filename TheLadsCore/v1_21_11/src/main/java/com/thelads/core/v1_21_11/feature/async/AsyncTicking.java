@@ -40,7 +40,7 @@ import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.ElderGuardian;
-import net.minecraft.world.entity.monster.Enderman;
+import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.monster.Shulker;
 import net.minecraft.world.entity.monster.creaking.Creaking;
 import net.minecraft.world.entity.monster.warden.Warden;
@@ -200,7 +200,7 @@ public final class AsyncTicking {
 
     private static void tickParallel(List<Entity> entities, Consumer<Entity> action, int threads) {
         AsyncTickPlan<Entity> plan = AsyncTickPlan.of(entities, AsyncTicking::mayRunInParallel,
-            entity -> entity.chunkPosition().x(), entity -> entity.chunkPosition().z());
+            entity -> entity.chunkPosition().x, entity -> entity.chunkPosition().z);
         for (Entity entity : plan.sequential) action.accept(entity);
         ExecutorService workers = pool(threads);
         PARALLEL_TICKS.incrementAndGet();
@@ -247,7 +247,7 @@ public final class AsyncTicking {
         if (entity instanceof ItemEntity || entity instanceof ExperienceOrb) return true;
         if (!(entity instanceof Mob mob) || mob.isLeashed() || mob instanceof OwnableEntity owned && owned.getOwnerReference() != null) return false;
         return !(mob instanceof Raider || mob instanceof EnderDragon || mob instanceof WitherBoss || mob instanceof Warden
-            || mob instanceof ElderGuardian || mob instanceof Enderman || mob instanceof Shulker || mob instanceof Bee
+            || mob instanceof ElderGuardian || mob instanceof EnderMan || mob instanceof Shulker || mob instanceof Bee
             || mob instanceof Allay || mob instanceof HappyGhast || mob instanceof Dolphin || mob instanceof Creaking
             || mob instanceof CopperGolem);
     }
@@ -265,7 +265,7 @@ public final class AsyncTicking {
     private static void fail(Entity entity, Throwable failure) {
         synchronized (AsyncTicking.class) {
             if (fallback != null) return;
-            fallback = (entity == null ? "a queued world update" : entity.typeHolder().getRegisteredName()) + ": " + failure;
+            fallback = (entity == null ? "a queued world update" : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString()) + ": " + failure;
         }
         LOGGER.error("Lads Async: parallel entity ticking is off until you rejoin the world, after an error while ticking {}", fallback, failure);
     }

@@ -79,6 +79,6 @@ final class NativeSignalLossProbe {
     private static GuiRenderState extract(SignalLossPolicy.Frame frame) { var state = new GuiRenderState(); NativeConnectionStatus.renderFrame(new GuiGraphics(Minecraft.getInstance(), state, 0, 0), frame); return state; }
     private static ArrayList<GuiTextRenderState> texts(GuiRenderState state) { var text = new ArrayList<GuiTextRenderState>(); state.forEachText(text::add); return text; }
     private static int elements(GuiRenderState state) { int[] count = {0}; state.forEachElement(element -> count[0]++, GuiRenderState.TraverseRange.ALL); return count[0]; }
-    private static int field(GuiTextRenderState text, String name) throws Exception { var field = GuiTextRenderState.class.getDeclaredField(name); field.setAccessible(true); return field.getInt(text); }
+    private static int field(GuiTextRenderState text, String name) throws Exception { return QaReflect12111.field(GuiTextRenderState.class, switch (name) { case "x" -> "field_60745"; case "y" -> "field_60746"; default -> "field_60747"; }, int.class).getInt(text); }
     private static void check(boolean condition, String description) { if (!condition) throw new IllegalStateException(description); passed++; }
 }

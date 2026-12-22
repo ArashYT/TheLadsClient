@@ -11,8 +11,6 @@
     "PathPackResourcesMixin12111",
     "MultiPackResourceManagerMixin12111",
     "SessionTokenMixin",
-    "RentitiesModelFeatureMixin",
-    "RentitiesLevelRendererMixin",
     "MinecraftSessionAccessor12111",
     "RealmsClientAccessor12111",
     "GuiMixin",

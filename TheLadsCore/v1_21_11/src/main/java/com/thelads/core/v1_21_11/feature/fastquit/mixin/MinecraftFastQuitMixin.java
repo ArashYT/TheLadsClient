@@ -2,14 +2,11 @@ package com.thelads.core.v1_21_11.feature.fastquit.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.blaze3d.platform.SDLEventHandler;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.thelads.core.v1_21_11.feature.fastquit.FastQuit12111;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.server.IntegratedServer;
 import org.slf4j.LoggerFactory;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -20,15 +17,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Leaving a singleplayer world returns without waiting for its server; closing the game waits for background saves first. */
 @Mixin(Minecraft.class)
 abstract class MinecraftFastQuitMixin implements FastQuit12111.Pump {
-    @Shadow @Final private SDLEventHandler sdlEventHandler;
     @Shadow private IntegratedServer singleplayerServer;
-    @Shadow public abstract void renderFrame(boolean advanceGameTime);
+    @Shadow private void runTick(boolean advanceGameTime) {}
     @Unique private long lads$quitStart;
 
     @Override
     public void lads$fastQuitFrame() {
-        RenderSystem.pumpEvents(sdlEventHandler);
-        renderFrame(false);
+        runTick(false); // 1.21.11: a frame and its window events are both runTick, as in vanilla's own wait loop
     }
 
     @Inject(method = "disconnect(Lnet/minecraft/client/gui/screens/Screen;ZZ)V", at = @At("HEAD"))
@@ -60,7 +55,7 @@ abstract class MinecraftFastQuitMixin implements FastQuit12111.Pump {
     }
 
     /** Before the world teardown and Minecraft.close (which shuts the executors the saving server still uses). */
-    @Inject(method = "exitWorldAndClose", at = @At("HEAD"))
+    @Inject(method = "destroy", at = @At("HEAD"))
     private void lads$awaitSavesBeforeClose(CallbackInfo ci) {
         FastQuit12111.awaitSaves(false);
     }

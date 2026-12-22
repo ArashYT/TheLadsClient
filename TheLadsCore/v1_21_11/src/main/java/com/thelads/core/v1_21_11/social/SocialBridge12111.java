@@ -86,7 +86,7 @@ public class SocialBridge12111 implements SocialBridge {
             int port = findFreePort();
             boolean success = false;
             try {
-                success = server.publishServer(MinecraftServer.MultiplayerScope.LAN, options.guestOpLevel > 0, port);
+                success = server.publishServer(guestMode(server, options), options.guestOpLevel > 0, port);
             } finally {
                 P2PHostState12111.setLoopbackScope(false);
             }
@@ -112,7 +112,7 @@ public class SocialBridge12111 implements SocialBridge {
 
         P2PHostState12111.setLoopbackScope(false);
         // A real port, as openToFriends: vanilla binds port 0 to a random one but advertises "0" on the LAN and in getPort()
-        if (!server.publishServer(MinecraftServer.MultiplayerScope.LAN, options.guestOpLevel > 0, lanPort(options))) {
+        if (!server.publishServer(guestMode(server, options), options.guestOpLevel > 0, lanPort(options))) {
             LOGGER.warn("Failed to open world to LAN");
             return;
         }
@@ -136,7 +136,7 @@ public class SocialBridge12111 implements SocialBridge {
                     }
                 }
                 if (server.isPublished()) {
-                    server.unpublishServer();
+                    unpublish(server);
                     LOGGER.info("Closed hosting: {}", reason);
                 }
             });
@@ -149,18 +149,20 @@ public class SocialBridge12111 implements SocialBridge {
         if (server == null || options == null) return;
 
         server.execute(() -> {
-            // As vanilla's World Options screen applies them, each only when it changes (some re-send game modes to everyone)
+            // 1.21.11: a published world always puts joining guests in the published game mode (vanilla Open to LAN);
+            // "force game mode" also moves the players already in. World "allow commands" has no setter here.
             GameType guestMode = options.guestGameMode != null ? GameType.byName(options.guestGameMode) : null;
-            if (guestMode != null && guestMode != server.getDefaultGameType()) server.setWorldGameType(guestMode);
-            if (options.forceGameMode != server.forceGameMode()) server.setForceGameMode(options.forceGameMode);
-            if (options.allowCommands != null && options.allowCommands != server.getWorldData().isAllowCommands())
-                server.setWorldAllowCommands(options.allowCommands);
+            if (guestMode != null && guestMode != server.getDefaultGameType()) server.setDefaultGameType(guestMode);
+            if (guestMode != null && server.isPublished()) setField(server, GameType.class, guestMode);
+            if (guestMode != null && options.forceGameMode) server.enforceGameTypeForPlayers(guestMode);
             GameType hostMode = options.hostGameMode != null ? GameType.byName(options.hostGameMode) : null;
-            if (hostMode != null && hostMode != server.getPersonalGameMode()) server.setPersonalGameType(hostMode);
-            if (server.getGuestCommandAccess() != options.guestOpLevel > 0) server.setGuestCommandAccess(options.guestOpLevel > 0);
+            ServerPlayer host = hostPlayer(server);
+            if (hostMode != null && host != null && hostMode != host.gameMode.getGameModeForPlayer()) host.setGameMode(hostMode);
+            if (server.getPlayerList().isAllowCommandsForAllPlayers() != options.guestOpLevel > 0)
+                server.getPlayerList().setAllowCommandsForAllPlayers(options.guestOpLevel > 0);
 
-            if (server.getGameRules() != null) {
-                server.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.PVP, options.pvp, server);
+            if (server.getWorldData().getGameRules() != null) {
+                server.getWorldData().getGameRules().set(net.minecraft.world.level.gamerules.GameRules.PVP, options.pvp, server);
                 if (options.gamerules != null) options.gamerules.forEach((rule, value) -> setRule(server, rule, value));
             }
 
@@ -174,6 +176,59 @@ public class SocialBridge12111 implements SocialBridge {
             // Per guest (ChunkMapGuestViewMixin): the integrated server resets its own view distance to the host's every tick
             P2PHostState12111.setGuestViewCap(options.viewDistanceCap);
         });
+    }
+
+    private static GameType guestMode(IntegratedServer server, HostOptions options) {
+        GameType mode = options.guestGameMode != null ? GameType.byName(options.guestGameMode) : null;
+        return mode != null ? mode : server.getDefaultGameType();
+    }
+
+    private static ServerPlayer hostPlayer(IntegratedServer server) {
+        return server.getSingleplayerProfile() == null || server.getPlayerList() == null ? null
+            : server.getPlayerList().getPlayer(server.getSingleplayerProfile().id());
+    }
+
+    /** 1.21.11 has no unpublishServer(): close the LAN listener (not the host's memory channel) and reset the published state.
+     *  Fields are found by type/value, as names differ at runtime. */
+    private static void unpublish(IntegratedServer server) {
+        try {
+            for (var field : net.minecraft.server.network.ServerConnectionListener.class.getDeclaredFields()) {
+                if (field.getType() != List.class) continue;
+                field.setAccessible(true);
+                List<?> list = (List<?>) field.get(server.getConnection());
+                synchronized (list) {
+                    list.removeIf(o -> {
+                        if (!(o instanceof io.netty.channel.ChannelFuture f) || f.channel() instanceof io.netty.channel.local.LocalServerChannel) return false;
+                        f.channel().close();
+                        return true;
+                    });
+                }
+            }
+            int port = server.getPort();
+            for (var field : IntegratedServer.class.getDeclaredFields()) {
+                if (java.lang.reflect.Modifier.isStatic(field.getModifiers())) continue;
+                field.setAccessible(true);
+                if (field.getType() == int.class && field.getInt(server) == port) field.setInt(server, -1);
+                else if (field.getType() == net.minecraft.client.server.LanServerPinger.class && field.get(server) instanceof Thread pinger) {
+                    pinger.interrupt();
+                    field.set(server, null);
+                }
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            LOGGER.warn("Could not close the LAN listener: {}", e.toString());
+        }
+    }
+
+    private static void setField(IntegratedServer server, Class<?> type, Object value) {
+        try {
+            for (var field : IntegratedServer.class.getDeclaredFields()) {
+                if (field.getType() != type || java.lang.reflect.Modifier.isStatic(field.getModifiers())) continue;
+                field.setAccessible(true);
+                field.set(server, value);
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            LOGGER.warn("Could not update the published game mode: {}", e.toString());
+        }
     }
 
     /** Pre-26 rule names (HostScreenLogic.RULES, kept in lads-host.json) and the 26.x rules they became. */
@@ -210,7 +265,7 @@ public class SocialBridge12111 implements SocialBridge {
 
     /** The rule as the Host screen shows it: "true"/"false", or a number. Fire Tick is on while fire spreads at all. */
     private static String ruleValue(MinecraftServer server, String name) {
-        Object v = server.getGameRules().get(RULES.get(name));
+        Object v = server.getWorldData().getGameRules().get(RULES.get(name));
         if (FIRE_TICK.equals(name)) return String.valueOf(v instanceof Integer i && i != 0);
         if (v instanceof Boolean b) return String.valueOf(INVERTED.equals(name) != b);
         return String.valueOf(v);
@@ -220,7 +275,7 @@ public class SocialBridge12111 implements SocialBridge {
     static void setRule(MinecraftServer server, String name, String value) {
         GameRule<?> rule = RULES.get(name);
         if (rule == null || value == null) return;
-        GameRules rules = server.getGameRules();
+        GameRules rules = server.getWorldData().getGameRules();
         try {
             if (value.equals(ruleValue(server, name))) return;
             if (FIRE_TICK.equals(name)) {
@@ -238,7 +293,7 @@ public class SocialBridge12111 implements SocialBridge {
     @Override
     public Map<String, String> liveGamerules() {
         IntegratedServer server = Minecraft.getInstance().getSingleplayerServer();
-        if (server == null || server.getGameRules() == null) return Map.of();
+        if (server == null || server.getWorldData().getGameRules() == null) return Map.of();
         Map<String, String> out = new LinkedHashMap<>();
         for (String name : RULES.keySet()) {
             try {
@@ -254,7 +309,8 @@ public class SocialBridge12111 implements SocialBridge {
         IntegratedServer server = Minecraft.getInstance().getSingleplayerServer();
         if (server == null || options == null) return;
         options.allowCommands = server.getWorldData().isAllowCommands();
-        if (server.getPersonalGameMode() != null) options.hostGameMode = server.getPersonalGameMode().getName();
+        ServerPlayer host = hostPlayer(server);
+        if (host != null) options.hostGameMode = host.gameMode.getGameModeForPlayer().getName();
     }
 
     @Override
@@ -443,12 +499,12 @@ public class SocialBridge12111 implements SocialBridge {
     @Override
     public void chatAction(String text, String actionId) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.gui != null && mc.gui.chatListener() != null) {
+        if (mc.gui != null && mc.getChatListener() != null) {
             Component comp = Component.literal(text).withStyle(style ->
                 style.withClickEvent(new ClickEvent.RunCommand("/lads:social " + actionId))
                      .withUnderlined(true)
                      .withColor(0x3B82F6));
-            mc.execute(() -> mc.gui.chatListener().handleSystemMessage(comp, false));
+            mc.execute(() -> mc.getChatListener().handleSystemMessage(comp, false));
         }
     }
 
@@ -496,7 +552,7 @@ public class SocialBridge12111 implements SocialBridge {
     /** The social toasts over every screen (menus too) and clickable there; with no screen open the HUD draws them (GuiMixin). */
     public static void registerToasts() {
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
-            ScreenEvents.afterExtract(screen).register((s, g, mx, my, delta) -> {
+            ScreenEvents.afterRender(screen).register((s, g, mx, my, delta) -> {
                 if (!SocialToasts.isEmpty()) SocialToasts.render(new GuiGraphicsLadsAdapter(g, client.font), s.width, s.height, mx, my);
             });
             ScreenMouseEvents.allowMouseClick(screen).register((s, click) ->

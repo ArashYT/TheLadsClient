@@ -47,8 +47,6 @@
     "entity.renderer.feature.MixinShoulderParrotFeatureRenderer",
     "entity.renderer.feature.MixinWardenExtraTextureParts",
     "mods.imediatelyfast.MixinBatchableBufferSource",
-    "mods.iris.MixinFullyBufferedMultiBufferSource",
-    "mods.iris.MixinInnerWrappedRenderType",
     "mods.iris.MixinOuterWrappedRenderType",
     "mods.iris.old.MixinFullyBufferedMultiBufferSource",
     "mods.iris.old.MixinInnerWrappedRenderType",

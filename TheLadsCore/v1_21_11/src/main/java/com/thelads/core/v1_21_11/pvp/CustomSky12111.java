@@ -8,10 +8,12 @@ import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.renderpearl.api.pipeline.BlendFactor;
+import com.mojang.blaze3d.platform.DepthTestFunction;
+import com.mojang.blaze3d.platform.DestFactor;
+import com.mojang.blaze3d.platform.SourceFactor;
 import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.renderpearl.api.pipeline.ColorTargetState;
-import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.blaze3d.shaders.UniformType;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.thelads.core.client.CustomSky;
 import com.thelads.core.config.ModuleManager;
@@ -20,12 +22,12 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
+import java.util.OptionalInt;
 import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
@@ -33,13 +35,13 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.level.Level;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
 import org.joml.Vector4f;
 
 /**
  * Custom Skies on 26.x: the resource packs' OptiFine sky layers (client.CustomSky), loaded (textures included) on every resource
  * reload and drawn in the sky's render pass over the sky colour and sunrise, before the sun, moon and stars (CustomSkyMixin12111), turned
- * with the sun. One pipeline per blend mode on vanilla's position_tex_color shader, the brightness as its colour modulator; works on
- * Vulkan and OpenGL. Stands aside while an Iris shader pack renders the world (it draws its own sky).
+ * with the sun. One pipeline per blend mode on vanilla's position_tex_color shader, the brightness as its colour modulator; Stands aside while an Iris shader pack renders the world (it draws its own sky).
  */
 public final class CustomSky12111 {
     private static final boolean IRIS = FabricLoader.getInstance().isModLoaded("iris");
@@ -50,22 +52,20 @@ public final class CustomSky12111 {
     private static volatile List<CustomSky.Layer> layers = List.of();
     private static volatile Identifier[] textures = new Identifier[0];
     private static GpuBuffer cube;
-    private static GpuBufferSlice cubeSlice;
     private static CustomSkyModule module;
 
     static {
         for (CustomSky.Blend blend : CustomSky.Blend.values()) {
             PIPELINES[blend.ordinal()] = RenderPipeline.builder()
                 .withLocation(Identifier.fromNamespaceAndPath("theladscore", "pipeline/custom_sky_" + blend.name().toLowerCase(Locale.ROOT)))
-                .withBindGroupLayout(BindGroupLayouts.GLOBALS)
-                .withBindGroupLayout(BindGroupLayouts.PROJECTION)
-                .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+                .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+                .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
                 .withVertexShader("core/position_tex_color")
                 .withFragmentShader("core/position_tex_color")
-                .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
-                .withColorTargetState(new ColorTargetState(new BlendFunction(factor(blend.source), factor(blend.destination))))
-                .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
-                .withPrimitiveTopology(PrimitiveTopology.QUADS)
+                .withSampler("Sampler0")
+                .withBlend(new BlendFunction(source(blend.source), destination(blend.destination)))
+                .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST).withDepthWrite(false)
+                .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
                 .build();
         }
     }
@@ -73,20 +73,34 @@ public final class CustomSky12111 {
     private CustomSky12111() {}
 
     static void register() {
-        ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(Identifier.fromNamespaceAndPath("theladscore", "custom_sky"),
+        ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloader(Identifier.fromNamespaceAndPath("theladscore", "custom_sky"),
             (ResourceManagerReloadListener) CustomSky12111::load);
     }
 
-    private static BlendFactor factor(int gl) {
+    private static SourceFactor source(int gl) {
         return switch (gl) {
-            case 0 -> BlendFactor.ZERO;
-            case 1 -> BlendFactor.ONE;
-            case 0x300 -> BlendFactor.SRC_COLOR;
-            case 0x301 -> BlendFactor.ONE_MINUS_SRC_COLOR;
-            case 0x302 -> BlendFactor.SRC_ALPHA;
-            case 0x303 -> BlendFactor.ONE_MINUS_SRC_ALPHA;
-            case 0x306 -> BlendFactor.DST_COLOR;
-            case 0x307 -> BlendFactor.ONE_MINUS_DST_COLOR;
+            case 0 -> SourceFactor.ZERO;
+            case 1 -> SourceFactor.ONE;
+            case 0x300 -> SourceFactor.SRC_COLOR;
+            case 0x301 -> SourceFactor.ONE_MINUS_SRC_COLOR;
+            case 0x302 -> SourceFactor.SRC_ALPHA;
+            case 0x303 -> SourceFactor.ONE_MINUS_SRC_ALPHA;
+            case 0x306 -> SourceFactor.DST_COLOR;
+            case 0x307 -> SourceFactor.ONE_MINUS_DST_COLOR;
+            default -> throw new IllegalArgumentException("blend factor " + gl);
+        };
+    }
+
+    private static DestFactor destination(int gl) {
+        return switch (gl) {
+            case 0 -> DestFactor.ZERO;
+            case 1 -> DestFactor.ONE;
+            case 0x300 -> DestFactor.SRC_COLOR;
+            case 0x301 -> DestFactor.ONE_MINUS_SRC_COLOR;
+            case 0x302 -> DestFactor.SRC_ALPHA;
+            case 0x303 -> DestFactor.ONE_MINUS_SRC_ALPHA;
+            case 0x306 -> DestFactor.DST_COLOR;
+            case 0x307 -> DestFactor.ONE_MINUS_DST_COLOR;
             default -> throw new IllegalArgumentException("blend factor " + gl);
         };
     }
@@ -121,19 +135,18 @@ public final class CustomSky12111 {
     private static void buildCube() {
         float[] faces = CustomSky.FACES;
         try (ByteBufferBuilder bytes = ByteBufferBuilder.exactlySized(faces.length / 5 * DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize())) {
-            BufferBuilder builder = new BufferBuilder(bytes, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+            BufferBuilder builder = new BufferBuilder(bytes, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
             for (int v = 0; v < faces.length; v += 5) builder.addVertex(faces[v], faces[v + 1], faces[v + 2]).setUv(faces[v + 3], faces[v + 4]).setColor(-1);
             try (MeshData mesh = builder.buildOrThrow()) {
                 cube = RenderSystem.getDevice().createBuffer(() -> "Lads custom sky", GpuBuffer.USAGE_VERTEX | GpuBuffer.USAGE_COPY_DST, mesh.vertexBuffer());
             }
         }
-        cubeSlice = cube.slice();
     }
 
-    /** SkyRenderer.render, in its pass, just before the sun: {@code sunAngle} is the sun's turn in radians. */
-    public static void render(RenderPass pass, float sunAngle) {
+    /** Just before SkyRenderer.renderSunMoonAndStars, in a pass of its own on the main target (as vanilla draws the sky bodies): {@code sunAngle} is the sun's turn in radians. */
+    public static void render(float sunAngle) {
         List<CustomSky.Layer> sky = layers;
-        if (sky.isEmpty() || cubeSlice == null) return;
+        if (sky.isEmpty() || cube == null) return;
         if (module == null) module = (CustomSkyModule) ModuleManager.getInstance().getModule(CustomSkyModule.NAME);
         ClientLevel level = Minecraft.getInstance().level;
         if (!module.isEnabled() || level == null || level.dimension() != Level.OVERWORLD
@@ -141,7 +154,7 @@ public final class CustomSky12111 {
         Identifier[] ids = textures;
         float celestial = (float) (sunAngle / (2 * Math.PI)), rain = level.getRainLevel(1), thunder = level.getThunderLevel(1);
         long time = level.getDayTime();
-        var indices = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
+        var indices = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
         var textureManager = Minecraft.getInstance().getTextureManager();
         for (int i = 0; i < sky.size() && i < ids.length; i++) {
             CustomSky.Layer layer = sky.get(i);
@@ -150,15 +163,19 @@ public final class CustomSky12111 {
             layer.blend.color(brightness, RGBA);
             MATRIX.set(RenderSystem.getModelViewStack()).rotateY((float) (-Math.PI / 2));
             if (layer.rotate) MATRIX.rotate((float) Math.toRadians(layer.angle(celestial)), layer.axisX, layer.axisY, layer.axisZ);
-            GpuBufferSlice transform = RenderSystem.getDynamicUniforms().writeTransform(MATRIX, COLOR.set(RGBA[0], RGBA[1], RGBA[2], RGBA[3]));
+            GpuBufferSlice transform = RenderSystem.getDynamicUniforms().writeTransform(MATRIX,
+                COLOR.set(RGBA[0], RGBA[1], RGBA[2], RGBA[3]), new Vector3f(), new Matrix4f());
             AbstractTexture texture = textureManager.getTexture(ids[i]);
-            pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINES[layer.blend.ordinal()]));
-            RenderSystem.bindDefaultUniforms(pass);
-            pass.setUniform("DynamicTransforms", transform);
-            pass.setUniform("Sampler0", texture.getTextureView(), texture.getSampler());
-            pass.setVertexBuffer(0, cubeSlice);
-            pass.setIndexBuffer(indices.getBuffer(36), indices.type());
-            pass.drawIndexed(36, 1, 0, 0, 0);
+            try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Lads custom sky",
+                    Minecraft.getInstance().getMainRenderTarget().getColorTextureView(), OptionalInt.empty())) {
+                pass.setPipeline(PIPELINES[layer.blend.ordinal()]);
+                RenderSystem.bindDefaultUniforms(pass);
+                pass.setUniform("DynamicTransforms", transform);
+                pass.bindTexture("Sampler0", texture.getTextureView(), texture.getSampler());
+                pass.setVertexBuffer(0, cube);
+                pass.setIndexBuffer(indices.getBuffer(36), indices.type());
+                pass.drawIndexed(0, 0, 36, 1);
+            }
         }
     }
 }

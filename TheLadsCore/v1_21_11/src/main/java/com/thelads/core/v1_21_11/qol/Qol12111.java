@@ -93,8 +93,8 @@ public final class Qol12111 {
         ModuleSupport.registerUnavailable(GuiScaleOverride.NAME, "26.x keeps the GUI scale a whole number through its whole GUI renderer "
             + "(projection, scissor, text and item atlases): use the game's GUI Scale option.");
         ClientTickEvents.END_CLIENT_TICK.register(Qol12111::tick);
-        WorldRenderEvents.COLLECT_SUBMITS.register(Qol12111::chunkBorders);
-        WorldRenderEvents.COLLECT_SUBMITS.register(Qol12111::schematicOverlay);
+        WorldRenderEvents.BEFORE_ENTITIES.register(Qol12111::chunkBorders);
+        WorldRenderEvents.BEFORE_ENTITIES.register(Qol12111::schematicOverlay);
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (screen instanceof DisconnectedScreen) reconnectButton(client, screen);
             else if (screen instanceof DirectJoinServerScreen) directPing(client, screen);
@@ -250,11 +250,11 @@ public final class Qol12111 {
     private static void chunkBorders(WorldRenderContext context) {
         Minecraft mc = Minecraft.getInstance();
         if ((!ChunkBorders.on && !com.thelads.core.client.worldedit.WorldEditCUI.on) || mc.level == null || mc.getCameraEntity() == null) return;
-        Vec3 camera = context.levelState().cameraRenderState.pos;
+        Vec3 camera = context.worldState().cameraRenderState.pos;
         camX = camera.x;
         camY = camera.y;
         camZ = camera.z;
-        context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.lines(), Qol12111::drawChunkBorders);
+        context.commandQueue().submitCustomGeometry(context.matrices(), RenderTypes.lines(), Qol12111::drawChunkBorders);
     }
 
     private static void drawChunkBorders(PoseStack.Pose at, VertexConsumer buffer) {
@@ -272,11 +272,11 @@ public final class Qol12111 {
         if (!com.thelads.core.client.schematic.SchematicManager.isEnabled() || !com.thelads.core.client.schematic.SchematicManager.isLoaded()) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.getCameraEntity() == null) return;
-        Vec3 camera = context.levelState().cameraRenderState.pos;
+        Vec3 camera = context.worldState().cameraRenderState.pos;
         camX = camera.x;
         camY = camera.y;
         camZ = camera.z;
-        context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.lines(), Qol12111::drawSchematic);
+        context.commandQueue().submitCustomGeometry(context.matrices(), RenderTypes.lines(), Qol12111::drawSchematic);
     }
 
     private static void drawSchematic(PoseStack.Pose at, VertexConsumer buffer) {

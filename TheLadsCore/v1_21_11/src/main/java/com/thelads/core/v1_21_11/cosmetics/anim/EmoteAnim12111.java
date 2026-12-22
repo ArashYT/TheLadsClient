@@ -30,8 +30,6 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;
-import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.world.entity.Avatar;
@@ -48,7 +46,7 @@ import static com.thelads.core.client.cosmetics.anim.Emote.*;
  */
 public final class EmoteAnim12111 {
     public static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("theladscore", "emotes"));
-    public static final KeyMapping KEY = new KeyMapping("key.theladscore.emotes", InputConstants.Type.KEYBOARD, InputConstants.KEY_B, com.thelads.core.v1_21_11.feature.NativeKeyBindings.CATEGORY);
+    public static final KeyMapping KEY = new KeyMapping("key.theladscore.emotes", InputConstants.Type.KEYSYM, InputConstants.KEY_B, com.thelads.core.v1_21_11.feature.NativeKeyBindings.CATEGORY);
     private static final Map<String, KeyMapping> EMOTE_KEYS = new LinkedHashMap<>();
     private static final float MODEL_SCALE = 0.9375f;
     private static final String VERSION = "26.3";
@@ -60,7 +58,7 @@ public final class EmoteAnim12111 {
     public static void register() {
         KeyBindingHelper.registerKeyBinding(KEY);
         for (String id : EmoteLibrary.ids()) {
-            KeyMapping mapping = new KeyMapping(EmoteKeys.keyName(id), InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), CATEGORY);
+            KeyMapping mapping = new KeyMapping(EmoteKeys.keyName(id), InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), CATEGORY);
             EMOTE_KEYS.put(id, mapping);
             KeyBindingHelper.registerKeyBinding(mapping);
         }
@@ -167,16 +165,16 @@ public final class EmoteAnim12111 {
      * body's frame (the body does not pitch), then the model's axes and scale with the eyes at the origin, so ModelPart's own pivot and
      * rotation put the arm where third person has it. Drawn with an arm model of our own: the shared one belongs to the vanilla hand.
      */
-    public static void firstPersonArms(PoseStack pose, SubmitNodeCollector collector, PlayerRenderState player, FirstPersonHandsAndItemsRenderState state) {
+    public static void firstPersonArms(PoseStack pose, SubmitNodeCollector collector, float partialTicks) {
         LocalPlayer self = Minecraft.getInstance().player;
-        AvatarRenderState avatar = player.avatarRenderState;
-        if (self == null || avatar == null || avatar.isInvisible) return;
+        if (self == null || !(Minecraft.getInstance().getEntityRenderDispatcher().extractEntity(self, partialTicks) instanceof AvatarRenderState avatar)
+            || avatar.isInvisible) return;
         EmotePose emote = pose(self);
         if (emote == null || !emote.firstPersonArms()) return;
         boolean slim = avatar.skin.model() == PlayerModelType.SLIM;
         PlayerModel model = slim ? (slimArms != null ? slimArms : (slimArms = arms(true))) : (wideArms != null ? wideArms : (wideArms = arms(false)));
         pose.pushPose();
-        pose.rotateDegrees(Axis.XP, state.viewXRot);
+        pose.mulPose(Axis.XP.rotationDegrees(self.getViewXRot(partialTicks)));
         pose.scale(-MODEL_SCALE, -MODEL_SCALE, MODEL_SCALE);
         pose.translate(0, self.getEyeHeight() / MODEL_SCALE - 1.501f, 0);
         RenderType type = RenderTypes.entityTranslucent(avatar.skin.body().texturePath());
@@ -207,8 +205,8 @@ public final class EmoteAnim12111 {
         if (item.isEmpty()) return;
         pose.pushPose();
         model.translateToHand(avatar, arm, pose);
-        pose.rotateDegrees(Axis.XP, -90);
-        pose.rotateDegrees(Axis.YP, 180);
+        pose.mulPose(Axis.XP.rotationDegrees(-90));
+        pose.mulPose(Axis.YP.rotationDegrees(180));
         pose.translate((arm == HumanoidArm.LEFT ? -1 : 1) / 16f, 2 / 16f, -10 / 16f);
         item.submit(pose, collector, avatar.lightCoords, OverlayTexture.NO_OVERLAY, 0);
         pose.popPose();

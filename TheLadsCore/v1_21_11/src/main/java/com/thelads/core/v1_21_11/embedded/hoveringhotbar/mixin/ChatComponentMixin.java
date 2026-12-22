@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.Slice;
 @Mixin(ChatComponent.class)
 abstract class ChatComponentMixin {
 
-    @ModifyExpressionValue(method = "render(Lnet/minecraft/client/gui/components/ChatComponent$ChatGraphicsAccess;IILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;)V",
+    @ModifyExpressionValue(method = "render(Lnet/minecraft/client/gui/components/ChatComponent$ChatGraphicsAccess;IIZ)V",
                            at = @At(value = "CONSTANT", args = "intValue=40"),
                            slice = @Slice(to = @At(value = "INVOKE",
                                                    target = "Lnet/minecraft/client/Options;chatOpacity()Lnet/minecraft/client/OptionInstance;")))

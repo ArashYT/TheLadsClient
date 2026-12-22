@@ -452,7 +452,7 @@ final class SprintCapture {
     private static void key(KeyMapping mapping, boolean down) throws ReflectiveOperationException {
         Minecraft mc = Minecraft.getInstance();
         int key = InputConstants.getKey(mapping.saveString()).getValue();
-        Method press = KeyboardHandler.class.getDeclaredMethod("keyPress", long.class, int.class, KeyEvent.class);
+        Method press = QaReflect12111.method(KeyboardHandler.class, "method_1466", void.class, long.class, int.class, KeyEvent.class);
         press.setAccessible(true);
         press.invoke(mc.keyboardHandler, mc.getWindow().handle(), down ? InputConstants.PRESS : InputConstants.RELEASE,
             new KeyEvent(key, 0, 0)); // 26.3 (SDL): the physical key and no character

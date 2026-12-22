@@ -331,7 +331,7 @@ final class ServerFeaturesCapture {
 
     private static void inject() throws Exception {
         Connection connection = Minecraft.getInstance().getConnection().getConnection();
-        Field field = Connection.class.getDeclaredField("channel");
+        Field field = QaReflect12111.field(Connection.class, "field_11651", io.netty.channel.Channel.class);
         field.setAccessible(true);
         Channel channel = (Channel) field.get(connection);
         channel.eventLoop().execute(() -> {

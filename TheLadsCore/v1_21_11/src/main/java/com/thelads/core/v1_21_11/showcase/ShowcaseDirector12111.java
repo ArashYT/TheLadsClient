@@ -449,7 +449,7 @@ public final class ShowcaseDirector12111 {
             int w = mc.getWindow().getWidth(), h = mc.getWindow().getHeight();
             if (!(mx >= 0 && mx <= w && my >= 0 && my <= h)) {
                 double tx = lastCursorX >= 0 ? lastCursorX : w / 2.0, ty = lastCursorY >= 0 ? lastCursorY : h / 2.0;
-                ((com.thelads.core.v1_21_11.feature.qa.mixin.MouseHandlerQaInvoker) mc.mouseHandler).ladsQaMove(mc.getWindow().handle(), tx, ty, 0, 0);
+                ((com.thelads.core.v1_21_11.feature.qa.mixin.MouseHandlerQaInvoker) mc.mouseHandler).ladsQaMove(mc.getWindow().handle(), tx, ty);
             }
         }
 
@@ -490,7 +490,7 @@ public final class ShowcaseDirector12111 {
             double winX = curGuiX * scale;
             double winY = curGuiY * scale;
 
-            ((com.thelads.core.v1_21_11.feature.qa.mixin.MouseHandlerQaInvoker) mc.mouseHandler).ladsQaMove(mc.getWindow().handle(), winX, winY, 0, 0);
+            ((com.thelads.core.v1_21_11.feature.qa.mixin.MouseHandlerQaInvoker) mc.mouseHandler).ladsQaMove(mc.getWindow().handle(), winX, winY);
             lastCursorX = winX;
             lastCursorY = winY;
 
@@ -586,7 +586,7 @@ public final class ShowcaseDirector12111 {
                 return;
             }
             boolean title = screen instanceof TitleScreen || (screen != null && screen.getClass().getSimpleName().equals("LadsTitleScreen26"));
-            if (!title || mc.gui.overlay() != null || !mc.isGameLoadFinished()) {
+            if (!title || mc.getOverlay() != null || !mc.isGameLoadFinished()) {
                 titleSince = 0;
                 return;
             }
@@ -605,7 +605,7 @@ public final class ShowcaseDirector12111 {
         }
 
         boolean title = screen instanceof TitleScreen || (screen != null && screen.getClass().getSimpleName().equals("LadsTitleScreen26"));
-        if (!title || mc.gui.overlay() != null || !mc.isGameLoadFinished()) {
+        if (!title || mc.getOverlay() != null || !mc.isGameLoadFinished()) {
             titleSince = 0;
             return;
         }
@@ -626,8 +626,10 @@ public final class ShowcaseDirector12111 {
             var settings = new net.minecraft.world.level.LevelSettings(
                 "Lads Showcase",
                 net.minecraft.world.level.GameType.CREATIVE,
-                new net.minecraft.world.level.LevelSettings.DifficultySettings(net.minecraft.world.Difficulty.PEACEFUL, false, true),
+                false,
+                net.minecraft.world.Difficulty.PEACEFUL,
                 true,
+                new net.minecraft.world.level.gamerules.GameRules(net.minecraft.world.flag.FeatureFlags.DEFAULT_FLAGS),
                 net.minecraft.world.level.WorldDataConfiguration.DEFAULT
             );
             mc.createWorldOpenFlows().createFreshLevel(
@@ -685,7 +687,7 @@ public final class ShowcaseDirector12111 {
         mc.getWindow().setTitle(resolveWindowTitle(SECONDARY, playerName));
 
         // Keep Lads HUD VISIBLE
-        if (mc.gui.isHidden()) mc.gui.toggle();
+        mc.options.hideGui = false;
         mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
 
         // Turn Dynamic FPS off while active
@@ -1043,9 +1045,9 @@ public final class ShowcaseDirector12111 {
                     mc.options.setCameraType(CameraType.FIRST_PERSON);
                     mc.options.fov().set(baselineFov);
                     mc.options.guiScale().set(baselineGuiScale);
-                    if (mc.gui.isHidden()) mc.gui.toggle();
+                    mc.options.hideGui = false;
                     mc.gui.getChat().clearMessages(false);
-                    mc.gui.toastManager().clear();
+                    mc.getToastManager().clear();
                     if (mc.player != null) {
                         // inventory: the server-side `clear` syncs it; a client-side clear here wiped items a take gave right after reset
                         mc.player.setPos(spotX, groundY, spotZ);
@@ -1239,7 +1241,7 @@ public final class ShowcaseDirector12111 {
             case "hud" -> {
                 boolean on = "on".equalsIgnoreCase(cmd.arg(0, "on"));
                 mc.execute(() -> {
-                    if (mc.gui.isHidden() == on) mc.gui.toggle();
+                    mc.options.hideGui = !on;
                 });
             }
             case "hold" -> {
@@ -1279,7 +1281,7 @@ public final class ShowcaseDirector12111 {
                 for (int i = 0; i < count; i++) {
                     SCHEDULER.schedule(() -> mc.execute(() -> {
                         KeyMapping.click(InputConstants.getKey(mc.options.keyAttack.saveString()));
-                        if (mc.player != null) mc.player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
+                        if (mc.player != null) mc.player.swing(InteractionHand.MAIN_HAND, false);
                         if (mc.crosshairPickEntity != null) ShowcaseNpcs12111.hit(mc, mc.crosshairPickEntity); // NPCs are client-only: flash + sounds here
                     }), i * interval, TimeUnit.MILLISECONDS);
                 }
@@ -1363,7 +1365,7 @@ public final class ShowcaseDirector12111 {
                     final double fx = targetX, fy = targetY;
                     mc.execute(() -> {
                         double scale = mc.getWindow().getGuiScale();
-                        ((com.thelads.core.v1_21_11.feature.qa.mixin.MouseHandlerQaInvoker) mc.mouseHandler).ladsQaMove(mc.getWindow().handle(), fx * scale, fy * scale, 0, 0);
+                        ((com.thelads.core.v1_21_11.feature.qa.mixin.MouseHandlerQaInvoker) mc.mouseHandler).ladsQaMove(mc.getWindow().handle(), fx * scale, fy * scale);
                     });
                 }
             }
@@ -1390,7 +1392,7 @@ public final class ShowcaseDirector12111 {
                 long msPerChar = cmd.longArg(1, 0);
                 for (int i = 0; i < text.length(); i++) {
                     char ch = text.charAt(i);
-                    mc.execute(() -> ((com.thelads.core.v1_21_11.feature.qa.mixin.KeyboardHandlerQaInvoker) mc.keyboardHandler).ladsQaCharTyped(mc.getWindow().handle(), new CharacterEvent(ch)));
+                    mc.execute(() -> ((com.thelads.core.v1_21_11.feature.qa.mixin.KeyboardHandlerQaInvoker) mc.keyboardHandler).ladsQaCharTyped(mc.getWindow().handle(), new CharacterEvent(ch, 0)));
                     if (msPerChar > 0) Thread.sleep(msPerChar);
                 }
             }
@@ -1405,7 +1407,7 @@ public final class ShowcaseDirector12111 {
                         ((com.thelads.core.v1_21_11.feature.qa.mixin.KeyboardHandlerQaInvoker) mc.keyboardHandler).ladsQaKeyPress(handle, 1, press);
                         ((com.thelads.core.v1_21_11.feature.qa.mixin.KeyboardHandlerQaInvoker) mc.keyboardHandler).ladsQaKeyPress(handle, 0, press);
                         if (keyName.length() == 1) {
-                            ((com.thelads.core.v1_21_11.feature.qa.mixin.KeyboardHandlerQaInvoker) mc.keyboardHandler).ladsQaCharTyped(handle, new CharacterEvent(keyName.charAt(0)));
+                            ((com.thelads.core.v1_21_11.feature.qa.mixin.KeyboardHandlerQaInvoker) mc.keyboardHandler).ladsQaCharTyped(handle, new CharacterEvent(keyName.charAt(0), 0));
                         }
                     });
                 } else {
@@ -1758,7 +1760,7 @@ public final class ShowcaseDirector12111 {
         mc.execute(() -> {
             try {
                 Files.createDirectories(file.getParent());
-                Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), image -> {
+                Screenshot.takeScreenshot(mc.getMainRenderTarget(), image -> {
                     try { image.writeToFile(file); } catch (Exception e) { LOGGER.error("Showcase check screenshot failed", e); } finally { image.close(); }
                 });
             } catch (Exception e) { LOGGER.error("Showcase check screenshot failed", e); }

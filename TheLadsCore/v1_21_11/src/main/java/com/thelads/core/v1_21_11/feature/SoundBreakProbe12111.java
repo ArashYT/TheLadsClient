@@ -85,10 +85,10 @@ final class SoundBreakProbe12111 {
     }
 
     private static void follow(Minecraft mc) throws ReflectiveOperationException {
-        Object engine = field(mc.getSoundManager().getClass(), "soundEngine").get(mc.getSoundManager());
+        Object engine = QaReflect12111.field(net.minecraft.client.sounds.SoundManager.class, "field_5590", net.minecraft.client.sounds.SoundEngine.class).get(mc.getSoundManager());
         @SuppressWarnings("unchecked")
         Map<SoundInstance, net.minecraft.client.sounds.ChannelAccess.ChannelHandle> channels =
-            (Map<SoundInstance, net.minecraft.client.sounds.ChannelAccess.ChannelHandle>) field(engine.getClass(), "instanceToChannel").get(engine);
+            (Map<SoundInstance, net.minecraft.client.sounds.ChannelAccess.ChannelHandle>) QaReflect12111.field(net.minecraft.client.sounds.SoundEngine.class, "field_18950", Map.class).get(engine);
         for (var entry : watched.entrySet()) {
             Watch w = entry.getValue();
             if (w.lengthMs < 0 && entry.getKey().getSound() != null) w.lengthMs = oggMs(mc, entry.getKey());
@@ -97,7 +97,7 @@ final class SoundBreakProbe12111 {
             w.activeTicks++;
             handle.execute(channel -> {
                 try {
-                    int source = field(channel.getClass(), "source").getInt(channel);
+                    int source = QaReflect12111.field(com.mojang.blaze3d.audio.Channel.class, "field_18893", int.class).getInt(channel);
                     w.lastState = AL10.alGetSourcei(source, AL10.AL_SOURCE_STATE);
                     float gain = AL10.alGetSourcef(source, AL10.AL_GAIN);
                     w.minGain = Math.min(w.minGain, gain);
@@ -123,11 +123,5 @@ final class SoundBreakProbe12111 {
         long v = 0;
         for (int i = n - 1; i >= 0; i--) v = v << 8 | (b[at + i] & 0xFF);
         return v;
-    }
-
-    private static Field field(Class<?> type, String name) throws NoSuchFieldException {
-        for (Class<?> c = type; c != null; c = c.getSuperclass())
-            try { Field f = c.getDeclaredField(name); f.setAccessible(true); return f; } catch (NoSuchFieldException ignored) {}
-        throw new NoSuchFieldException(type.getName() + "." + name);
     }
 }

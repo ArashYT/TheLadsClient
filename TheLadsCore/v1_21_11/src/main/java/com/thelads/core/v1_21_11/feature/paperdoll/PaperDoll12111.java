@@ -51,7 +51,7 @@ public final class PaperDoll12111 {
         NativeAutohide.scopeOpacity = scope * (editor ? 1 : PaperDoll.INSTANCE.opacity());
         try {
             // As vanilla's inventory doll: flipped upright, centred on its bounding box; about 0.43 of the box per block.
-            graphics.entity(state, height * 0.43f, new Vector3f(0, state.boundingBoxHeight / 2 + 0.0625f, 0),
+            graphics.submitEntityRenderState(state, height * 0.43f, new Vector3f(0, state.boundingBoxHeight / 2 + 0.0625f, 0),
                 new Quaternionf().rotateZ((float) Math.PI), new Quaternionf(), x, y, x + width, y + height);
         } finally {
             NativeAutohide.scopeOpacity = scope;

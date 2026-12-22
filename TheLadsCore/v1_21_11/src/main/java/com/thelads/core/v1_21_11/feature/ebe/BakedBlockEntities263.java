@@ -1,6 +1,5 @@
 package com.thelads.core.v1_21_11.feature.ebe;
 
-import com.mojang.blaze3d.platform.Transparency;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.thelads.core.client.ebe.BakedBlockEntities;
@@ -23,7 +22,8 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.block.model.BlockModelPart;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.blockentity.BellRenderer;
 import net.minecraft.client.renderer.blockentity.ChestRenderer;
 import net.minecraft.client.renderer.blockentity.DecoratedPotRenderer;
@@ -32,18 +32,16 @@ import net.minecraft.client.renderer.blockentity.state.ChestRenderState.ChestMat
 import net.minecraft.client.renderer.texture.SpriteLoader;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.resources.model.sprite.Material;
-import net.minecraft.client.resources.model.sprite.SpriteId;
+import net.minecraft.client.resources.model.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.ItemInstance;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
@@ -56,11 +54,13 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.ChestLidController;
 import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity;
+import net.minecraft.world.level.block.entity.DecoratedPotPatterns;
 import net.minecraft.world.level.block.entity.EnderChestBlockEntity;
 import net.minecraft.world.level.block.entity.PotDecorations;
 import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
+import com.mojang.math.Axis;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -184,8 +184,10 @@ public final class BakedBlockEntities263 {
         return patterned(sides.back()) || patterned(sides.left()) || patterned(sides.right()) || patterned(sides.front());
     }
 
-    private static boolean patterned(Optional<? extends ItemInstance> side) {
-        return side.isPresent() && side.get().get(DataComponents.PROVIDES_POTTERY_PATTERN) != null;
+    private static boolean patterned(Optional<Item> side) {
+        if (side.isEmpty()) return false;
+        var pattern = DecoratedPotPatterns.getPatternFromItem(side.get()); // 1.21.11: the pattern is by item, not a data component
+        return pattern != null && pattern != DecoratedPotPatterns.BLANK;
     }
 
     /** DecoratedPotBlockEntity.loadAdditional (client): a sherd pot arriving with its chunk is meshed without its baked sides. */
@@ -251,19 +253,22 @@ public final class BakedBlockEntities263 {
                 if (chests && (block instanceof ChestBlock || block instanceof EnderChestBlock)) {
                     for (BlockState state : block.getStateDefinition().getPossibleStates()) {
                         ChestType type = state.hasProperty(ChestBlock.TYPE) ? state.getValue(ChestBlock.TYPE) : ChestType.SINGLE;
-                        TextureAtlasSprite sprite = sprite(Sheets.chooseSprite(chestMaterial(block, xmas), type));
+                        TextureAtlasSprite sprite = sprite(Sheets.chooseMaterial(chestMaterial(block, xmas), type));
                         if (sprite == null) break;
-                        ChestModel model = chestModels.computeIfAbsent(type, t -> new ChestModel(models.bakeLayer(ChestRenderer.LAYERS.select(t))));
+                        ChestModel model = chestModels.computeIfAbsent(type, t -> new ChestModel(models.bakeLayer(t == ChestType.LEFT ? ModelLayers.DOUBLE_CHEST_LEFT
+                            : t == ChestType.RIGHT ? ModelLayers.DOUBLE_CHEST_RIGHT : ModelLayers.CHEST)));
                         model.setupAnim(0f);
                         PoseStack pose = new PoseStack();
-                        pose.mulPose(ChestRenderer.modelTransformation(state.getValue(ChestBlock.FACING)));
+                        pose.translate(0.5f, 0.5f, 0.5f); // ChestRenderer.submit
+                        pose.mulPose(Axis.YP.rotationDegrees(-state.getValue(ChestBlock.FACING).toYRot()));
+                        pose.translate(-0.5f, -0.5f, -0.5f);
                         capture.begin();
                         model.renderToBuffer(pose, capture, 0, 0, -1);
                         put(state, capture.quads(sprite), false);
                     }
                 } else if (shulker != null && block instanceof ShulkerBoxBlock box) {
                     DyeColor color = box.getColor();
-                    TextureAtlasSprite sprite = sprite(color == null ? Sheets.DEFAULT_SHULKER_TEXTURE_LOCATION : Sheets.getShulkerBoxSprite(color));
+                    TextureAtlasSprite sprite = sprite(color == null ? Sheets.DEFAULT_SHULKER_TEXTURE_LOCATION : Sheets.getShulkerBoxMaterial(color));
                     if (sprite == null) continue;
                     for (BlockState state : block.getStateDefinition().getPossibleStates()) {
                         shulker.getAllParts().forEach(ModelPart::resetPose);
@@ -271,7 +276,11 @@ public final class BakedBlockEntities263 {
                         lid.setPos(0f, 24f, 0f); // ShulkerBoxModel.setupAnim at progress 0
                         lid.yRot = 0f;
                         PoseStack pose = new PoseStack();
-                        pose.mulPose(ShulkerBoxRenderer.modelTransform(state.getValue(ShulkerBoxBlock.FACING)));
+                        pose.translate(0.5f, 0.5f, 0.5f); // ShulkerBoxRenderer.prepareModel
+                        pose.scale(0.9995f, 0.9995f, 0.9995f);
+                        pose.mulPose(state.getValue(ShulkerBoxBlock.FACING).getRotation());
+                        pose.scale(1f, -1f, -1f);
+                        pose.translate(0f, -1f, 0f);
                         capture.begin();
                         shulker.render(pose, capture, 0, 0, -1);
                         put(state, capture.quads(sprite), false);
@@ -282,7 +291,9 @@ public final class BakedBlockEntities263 {
                     ModelPart potBase = models.bakeLayer(ModelLayers.DECORATED_POT_BASE), potSides = models.bakeLayer(ModelLayers.DECORATED_POT_SIDES);
                     for (BlockState state : block.getStateDefinition().getPossibleStates()) {
                         PoseStack pose = new PoseStack();
-                        pose.mulPose(DecoratedPotRenderer.modelTransformation(state.getValue(DecoratedPotBlock.HORIZONTAL_FACING)));
+                        pose.translate(0.5f, 0f, 0.5f); // DecoratedPotRenderer.submit
+                        pose.mulPose(Axis.YP.rotationDegrees(180f - state.getValue(DecoratedPotBlock.HORIZONTAL_FACING).toYRot()));
+                        pose.translate(-0.5f, 0f, -0.5f);
                         List<BakedQuad> quads = new ArrayList<>();
                         capture.begin();
                         for (String name : new String[] {"neck", "top", "bottom"}) potBase.getChild(name).render(pose, capture, 0, 0);
@@ -308,10 +319,10 @@ public final class BakedBlockEntities263 {
         private void put(BlockState state, List<BakedQuad> quads, boolean keepVanillaParts) {
             BlockStateModel original = vanilla.get(state);
             if (original == null || quads.isEmpty()) return;
-            out.put(state, new BakedModel(original, new Part(quads, original.particleMaterial()), keepVanillaParts));
+            out.put(state, new BakedModel(original, new Part(quads, original.particleIcon()), keepVanillaParts));
         }
 
-        private @Nullable TextureAtlasSprite sprite(SpriteId id) {
+        private @Nullable TextureAtlasSprite sprite(Material id) {
             TextureAtlasSprite sprite = atlas.getSprite(id.texture());
             if (sprite == null) LOG.warn("Baked block entities: {} is not in the block atlas, leaving it to its renderer", id.texture());
             return sprite;
@@ -345,8 +356,6 @@ public final class BakedBlockEntities263 {
 
         List<BakedQuad> quads(TextureAtlasSprite sprite) {
             List<BakedQuad> quads = new ArrayList<>(vertices.size() / 4);
-            Material.Baked material = new Material.Baked(sprite, false);
-            BakedQuad.MaterialInfo info = BakedQuad.MaterialInfo.of(material, Transparency.TRANSPARENT, -1, null, 0);
             for (int q = 0; q + 3 < vertices.size(); q += 4) {
                 float[] p = new float[12];
                 for (int v = 0; v < 4; v++) System.arraycopy(vertices.get(q + v), 0, p, v * 3, 3);
@@ -360,7 +369,7 @@ public final class BakedBlockEntities263 {
                     pos[i] = new Vector3f(vertex[0], vertex[1], vertex[2]);
                     uv[i] = UVPair.pack(sprite.getU(vertex[3]), sprite.getV(vertex[4]));
                 }
-                quads.add(new BakedQuad(pos[0], pos[1], pos[2], pos[3], uv[0], uv[1], uv[2], uv[3], DIRECTIONS[direction], info));
+                quads.add(new BakedQuad(pos[0], pos[1], pos[2], pos[3], uv[0], uv[1], uv[2], uv[3], -1, DIRECTIONS[direction], sprite, true, 0));
             }
             return List.copyOf(quads);
         }
@@ -372,22 +381,16 @@ public final class BakedBlockEntities263 {
         @Override public VertexConsumer setUv(float u, float v) { return this; }
         @Override public VertexConsumer setUv1(int u, int v) { return this; }
         @Override public VertexConsumer setUv2(int u, int v) { return this; }
-        @Override public VertexConsumer setUv3(float u, float v) { return this; }
         @Override public VertexConsumer setNormal(float x, float y, float z) { return this; }
         @Override public VertexConsumer setLineWidth(float width) { return this; }
     }
 
     /** The block entity's geometry as a block-model part (all quads unculled: none lies on a full block face). */
-    private record Part(List<BakedQuad> quads, Material.Baked particle) implements BlockStateModelPart {
+    private record Part(List<BakedQuad> quads, TextureAtlasSprite particle) implements BlockModelPart {
         @Override public List<BakedQuad> getQuads(@Nullable Direction direction) { return direction == null ? quads : List.of(); }
         // Flat-lit like the block entity renderer it replaces: smooth AO made baked chests darker (and much darker under shader packs).
         @Override public boolean useAmbientOcclusion() { return false; }
-        @Override public Material.Baked particleMaterial() { return particle; }
-        @Override public int materialFlags() {
-            int flags = 0;
-            for (BakedQuad quad : quads) flags |= quad.materialInfo().flags();
-            return flags;
-        }
+        @Override public TextureAtlasSprite particleIcon() { return particle; }
     }
 
     /**
@@ -406,7 +409,7 @@ public final class BakedBlockEntities263 {
         }
 
         @Override
-        public void collectParts(RandomSource random, List<BlockStateModelPart> output) {
+        public void collectParts(RandomSource random, List<BlockModelPart> output) {
             if (keepVanillaParts) vanilla.collectParts(random, output);
             output.add(part);
         }
@@ -415,11 +418,15 @@ public final class BakedBlockEntities263 {
         public void emitQuads(QuadEmitter emitter, BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random,
                               Predicate<@Nullable Direction> cullTest) {
             if (keepVanillaParts) vanilla.emitQuads(emitter, level, pos, state, random, cullTest);
-            if (BakedBlockEntities.bake(pos.asLong())) part.emitQuads(emitter, cullTest);
+            if (BakedBlockEntities.bake(pos.asLong())) {
+                // 1.21.11: the render layer is per block, not per quad; the entity textures need cutout.
+                emitter.pushTransform(quad -> { quad.renderLayer(ChunkSectionLayer.CUTOUT); return true; });
+                part.emitQuads(emitter, cullTest);
+                emitter.popTransform();
+            }
         }
 
-        @Override public Material.Baked particleMaterial() { return vanilla.particleMaterial(); }
-        @Override public int materialFlags() { return vanilla.materialFlags() | part.materialFlags(); }
+        @Override public TextureAtlasSprite particleIcon() { return vanilla.particleIcon(); }
     }
 
     /**

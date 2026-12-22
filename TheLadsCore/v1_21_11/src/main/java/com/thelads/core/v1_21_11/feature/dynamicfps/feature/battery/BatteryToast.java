@@ -23,7 +23,7 @@ public class BatteryToast extends BaseToast {
 			queuedToast.icon = icon;
 		} else {
 			queuedToast = new BatteryToast(title, icon);
-			Minecraft.getInstance().gui.toastManager().addToast(queuedToast);
+			Minecraft.getInstance().getToastManager().addToast(queuedToast);
 		}
 	}
 

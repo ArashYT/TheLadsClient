@@ -116,7 +116,7 @@ final class ShowcaseNpcs12111 {
         npc(name).entity.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(item));
     }
 
-    static void swing(String name) { npc(name).entity.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false); }
+    static void swing(String name) { npc(name).entity.swing(InteractionHand.MAIN_HAND, false); }
 
     static void sneak(String name, boolean on) { npc(name).entity.setShiftKeyDown(on); }
 
@@ -175,7 +175,7 @@ final class ShowcaseNpcs12111 {
 
     /** A chat line from an NPC, as servers send player chat ("<Name> text"). */
     static void chat(Minecraft mc, String name, String text) {
-        mc.gui.chatListener().handleSystemMessage(net.minecraft.network.chat.Component.literal("<" + npc(name).entity.getPlainTextName() + "> " + text), false); // the path plugin chat takes
+        mc.getChatListener().handleSystemMessage(net.minecraft.network.chat.Component.literal("<" + npc(name).entity.getPlainTextName() + "> " + text), false); // the path plugin chat takes
     }
 
     static void clear(Minecraft mc) {

@@ -36,7 +36,7 @@ public final class PlayerActions {
                 case "Standing"->player.onGround()&&player.getDeltaMovement().horizontalDistanceSqr()<=.0001;
                 case "Jumping"->!player.onGround()&&player.getDeltaMovement().y>0;case "Falling"->!player.onGround()&&player.getDeltaMovement().y<-.08;
                 case "Sleeping"->player.isSleeping();case "Climbing"->player.onClimbable();case "In Water"->player.isInWater();case "On Fire"->player.isOnFire();
-                case "Attacking"->player.isSwinging();case "Blocking"->player.isBlocking();case "Hurt"->player.hurtTime>0;case "Dead"->!player.isAlive();case "Spectating"->player.isSpectator();
+                case "Attacking"->player.swinging;case "Blocking"->player.isBlocking();case "Hurt"->player.hurtTime>0;case "Dead"->!player.isAlive();case "Spectating"->player.isSpectator();
                 default->{var detector=states.get(ModuleManager.getInstance().getModule("Paperdoll").getOption(name));yield detector!=null&&detector.test(player);}
             };
     }

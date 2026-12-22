@@ -50,7 +50,7 @@ public final class NativeDynamicFPSProbe {
     private NativeDynamicFPSProbe() {}
     public static void tick() {
         var mc = Minecraft.getInstance();
-        if (titleDone || !Boolean.getBoolean("thelads.verifyBackgroundPolicies") || mc.screen == null || mc.gui.overlay() != null) return;
+        if (titleDone || !Boolean.getBoolean("thelads.verifyBackgroundPolicies") || mc.screen == null || mc.getOverlay() != null) return;
         titleDone = true;
         try { run(); }
         catch (Throwable failure) { LoggerFactory.getLogger("TheLadsCore").error("Lads background policy probe FAILED", failure); }
@@ -78,8 +78,8 @@ public final class NativeDynamicFPSProbe {
         boolean focused = field(WindowObserver.class, "isFocused").getBoolean(observer);
         boolean hovered = field(WindowObserver.class, "isHovered").getBoolean(observer);
         boolean iconified = field(WindowObserver.class, "isIconified").getBoolean(observer);
-        var actualFocused = field(Window.class, "focused"); var actualIconified = field(Window.class, "iconified");
-        boolean actualFocus = actualFocused.getBoolean(mc.getWindow()), actualHidden = actualIconified.getBoolean(mc.getWindow());
+        var actualFocused = field(Minecraft.class, "windowActive"); var actualIconified = field(Window.class, "iconified");
+        boolean actualFocus = actualFocused.getBoolean(mc), actualHidden = actualIconified.getBoolean(mc.getWindow());
         var batteryStatus = field(BatteryTracker.class, "status"); var batteryPresent = field(BatteryTracker.class, "present");
         Object batteryBefore = batteryStatus.get(null), presentBefore = batteryPresent.get(null);
         try {
@@ -98,7 +98,7 @@ public final class NativeDynamicFPSProbe {
             field(DynamicFPSMod.class, "isKeybindDisabled").setBoolean(null, false);
             field(DynamicFPSMod.class, "isForcingLowFPS").setBoolean(null, false);
             ((DropdownOption) module.getOption("Mode")).setIndex(0);
-            actualFocused.setBoolean(mc.getWindow(), true); actualIconified.setBoolean(mc.getWindow(), false);
+            actualFocused.setBoolean(mc, true); actualIconified.setBoolean(mc.getWindow(), false);
             FramerateLimitTracker tracker = new FramerateLimitTracker(mc.options, mc); tracker.setFramerateLimit(144);
             int vanillaFocused = tracker.getFramerateLimit();
             module.setEnabled(true); window(observer, true, false, false);
@@ -199,11 +199,11 @@ public final class NativeDynamicFPSProbe {
                 field(WindowObserver.class, "isFocused").setBoolean(observer, focused);
                 field(WindowObserver.class, "isHovered").setBoolean(observer, hovered);
                 field(WindowObserver.class, "isIconified").setBoolean(observer, iconified);
-                actualFocused.setBoolean(mc.getWindow(), actualFocus); actualIconified.setBoolean(mc.getWindow(), actualHidden);
+                actualFocused.setBoolean(mc, actualFocus); actualIconified.setBoolean(mc.getWindow(), actualHidden);
                 batteryStatus.set(null, batteryBefore); batteryPresent.set(null, presentBefore);
                 preferences.forEach(Option::load); module.setEnabled(enabled); module.setLastModified(modified);
                 for (SoundSource source : SoundSource.values()) method(SmoothVolumeHandler.class, "updateVolume", SoundSource.class).invoke(null, source);
-                mc.invalidateSurfaceConfiguration();
+                mc.getWindow().updateVsync(mc.options.enableVsync().get());
             }
         }
         LoggerFactory.getLogger("TheLadsCore").info("Lads background policy probe END: {} passed, 0 failed (transformed hooks; synthetic focus/battery; preferences restored)", passed);

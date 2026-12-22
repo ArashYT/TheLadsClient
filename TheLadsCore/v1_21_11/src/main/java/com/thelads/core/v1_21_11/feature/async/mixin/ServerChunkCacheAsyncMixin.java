@@ -21,7 +21,7 @@ abstract class ServerChunkCacheAsyncMixin {
     @Inject(method = "getChunk(IILnet/minecraft/world/level/chunk/status/ChunkStatus;Z)Lnet/minecraft/world/level/chunk/ChunkAccess;", at = @At("HEAD"), cancellable = true)
     private void lads$workerChunk(int x, int z, ChunkStatus status, boolean load, CallbackInfoReturnable<ChunkAccess> cir) {
         if (!AsyncTicking.onWorker()) return;
-        ChunkHolder holder = getVisibleChunkIfPresent(ChunkPos.pack(x, z));
+        ChunkHolder holder = getVisibleChunkIfPresent(ChunkPos.asLong(x, z));
         ChunkAccess chunk = holder == null ? null : holder.getChunkIfPresent(status);
         if (chunk == null && load) throw AsyncTicking.unsafe("chunk " + x + ", " + z + " would have to be loaded");
         cir.setReturnValue(chunk);
@@ -30,7 +30,7 @@ abstract class ServerChunkCacheAsyncMixin {
     @Inject(method = "getChunkNow", at = @At("HEAD"), cancellable = true)
     private void lads$workerChunkNow(int x, int z, CallbackInfoReturnable<LevelChunk> cir) {
         if (!AsyncTicking.onWorker()) return;
-        ChunkHolder holder = getVisibleChunkIfPresent(ChunkPos.pack(x, z));
+        ChunkHolder holder = getVisibleChunkIfPresent(ChunkPos.asLong(x, z));
         cir.setReturnValue(holder != null && holder.getChunkIfPresent(ChunkStatus.FULL) instanceof LevelChunk chunk ? chunk : null);
     }
 }
