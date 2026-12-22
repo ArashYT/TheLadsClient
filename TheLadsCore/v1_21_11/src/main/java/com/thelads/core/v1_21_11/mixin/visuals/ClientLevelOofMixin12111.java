@@ -27,7 +27,7 @@ public abstract class ClientLevelOofMixin12111 {
         int kind = PvpVisuals12111.oofKind(sound);
         if (kind == 0 || !OofModule.replaces(kind)) return;
         ci.cancel();
-        Vec3 ear = Minecraft.getInstance().gameRenderer.mainCamera().position();
+        Vec3 ear = Minecraft.getInstance().gameRenderer.getMainCamera().position();
         if (!OofModule.playFile(Math.sqrt(ear.distanceToSqr(x, y, z))))
             playSound(x, y, z, PvpVisuals12111.OOF, source, volume * OofModule.volume(), pitch, delay, seed);
     }

@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 @Mixin(targets = "net.minecraft.client.renderer.texture.SpriteContents$AnimatedTexture")
 public abstract class AnimatedTextureAnimationMixin {
     @ModifyArg(method = "createAnimationState", at = @At(value = "INVOKE",
-        target = "Lcom/mojang/renderpearl/api/device/GpuDevice;createTexture(Ljava/util/function/Supplier;ILcom/mojang/renderpearl/api/GpuFormat;IIII)Lcom/mojang/renderpearl/api/textures/GpuTexture;"),
+        target = "Lcom/mojang/blaze3d/systems/GpuDevice;createTexture(Ljava/util/function/Supplier;ILcom/mojang/blaze3d/textures/TextureFormat;IIII)Lcom/mojang/blaze3d/textures/GpuTexture;"),
         index = 1)
     private int lads$copySource(int usage) {
         return usage | GpuTexture.USAGE_COPY_SRC;
