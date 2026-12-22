@@ -21,6 +21,8 @@ public final class NativeFlashback {
     /** QA only (FlashbackExportProbe): exports run exactly as stock Flashback runs them. */
     public static volatile boolean qaStock;
     private static String warnedFolder;
+    /** The encoder this export uses instead of the one asked for, while ExportJobMixin has chosen one. */
+    public static String encoderOverride;
     private NativeFlashback() {}
 
     public static FlashbackModule module() { return (FlashbackModule) ModuleManager.getInstance().getModule(FlashbackModule.NAME); }

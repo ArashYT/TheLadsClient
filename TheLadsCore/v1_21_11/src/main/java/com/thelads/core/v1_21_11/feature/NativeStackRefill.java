@@ -9,7 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -59,11 +59,11 @@ public final class NativeStackRefill {
             if (shouldRefill) {
                 int matchSlot = findMatchingInventorySlot(inv, lastMainHandStack);
                 if (matchSlot != -1) {
-                    mc.gameMode.handleContainerInput(
+                    mc.gameMode.handleClickType(
                             player.inventoryMenu.containerId,
                             matchSlot,
                             currentSlot,
-                            ContainerInput.SWAP,
+                            ClickType.SWAP,
                             player
                     );
                     currentMain = player.getMainHandItem();
@@ -77,11 +77,11 @@ public final class NativeStackRefill {
             if (shouldRefill) {
                 int matchSlot = findMatchingInventorySlot(inv, lastOffHandStack);
                 if (matchSlot != -1) {
-                    mc.gameMode.handleContainerInput(
+                    mc.gameMode.handleClickType(
                             player.inventoryMenu.containerId,
                             matchSlot,
                             40,
-                            ContainerInput.SWAP,
+                            ClickType.SWAP,
                             player
                     );
                     currentOff = player.getOffhandItem();

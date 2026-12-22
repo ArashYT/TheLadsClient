@@ -186,7 +186,7 @@ public class ManageScreenshotsScreen extends Screen implements ConfigListener, O
             20,
             20,
             OPEN_FOLDER_ICON,
-            btn -> com.mojang.blaze3d.Blaze3D.openPath(CONFIG.getOrFallback(ScreenshotViewerOptions.SCREENSHOTS_FOLDER, (java.util.function.Supplier<? extends File>) ScreenshotViewerUtils::getVanillaScreenshotsFolder).toPath()),
+            btn -> net.minecraft.util.Util.getPlatform().openPath(CONFIG.getOrFallback(ScreenshotViewerOptions.SCREENSHOTS_FOLDER, (java.util.function.Supplier<? extends File>) ScreenshotViewerUtils::getVanillaScreenshotsFolder).toPath()),
             ScreenshotViewerTexts.OPEN_FOLDER,
             ScreenshotViewerTexts.OPEN_FOLDER
          )
@@ -501,10 +501,13 @@ public class ManageScreenshotsScreen extends Screen implements ConfigListener, O
          super(x, y, width, height, message, onPress, Supplier::get);
       }
 
-      public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
-         if (this.visible) {
-            this.renderWidget(context, mouseX, mouseY, delta);
-         }
+      // 1.21.11: AbstractWidget.render is final and sets isHovered from the mouse; the screen decides hover (updateHoveredState), so restore it here.
+      private boolean manualHover;
+
+      @Override
+      protected void renderContents(GuiGraphics context, int mouseX, int mouseY, float delta) {
+         this.isHovered = this.manualHover;
+         super.renderContents(context, mouseX, mouseY, delta);
       }
 
       public boolean isHoveredOrFocused() {
@@ -513,7 +516,8 @@ public class ManageScreenshotsScreen extends Screen implements ConfigListener, O
 
       @Override
       public void updateHoveredState(int mouseX, int mouseY) {
-         this.isHovered = mouseX >= this.getX() && mouseY >= this.getY() && mouseX < this.getX() + this.width && mouseY < this.getY() + this.height;
+         this.manualHover = mouseX >= this.getX() && mouseY >= this.getY() && mouseX < this.getX() + this.width && mouseY < this.getY() + this.height;
+         this.isHovered = this.manualHover;
       }
    }
 
@@ -534,11 +538,14 @@ public class ManageScreenshotsScreen extends Screen implements ConfigListener, O
          return this;
       }
 
-      public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
-         if (this.visible) {
-            this.renderWidget(context, mouseX, mouseY, delta);
-            this.applyTooltip(context, mouseX, mouseY);
-         }
+      // 1.21.11: see ExtendedButtonWidget.
+      private boolean manualHover;
+
+      @Override
+      protected void renderContents(GuiGraphics context, int mouseX, int mouseY, float delta) {
+         this.isHovered = this.manualHover;
+         super.renderContents(context, mouseX, mouseY, delta);
+         this.applyTooltip(context, mouseX, mouseY);
       }
 
       private void applyTooltip(GuiGraphics context, int mouseX, int mouseY) {
@@ -568,7 +575,8 @@ public class ManageScreenshotsScreen extends Screen implements ConfigListener, O
 
       @Override
       public void updateHoveredState(int mouseX, int mouseY) {
-         this.isHovered = mouseX >= this.getX() && mouseY >= this.getY() && mouseX < this.getX() + this.width && mouseY < this.getY() + this.height;
+         this.manualHover = mouseX >= this.getX() && mouseY >= this.getY() && mouseX < this.getX() + this.width && mouseY < this.getY() + this.height;
+         this.isHovered = this.manualHover;
       }
    }
 }

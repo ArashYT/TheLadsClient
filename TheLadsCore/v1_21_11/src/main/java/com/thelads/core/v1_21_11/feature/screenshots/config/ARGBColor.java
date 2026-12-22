@@ -8,13 +8,13 @@ import com.google.gson.stream.JsonWriter;
 import io.github.lgatodu47.catconfig.ConfigAccess;
 import io.github.lgatodu47.catconfig.ConfigOption;
 import io.github.lgatodu47.catconfig.ValueSerializationHelper;
-import io.github.lgatodu47.catconfigmc.OldEditBox;
 import java.io.IOException;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
@@ -65,7 +65,7 @@ public record ARGBColor(int value) {
       ARGBColor.ColorTextField widget = new ARGBColor.ColorTextField(Minecraft.getInstance().font, 0, 0, 80, 20, Component.empty());
       widget.setMaxLength(9);
       widget.setValue(config.get(option).map(ARGBColor::toHex).orElse("#"));
-      widget.setTextPredicate(s -> s.startsWith("#") && (s.substring(1).isEmpty() || fromHex(s).isPresent()));
+      widget.setFilter(s -> s.startsWith("#") && (s.substring(1).isEmpty() || fromHex(s).isPresent()));
       widget.setResponder(s -> {
          if (!s.isEmpty() && !s.substring(1).isEmpty()) {
             fromHex(s).ifPresent(color -> config.put(option, color));
@@ -76,7 +76,7 @@ public record ARGBColor(int value) {
       return widget;
    }
 
-   public static class ColorTextField extends OldEditBox {
+   public static class ColorTextField extends EditBox {
       public ColorTextField(Font renderer, int x, int y, int width, int height, Component text) {
          super(renderer, x, y, width, height, text);
       }

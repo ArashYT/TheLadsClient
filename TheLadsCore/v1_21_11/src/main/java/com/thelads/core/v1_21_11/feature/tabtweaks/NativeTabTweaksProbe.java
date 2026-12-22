@@ -13,7 +13,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.*;
 import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraft.client.renderer.state.gui.*;
+import net.minecraft.client.gui.render.state.*;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
@@ -141,7 +141,7 @@ public final class NativeTabTweaksProbe {
     private static void headAndBoss(Minecraft mc) throws Exception {
         var state = new GuiRenderState(); var graphics = new GuiGraphics(mc, state, 0, 0);
         var before = new Matrix3x2f(graphics.pose());
-        ((Head) new PlayerFaceExtractor()).ladsTab$draw(graphics, DefaultPlayerSkin.getDefaultTexture(), 10, 20, 8, true, true, -1);
+        ((Head) new PlayerFaceRenderer()).ladsTab$draw(graphics, DefaultPlayerSkin.getDefaultTexture(), 10, 20, 8, true, true, -1);
         var drawn = capture(state, graphics.pose().equals(before));
         check(drawn.blits.size() == 2 && drawn.blits.stream().anyMatch(b -> b.x1() - b.x0() == 9)
                 && drawn.blits.stream().anyMatch(b -> b.v1() < b.v0()) && drawn.restored,
@@ -152,7 +152,8 @@ public final class NativeTabTweaksProbe {
         try {
             if (bossBar != null) bossBar.setEnabled(false);
             var boss = new BossHealthOverlay(mc);
-            var eventsField = BossHealthOverlay.class.getDeclaredField("events"); eventsField.setAccessible(true);
+            var eventsField = Arrays.stream(BossHealthOverlay.class.getDeclaredFields()).filter(field -> Map.class.isAssignableFrom(field.getType())).findFirst().orElseThrow(); // by type: names are intermediary at runtime
+            eventsField.setAccessible(true);
             @SuppressWarnings("unchecked") var events = (Map<UUID, LerpingBossEvent>) eventsField.get(boss);
             UUID id = new UUID(4, 8);
             events.put(id, new LerpingBossEvent(id, Component.literal("Local probe boss"), 0.5F, BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.PROGRESS, false, false, false));
@@ -183,8 +184,8 @@ public final class NativeTabTweaksProbe {
         var collected = new ArrayList<GuiTextRenderState>(); state.forEachText(collected::add);
         for (var value : collected) {
             var builder = new StringBuilder();
-            ((FormattedCharSequence) field(value, "text")).accept((index, style, codepoint) -> { builder.appendCodePoint(codepoint); return true; });
-            text.add(new Text(builder.toString(), (int) field(value,"color"), (boolean) field(value,"dropShadow"), (int) field(value,"x"), new Matrix3x2f(value.pose)));
+            value.text.accept((index, style, codepoint) -> { builder.appendCodePoint(codepoint); return true; });
+            text.add(new Text(builder.toString(), value.color, value.dropShadow, value.x, new Matrix3x2f(value.pose)));
         }
         state.forEachElement(e -> { if (e instanceof BlitRenderState b) blits.add(b); if (e instanceof ColoredRectangleRenderState r) rectangles.add(r); }, GuiRenderState.TraverseRange.ALL);
         return new Rendered(text, blits, rectangles, restored);

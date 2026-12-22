@@ -10,7 +10,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -24,7 +24,7 @@ public final class NativeMouseTweaks implements MouseTweaksModule.Menu<Slot, Ite
     /** What MouseTweaksMixin adds to AbstractContainerScreen. */
     public interface Screen {
         Slot lads$slotAt(double x, double y);
-        void lads$click(Slot slot, int button, ContainerInput input);
+        void lads$click(Slot slot, int button, ClickType input);
         /** An item's own wheel action (a bundle's) owns scrolling over this slot. */
         boolean lads$itemScrolls(Slot slot);
     }
@@ -93,7 +93,7 @@ public final class NativeMouseTweaks implements MouseTweaksModule.Menu<Slot, Ite
     @Override public int limit(Slot slot, ItemStack item) { return slot.getMaxStackSize(item); }
     @Override public int y(Slot slot) { return slot.y; }
     @Override public void click(Slot slot, int button, boolean quickMove) {
-        ((Screen) screen).lads$click(slot, button, quickMove ? ContainerInput.QUICK_MOVE : ContainerInput.PICKUP);
+        ((Screen) screen).lads$click(slot, button, quickMove ? ClickType.QUICK_MOVE : ClickType.PICKUP);
     }
 
     /** In the player's own inventory: hotbar and main inventory. Elsewhere: the player's 36 slots and the container's. */

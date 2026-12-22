@@ -17,7 +17,7 @@ import com.thelads.core.v1_21_11.feature.tabtweaks.config.TabTweaksConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.PlayerFaceExtractor;
+import net.minecraft.client.gui.components.PlayerFaceRenderer;
 import net.minecraft.client.gui.components.PlayerTabOverlay;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
@@ -56,7 +56,7 @@ public class PlayerTabOverlayMixin {
     );
     @Shadow @Final private Minecraft minecraft;
     @SuppressWarnings("InstantiationOfUtilityClass")
-    @Unique PlayerFaceExtractor ladsTab$playerFaceRenderer = new PlayerFaceExtractor();
+    @Unique PlayerFaceRenderer ladsTab$playerFaceRenderer = new PlayerFaceRenderer();
     /** Where the list is drawn this frame (its move and scale on the GUI's pose); null outside its render. */
     @Unique private Matrix3x2f lads$pose;
     /** A listed player shows the Lads badge this frame: every row gets the badge column left of the head (heads stay aligned). */
@@ -105,7 +105,7 @@ public class PlayerTabOverlayMixin {
         return TabTweaksConfig.current().layout ? TabTweaksConfig.current().tabFooterColor : color;
     }
 
-    @WrapMethod(method = "extractPingIcon")
+    @WrapMethod(method = "renderPingIcon")
     private void textLatency(GuiGraphics graphics, int slotWidth, int xo, int yo, PlayerInfo info, Operation<Void> original) {
         if (!TabTweaksConfig.current().showPingInTab) {
             original.call(graphics, slotWidth, xo, yo, info);
@@ -173,31 +173,31 @@ public class PlayerTabOverlayMixin {
         return TabTweaksConfig.current().layout ? TabTweaksConfig.current().playersPerColumn : original;
     }
 
-    @WrapWithCondition(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/PlayerFaceExtractor;render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/resources/Identifier;IIIZZI)V"))
+    @WrapWithCondition(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/PlayerFaceRenderer;draw(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/resources/Identifier;IIIZZI)V"))
     private boolean removeHeadRendering(GuiGraphics graphics, Identifier texture, int x, int y, int size, boolean hat, boolean flip, int color) {
         return !TabTweaksConfig.current().removeHeads;
     }
 
     // This is heavily inspired by VanillaHUD shout-out to ImToggle because I basically stole his idea
     // https://github.com/Polyfrost/VanillaHUD
-    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/PlayerFaceExtractor;render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/resources/Identifier;IIIZZI)V"))
+    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/PlayerFaceRenderer;draw(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/resources/Identifier;IIIZZI)V"))
     private void betterHatLayer(GuiGraphics graphics, Identifier texture, int x, int y, int size, boolean hat, boolean flip, int color, Operation<Void> original) {
         if (lads$badgeColumn) x += LadsBadge.TAB_SIZE + LadsBadge.GAP;
         if (TabTweaksConfig.current().improvedHeads) {
             // Null seen once in a showcase run (crash 2026-10-24 10:35, hold Tab with client NPC entries): an overlay built without the initializer
-            if (ladsTab$playerFaceRenderer == null) ladsTab$playerFaceRenderer = new PlayerFaceExtractor();
+            if (ladsTab$playerFaceRenderer == null) ladsTab$playerFaceRenderer = new PlayerFaceRenderer();
             ((Head) ladsTab$playerFaceRenderer).ladsTab$draw(graphics, texture, x, y, size, hat, flip, color);
         } else {
             original.call(graphics, texture, x, y, size, hat, flip, color);
         }
     }
 
-    @WrapWithCondition(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/PlayerTabOverlay;extractPingIcon(Lnet/minecraft/client/gui/GuiGraphics;IIILnet/minecraft/client/multiplayer/PlayerInfo;)V"))
+    @WrapWithCondition(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/PlayerTabOverlay;renderPingIcon(Lnet/minecraft/client/gui/GuiGraphics;IIILnet/minecraft/client/multiplayer/PlayerInfo;)V"))
     private boolean removeLatencyRendering(PlayerTabOverlay instance, GuiGraphics graphics, int slotWidth, int xo, int yo, PlayerInfo info) {
         return !TabTweaksConfig.current().removePing;
     }
 
-    @ModifyArg(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;III)V"), index = 2)
+    @ModifyArg(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;III)V"), index = 2)
     private int modifyNamePosition(int original) {
         if (TabTweaksConfig.current().removeHeads) return original - 8;
         else if (TabTweaksConfig.current().improvedHeads) return original + 1;
@@ -224,9 +224,9 @@ public class PlayerTabOverlayMixin {
         return orig;
     }
 
-    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;III)V", ordinal = 0))
+    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;III)V", ordinal = 0))
     private void removeHeaderShadow(GuiGraphics instance, Font font, FormattedCharSequence str, int x, int y, int color, Operation<Void> original) {
-        if (TabTweaksConfig.current().removeHeaderShadow) instance.text(font, str, x, y, color, false);
+        if (TabTweaksConfig.current().removeHeaderShadow) instance.drawString(font, str, x, y, color, false);
         else original.call(instance, font, str, x, y, color);
     }
 
@@ -237,7 +237,7 @@ public class PlayerTabOverlayMixin {
     }
 
     /** The badge sits in its column at the row's left edge, left of the head; the name moves right with the head. */
-    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;III)V", ordinal = 0))
+    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;III)V", ordinal = 0))
     private void removeBodyShadow(GuiGraphics instance, Font font, Component str, int x, int y, int color, Operation<Void> original, @Local PlayerInfo info) {
         int textX = x;
         if (lads$badgeColumn) {
@@ -249,22 +249,22 @@ public class PlayerTabOverlayMixin {
                     LadsBadge.TEXTURE_SIZE, LadsBadge.TEXTURE_SIZE, LadsBadge.TEXTURE_SIZE, LadsBadge.TEXTURE_SIZE, badgeColor);
             }
         }
-        if (TabTweaksConfig.current().removeBodyShadow) instance.text(font, str, textX, y, color, false);
+        if (TabTweaksConfig.current().removeBodyShadow) instance.drawString(font, str, textX, y, color, false);
         else original.call(instance, font, str, textX, y, color);
     }
 
-    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;III)V", ordinal = 1))
+    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;III)V", ordinal = 1))
     private void removeFooterShadow(GuiGraphics instance, Font font, FormattedCharSequence str, int x, int y, int color, Operation<Void> original) {
-        if (TabTweaksConfig.current().removeFooterShadow) instance.text(font, str, x, y, color, false);
+        if (TabTweaksConfig.current().removeFooterShadow) instance.drawString(font, str, x, y, color, false);
         else original.call(instance, font, str, x, y, color);
     }
 
-    @WrapWithCondition(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/PlayerFaceExtractor;render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/resources/Identifier;IIIZZI)V"))
-    private boolean removeNpcHeads(GuiGraphics graphics, Identifier texture, int x, int y, int size, boolean hat, boolean flip, int color, @Local(name = "profile") GameProfile profile) {
+    @WrapWithCondition(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/PlayerFaceRenderer;draw(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/resources/Identifier;IIIZZI)V"))
+    private boolean removeNpcHeads(GuiGraphics graphics, Identifier texture, int x, int y, int size, boolean hat, boolean flip, int color, @Local GameProfile profile) {
         return !(TabTweaksConfig.current().removeNpcHeads && profile.id().version() == 2);
     }
 
-    @ModifyVariable(method = "render", at = @At("HEAD"), argsOnly = true, name = "displayObjective")
+    @ModifyVariable(method = "render", at = @At("HEAD"), argsOnly = true)
     private Objective removeObjectives(Objective displayObjective) {
         return TabTweaksConfig.current().removeObjectives ? null : displayObjective;
     }

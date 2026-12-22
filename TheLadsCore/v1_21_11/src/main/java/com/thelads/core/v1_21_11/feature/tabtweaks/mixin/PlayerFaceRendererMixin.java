@@ -4,29 +4,29 @@ package com.thelads.core.v1_21_11.feature.tabtweaks.mixin;
 
 import com.thelads.core.v1_21_11.feature.tabtweaks.Head;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.PlayerFaceExtractor;
+import net.minecraft.client.gui.components.PlayerFaceRenderer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 
-@Mixin(PlayerFaceExtractor.class)
+@Mixin(PlayerFaceRenderer.class)
 public abstract class PlayerFaceRendererMixin implements Head {
     @Shadow
-    private static void extractHat(GuiGraphics graphics, Identifier texture, int x, int y, int size, boolean flip, int color) { }
+    private static void drawHat(GuiGraphics graphics, Identifier texture, int x, int y, int size, boolean flip, int color) { }
 
     @Unique
     @Override
     public void ladsTab$draw(GuiGraphics guiGraphics, Identifier skinTexture, int x, int y, int size, boolean drawHat, boolean upsideDown, int color) {
         int i = 8 + (upsideDown ? 8 : 0);
         int j = 8 * (upsideDown ? -1 : 1);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, skinTexture, x, y, size, size, 8, i, 8, j, 64, 64);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, skinTexture, x, y, 8, i, size, size, 8, j, 64, 64);
         if (drawHat) {
             guiGraphics.pose().pushMatrix();
             try {
                 guiGraphics.pose().translate(-0.5F, -0.5F);
-                extractHat(guiGraphics, skinTexture, x, y, 9, upsideDown, color);
+                drawHat(guiGraphics, skinTexture, x, y, 9, upsideDown, color);
             } finally { guiGraphics.pose().popMatrix(); }
         }
     }

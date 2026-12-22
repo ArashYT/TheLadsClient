@@ -13,12 +13,12 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 @Mixin(Screenshot.class)
 public final class ScreenshotMixin {
-    @ModifyExpressionValue(method = "lambda$grab$3", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/chat/MutableComponent;withStyle(Ljava/util/function/UnaryOperator;)Lnet/minecraft/network/chat/MutableComponent;"))
+    @ModifyExpressionValue(method = "method_22691", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/chat/MutableComponent;withStyle(Ljava/util/function/UnaryOperator;)Lnet/minecraft/network/chat/MutableComponent;"))
     private static MutableComponent ladsScreenshotLink(MutableComponent original, @Local(argsOnly = true) File file) {
         try {
             net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
-            if (mc != null && mc.gui != null && mc.gui.toastManager() != null) {
-                mc.execute(() -> mc.gui.toastManager().addToast(new NativeScreenshotToast(file)));
+            if (mc != null && mc.gui != null && mc.getToastManager() != null) {
+                mc.execute(() -> mc.getToastManager().addToast(new NativeScreenshotToast(file)));
             }
         } catch (Throwable ignored) {}
         var styled = ScreenshotViewer.active()

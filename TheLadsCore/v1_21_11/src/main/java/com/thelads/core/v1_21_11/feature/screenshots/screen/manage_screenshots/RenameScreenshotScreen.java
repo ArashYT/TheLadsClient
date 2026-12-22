@@ -2,7 +2,7 @@
 // Adapted from Screenshot Viewer 1.3.6 (LGatodu47), Minecraft 26.2. See ScreenshotViewer-LICENSE.txt.
 package com.thelads.core.v1_21_11.feature.screenshots.screen.manage_screenshots;
 
-import io.github.lgatodu47.catconfigmc.OldEditBox;
+import net.minecraft.client.gui.components.EditBox;
 import com.thelads.core.v1_21_11.feature.screenshots.ScreenshotViewerUtils;
 import com.thelads.core.v1_21_11.feature.screenshots.screen.ScreenshotViewerTexts;
 import java.util.function.Consumer;
@@ -28,9 +28,9 @@ final class RenameScreenshotScreen extends Screen {
 
    protected void init() {
       super.init();
-      OldEditBox textField = new OldEditBox(this.font, (this.width - 150) / 2, (this.height - 20) / 2, 150, 20, ScreenshotViewerTexts.SCREENSHOT_NAME_INPUT);
+      EditBox textField = new EditBox(this.font, (this.width - 150) / 2, (this.height - 20) / 2, 150, 20, ScreenshotViewerTexts.SCREENSHOT_NAME_INPUT);
       textField.setMaxLength(128);
-      textField.setTextPredicate(RenameScreenshotScreen::checkInvalidCharacters);
+      textField.setFilter(RenameScreenshotScreen::checkInvalidCharacters);
       this.doneBtn = Button.builder(CommonComponents.GUI_DONE, btn -> {
          this.newNameConsumer.accept(textField.getValue().trim());
          this.closeAction.run();

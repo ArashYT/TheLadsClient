@@ -18,13 +18,13 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class TabProbeMixin implements TabProbeAccess {
     @Unique private List<PlayerInfo> ladsTab$players;
     @Shadow private List<PlayerInfo> getPlayerInfos() { throw new AssertionError(); }
-    @Shadow protected abstract void extractPingIcon(GuiGraphics graphics, int width, int x, int y, PlayerInfo player);
+    @Shadow protected abstract void renderPingIcon(GuiGraphics graphics, int width, int x, int y, PlayerInfo player);
     @Override public void ladsTab$fixture(List<PlayerInfo> players) {
         if (!Boolean.getBoolean("thelads.verifyIntegrations")) throw new IllegalStateException("Runtime probe is disabled");
         ladsTab$players = List.copyOf(players);
     }
     @Override public List<PlayerInfo> ladsTab$players() { return getPlayerInfos(); }
-    @Override public void ladsTab$ping(GuiGraphics graphics, PlayerInfo player) { extractPingIcon(graphics, 100, 10, 20, player); }
+    @Override public void ladsTab$ping(GuiGraphics graphics, PlayerInfo player) { renderPingIcon(graphics, 100, 10, 20, player); }
     @WrapOperation(method = "getPlayerInfos", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientPacketListener;getListedOnlinePlayers()Ljava/util/Collection;"))
     private Collection<PlayerInfo> localFixture(ClientPacketListener listener, Operation<Collection<PlayerInfo>> original) {
         return ladsTab$players == null ? original.call(listener) : ladsTab$players;

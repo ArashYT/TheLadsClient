@@ -61,7 +61,7 @@ public final class ChatTweaks12111 {
     private ChatTweaks12111() {}
 
     private static KeyMapping key(String name) {
-        return KeyBindingHelper.registerKeyBinding(new KeyMapping(name, InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(),
+        return KeyBindingHelper.registerKeyBinding(new KeyMapping(name, InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(),
             NativeKeyBindings.CATEGORY));
     }
 
@@ -156,12 +156,15 @@ public final class ChatTweaks12111 {
         if (!InventoryTweaks.moveOn) return false;
         Minecraft mc = Minecraft.getInstance();
         if (!(mc.screen instanceof AbstractContainerScreen<?> screen) || screen instanceof CreativeModeInventoryScreen) return false;
-        if (screen.isInputCaptured()) return false;
+        // 1.21.11: no Screen.isInputCaptured; typing = a focused text box or the recipe book's search.
+        if (screen.getFocused() instanceof net.minecraft.client.gui.components.EditBox box && box.canConsumeInput()) return false;
+        if (screen instanceof net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen<?> book
+            && book.recipeBookComponent.searchBox != null && book.recipeBookComponent.searchBox.canConsumeInput()) return false;
         Options options = mc.options;
         if (key != options.keyUp && key != options.keyDown && key != options.keyLeft && key != options.keyRight && key != options.keyJump) return false;
         InputConstants.Key bound = KeyBindingHelper.getBoundKeyOf(key);
-        return bound.getType() == InputConstants.Type.KEYBOARD && bound.getValue() != InputConstants.UNKNOWN.getValue()
-            && InputConstants.isKeyDown(bound.getValue());
+        return bound.getType() == InputConstants.Type.KEYSYM && bound.getValue() != InputConstants.UNKNOWN.getValue()
+            && InputConstants.isKeyDown(mc.getWindow(), bound.getValue());
     }
 
     public static String toFormatted(Component component) {
@@ -232,7 +235,7 @@ public final class ChatTweaks12111 {
         for (int i = 0; i < messages.size() && index < 0; i++) if (messages.get(i) == old) index = i;
         if (index < 0) return; // deleted, or the chat was cleared meanwhile
         Component content = old.content().copy().append(Component.literal("\n» " + translated).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
-        GuiMessage now = new GuiMessage(old.addedTime(), content, old.signature(), old.source(), old.tag());
+        GuiMessage now = new GuiMessage(old.addedTime(), content, old.signature(), old.tag());
         NativeChatHeads.Sender from = (NativeChatHeads.Sender) (Object) old;
         ((NativeChatHeads.Sender) (Object) now).lads$head(from.lads$head(), from.lads$at());
         messages.set(index, now);

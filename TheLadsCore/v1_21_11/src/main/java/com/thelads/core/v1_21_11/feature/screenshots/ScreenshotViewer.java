@@ -76,7 +76,7 @@ public final class ScreenshotViewer {
     public static void addEntry(Screen screen) {
         if (!active() || !(screen instanceof TitleScreen)) return;
         if (!instance.config.getOrFallback(ScreenshotViewerOptions.SHOW_BUTTON_ON_TITLE_SCREEN, true)) return;
-        var buttons = Screens.getWidgets(screen);
+        var buttons = Screens.getButtons(screen);
         if (buttons.stream().anyMatch(IconButtonWidget.class::isInstance)) return;
         AbstractWidget reference = buttons.isEmpty() ? null : buttons.getFirst();
         var position = instance.config.get(ScreenshotViewerOptions.TITLE_SCREEN_BUTTON_POSITION);

@@ -22,9 +22,9 @@ import org.slf4j.LoggerFactory;
  */
 public final class Spectate12111 {
     public static final KeyMapping NEXT = new KeyMapping("key.theladscore.spectate_next",
-        InputConstants.Type.KEYBOARD, InputConstants.KEY_RIGHT, NativeKeyBindings.CATEGORY);
+        InputConstants.Type.KEYSYM, InputConstants.KEY_RIGHT, NativeKeyBindings.CATEGORY);
     public static final KeyMapping PREVIOUS = new KeyMapping("key.theladscore.spectate_previous",
-        InputConstants.Type.KEYBOARD, InputConstants.KEY_LEFT, NativeKeyBindings.CATEGORY);
+        InputConstants.Type.KEYSYM, InputConstants.KEY_LEFT, NativeKeyBindings.CATEGORY);
 
     private static final Logger LOGGER = LoggerFactory.getLogger("TheLadsCore");
 
@@ -108,7 +108,7 @@ public final class Spectate12111 {
     /** The boss bars drawn at the top (a spectator gets the watched player's cooldown bars there). */
     private static int bossBars(Minecraft mc) {
         try {
-            var events = ((com.thelads.core.v1_21_11.mixin.BossBarAccessor) mc.gui.getBossOverlay()).ladsEvents();
+            var events = ((com.thelads.core.v1_21_11.mixin.hud.BossBarAccessor) mc.gui.getBossOverlay()).ladsEvents();
             return events == null ? 0 : events.size();
         } catch (Throwable ignored) {
             return 0;
@@ -122,7 +122,7 @@ public final class Spectate12111 {
     public static void render(GuiGraphics graphics) {
         Minecraft mc = Minecraft.getInstance();
         SpectateState state = SpectateState.active();
-        if (!state.on() || mc.player == null || mc.gui.isHidden()) return;
+        if (!state.on() || mc.player == null || mc.options.hideGui) return;
 
         String label = "SPECTATING";
         String name = state.name;

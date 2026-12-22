@@ -22,7 +22,7 @@ public class BossHealthOverlayMixin implements Shifter {
     }
 
     @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;guiHeight()I", shift = At.Shift.AFTER))
-    private void getBossBarHeight(GuiGraphics graphics, CallbackInfo ci, @Local(name = "yOffset") int yOffset) {
+    private void getBossBarHeight(GuiGraphics graphics, CallbackInfo ci, @Local(ordinal = 1) int yOffset) {
         distance = yOffset - 19;
     }
 

@@ -71,7 +71,7 @@ public final class NativeCrosshair {
             || mc.hitResult instanceof BlockHitResult block && block.getType()==net.minecraft.world.phys.HitResult.Type.BLOCK
                 && mc.level.getBlockState(block.getBlockPos()).getMenuProvider(mc.level,block.getBlockPos())!=null;
         return new CrosshairDesign.Visibility(!mc.options.getCameraType().isFirstPerson(),player.isSpectator(),spectatorTarget,
-            mc.gui.isHidden(),mc.getDebugOverlay().showDebugScreen()||debugAxes(),mc.screen instanceof AbstractContainerScreen<?>,player.isScoping(),
+            mc.options.hideGui,mc.getDebugOverlay().showDebugScreen()||debugAxes(),mc.screen instanceof AbstractContainerScreen<?>,player.isScoping(),
             ranged(held)||ranged(off),throwable(held)||throwable(off));
     }
     public static CrosshairDesign.Rules rules() { return new CrosshairDesign.Rules(flag("Show in Third Person"),flag("Show in Spectator"),flag("Visible with Hidden HUD"),flag("Visible with Debug"),flag("Hide in Containers"),flag("Visible Normally"),flag("Visible Using Spyglass"),flag("Visible Holding Ranged Weapon"),flag("Visible Holding Throwable")); }
@@ -177,7 +177,7 @@ public final class NativeCrosshair {
         if(held.getItem() instanceof ProjectileWeaponItem weapon){
             var projectile=player.getProjectile(held);int count=0;var inventory=player.getInventory();
             for(int i=0;i<inventory.getContainerSize();i++){var stack=inventory.getItem(i);if(weapon.getAllSupportedProjectiles().test(stack))count+=stack.getCount();}
-            var loaded=held.get(DataComponents.CHARGED_PROJECTILES);if(loaded!=null&&!loaded.isEmpty()){for(var stack:loaded.itemCopies().toList())count+=stack.getCount();if(projectile.isEmpty())projectile=loaded.itemCopies().findFirst().orElse(ItemStack.EMPTY);}
+            var loaded=held.get(DataComponents.CHARGED_PROJECTILES);if(loaded!=null&&!loaded.isEmpty()){for(var stack:loaded.getItems().toList())count+=stack.getCount();if(projectile.isEmpty())projectile=loaded.getItems().findFirst().orElse(ItemStack.EMPTY);}
             boolean infinite=player.getAbilities().instabuild;
             if(held.getItem() instanceof BowItem&&projectile.is(Items.ARROW)){var enchants=held.get(DataComponents.ENCHANTMENTS);if(enchants!=null)infinite|=enchants.keySet().stream().anyMatch(holder->holder.is(net.minecraft.world.item.enchantment.Enchantments.INFINITY));}
             if(projectile.isEmpty())projectile=new ItemStack(Items.ARROW);return new Ammo(projectile,count,infinite);

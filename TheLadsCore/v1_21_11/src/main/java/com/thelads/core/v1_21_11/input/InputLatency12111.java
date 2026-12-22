@@ -1,7 +1,7 @@
 package com.thelads.core.v1_21_11.input;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.blaze3d.buffers.GpuFence;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.thelads.core.modules.ExtraModules;
@@ -12,17 +12,14 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Built-in input-latency pacing for 26.3 (the Reflex AntiLag remake): FramePacer on RenderPearl's GpuFence, which both the
- * OpenGL and the Vulkan backend implement (a GL sync object, a Vulkan timeline semaphore value), so it paces either backend.
+ * Built-in input-latency pacing for 1.21.11 (the Reflex AntiLag remake): FramePacer on the game's GpuFence (a GL sync object).
  * The wait runs right before Minecraft polls input for the frame; the fence is made right before the frame's submit, so it
  * belongs to that frame. Always on, no setting; kill switch -Dlads.reflex=false; stands down while the original mod is
  * installed; any failure turns it off for the session with vanilla frame timing. Above ~1,250 FPS it steps aside (1.9.12 perf round 2,
  * as on 1.8.9): the queue it trims is under a frame of 0.8 ms there, while its fence and wait cost 4-6 % of the frame rate in the
  * Legion bench; below 1,000 FPS it paces again. -Dlads.reflexFast=false = pace at any frame rate.
  *
- * <p>Buffered raw mouse input (the Ixeris remake) has nothing to do here: 26.x reads the mouse through SDL3, whose Windows
- * backend already reads raw input in batches (GetRawInputBuffer) on its own thread, and 26.x's frame limiter already sleeps
- * precisely without pumping events.
+ * <p>1.21.11: the mouse is read by GLFW (26.x: SDL3); this class only paces.
  */
 public final class InputLatency12111 {
     private static final Logger LOGGER = LoggerFactory.getLogger("TheLadsCore");
@@ -53,7 +50,7 @@ public final class InputLatency12111 {
                 LOGGER.info("Lads input: Reflex AntiLag is installed ({}); its built-in remake stands down.", id);
             }
         }
-        LOGGER.info("Lads input: input-latency pacing {}; buffered raw mouse input is SDL3's own on 26.x; Low Latency module / Input Optimizer options read per frame", reflex ? "on" : "off");
+        LOGGER.info("Lads input: input-latency pacing {};  Low Latency module / Input Optimizer options read per frame", reflex ? "on" : "off");
     }
 
     static LatencyMeter meter() {
@@ -112,8 +109,8 @@ public final class InputLatency12111 {
         var device = RenderSystem.getDevice();
         int size = 4096, usage = GpuTexture.USAGE_COPY_SRC | GpuTexture.USAGE_COPY_DST;
         if (loadA == null) {
-            loadA = device.createTexture("Lads QA GPU load A", usage, GpuFormat.RGBA8_UNORM, size, size, 1, 1);
-            loadB = device.createTexture("Lads QA GPU load B", usage, GpuFormat.RGBA8_UNORM, size, size, 1, 1);
+            loadA = device.createTexture("Lads QA GPU load A", usage, TextureFormat.RGBA8, size, size, 1, 1);
+            loadB = device.createTexture("Lads QA GPU load B", usage, TextureFormat.RGBA8, size, size, 1, 1);
         }
         var encoder = device.createCommandEncoder();
         for (int i = 0; i < qaCopies; i++) encoder.copyTextureToTexture(i % 2 == 0 ? loadA : loadB, i % 2 == 0 ? loadB : loadA, 0, 0, 0, 0, 0, size, size);

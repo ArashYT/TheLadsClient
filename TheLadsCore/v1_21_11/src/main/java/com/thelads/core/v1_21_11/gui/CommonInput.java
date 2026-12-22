@@ -1,7 +1,7 @@
 package com.thelads.core.v1_21_11.gui;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.input.KeyEvent;
-/** Translate SDL input at the boundary of the game-independent, legacy-key UI. */
+/** Translate GLFW input at the boundary of the game-independent, legacy-key UI. */
 public final class CommonInput {
     private CommonInput() {}
     public static int button(int button) {
@@ -26,7 +26,7 @@ public final class CommonInput {
             case InputConstants.KEY_PAGEDOWN -> 267;
             case InputConstants.KEY_HOME -> 268;
             case InputConstants.KEY_END -> 269;
-            default -> Character.toUpperCase(event.shortcutKey());
+            default -> Character.toUpperCase(event.key());
         };
     }
 }

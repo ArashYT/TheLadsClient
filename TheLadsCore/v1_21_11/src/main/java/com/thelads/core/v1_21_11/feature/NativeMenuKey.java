@@ -10,7 +10,6 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import org.lwjgl.glfw.GLFW;
 
 /** Gameplay, title and pause menus participate; text fields and inventories keep their input. */
 public final class NativeMenuKey {
@@ -21,14 +20,14 @@ public final class NativeMenuKey {
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
         // A focus/world change can lose the release callback. The next real press must work.
-        if (!NativeWorldVerification.windowActive() || player != mc.player) CONTROLLER.reset();
+        if (!mc.isWindowActive() || player != mc.player) CONTROLLER.reset();
         player = mc.player;
     }
 
     private static MenuKeyController.Action action(int action) {
         return switch (action) {
-            case GLFW.GLFW_PRESS -> MenuKeyController.Action.PRESS;
-            case GLFW.GLFW_RELEASE -> MenuKeyController.Action.RELEASE;
+            case InputConstants.PRESS -> MenuKeyController.Action.PRESS;
+            case InputConstants.RELEASE -> MenuKeyController.Action.RELEASE;
             default -> MenuKeyController.Action.REPEAT;
         };
     }
@@ -39,9 +38,9 @@ public final class NativeMenuKey {
 
     public static boolean key(KeyEvent event, int action) {
         Minecraft mc = Minecraft.getInstance();
-        if (!NativeWorldVerification.windowActive()) { CONTROLLER.reset(); return false; }
+        if (!mc.isWindowActive()) { CONTROLLER.reset(); return false; }
         Screen screen = mc.screen;
-        var decision = CONTROLLER.key(event.key(), event.scancode(), action(action),
+        var decision = CONTROLLER.key(event.key(), event.keycode(), action(action),
             NativeKeyBindings.MODULES.matches(event), canOpen(screen),
             screen instanceof LadsSettingsScreen12111);
         if (decision == MenuKeyController.Decision.PASS) return false;
@@ -55,7 +54,7 @@ public final class NativeMenuKey {
             if (!menu.keyPressed(event)) menu.closeFromMenuKey();
             menu.afterKeyboardAction();
             if (mc.screen == screen) return true;
-            CONTROLLER.capture(event.key(), event.scancode());
+            CONTROLLER.capture(event.key(), event.keycode());
             NativeFeatures.reset();
         }
         // Grabbing the mouse on close polls physically held keys. Do not let the consumed
@@ -66,7 +65,7 @@ public final class NativeMenuKey {
 
     public static boolean mouse(MouseButtonEvent event, int action) {
         Minecraft mc = Minecraft.getInstance();
-        if (!NativeWorldVerification.windowActive()) { CONTROLLER.reset(); return false; }
+        if (!mc.isWindowActive()) { CONTROLLER.reset(); return false; }
         Screen screen = mc.screen;
         int physicalKey = -1000 - event.button(); // Separate mouse and keyboard/scancode identities.
         var decision = CONTROLLER.key(physicalKey, 0, action(action),

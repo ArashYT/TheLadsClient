@@ -2,7 +2,6 @@ package com.thelads.core.v1_21_11.gui;
 
 import com.thelads.core.client.LadsNetwork;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.AlertScreen;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -15,22 +14,38 @@ import net.minecraft.client.multiplayer.ServerList;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.chat.Component;
 
-/** Leave through Minecraft's saving/disconnect path only after the player confirms (the 26.x pause Multiplayer flow). */
+/**
+ * The pause menu's Multiplayer: the server list opens over the world (Back returns to the pause menu), and only joining a server
+ * from it leaves the world or server first, through Minecraft's save/disconnect path (ConnectLeavesWorldMixin). Replays still ask
+ * before leaving (leaveAndOpen).
+ */
 public final class PauseMultiplayer {
     private PauseMultiplayer() {}
     public static void open(Screen pause) {
         Minecraft mc=Minecraft.getInstance();
         if (!mc.allowsMultiplayer()) {
-            mc.setScreen(new AlertScreen(() -> mc.setScreen(pause),
+            mc.setScreen(new net.minecraft.client.gui.screens.AlertScreen(() -> mc.setScreen(pause),
                 Component.translatable("menu.multiplayer"), Component.literal("Multiplayer is unavailable for this account.")));
             return;
         }
-        // As the title screen's Multiplayer button: the safety screen until the player skips it.
-        Runnable showServers=()->{
-            Screen title=new TitleScreen();
-            mc.setScreen(mc.options.skipMultiplayerWarning ? new JoinMultiplayerScreen(title) : new SafetyScreen(title));
-        };
-        leaveAndOpen(pause,"Multiplayer",showServers);
+        mc.setScreen(mc.options.skipMultiplayerWarning ? new JoinMultiplayerScreen(pause) : new SafetyScreen(pause));
+    }
+    /**
+     * ConnectScreen.startConnecting (every join: server list, direct connect, LAN) while a world is open, which only the pause menu's
+     * server list allows: the world is left first as Save and Quit / Disconnect leave it (a singleplayer world is saved, FastQuit's
+     * background save included), and the screens after a failed connection lead to the title screen's server list instead of the
+     * pause menu of a world that is gone. Returns the connect screen's parent.
+     */
+    public static Screen leaveWorld(Screen parent) {
+        Minecraft mc=Minecraft.getInstance();
+        if(mc.level==null)return parent;
+        boolean local=mc.isLocalServer();
+        org.slf4j.LoggerFactory.getLogger("TheLadsCore").info("Lads pause multiplayer: leaving the {} before connecting",local?"singleplayer world":"server");
+        mc.level.disconnect(ClientLevel.DEFAULT_QUIT_MESSAGE);
+        if(local)mc.disconnectWithSavingScreen();
+        else mc.disconnectWithProgressScreen();
+        com.thelads.core.v1_21_11.feature.fastquit.FastQuit12111.awaitSaves(false);
+        return parent instanceof JoinMultiplayerScreen?new JoinMultiplayerScreen(new TitleScreen()):parent instanceof net.minecraft.client.gui.screens.PauseScreen?new TitleScreen():parent;
     }
     /**
      * The pause menu's Network button (LadsNetwork.pauseLabel names it): on the network the hub command, else asks, leaves this world
@@ -51,9 +66,6 @@ public final class PauseMultiplayer {
     }
     public static void connectToServer(Screen parent, String name, String address) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level != null) {
-            mc.disconnectFromWorld(ClientLevel.DEFAULT_QUIT_MESSAGE);
-        }
         ServerData data = ensureServerEntry(mc, name, address);
         ConnectScreen.startConnecting(parent, mc, ServerAddress.parseString(data.ip), data, false, null);
     }
@@ -95,7 +107,7 @@ public final class PauseMultiplayer {
         boolean local=mc.isLocalServer();
         mc.setScreen(new ConfirmScreen(confirmed->{
             if(!confirmed){mc.setScreen(pause);return;}
-            // The vanilla Disconnect / Save and Quit action: unsent-report prompt, then saving or disconnecting.
+            // Preserve the vanilla unsent-report prompt as well as local-world saving.
             mc.getReportingContext().draftReportHandled(mc,pause,()->{
                 mc.disconnectFromWorld(ClientLevel.DEFAULT_QUIT_MESSAGE);
                 next.run();

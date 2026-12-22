@@ -24,11 +24,6 @@ public class VanillaGameBridge12111 implements LadsGameBridge {
         else mc.execute(run);
     }
 
-    @Override
-    public void tickClient() {
-        LadsGameBridge.super.tickClient();
-        com.thelads.core.client.LadsNetwork.tick(this);
-    }
     @Override public boolean hasMinimap() { return com.thelads.core.v1_21_11.feature.MinimapIntegration.available(); }
     @Override public int[] minimapSize() { return com.thelads.core.v1_21_11.feature.MinimapIntegration.size(); }
     @Override public void positionMinimap(int x, int y) { com.thelads.core.v1_21_11.feature.MinimapIntegration.position(x, y); }
@@ -263,16 +258,6 @@ public class VanillaGameBridge12111 implements LadsGameBridge {
         return profiles;
     }
 
-    @Override public Session session() {
-        var user = Minecraft.getInstance().getUser();
-        return user == null ? null : new Session(user.getProfileId(), user.getName(), user.getAccessToken());
-    }
-
-    @Override public String getServerAddress() {
-        var server = Minecraft.getInstance().getCurrentServer();
-        return server == null ? "Singleplayer" : server.ip;
-    }
-
     @Override public String getPlayerName() {
         var player = Minecraft.getInstance().player;
         return player != null ? player.getScoreboardName() : "";
@@ -428,7 +413,7 @@ public class VanillaGameBridge12111 implements LadsGameBridge {
     @Override
     public boolean isHudHidden() {
         Minecraft mc = Minecraft.getInstance();
-        return mc.gui != null && mc.gui != null && mc.gui.isHidden();
+        return mc.options != null && mc.options.hideGui;
     }
 
     @Override

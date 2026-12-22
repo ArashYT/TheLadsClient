@@ -55,7 +55,7 @@ public final class NativeConnectionStatus {
     static SignalLossPolicy.Frame frame() {
         Minecraft minecraft = Minecraft.getInstance(); var module = module();
         var listener = minecraft.getConnection(); var connection = listener == null ? null : listener.getConnection();
-        boolean eligible = module.isEnabled() && minecraft.level != null && minecraft.player != null && !minecraft.gui.isHidden()
+        boolean eligible = module.isEnabled() && minecraft.level != null && minecraft.player != null && !minecraft.options.hideGui
             && connection != null && connection.isConnected() && (module.singleplayer.get() || !minecraft.hasSingleplayerServer());
         long received = connection instanceof PacketActivitySource activity ? activity.lads$lastPacketNanos() : 0;
         return POLICY.update(connection, System.nanoTime(), received, eligible, minecraft.isPaused(),

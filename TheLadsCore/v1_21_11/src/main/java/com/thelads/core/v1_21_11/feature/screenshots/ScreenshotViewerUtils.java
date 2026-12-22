@@ -74,7 +74,7 @@ public class ScreenshotViewerUtils {
    public static void fileError(String action, File file, Throwable failure) {
       LOGGER.warn("{} failed for {}", action, file.getName(), failure);
       Minecraft client = Minecraft.getInstance();
-      client.execute(() -> SystemToast.addOrUpdate(client.gui.toastManager(), COPY_SCREENSHOT,
+      client.execute(() -> SystemToast.addOrUpdate(client.getToastManager(), COPY_SCREENSHOT,
          Component.literal(action + " failed"), Component.literal(file.getName() + ": " + failure.getMessage())));
    }
 
@@ -143,7 +143,7 @@ public class ScreenshotViewerUtils {
             try { graphics.drawImage(image, 0, 0, null); } finally { graphics.dispose(); image.flush(); }
             clipboard.setContents(new ImageTransferable(rgb), null);
             Minecraft client = Minecraft.getInstance();
-            client.execute(() -> SystemToast.addOrUpdate(client.gui.toastManager(), COPY_SCREENSHOT,
+            client.execute(() -> SystemToast.addOrUpdate(client.getToastManager(), COPY_SCREENSHOT,
                ScreenshotViewerTexts.TOAST_COPY_SUCCESS, Component.literal(screenshotFile.getName())));
          } catch (Throwable failure) { fileError("Copy", screenshotFile, failure); }
       }, com.thelads.core.v1_21_11.feature.screenshots.ScreenshotFileIO.IMAGE_EXECUTOR);
@@ -204,7 +204,7 @@ public class ScreenshotViewerUtils {
          if (comp instanceof ScreenshotViewerUtils.ColoredTooltipComponents alpha) {
             alpha.drawColoredText(context, textRenderer, x, drawY, color);
          } else {
-            comp.extractText(context, textRenderer, x, drawY);
+            comp.renderText(context, textRenderer, x, drawY);
          }
 
          drawY += comp.getHeight(textRenderer) + (q == 0 ? 2 : 0);
@@ -214,7 +214,7 @@ public class ScreenshotViewerUtils {
 
       for (int q = 0; q < text.size(); q++) {
          ClientTooltipComponent comp = text.get(q);
-         comp.extractImage(textRenderer, x, drawY, totWidth, totHeight, context);
+         comp.renderImage(textRenderer, x, drawY, totWidth, totHeight, context);
          drawY += comp.getHeight(textRenderer) + (q == 0 ? 2 : 0);
       }
 
@@ -273,7 +273,7 @@ public class ScreenshotViewerUtils {
          return 10;
       }
 
-      public void extractText(GuiGraphics context, Font textRenderer, int x, int y) {
+      public void renderText(GuiGraphics context, Font textRenderer, int x, int y) {
          context.drawString(textRenderer, this.text, x, y, -1, true);
       }
 

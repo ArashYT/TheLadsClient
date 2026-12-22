@@ -36,8 +36,8 @@ public final class ConnectionTweaks {
         });
     }
 
-    /** 26.3: the shortcut letter (keyboard layout aware), as vanilla's Ctrl+A. */
-    static boolean refreshShortcut(KeyEvent key) { return key.shortcutKey() == 'r' && key.hasControlDownWithQuirk(); }
+    /** 1.21.11: GLFW key code, as vanilla's Ctrl+A. */
+    static boolean refreshShortcut(KeyEvent key) { return key.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_R && key.hasControlDownWithQuirk(); }
 
     public static boolean ignorePacketErrors() { return !PACKET_MOD && NativeQualityOfLife.enabled("IgnorePacketErrors"); }
 

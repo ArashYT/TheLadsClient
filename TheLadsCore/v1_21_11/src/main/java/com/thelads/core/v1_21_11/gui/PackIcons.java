@@ -11,7 +11,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.PackMetadataResources;
+import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.repository.Pack;
 
 /**
@@ -67,7 +67,7 @@ public final class PackIcons {
     /** The pack's pack.png, or null when it has none or cannot be opened (a mod-provided pack may not allow it). */
     private static NativeImage read(Pack pack) {
         if (pack == null) return null;
-        try (PackMetadataResources resources = pack.openMetadata()) {
+        try (PackResources resources = pack.open()) {
             var icon = resources.getRootResource("pack.png");
             if (icon == null) return null;
             try (InputStream stream = icon.get()) {

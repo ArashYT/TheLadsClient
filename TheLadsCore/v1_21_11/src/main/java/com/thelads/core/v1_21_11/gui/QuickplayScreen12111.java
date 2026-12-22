@@ -10,7 +10,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-public class QuickplayScreen12111 extends Screen {
+public class QuickplayScreen12111 extends Screen implements InputCapture {
     private final Screen parent;
     private final QuickplayScreen ui;
 
@@ -28,7 +28,6 @@ public class QuickplayScreen12111 extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
-        minecraft.textInputManager().startTextInput(this); // its search takes every character typed
         ui.render(new GuiGraphicsLadsAdapter(g, this.font), mouseX, mouseY);
         super.render(g, mouseX, mouseY, delta);
     }
@@ -56,8 +55,6 @@ public class QuickplayScreen12111 extends Screen {
         if (ui.charTyped((char) event.codepoint())) return true;
         return super.charTyped(event);
     }
-
-    @Override public void removed() { minecraft.textInputManager().stopTextInput(this); super.removed(); }
 
     @Override
     public void onClose() {

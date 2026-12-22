@@ -237,7 +237,7 @@ final class ScreenshotWidget extends AbstractWidget implements AutoCloseable, Sc
 
    @Override
    public void openFile() {
-      com.mojang.blaze3d.Blaze3D.openPath(this.screenshotFile.toPath());
+      net.minecraft.util.Util.getPlatform().openPath(this.screenshotFile.toPath());
    }
 
    @Override
@@ -371,7 +371,6 @@ final class ScreenshotWidget extends AbstractWidget implements AutoCloseable, Sc
       private Identifier textureId;
 
       ImageLoader(String imageType) {
-         Objects.requireNonNull(ScreenshotWidget.this);
          super();
          this.file = new CompletableFuture<>();
          this.imageType = imageType;

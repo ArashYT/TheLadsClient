@@ -77,7 +77,7 @@ public final class NativeFood {
         // AppleSkinPayloadMixin reads them. Unregistered channels are never announced (AppleSkinSync).
         for (String channel : new String[] {AppleSkinSync.SATURATION, AppleSkinSync.EXHAUSTION, AppleSkinSync.NATURAL_REGENERATION}) {
             var type = AppleSkinPayload.type(channel);
-            PayloadTypeRegistry.clientboundPlay().register(type, AppleSkinPayload.codec(type));
+            PayloadTypeRegistry.playS2C().register(type, AppleSkinPayload.codec(type));
         }
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> resetSync());
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> resetSync());
@@ -268,5 +268,5 @@ public final class NativeFood {
         for (int icon = 0; icon < Math.min(Mth.ceil(food.saturation() / 2), 10); icon++) line.append(icon(SATURATION));
         return line.append(Component.literal(" " + FoodPreview.number(food.saturation())).withStyle(ChatFormatting.GOLD));
     }
-    private static Component icon(Identifier sprite) { return Component.object(new AtlasSprite(GUI_ATLAS, sprite), Component.empty()); }
+    private static Component icon(Identifier sprite) { return Component.object(new AtlasSprite(GUI_ATLAS, sprite)); }
 }

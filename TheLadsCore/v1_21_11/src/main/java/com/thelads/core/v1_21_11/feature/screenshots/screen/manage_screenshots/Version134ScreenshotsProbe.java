@@ -77,7 +77,7 @@ public final class Version134ScreenshotsProbe {
             }
             if(state==2&&gallery.extractedFrames()-frames>=3) {
                 state=3;
-                net.minecraft.client.Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(),image->{
+                net.minecraft.client.Screenshot.takeScreenshot(mc.getMainRenderTarget(),image->{
                     try{image.writeToFile(capture);}catch(Throwable failure){captureFailure=failure;}
                     finally{image.close();captured=true;}
                 });

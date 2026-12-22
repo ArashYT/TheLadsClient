@@ -260,14 +260,39 @@ public final class NativeServerOptions {
     private static void callback(OptionInstance<?> inst, Object value) {
         try {
             for (Field f : OptionInstance.class.getDeclaredFields()) {
-                if (f.getType() != java.util.function.Consumer.class || java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
+                if (f.getType() != OptionInstance.ValueUpdateListener.class || java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue; // not NO_ACTION
                 f.setAccessible(true);
-                ((java.util.function.Consumer) f.get(inst)).accept(value);
+                ((OptionInstance.ValueUpdateListener) f.get(inst)).valueChanged(value);
                 return;
             }
         } catch (ReflectiveOperationException | RuntimeException e) {
             LOGGER.warn("LadsClientAPI: option callback failed: {}", e.toString());
         }
+    }
+
+    /** QA: "name=effective" for each options.txt name (keybinds as their key). */
+    public static String qa(String names) {
+        Options o = Minecraft.getInstance().options;
+        StringBuilder out = new StringBuilder();
+        for (String name : names.trim().split("\\s+")) {
+            Object value = "?";
+            for (Map.Entry<Object, String> e : names().entrySet()) if (e.getValue().equals(name)) value = ((OptionInstance<?>) e.getKey()).get();
+            for (KeyMapping key : o.keyMappings) if (("key_" + key.getName()).equals(name)) value = key.saveString();
+            out.append(name).append('=').append(value).append(' ');
+        }
+        Minecraft mc = Minecraft.getInstance();
+        Object limit = "?";
+        try {
+            Field f = mc.getFramerateLimitTracker().getClass().getDeclaredField("framerateLimit");
+            f.setAccessible(true);
+            limit = f.get(mc.getFramerateLimitTracker());
+        } catch (ReflectiveOperationException | RuntimeException ignored) {}
+        out.append("frameLimiter=").append(limit).append(" fps=").append(mc.getFps());
+        return out.toString();
+    }
+
+    private static Map<Object, String> names() {
+        return names;
     }
 
     /** options.txt gets the player's own keys: a key the player rebound under a rule becomes their own. */

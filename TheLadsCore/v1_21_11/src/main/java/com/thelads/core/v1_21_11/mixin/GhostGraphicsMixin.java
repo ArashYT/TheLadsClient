@@ -12,17 +12,17 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
  */
 @Mixin(GuiGraphics.class)
 abstract class GhostGraphicsMixin {
-    @ModifyVariable(method = "drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ)V", at = @At("HEAD"), argsOnly = true, ordinal = 2)
+    @ModifyVariable(method = "text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ)V", at = @At("HEAD"), argsOnly = true, ordinal = 2)
     private int ladsGhostText(int color) {
         return ServerListDrag.ghostColor(color);
     }
 
-    @ModifyVariable(method = "submitColoredRectangle", at = @At("HEAD"), argsOnly = true, ordinal = 4)
+    @ModifyVariable(method = "innerFill", at = @At("HEAD"), argsOnly = true, ordinal = 4)
     private int ladsGhostFill(int color) {
         return ServerListDrag.ghostColor(color);
     }
 
-    @ModifyVariable(method = "submitBlit", at = @At("HEAD"), argsOnly = true, ordinal = 4)
+    @ModifyVariable(method = "innerBlit(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lcom/mojang/renderpearl/api/textures/GpuTextureView;Lcom/mojang/renderpearl/api/textures/GpuSampler;IIIIFFFFI)V", at = @At("HEAD"), argsOnly = true, ordinal = 4)
     private int ladsGhostBlit(int color) {
         return ServerListDrag.ghostColor(color);
     }

@@ -69,7 +69,7 @@ public final class NativeBetterF3 {
     public static void closed(GuiGraphics graphics, Font font) {
         Minecraft mc = Minecraft.getInstance();
         BetterF3Module f3 = module();
-        if (f3 == null || !f3.closing() || mc.debugEntries.isOverlayVisible() || mc.gui.isHidden() && mc.screen == null) return;
+        if (f3 == null || !f3.closing() || mc.debugEntries.isOverlayVisible() || mc.options.hideGui && mc.screen == null) return;
         GuiGraphicsLadsAdapter g = new GuiGraphicsLadsAdapter(graphics, font);
         g.pushPose();
         try {

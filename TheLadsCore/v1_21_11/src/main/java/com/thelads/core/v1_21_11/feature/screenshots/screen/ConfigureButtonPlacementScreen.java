@@ -69,7 +69,7 @@ public class ConfigureButtonPlacementScreen extends Screen {
          this.previousPosition = optPos.orElseGet(() -> this.makeWidgetPosition(this.elementToPlace));
       }
 
-      List<AbstractWidget> screenWidgets = Screens.getWidgets(this.configuringScreen);
+      List<AbstractWidget> screenWidgets = Screens.getButtons(this.configuringScreen);
       this.referenceWidget = screenWidgets.isEmpty() ? null : screenWidgets.getFirst();
       if (optPos.isPresent() && this.previousPosition != null) {
          int x = this.previousPosition.x() + (this.referenceWidget == null ? 0 : this.referenceWidget.getX());
@@ -93,7 +93,7 @@ public class ConfigureButtonPlacementScreen extends Screen {
 
    protected void renderTipTexts(GuiGraphics context) {
       context.drawString(this.font, ScreenshotViewerTexts.BUTTON_PLACEMENT_MOVEMENT, 0, 0, -1, false);
-      context.textWithWordWrap(this.font, ScreenshotViewerTexts.BUTTON_PLACEMENT_CONFIRM, 0, 10, 250, -15335425, false);
+      context.drawWordWrap(this.font, ScreenshotViewerTexts.BUTTON_PLACEMENT_CONFIRM, 0, 10, 250, -15335425, false);
    }
 
    public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
@@ -163,7 +163,7 @@ public class ConfigureButtonPlacementScreen extends Screen {
       static ConfigureButtonPlacementScreen.WidgetRemover ofIndex(int index) {
          return screen -> {
             try {
-               List<AbstractWidget> widgets = Screens.getWidgets(screen);
+               List<AbstractWidget> widgets = Screens.getButtons(screen);
 
                try {
                   return widgets.remove(index);
@@ -181,7 +181,7 @@ public class ConfigureButtonPlacementScreen extends Screen {
       static ConfigureButtonPlacementScreen.WidgetRemover ofPredicate(@NotNull Predicate<AbstractWidget> widgetPredicate) {
          return screen -> {
             try {
-               List<AbstractWidget> widgets = Screens.getWidgets(screen);
+               List<AbstractWidget> widgets = Screens.getButtons(screen);
                AbstractWidget widget = widgets.stream().filter(widgetPredicate).findFirst().orElse(null);
                widgets.remove(widget);
                return widget;

@@ -35,8 +35,8 @@ public abstract class ScreenMixin {
          java.io.File file = ae.screenshotFile();
          switch (ae.actionType()) {
             case COPY -> com.thelads.core.v1_21_11.feature.screenshots.ScreenshotViewerUtils.copyImageToClipboard(file);
-            case OPEN_FILE -> com.mojang.blaze3d.Blaze3D.openPath(file.toPath());
-            case OPEN_FOLDER -> com.mojang.blaze3d.Blaze3D.openPath(file.getParentFile().toPath());
+            case OPEN_FILE -> net.minecraft.util.Util.getPlatform().openPath(file.toPath());
+            case OPEN_FOLDER -> net.minecraft.util.Util.getPlatform().openPath(file.getParentFile().toPath());
             case UPLOAD_IMGUR -> com.thelads.core.v1_21_11.feature.screenshots.ScreenshotViewerUtils.uploadToImgur(file);
          }
          ci.cancel();
