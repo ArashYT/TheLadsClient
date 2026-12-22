@@ -845,6 +845,15 @@
     },
     {
       "game": "1.21.11",
+      "modId": "jade",
+      "name": "Jade \ud83d\udd0d",
+      "projectId": "nvQzSEkH",
+      "status": "modrinth",
+      "versionId": "swJhAyak",
+      "version": "21.1.6+fabric"
+    },
+    {
+      "game": "1.21.11",
       "modId": "lithium",
       "name": "Lithium",
       "projectId": "gvQqBUqZ",

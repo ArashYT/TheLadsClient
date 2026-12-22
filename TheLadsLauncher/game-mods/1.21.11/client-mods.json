@@ -198,6 +198,21 @@
       "projectUrl": "https://modrinth.com/mod/iris"
     },
     {
+      "projectId": "nvQzSEkH",
+      "projectSlug": "jade",
+      "name": "Jade \ud83d\udd0d",
+      "modId": "jade",
+      "versionId": "swJhAyak",
+      "version": "21.1.6+fabric",
+      "fileName": "Jade-1.21.11-Fabric-21.1.6.jar",
+      "url": "https://cdn.modrinth.com/data/nvQzSEkH/versions/swJhAyak/Jade-1.21.11-Fabric-21.1.6.jar",
+      "sha512": "6dee10effa6d68c822c59b7704f5506fe674c50d6195da25171641decfa684dc4f14d919656f768fe8fc39003c6193126cb05bb59eed8a1a2bd354dc53875e6d",
+      "size": 950484,
+      "license": "CC-BY-NC-SA-4.0",
+      "sourceUrl": "https://github.com/Snownee/Jade",
+      "projectUrl": "https://modrinth.com/mod/jade"
+    },
+    {
       "projectId": "gvQqBUqZ",
       "projectSlug": "lithium",
       "name": "Lithium",
@@ -801,15 +816,6 @@
       "sha512": [
         "6756d9a77c56b834b05d483f1709cf41ac8754ce34295bec1baf87b066b42f5532703684771fb3e6a1de7e0e4d58842c1343d45579030560cdf01bfc3f027d0b",
         "3fcdbf895e0ccbd5cb74ed2cc26ca274240c6502e0cc74e0c597ed7abdf1c259e6a64b3aa53c35058207de0a59a593bd126f731e08101dfba5c0907b6848ecf8"
-      ],
-      "reason": "Aligned with the 26.4 client mod set in 1.17.0."
-    },
-    {
-      "modId": "jade",
-      "projectId": "nvQzSEkH",
-      "name": "Jade \ud83d\udd0d",
-      "sha512": [
-        "6dee10effa6d68c822c59b7704f5506fe674c50d6195da25171641decfa684dc4f14d919656f768fe8fc39003c6193126cb05bb59eed8a1a2bd354dc53875e6d"
       ],
       "reason": "Aligned with the 26.4 client mod set in 1.17.0."
     },

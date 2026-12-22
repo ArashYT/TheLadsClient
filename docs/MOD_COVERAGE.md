@@ -117,7 +117,7 @@ Exact project IDs, implementation names and release IDs are in `mod-coverage.jso
 
 ## 1.21.11 and 1.21.1 client mod pack (aligned with 26.4 in 1.17.0)
 
-Both `1.21.11` and `1.21.1` ship the full 27-mod `26.4` client mod set (newest compatible Fabric releases on Modrinth, verified against the Modrinth API and CDN). Prior legacy jars from earlier `1.21.11` and `1.21.1` packs are recorded under `retired` in each `client-mods.json` so returning profiles clean up cleanly.
+`1.21.11` ships the 27-mod `26.4` client mod set plus external `Jade` (`21.1.6+fabric`, 28 mods total, since `1.21.11` Core gates external Jade via `JadeGate12111` rather than embedding it), and `1.21.1` ships the 27-mod `26.4` client mod set (newest compatible Fabric releases on Modrinth, verified against the Modrinth API and CDN). Prior legacy jars from earlier `1.21.11` and `1.21.1` packs are recorded under `retired` in each `client-mods.json` so returning profiles clean up cleanly.
 
 | Mod | Mod ID | 26.4 | 1.21.11 | 1.21.1 |
 |---|---|---|---|---|
@@ -134,6 +134,7 @@ Both `1.21.11` and `1.21.1` ship the full 27-mod `26.4` client mod set (newest c
 | FramePacer | `framepacer` | `1.2.1` | `1.2` | `1.2` |
 | Fzzy Config | `fzzy_config` | `0.7.7+26.4` | `0.7.7+1.21.11` | `0.7.7+1.21` |
 | Iris Shaders | `iris` | `1.12.5+26.4.1-fabric` | `1.10.8+1.21.11-fabric` | `1.8.14-beta.1+1.21.1-fabric` |
+| Jade | `jade` | Native (Core) | `21.1.6+fabric` | Native (Core) |
 | Lithium | `lithium` | `mc26.4-0.27.1-fabric` | `mc1.21.11-0.21.4-fabric` | `mc1.21.1-0.15.4-fabric` |
 | Mod Menu | `modmenu` | `22.0.0-rc.1` | `17.0.1` | `11.0.5` |
 | Modpack Core Essentials | `modpackcoreessentials` | `2.4.1` | `1.2.0` | `1.2.0` |
