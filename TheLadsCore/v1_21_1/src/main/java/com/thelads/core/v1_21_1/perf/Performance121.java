@@ -88,8 +88,8 @@ public final class Performance121 {
         // Async ticks entities on the integrated server (26.x only by design: it rewrites 26.x's entity ticking). Not ported:
         // 1.21.1 modpacks run many mods whose entities and block entities are not thread safe.
         ModuleSupport.registerUnavailable("Async", "Parallel entity ticking is only available on Minecraft 26.x.");
-        // Flashback Settings configures the Flashback mod, which does not exist for 1.21.1 (the Replay Mod is the 1.21.1 replay tool).
-        ModuleSupport.registerUnavailable("Flashback Settings", "Flashback needs Minecraft 1.21 or newer. Use the Replay Mod on 1.21.1.");
+        // Flashback Settings (replay folder, export switches) is only ported to newer versions; Flashback's own settings apply here.
+        ModuleSupport.registerUnavailable("Flashback Settings", "Change Flashback's settings in Flashback's own menu on Minecraft 1.21.1.");
         // Like 26.3: no Lads engine for Exordium; the module is only there while the mod is.
         if (ModPresence121.loaded("exordium")) {
             ModuleSupport.registerExternal("Exordium", "Exordium", "exordium", true);

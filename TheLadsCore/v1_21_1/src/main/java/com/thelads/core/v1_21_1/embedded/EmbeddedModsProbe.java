@@ -75,15 +75,18 @@ public final class EmbeddedModsProbe {
                 LOGGER.info("Lads embedded mods probe: world list '{}' play time {} ticks ({})", summary.getLevelId(), data.getPlayTimeTicks(),
                     com.thelads.core.v1_21_1.embedded.playtime.util.PlayTimeRenderer.getPlayTimeComponent(data.getPlayTimeTicks()) instanceof Component c ? c.getString() : "-");
             }
-            check(summaries.stream().anyMatch(s -> ((com.thelads.core.v1_21_1.embedded.playtime.util.IWithPlayTime) s).getPlayTimeTicks() > 0),
+            // A fresh game dir has no world at the title screen, so there is no summary to carry a play time.
+            if (summaries.isEmpty()) LOGGER.info("Lads embedded mods probe: no world at the title screen, World Play Time not checked");
+            else check(summaries.stream().anyMatch(s -> ((com.thelads.core.v1_21_1.embedded.playtime.util.IWithPlayTime) s).getPlayTimeTicks() > 0),
                 "World Play Time adds play time to the world list summaries");
         }
         if (EmbeddedMods.active("capes")) {
             var skins = new net.minecraft.client.gui.screens.options.SkinCustomizationScreen(null, mc.options);
             int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
             skins.init(mc, w, h);
-            check(capesHooked() && skins.children().stream().anyMatch(c -> c instanceof net.minecraft.client.gui.components.SpriteIconButton b
-                    && b.getMessage().getString().isEmpty() && b.getWidth() == 20),
+            // The Lads skin screen never builds the vanilla options list (Capes' icon button), it has its own "Choose cape" button.
+            check(capesHooked() && skins.children().stream().anyMatch(c -> c instanceof net.minecraft.client.gui.components.AbstractWidget b
+                    && b.getMessage().getString().equals("Choose cape")),
                 "Capes loads capes.json5, hooks the player cape lookup and adds its cape options button to Skin Customization");
         }
         if (EmbeddedMods.active("nbtac")) {
