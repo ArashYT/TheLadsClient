@@ -114,3 +114,37 @@ GoodMC: Old Combat & Blockhitting (`goodmc`) was removed from every version in 1
 | YetAnotherConfigLib | Modrinth | Modrinth |
 
 Exact project IDs, implementation names and release IDs are in `mod-coverage.json`; hashes, licenses and source links are in each `game-mods/<version>/client-mods.json`.
+
+## 1.21.11 and 1.21.1 client mod pack (aligned with 26.4 in 1.17.0)
+
+Both `1.21.11` and `1.21.1` ship the full 27-mod `26.4` client mod set (newest compatible Fabric releases on Modrinth, verified against the Modrinth API and CDN). Prior legacy jars from earlier `1.21.11` and `1.21.1` packs are recorded under `retired` in each `client-mods.json` so returning profiles clean up cleanly.
+
+| Mod | Mod ID | 26.4 | 1.21.11 | 1.21.1 |
+|---|---|---|---|---|
+| Architectury API | `architectury` | `23.2.3+fabric` | `19.0.1+fabric` | `13.0.12+fabric` |
+| BadOptimizations | `badoptimizations` | `3.0.2` | `3.0.1` | `3.0.1` |
+| Balm | `balm` | `26.4.0.3+fabric-26.4` | `21.11.9.1+fabric-1.21.11` | `21.0.68+fabric-1.21.1` |
+| Better Render Distance | `betterrenderdistance` | `1.2.3` | `1.2.2` | `1.2.2` |
+| Better Statistics Screen | `betterstats` | `5.11.0+fn-26.4-rev.1` | `5.1.0+fabric-1.21.11` | `3.13.9+fabric-1.21` |
+| Concurrent Chunk Management Engine (Fabric) | `c2me` | `0.4.2-alpha.0.159+26.4` | `0.3.6.0.0` | `0.4.0-alpha.0.30+1.21.1` |
+| Euphoria Patches | `euphoria_patcher` | `1.11.7-r5.10.1-fabric` | `1.11.8-r5.10.1-fabric` | `1.11.8-r5.10.1-fabric` |
+| Fabric API | `fabric-api` | `0.170.0+26.4.1` | `0.141.7+1.21.11` | `0.116.19+1.21.1` |
+| Fabric Language Kotlin | `fabric-language-kotlin` | `1.14.4+kotlin.2.5.0` | `1.14.4+kotlin.2.5.0` | `1.14.4+kotlin.2.5.0` |
+| Flashback | `flashback` | `0.50.0` | `0.39.10` | `0.39.10` |
+| FramePacer | `framepacer` | `1.2.1` | `1.2` | `1.2` |
+| Fzzy Config | `fzzy_config` | `0.7.7+26.4` | `0.7.7+1.21.11` | `0.7.7+1.21` |
+| Iris Shaders | `iris` | `1.12.5+26.4.1-fabric` | `1.10.8+1.21.11-fabric` | `1.8.14-beta.1+1.21.1-fabric` |
+| Lithium | `lithium` | `mc26.4-0.27.1-fabric` | `mc1.21.11-0.21.4-fabric` | `mc1.21.1-0.15.4-fabric` |
+| Mod Menu | `modmenu` | `22.0.0-rc.1` | `17.0.1` | `11.0.5` |
+| Modpack Core Essentials | `modpackcoreessentials` | `2.4.1` | `1.2.0` | `1.2.0` |
+| Reese's Sodium Options | `reeses-sodium-options` | `mc26.4-2.2.9+fabric` | `mc1.21.11-2.2.9+fabric` | `mc1.21.1-2.2.9+fabric` |
+| Resourcify | `resourcify` | `1.8.8` | `1.8.8` | `1.8.8` |
+| ScalableLux | `scalablelux` | `0.3.0-alpha.0.10+26.4` | `0.1.6+fabric.c25518a` | `0.1.0.1+fabric.d0d58ab` |
+| Simple Voice Chat | `voicechat` | `fabric-2.6.28+26.4.1` | `fabric-1.21.11-2.6.22` | `fabric-1.21.1-2.6.22` |
+| 3D Skin Layers | `skinlayers3d` | `1.12.0` | `1.12.0` | `1.12.0` |
+| Sodium | `sodium` | `mc26.4-0.9.4-fabric` | `mc1.21.11-0.8.15-fabric` | `mc1.21.1-0.8.15-fabric` |
+| Sodium Extra | `sodium-extra` | `mc26.4-0.9.9+fabric` | `mc1.21.11-0.9.6+fabric` | `mc1.21.1-0.9.7+fabric` |
+| TCDCommons API | `tcdcommons` | `5.11.0+fn-26.4-rev.1` | `5.1.0+fabric-1.21.11` | `3.12.7+fabric-1.21` |
+| Xaero's Minimap | `xaerominimap` | `fabric-26.4-26.6.4` | `fabric-1.21.11-26.6.2` | `fabric-1.21.1-26.6.0` |
+| Xaero's World Map | `xaeroworldmap` | `fabric-26.4-1.47.5` | `fabric-1.21.11-1.47.2` | `fabric-1.21.1-1.47.0` |
+| YetAnotherConfigLib (YACL) | `yet_another_config_lib_v3` | `3.9.12+26.4-fabric` | `3.8.2+1.21.11-fabric` | `3.8.2+1.21.1-fabric` |

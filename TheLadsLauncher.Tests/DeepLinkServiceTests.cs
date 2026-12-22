@@ -124,6 +124,7 @@ public class DeepLinkServiceTests
         Assert.Equal(GameVersionPolicy.PausedMessage, DeepLinkService.ProfileSwitchRefusal(Profile("26.2")));
         Assert.Equal(GameVersionPolicy.ComingNeverMessage, DeepLinkService.ProfileSwitchRefusal(Profile("1.7.10")));
         Assert.Null(DeepLinkService.ProfileSwitchRefusal(Profile("1.21.11", "0.19.5")));
+        Assert.Null(DeepLinkService.ProfileSwitchRefusal(Profile("1.21.1", "0.19.5")));
         Assert.Contains("not offered", DeepLinkService.ProfileSwitchRefusal(Profile("1.21.10")));
         // A profile LoadProfiles keeps for repair: switching to it threw in ApplyProfile and closed the launcher.
         Assert.Contains("does not match", DeepLinkService.ProfileSwitchRefusal(Profile("26.3", "fabric-loader-0.19.5-1.20.1")));
