@@ -78,7 +78,7 @@ public final class NativeDynamicFPSProbe {
         boolean focused = field(WindowObserver.class, "isFocused").getBoolean(observer);
         boolean hovered = field(WindowObserver.class, "isHovered").getBoolean(observer);
         boolean iconified = field(WindowObserver.class, "isIconified").getBoolean(observer);
-        var actualFocused = field(Minecraft.class, "windowActive"); var actualIconified = field(Window.class, "iconified");
+        var actualFocused = com.thelads.core.v1_21_11.feature.QaReflect12111.field(Minecraft.class, "field_1695", boolean.class); var actualIconified = com.thelads.core.v1_21_11.feature.QaReflect12111.field(Window.class, "field_52735", boolean.class);
         boolean actualFocus = actualFocused.getBoolean(mc), actualHidden = actualIconified.getBoolean(mc.getWindow());
         var batteryStatus = field(BatteryTracker.class, "status"); var batteryPresent = field(BatteryTracker.class, "present");
         Object batteryBefore = batteryStatus.get(null), presentBefore = batteryPresent.get(null);

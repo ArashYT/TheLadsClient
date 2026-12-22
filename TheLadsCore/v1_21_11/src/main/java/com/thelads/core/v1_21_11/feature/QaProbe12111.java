@@ -406,9 +406,10 @@ public final class QaProbe12111 {
                     com.thelads.core.config.ConfigManager.save();
                 }
             }
-            case "settingsclick" -> {
+            case "settingsclick", "ui" -> { // "ui click <id>" is the 1.21.1 scripts' spelling of settingsclick
+                if ("ui".equals(verb) && !"click".equals(arg(s, 1))) throw new IllegalArgumentException("ui: only 'ui click <control id>' on 1.21.11");
                 var screen = (LadsSettingsScreen12111) mc.screen;
-                String id = rest(s, 1);
+                String id = rest(s, "ui".equals(verb) ? 2 : 1);
                 var rect = screen.ui().controlBounds(id);
                 if (rect == null) {
                     for (String cid : screen.ui().controlIds()) if (cid.startsWith(id)) { id = cid; rect = screen.ui().controlBounds(cid); break; }

@@ -77,7 +77,7 @@ public final class Version134ReplayProbe {
             }
             if(stage==3){
                 var server=call("getReplayServer");if(server==null||mc.level==null||mc.player==null)return;
-                if(!(boolean)server.getClass().getMethod("isReady").invoke(server))return;
+                if(!((net.minecraft.server.MinecraftServer)server).isReady())return;
                 check((boolean)call("isInReplay"),"saved replay opened through the actual replay server");
                 int total=(int)server.getClass().getMethod("getTotalReplayTicks").invoke(server);check(total>=40,"replay server loaded the recorded timeline");
                 check(!server.getClass().getField("failedToLoadRegistryDataWarning").getBoolean(server),"replay registry data loaded");

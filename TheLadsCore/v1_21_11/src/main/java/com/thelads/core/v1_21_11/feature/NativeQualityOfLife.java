@@ -25,6 +25,7 @@ public final class NativeQualityOfLife {
         // A loaded Custom Crosshair Mod or Durability Tooltip jar keeps its module (ExternalModSettings registered it as installed).
         if (!com.thelads.core.v1_21_11.feature.crosshair.NativeCrosshair.externalPresent()) ModuleSupport.registerBuiltIn("Crosshair Tweaks");
         if (!net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("durabilitytooltip")) ModuleSupport.registerBuiltIn("EnhancedToolbars");
+        NativeAutohide.register();
         Raised12111.register();
         ModuleSupport.registerBuiltIn(com.thelads.core.modules.MouseTweaksModule.NAME); // NativeMouseTweaks
         ModuleSupport.registerBuiltIn(com.thelads.core.client.hud.ActionBar.MODULE); // NativeHudMixin, ActionBarHudElement

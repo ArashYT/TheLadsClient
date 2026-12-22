@@ -161,11 +161,9 @@ final class ShowcaseNpcs12111 {
             if (!on) continue;
             var info = new net.minecraft.client.multiplayer.PlayerInfo(npc.entity.getGameProfile(), false);
             try {
-                var latency = net.minecraft.client.multiplayer.PlayerInfo.class.getDeclaredMethod("setLatency", int.class);
-                latency.setAccessible(true);
+                var latency = com.thelads.core.v1_21_11.feature.QaReflect12111.method(net.minecraft.client.multiplayer.PlayerInfo.class, "method_2970", void.class, int.class);
                 latency.invoke(info, 15 + random.nextInt(140));
-                var mode = net.minecraft.client.multiplayer.PlayerInfo.class.getDeclaredMethod("setGameMode", net.minecraft.world.level.GameType.class);
-                mode.setAccessible(true);
+                var mode = com.thelads.core.v1_21_11.feature.QaReflect12111.method(net.minecraft.client.multiplayer.PlayerInfo.class, "method_2963", void.class, net.minecraft.world.level.GameType.class);
                 mode.invoke(info, net.minecraft.world.level.GameType.SURVIVAL);
             } catch (ReflectiveOperationException ignored) {}
             access.lads$playerInfoMap().put(id, info);

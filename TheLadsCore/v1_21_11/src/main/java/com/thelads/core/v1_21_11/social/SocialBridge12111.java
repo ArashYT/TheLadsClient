@@ -463,7 +463,7 @@ public class SocialBridge12111 implements SocialBridge {
 
     @Override
     public GameInfo gameInfo() {
-        String mcVer = "26.3";
+        String mcVer = "1.21.11";
         try {
             if (SharedConstants.getCurrentVersion() != null) {
                 mcVer = SharedConstants.getCurrentVersion().name();

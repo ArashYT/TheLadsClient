@@ -122,11 +122,9 @@ public final class Audio12111 implements Hooks.SoundPlayer {
             float engine = -1;
             try {
                 var sm = mc.getSoundManager();
-                var f = sm.getClass().getDeclaredField("soundEngine");
-                f.setAccessible(true);
+                var f = com.thelads.core.v1_21_11.feature.QaReflect12111.field(net.minecraft.client.sounds.SoundManager.class, "field_5590", net.minecraft.client.sounds.SoundEngine.class);
                 Object se = f.get(sm);
-                var m = se.getClass().getDeclaredMethod("calculateVolume", SoundInstance.class);
-                m.setAccessible(true);
+                var m = com.thelads.core.v1_21_11.feature.QaReflect12111.method(net.minecraft.client.sounds.SoundEngine.class, "method_4853", float.class, SoundInstance.class);
                 engine = (Float) m.invoke(se, c);
             } catch (ReflectiveOperationException | RuntimeException ignored) {
                 // engine internals not reachable: the slider numbers below still tell

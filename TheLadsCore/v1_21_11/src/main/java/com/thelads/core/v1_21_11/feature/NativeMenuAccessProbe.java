@@ -308,7 +308,7 @@ final class NativeMenuAccessProbe {
         var main = visible(title).stream().filter(widget -> !overlayTool(widget)).toList();
         var labels = main.stream().map(widget -> widget.getMessage().getString()).toList();
         LOGGER.info("Lads menu access probe: the Lads title shows {} and leaves {} FancyMenu overlay tool(s) in place", labels, tools.size());
-        for (String label : List.of("Lads Mods", "More...", "Network", "Switch", "Friends", "Cosmetics", "Replays", "Switch Versions", Component.translatable("menu.singleplayer").getString(),
+        for (String label : List.of("Lads Mods", "More...", com.thelads.core.client.LadsNetwork.TITLE_LABEL, "Switch", "Friends", "Cosmetics", "Replays", "Switch Versions", Component.translatable("menu.singleplayer").getString(),
                 Component.translatable("menu.multiplayer").getString(), Component.translatable("menu.options").getString(),
                 Component.translatable("menu.quit").getString()))
             check(labels.stream().anyMatch(shown -> shown.startsWith(label)), "the Lads title shows " + label + " " + labels);

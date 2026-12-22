@@ -84,8 +84,9 @@ public final class EmbeddedModsProbe {
             var skins = new net.minecraft.client.gui.screens.options.SkinCustomizationScreen(null, mc.options);
             int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
             skins.init(w, h);
-            check(capesHooked() && skins.children().stream().anyMatch(c -> c instanceof net.minecraft.client.gui.components.SpriteIconButton b
-                    && b.getMessage().getString().isEmpty() && b.getWidth() == 20),
+            // The Lads skin screen never builds the vanilla options list (Capes' icon button), it has its own "Choose cape" button.
+            check(capesHooked() && skins.children().stream().anyMatch(c -> c instanceof net.minecraft.client.gui.components.AbstractWidget b
+                    && b.getMessage().getString().equals("Choose cape")),
                 "Capes loads capes.json5, hooks the player cape lookup and adds its cape options button to Skin Customization");
         }
         if (EmbeddedMods.active("nbtac")) {

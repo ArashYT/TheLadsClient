@@ -38,8 +38,12 @@ public final class ScreenshotViewer {
             ScreenshotViewerTexts.translation("key", "open_screenshots_screen"), InputConstants.KEY_F10, KeyMapping.Category.MISC));
     }
     public static void register() {
-        if (instance != null || FabricLoader.getInstance().isModLoaded("screenshot_viewer")
-            || FabricLoader.getInstance().isModLoaded("decentscreenshot")) return;
+        if (instance != null) return;
+        if (FabricLoader.getInstance().isModLoaded("screenshot_viewer") || FabricLoader.getInstance().isModLoaded("decentscreenshot")) {
+            if (Boolean.getBoolean("thelads.verifyIntegrations"))
+                org.slf4j.LoggerFactory.getLogger("TheLadsCore").info("Lads native screenshots probe skipped: screenshot_viewer or decentscreenshot owns the gallery");
+            return;
+        }
         instance = new ScreenshotViewer();
         ModuleSupport.registerBuiltIn("BetterScreenshots");
         var module = NativeQualityOfLife.module("BetterScreenshots");
@@ -58,6 +62,8 @@ public final class ScreenshotViewer {
             }
         });
         ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> addEntry(screen));
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(
+            client -> com.thelads.core.v1_21_11.feature.screenshots.screen.manage_screenshots.NativeScreenshotsProbe.stopping());
     }
     public static boolean available() { return instance != null; }
     public static boolean active() { return available() && NativeQualityOfLife.enabled("BetterScreenshots"); }

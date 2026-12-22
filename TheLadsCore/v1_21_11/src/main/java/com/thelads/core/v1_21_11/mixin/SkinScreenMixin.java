@@ -15,7 +15,8 @@ public abstract class SkinScreenMixin extends OptionsSubScreen {
         int left=Math.max(12,width/2-180),top=55,previewWidth=Math.min(150,width/3);
         com.thelads.core.v1_21_11.feature.LocalSkins.initialize();
         var lookup=minecraft.getSkinManager().createLookup(minecraft.getGameProfile(),false);
-        var preview=new PlayerSkinWidget(previewWidth,Math.max(50,Math.min(height-150,(int)(previewWidth*1.6))),minecraft.getEntityModels(),()->com.thelads.core.v1_21_11.feature.LocalSkins.current()==null?lookup.get():com.thelads.core.v1_21_11.feature.LocalSkins.current());
+        boolean capes=com.thelads.core.v1_21_11.embedded.EmbeddedMods.active("capes");
+        var preview=new PlayerSkinWidget(previewWidth,Math.max(50,Math.min(height-(capes?175:150),(int)(previewWidth*1.6))),minecraft.getEntityModels(),()->com.thelads.core.v1_21_11.feature.LocalSkins.current()==null?lookup.get():com.thelads.core.v1_21_11.feature.LocalSkins.current());
         preview.setX(left);preview.setY(top);addRenderableWidget(preview);
         addRenderableWidget(new LadsButton(left,height-60,previewWidth,20,Component.literal("Change skin"),b->minecraft.setScreen(new com.thelads.core.v1_21_11.gui.SkinChangerScreen(this))));
         int x=left+previewWidth+20,w=Math.max(90,Math.min(195,width-x-12));
@@ -31,6 +32,8 @@ public abstract class SkinScreenMixin extends OptionsSubScreen {
             button.setMessage(Component.literal("Main hand: "+options.mainHand().get().getSerializedName()));
         }));
         addRenderableWidget(new LadsButton(left,height-85,previewWidth,20,Component.literal("3D layers: "+(com.thelads.core.v1_21_11.feature.PreviewSkinLayers.enabled()?"ON":"OFF")),b->{com.thelads.core.v1_21_11.feature.PreviewSkinLayers.toggle();b.setMessage(Component.literal("3D layers: "+(com.thelads.core.v1_21_11.feature.PreviewSkinLayers.enabled()?"ON":"OFF")));}));
+        // The embedded Capes adds its button to the vanilla options list, which this screen never builds, so it asks for the button itself.
+        if(capes)addRenderableWidget(new LadsButton(left,height-110,previewWidth,20,Component.literal("Choose cape"),b->minecraft.setScreen(new com.thelads.core.v1_21_11.embedded.capes.menu.SelectorMenu(this,options))));
         addRenderableWidget(new LadsButton(width/2-55,height-29,110,20,Component.literal("Done"),button->{options.save();onClose();}));
     }
     @Override public void renderBackground(GuiGraphics g,int mx,int my,float delta){

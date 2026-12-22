@@ -47,13 +47,21 @@ public class ETFConfigScreenSkinToolPixelSelection extends ETFScreenOldCompat {
     @Override
     protected void init() {
         super.init();
+        selectedPixels = new HashSet<>();
+
+        // Lads: without a loaded skin (the tool never read one) there are no pixels to pick, only the way back
+        if (etfParent.currentEditorSkin == null) {
+            this.addRenderableWidget(getETFButton((int) (this.width * 0.55), (int) (this.height * 0.9), (int) (this.width * 0.2), 20,
+                    CommonComponents.GUI_BACK,
+                    (button) -> UScreen.setScreen(parent)));
+            return;
+        }
 
         Identifier randomID = ETFUtils2.res(MOD_ID + "_ignore", "gui_skin_" + System.currentTimeMillis() + ".png");
         if (ETFUtils2.registerNativeImageToIdentifier(etfParent.currentEditorSkin, randomID)) {
             currentSkinToRender = randomID;
         }
 
-        selectedPixels = new HashSet<>();
         for (int x = MODE.startX; x < MODE.startX + 8; x++) {
             for (int y = MODE.startY; y < MODE.startY + 8; y++) {
                 int color = ETFUtils2.getPixel(etfParent.currentEditorSkin, x, y);

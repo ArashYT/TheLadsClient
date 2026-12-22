@@ -309,8 +309,7 @@ public final class NativeServerOptions {
         Minecraft mc = Minecraft.getInstance();
         Object limit = "?";
         try {
-            Field f = mc.getFramerateLimitTracker().getClass().getDeclaredField("framerateLimit");
-            f.setAccessible(true);
+            Field f = QaReflect12111.field(com.mojang.blaze3d.platform.FramerateLimitTracker.class, "field_52732", int.class);
             limit = f.get(mc.getFramerateLimitTracker());
         } catch (ReflectiveOperationException | RuntimeException ignored) {}
         out.append("frameLimiter=").append(limit).append(" fps=").append(mc.getFps());

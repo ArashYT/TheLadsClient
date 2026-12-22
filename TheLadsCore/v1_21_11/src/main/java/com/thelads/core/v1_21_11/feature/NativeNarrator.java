@@ -99,7 +99,7 @@ public final class NativeNarrator {
             check(!lazy.active() && calls[0] == 1, "shutdown cannot resurrect delegate", passed);
             var unused = new LazyNarrator(() -> true, () -> { throw new AssertionError("unwanted platform load"); });
             unused.destroy(); check(!unused.active(), "never-used shutdown stays lazy", passed);
-            var field = net.minecraft.client.GameNarrator.class.getDeclaredField("narrator"); field.setAccessible(true);
+            var field = QaReflect12111.field(net.minecraft.client.GameNarrator.class, "field_2055", com.mojang.text2speech.Narrator.class);
             check(field.get(Minecraft.getInstance().getNarrator()) == current && current != null,
                 "actual transformed GameNarrator owns lazy wrapper", passed);
             if (NativeQualityOfLife.enabled("DisableNarrator"))

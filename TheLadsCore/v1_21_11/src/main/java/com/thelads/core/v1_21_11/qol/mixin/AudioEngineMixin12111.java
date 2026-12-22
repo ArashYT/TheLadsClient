@@ -59,7 +59,7 @@ public class AudioEngineMixin12111 {
     @Unique private static boolean lads$ready() {
         if (!AudioEngine.isInited()) {
             FabricLoader l = FabricLoader.getInstance();
-            AudioEngine.init(l.isModLoaded("audioengineplus"), l.isModLoaded("sound_physics_remastered"), "(26.3)",
+            AudioEngine.init(l.isModLoaded("audioengineplus"), l.isModLoaded("sound_physics_remastered"), "(1.21.11)",
                 "decode LRU cache skipped (vanilla eviction not safe), mono resample skipped");
         }
         return AudioEngine.active();

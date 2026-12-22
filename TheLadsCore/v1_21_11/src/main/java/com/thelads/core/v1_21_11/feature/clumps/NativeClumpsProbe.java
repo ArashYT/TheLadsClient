@@ -54,15 +54,15 @@ public final class NativeClumpsProbe {
         try {
             Path game = FabricLoader.getInstance().getGameDir().toRealPath();
             Path world = server.getWorldPath(LevelResource.ROOT).toRealPath();
-            check(game.getFileName().toString().equals("26.3-title")
+            check(game.getFileName().toString().equals("1.21.11-title")
                     && game.getParent().getFileName().toString().equals("verification")
                     && game.getParent().getParent().getFileName().toString().equals("artifacts")
                     && Files.isRegularFile(game.getParent().getParent().getParent().resolve("TheLadsCore/settings.gradle"))
-                    && world.equals(game.resolve("saves/Client QA 26_3").toRealPath())
+                    && world.equals(game.resolve("saves/" + com.thelads.core.shared.QaWorldGuard.saveName("1.21.11")).toRealPath())
                     && (world.startsWith(game) || com.thelads.core.shared.SharedContentPaths.redirectedInside(game.getParent())
                         && world.getParent().equals(com.thelads.core.shared.SharedContentPaths.savesDir().toRealPath()))
-                    && server.getWorldData().getLevelName().equals("Client QA 26.2")
-                    && server.getPlayerList().getPlayers().size() == 1, "exact isolated Client QA 26.2 save with one local player");
+                    && server.getWorldData().getLevelName().equals(com.thelads.core.shared.QaWorldGuard.saveName("1.21.11"))
+                    && server.getPlayerList().getPlayers().size() == 1, "exact isolated 1.21.11 QA save with one local player");
             Vec3 position = player.position().add(4,12,4);
             AABB area = AABB.ofSize(position,3,3,3);
             check(orbs(level,area).isEmpty(), "test volume contains no pre-existing XP orbs");

@@ -20,7 +20,7 @@ public final class NativeWelcomeProbe {
         done = true;
         try {
             var game = mc.gameDirectory.toPath().toRealPath();
-            if (!game.getFileName().toString().equals("26.3-title")
+            if (!game.getFileName().toString().equals("1.21.11-title")
                 || !game.getParent().getFileName().toString().equals("verification"))
                 throw new IllegalStateException("Not an isolated QA folder");
             // FancyMenu left the pack in 1.9.12; its welcome option is only checked where a player still has it installed

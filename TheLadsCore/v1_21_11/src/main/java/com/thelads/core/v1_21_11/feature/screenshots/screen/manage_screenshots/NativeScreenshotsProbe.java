@@ -40,6 +40,14 @@ public final class NativeScreenshotsProbe {
     /** True while the probe is still to run or running (a world capture that photographs the HUD waits for it). */
     public static boolean pending() { return state >= 0 && Boolean.getBoolean("thelads.verifyIntegrations") && ScreenshotViewer.available(); }
 
+    /** The game is closing: say why there is no END line. */
+    public static void stopping() {
+        if (!pending()) return;
+        LoggerFactory.getLogger("TheLadsCore").warn("Lads native screenshots probe skipped: the game closed {}", state == 1
+            ? "while its gallery was still loading" : "before a world had been open with no screen for 320 ticks in a row");
+        state = -1;
+    }
+
     public static void tick() {
         if (state < 0 || !Boolean.getBoolean("thelads.verifyIntegrations") || !ScreenshotViewer.available()) return;
         Minecraft client = Minecraft.getInstance();

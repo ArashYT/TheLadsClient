@@ -20,7 +20,7 @@ import net.minecraft.server.packs.repository.Pack;
  * would), or name the packs selected on the pack screen now and Save them. Done goes back to the pack screen.
  */
 public final class PackProfilesScreen12111 extends Screen {
-    private static final String VERSION = "26.3";
+    private static final String VERSION = "1.21.11";
     private final PackSelectionScreen parent;
     private final PackModelAccessor12111 model;
     private int shown;

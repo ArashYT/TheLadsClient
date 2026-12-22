@@ -49,7 +49,7 @@ public final class EmoteAnim12111 {
     public static final KeyMapping KEY = new KeyMapping("key.theladscore.emotes", InputConstants.Type.KEYSYM, InputConstants.KEY_B, com.thelads.core.v1_21_11.feature.NativeKeyBindings.CATEGORY);
     private static final Map<String, KeyMapping> EMOTE_KEYS = new LinkedHashMap<>();
     private static final float MODEL_SCALE = 0.9375f;
-    private static final String VERSION = "26.3";
+    private static final String VERSION = "1.21.11";
     private static PlayerModel wideArms, slimArms;
     private static boolean keysChecked;
 

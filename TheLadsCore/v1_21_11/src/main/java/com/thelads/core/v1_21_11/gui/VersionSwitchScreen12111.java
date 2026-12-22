@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 
 public class VersionSwitchScreen12111 extends Screen {
-    private static final String RUNNING = "26.3";
+    private static final String RUNNING = "1.21.11";
     private final Screen parent;
     private String pendingVersion = null;
     private String error = null;

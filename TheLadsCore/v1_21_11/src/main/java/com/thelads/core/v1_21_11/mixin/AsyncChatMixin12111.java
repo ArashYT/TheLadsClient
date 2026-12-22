@@ -1,5 +1,6 @@
 package com.thelads.core.v1_21_11.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.thelads.core.client.ChatHistory;
@@ -8,6 +9,10 @@ import com.thelads.core.v1_21_11.feature.ChatAsync12111;
 import com.thelads.core.v1_21_11.feature.NativeChatHeads;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.GuiMessage;
+import net.minecraft.client.GuiMessageTag;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.util.Mth;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -26,6 +31,14 @@ public abstract class AsyncChatMixin12111 {
     @Shadow private int getWidth() { throw new AssertionError(); }
     @Shadow private double getScale() { throw new AssertionError(); }
     @Shadow private void addMessageToDisplayQueue(GuiMessage message) { throw new AssertionError(); }
+
+    /** A mod's own thread (Simple Voice Chat's microphone thread) may add a message: layout and fonts belong to the client thread. */
+    @WrapMethod(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V")
+    private void lads$onClientThread(Component content, MessageSignature signature, GuiMessageTag tag, Operation<Void> original) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.isSameThread()) original.call(content, signature, tag);
+        else mc.execute(() -> original.call(content, signature, tag));
+    }
 
     @WrapOperation(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;addMessageToDisplayQueue(Lnet/minecraft/client/GuiMessage;)V"), require = 1)

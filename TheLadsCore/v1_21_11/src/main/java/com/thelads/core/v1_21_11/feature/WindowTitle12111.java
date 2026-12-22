@@ -8,7 +8,7 @@ import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 
 public final class WindowTitle12111 {
-    private static final WindowTitle.Updater UPDATER = new WindowTitle.Updater("26.3", title -> {
+    private static final WindowTitle.Updater UPDATER = new WindowTitle.Updater("1.21.11", title -> {
         Minecraft mc = Minecraft.getInstance();
         if (mc != null && mc.getWindow() != null) {
             mc.getWindow().setTitle(title);

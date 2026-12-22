@@ -33,11 +33,11 @@ final class NativeRenderScaleProbe {
                 checkedDirectory = true;
                 var game = FabricLoader.getInstance().getGameDir().toRealPath();
                 var verification = game.getParent();
-                require(game.getFileName().toString().equals("26.3-title") && verification != null
+                require(game.getFileName().toString().equals("1.21.11-title") && verification != null
                     && verification.getFileName().toString().equals("verification")
                     && verification.getParent().getFileName().toString().equals("artifacts")
                     && Files.isRegularFile(verification.getParent().getParent().resolve("TheLadsCore/settings.gradle")),
-                    "render-scale QA requires the isolated artifacts/verification/26.3-title directory");
+                    "render-scale QA requires the isolated artifacts/verification/1.21.11-title directory");
                 LoggerFactory.getLogger("TheLadsCore").info("Lads render scale probe BEGIN: GPU sampling and real world frames; preferences remain unchanged");
             }
             if (!world || !(NativeFeatures.interactive() || NativeWorldVerification.worldReady())) {

@@ -4,7 +4,6 @@ import com.thelads.core.v1_21_11.feature.FadedElement;
 import com.thelads.core.v1_21_11.feature.NativeAutohide;
 import net.minecraft.client.gui.render.state.GuiElementRenderState;
 import net.minecraft.client.gui.render.state.GuiRenderState;
-import net.minecraft.client.gui.render.state.pip.GuiEntityRenderState;
 import net.minecraft.client.gui.render.state.pip.PictureInPictureRenderState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -21,10 +20,10 @@ public class AutohideElementsMixin {
     }
     @Inject(method = {"submitGuiElement", "submitItem", "submitText", "submitPicturesInPictureState"}, at = @At("HEAD"), cancellable = true)
     private void ladsFullyHidden(CallbackInfo ci) { if (NativeAutohide.scopeOpacity == 0) ci.cancel(); }
-    /** A faded picture (Xaero's minimap) keeps its opacity for the blit; entity pictures (a paper doll) fade themselves. */
+    /** A faded picture (Xaero's minimap, the paper doll at its Model Opacity) keeps its opacity for the blit (AutohidePictureMixin). */
     @Inject(method = "submitPicturesInPictureState", at = @At("HEAD"))
     private void ladsFadePicture(PictureInPictureRenderState state, CallbackInfo ci) {
-        if (NativeAutohide.scopeOpacity > 0 && NativeAutohide.scopeOpacity < 1 && !(state instanceof GuiEntityRenderState))
+        if (NativeAutohide.scopeOpacity > 0 && NativeAutohide.scopeOpacity < 1)
             NativeAutohide.PICTURES.put(state, NativeAutohide.scopeOpacity);
     }
 }

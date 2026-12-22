@@ -88,7 +88,7 @@ public final class Qol12111 {
             com.thelads.core.modules.ElytraSwapModule.NAME, com.thelads.core.modules.LinkPreviewModule.NAME, com.thelads.core.modules.MlgCobwebModule.NAME,
             com.thelads.core.client.schematic.SchematicManager.NAME, "Server Notification Actions");
         ModuleSupport.registerBuiltInLimited(com.thelads.core.client.hypixel.SkyBlockSuite.MODULE_NAME,
-            "Its dungeon map does not draw on Minecraft 26.3 yet.");
+            "Its dungeon map does not draw on Minecraft 1.21.11 yet.");
 
         ModuleSupport.registerUnavailable(GuiScaleOverride.NAME, "26.x keeps the GUI scale a whole number through its whole GUI renderer "
             + "(projection, scissor, text and item atlases): use the game's GUI Scale option.");
