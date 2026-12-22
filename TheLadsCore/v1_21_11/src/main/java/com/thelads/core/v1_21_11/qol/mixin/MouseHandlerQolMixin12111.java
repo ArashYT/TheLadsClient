@@ -27,7 +27,7 @@ abstract class MouseHandlerQolMixin12111 {
     @Inject(method = "onScroll", at = @At("HEAD"), cancellable = true)
     private void lads$scrollTooltip(long window, double horizontal, double vertical, CallbackInfo ci) {
         Minecraft mc = Minecraft.getInstance();
-        if (window != mc.getWindow().handle() || mc.screen == null || mc.gui.overlay() != null) return;
+        if (window != mc.getWindow().handle() || mc.screen == null || mc.getOverlay() != null) return;
         // Some systems turn Shift + wheel into a sideways scroll.
         if (TooltipScroll.scroll(vertical != 0 ? vertical : horizontal, mc.hasShiftDown() || vertical == 0, System.nanoTime())) ci.cancel();
     }

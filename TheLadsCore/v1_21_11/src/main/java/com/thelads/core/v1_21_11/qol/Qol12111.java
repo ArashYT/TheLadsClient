@@ -150,7 +150,7 @@ public final class Qol12111 {
     public static boolean crashed(Minecraft mc, RuntimeException error) {
         long now = System.nanoTime();
         CrashReport reported = error instanceof ReportedException exception ? exception.getReport() : null;
-        if (!CrashCatcher.catches(error, reported == null ? null : reported.getTitle(), mc.level != null && mc.player != null && mc.gui.overlay() == null, now))
+        if (!CrashCatcher.catches(error, reported == null ? null : reported.getTitle(), mc.level != null && mc.player != null && mc.getOverlay() == null, now))
             return false;
         try {
             CrashReport report = reported != null ? reported : new CrashReport("Ticking the game (caught by Lads Crash Catcher)", error);
@@ -178,7 +178,7 @@ public final class Qol12111 {
 
     private static void reconnectButton(Minecraft mc, Screen screen) {
         if (!QuickReconnect.button || lastServer == null) return;
-        List<AbstractWidget> widgets = Screens.getWidgets(screen);
+        List<AbstractWidget> widgets = Screens.getButtons(screen);
         AbstractWidget last = null;
         for (AbstractWidget widget : widgets) {
             if (!(widget instanceof Button)) continue;
@@ -207,7 +207,7 @@ public final class Qol12111 {
             if (due != null) ping(mc, due);
             PINGER.tick();
         });
-        ScreenEvents.afterExtract(screen).register((shown, graphics, mouseX, mouseY, delta) -> drawPing(shown, graphics, address));
+        ScreenEvents.afterRender(screen).register((shown, graphics, mouseX, mouseY, delta) -> drawPing(shown, graphics, address));
         ScreenEvents.remove(screen).register(shown -> {
             PINGER.removeAll();
             QuickReconnect.reset();

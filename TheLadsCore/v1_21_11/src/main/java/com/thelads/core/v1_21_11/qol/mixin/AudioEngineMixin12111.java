@@ -85,7 +85,7 @@ public class AudioEngineMixin12111 {
         double dist = positional ? lads$dist(eye, inst) : 0.0;
         float vol = inst.getVolume();
         float gain = calculateVolume(vol, inst.getSource());
-        float range = sound.getAttenuationDistance(vol);
+        float range = Math.max(vol, 1f) * sound.getAttenuationDistance();
         boolean predicted = PredictionMatcher.SHARED.peek(id, inst.getX(), inst.getY(), inst.getZ(), System.currentTimeMillis());
         float m = AudioEngine.onPlay(cat, id, path, positional, inst.isLooping(), tickable, predicted,
             inst.getX(), inst.getY(), inst.getZ(), dist, gain, range, tickCount);

@@ -49,7 +49,7 @@ public abstract class TextureAtlasAnimationMixin implements AtlasProbeLink12111 
     @Unique private void lads$sync() {
         if (lads$statesFor != animatedTexturesStates) {
             lads$statesFor = animatedTexturesStates;
-            lads$animatedSprites = sprites.stream().filter(TextureAtlasSprite::isAnimated).toList();
+            lads$animatedSprites = sprites.stream().filter(sprite -> sprite.contents().isAnimated()).toList();
         }
     }
 

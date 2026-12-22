@@ -63,7 +63,7 @@ public final class PvpVisuals12111 {
         if (mask != hiddenMask) {
             hiddenMask = mask;
             hidden = blocks(mask);
-            if (mc.level != null) mc.levelExtractor.allChanged();
+            if (mc.level != null) mc.levelRenderer.allChanged();
         }
         if (mc.level != null && glass.isEnabled() != glassLoadedClear) {
             glassLoadedClear = glass.isEnabled(); // once, even if the reload is refused

@@ -24,7 +24,21 @@ public class ClientTickMixin {
         boolean click = original.call(key);
         Minecraft mc = (Minecraft) (Object) this;
         if (click && key == mc.options.keyAttack && mc.player != null && mc.player.isUsingItem())
-            com.thelads.core.v1_21_11.feature.NativeOldAnimations.attackWhileUsing(mc.player);
+            com.thelads.core.v1_21_11.feature.NativeOldAnimations.attackClicked(mc.player);
         return click;
+    }
+
+    /** Legacy vertical bob and 1.7 Animations' Hold to swing (drawn only), as on 26.x. */
+    @Inject(method = "tick()V", at = @At("TAIL"), require = 1)
+    private void ladsOldAnimationsTick(CallbackInfo ci) {
+        com.thelads.core.v1_21_11.feature.NativeVerticalBob.tick();
+        com.thelads.core.v1_21_11.feature.NativeOldAnimations.tick(((Minecraft) (Object) this).player);
+    }
+
+    /** 1.7 Animations: the use key blocks, draws a bow or eats while the attack key mines a block, as in 1.7 (vanilla waits). */
+    @com.llamalad7.mixinextras.injector.ModifyExpressionValue(method = "startUseItem", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;isDestroying()Z"), require = 1)
+    private boolean lads$useWhileMining(boolean destroying) {
+        return destroying && !com.thelads.core.v1_21_11.feature.NativeOldAnimations.useWhileMining(((Minecraft) (Object) this).player);
     }
 }

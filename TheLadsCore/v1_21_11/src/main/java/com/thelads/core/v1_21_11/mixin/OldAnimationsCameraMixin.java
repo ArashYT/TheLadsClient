@@ -15,6 +15,6 @@ public class OldAnimationsCameraMixin {
         require = 1)
     private void lads$instantSneak(CallbackInfo ci) {
         Camera camera = (Camera) (Object) this;
-        camera.eyeHeight = NativeOldAnimations.eyeHeight(camera.eyeHeightOld, camera.eyeHeight, camera.entity());
+        camera.eyeHeight = NativeOldAnimations.eyeHeight(camera.entity(), camera.eyeHeightOld, camera.eyeHeight);
     }
 }

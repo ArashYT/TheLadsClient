@@ -22,7 +22,7 @@ public abstract class EmoteAvatarRendererMixin12111 {
         ((LivingEntityRendererInvoker12111) (Object) this).lads$addLayer(new CosmeticsWearablesLayer12111((AvatarRenderer) (Object) this));
     }
 
-    @Inject(method = "render(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V",
+    @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V",
         at = @At("TAIL"))
     private void lads$emotePose(Avatar entity, AvatarRenderState state, float partialTicks, CallbackInfo callback) {
         EmoteState12111 es = (EmoteState12111) state;

@@ -24,14 +24,26 @@ public class KillBannerPacketsMixin {
 
     @Inject(method = "handleEntityEvent", at = @At("TAIL"), require = 1)
     private void lads$death(ClientboundEntityEventPacket packet, CallbackInfo callback) {
-        if (packet.getEventId() == EntityEvent.DEATH && Minecraft.getInstance().level != null)
-            NativeKillBanner.died(packet.getEntity(Minecraft.getInstance().level));
+        if (packet.getEventId() == EntityEvent.DEATH && Minecraft.getInstance().level != null) {
+            var ent = packet.getEntity(Minecraft.getInstance().level);
+            NativeKillBanner.died(ent);
+            if (ent != null && ent == Minecraft.getInstance().player) {
+                com.thelads.core.client.DeathTracker.get().onDeath(ent.getX(), ent.getY(), ent.getZ(),
+                    Minecraft.getInstance().level.dimension().identifier().toString(), "Player died");
+            }
+        }
     }
 
     @Inject(method = "handleSetEntityData", at = @At("TAIL"), require = 1)
     private void lads$health(ClientboundSetEntityDataPacket packet, CallbackInfo callback) {
         if (Minecraft.getInstance().level != null && Minecraft.getInstance().level.getEntity(packet.id()) instanceof LivingEntity living
             && living.getHealth() <= 0) NativeKillBanner.died(living);
+    }
+
+    /** Combo Sounds: your arrow hit a player (the server's arrow-hit event). */
+    @Inject(method = "handleGameEvent", at = @At("TAIL"), require = 1)
+    private void lads$arrowHitPlayer(net.minecraft.network.protocol.game.ClientboundGameEventPacket packet, CallbackInfo callback) {
+        if (packet.getEvent() == net.minecraft.network.protocol.game.ClientboundGameEventPacket.PLAY_ARROW_HIT_SOUND) NativeKillBanner.arrowHitPlayer();
     }
 
     @Inject(method = "handleSystemChat", at = @At("TAIL"), require = 1)

@@ -165,7 +165,7 @@ public final class RenderProbe12111 {
                 if (w <= 0 || h <= 0) continue;
                 NativeImage image = new NativeImage(w, h, false);
                 image.fillRect(0, 0, w, h, MAGENTA);
-                encoder.writeToTexture(atlas.getTexture(), image, level, 0, sprite.getX() >> level, sprite.getY() >> level);
+                encoder.writeToTexture(atlas.getTexture(), image, level, 0, sprite.getX() >> level, sprite.getY() >> level, w, h, 0, 0);
                 POISON.add(image);
             }
     }
@@ -324,7 +324,7 @@ public final class RenderProbe12111 {
         onServer(player -> player.level().getServer().tickRateManager().setFrozen(frozen));
     }
 
-    private static void hud(Minecraft mc, boolean hidden) { if (mc.gui.isHidden() != hidden) mc.gui.toggle(); }
+    private static void hud(Minecraft mc, boolean hidden) { if (mc.options.hideGui != hidden) mc.options.hideGui = !mc.options.hideGui; }
 
     private static void fillInventory(boolean glint) {
         onServer(player -> {
@@ -405,7 +405,7 @@ public final class RenderProbe12111 {
             cloudsBefore = mc.options.cloudStatus().get();
             particlesBefore = mc.options.particles().get();
             mipmapsBefore = mc.options.mipmapLevels().get();
-            hudHiddenBefore = mc.gui.isHidden();
+            hudHiddenBefore = mc.options.hideGui;
             flyingBefore = mc.player.getAbilities().flying;
             INVENTORY.clear();
             for (int i = 0; i < mc.player.getInventory().getContainerSize(); i++) INVENTORY.add(mc.player.getInventory().getItem(i).copy());

@@ -212,7 +212,7 @@
     "OldAnimationsModelMixin",
     "OldAnimationsAvatarMixin",
     "OldAnimationsItemLayerMixin",
-    "OldAnimationsEquipmentMixin",
+    "OldAnimationsStateMixin",
     "OldAnimationsDropMixin",
     "OldAnimationsFireMixin",
     "MinecraftMainTargetAccessor",

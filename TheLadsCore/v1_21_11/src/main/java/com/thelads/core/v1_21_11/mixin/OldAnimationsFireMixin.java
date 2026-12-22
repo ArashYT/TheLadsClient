@@ -11,6 +11,6 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 public class OldAnimationsFireMixin {
     @ModifyArg(method = "renderFire", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(FFF)V"), index = 1, require = 1)
     private static float lads$lowFire(float y) {
-        return NativeOldAnimations.fireY(y);
+        return NativeOldAnimations.lowFire() ? y - 0.3f : y;
     }
 }

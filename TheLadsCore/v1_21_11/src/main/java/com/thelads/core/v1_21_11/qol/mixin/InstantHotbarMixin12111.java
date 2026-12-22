@@ -30,7 +30,7 @@ abstract class InstantHotbarMixin12111 {
         if (mappings == null || !InstantHotbarModule.active()) return;
         Minecraft mc = Minecraft.getInstance();
         Options options = mc.options;
-        if (options == null || mc.player == null || mc.screen != null || mc.gui.overlay() != null || mc.player.isSpectator()) return;
+        if (options == null || mc.player == null || mc.screen != null || mc.getOverlay() != null || mc.player.isSpectator()) return;
         int slot = -1;
         for (KeyMapping m : mappings) {
             int idx = java.util.Arrays.asList(options.keyHotbarSlots).indexOf(m);

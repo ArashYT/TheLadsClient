@@ -50,6 +50,8 @@ public final class NativeAutohide {
             if (scopeOpacity > 0) draw.run();
         } finally { scopeOpacity = previous; }
     }
+    /** The opacity of the vanilla hotbar group: Auto Hide's, or 1 when "Fade vanilla HUD" is off. */
+    public static float vanillaOpacity() { float shown = update(); return NativeQualityOfLife.bool("Autohide", "Fade vanilla HUD", true) ? shown : 1; }
     /** QA: idle since long ago, at this opacity. */
     static void idle(float now) { activity = System.nanoTime() - 60_000_000_000L; frame = System.nanoTime(); opacity = now; }
     static float level() { return opacity; }

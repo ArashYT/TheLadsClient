@@ -25,6 +25,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.rendertype.TextureTransform;
 import net.minecraft.client.renderer.state.BlockOutlineRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.state.LevelRenderState;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.BlockPos;
@@ -234,8 +235,8 @@ public final class PvpVisuals12111 {
         return !overlay.on ? vanilla : overlay.outlineArgb >>> 24 == 0 ? 0 : overlay.lineWidth;
     }
 
-    /** Block Overlay's fill over the targeted block's shape, after the outline was submitted. */
-    public static void fill(PoseStack pose, SubmitNodeCollector collector, LevelRenderState level) {
+    /** Block Overlay's fill over the targeted block's shape, after the outline was drawn. */
+    public static void fill(PoseStack pose, MultiBufferSource.BufferSource buffers, LevelRenderState level) {
         BlockOverlayModule overlay = PvpVisuals.BLOCK_OVERLAY;
         BlockOutlineRenderState state = level.blockOutlineRenderState;
         if (!overlay.on || overlay.fillArgb >>> 24 == 0 || state == null || state.shape().isEmpty()) return;
@@ -244,7 +245,8 @@ public final class PvpVisuals12111 {
         FILL.set(state.shape(), overlay.fillArgb);
         pose.pushPose();
         pose.translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
-        collector.submitCustomGeometry(pose, RenderTypes.debugFilledBox(), FILL);
+        FILL.render(pose.last(), buffers.getBuffer(RenderTypes.debugFilledBox()));
+        buffers.endLastBatch();
         pose.popPose();
     }
 
