@@ -20,6 +20,7 @@ public static class SceneRegistry
         new DayNightScene(),
         new FurnaceScene(),
         new CraftingScene(),
+        new PortalScene(),
         new OreToBarScene(),
         new TntScene(),
         new MinecartScene(),
