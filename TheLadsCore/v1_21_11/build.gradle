@@ -13,7 +13,7 @@ loom { accessWidenerPath = file('src/main/resources/theladscore.accesswidener') 
 tasks.withType(JavaCompile).configureEach {
     options.release = 21
     options.encoding = 'UTF-8'
-    options.compilerArgs += ['-Xmaxerrs', '20000']
+    options.compilerArgs += ['-Xmaxerrs', '5000']
 }
 
 repositories { maven { url 'https://maven.shedaniel.me/' } }
