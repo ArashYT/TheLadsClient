@@ -449,12 +449,16 @@ public class ProfileService : IProfileService
         _dropped.AddRange(container.DroppedProfiles ?? new());
         // 1.6.0 dropped Minecraft 1.21.1: its profiles stop being offered (an active one falls back to the default
         // below). The entries stay in profiles.json and their game folders, worlds and settings are left alone.
-        // The built-in 26.2 and 1.21.11 entries are retired the same way (1.13.24): not listed, game folders and settings untouched.
+        // The built-in 26.2 entry is retired the same way (1.13.24): not listed, game folder and settings untouched.
+        // 1.21.11 is supported again: an entry retired while it was not comes back as it was saved.
+        var restored = _dropped.Where(p => p.MinecraftVersion == "1.21.11").ToList();
+        _profiles.AddRange(restored);
+        _dropped.RemoveAll(restored.Contains);
         var dropped = _profiles.Where(p => GameVersionPolicy.IsDropped(p.MinecraftVersion) || GameVersionPolicy.IsRetiredBuiltIn(p)).ToList();
         _dropped.AddRange(dropped);
         _profiles.RemoveAll(dropped.Contains);
         _activeProfileId = container.ActiveProfileId ?? _profiles.FirstOrDefault()?.Id ?? "";
-        var changed = dropped.Count > 0;
+        var changed = dropped.Count > 0 || restored.Count > 0;
         foreach (var savedProfile in _profiles)
             changed |= MigrateSavedProfile(savedProfile);
         // Before 1.4.8 every 1.8.9 profile was forced to keep its own settings; it shares them now, like any profile
@@ -566,9 +570,9 @@ public class ProfileService : IProfileService
             profile.Name = "The Lads Client 26.4";
             changed = true;
         }
-        if (profile.MinecraftVersion == "1.21.11" && profile.Name == "The Lads Client 1.21.11 (Stable)")
+        if (profile.MinecraftVersion == "1.21.11" && profile.Name is "The Lads Client 1.21.11 (Stable)" or "The Lads Client 1.21.11 (Legacy)")
         {
-            profile.Name = "The Lads Client 1.21.11 (Legacy)";
+            profile.Name = "The Lads Client 1.21.11";
             changed = true;
         }
         var newest = NewestVersion;
@@ -615,7 +619,7 @@ public class ProfileService : IProfileService
             changed = true;
         }
 
-        if (profile.MinecraftVersion is "1.20.1" or "26.3" or "26.4")
+        if (profile.MinecraftVersion is "1.20.1" or "1.21.11" or "26.3" or "26.4")
         {
             var requiredJava = GameVersionPolicy.GetRequiredJavaMajor(profile.MinecraftVersion);
             if (profile.JavaMajorVersion < requiredJava)
@@ -677,6 +681,17 @@ public class ProfileService : IProfileService
                 MinecraftVersion = "26.3",
                 FabricVersion = GameVersionPolicy.DefaultFabricLoader("26.3"),
                 JavaMajorVersion = 25,
+                IsIsolated = false,
+                PackwizUrl = null,
+                IconKey = "stable"
+            },
+            new()
+            {
+                Id = "1.21.11",
+                Name = "The Lads Client 1.21.11",
+                MinecraftVersion = "1.21.11",
+                FabricVersion = GameVersionPolicy.DefaultFabricLoader("1.21.11"),
+                JavaMajorVersion = 21,
                 IsIsolated = false,
                 PackwizUrl = null,
                 IconKey = "stable"

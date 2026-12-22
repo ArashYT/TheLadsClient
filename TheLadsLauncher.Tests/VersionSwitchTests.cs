@@ -86,7 +86,7 @@ public class VersionSwitchTests
     [Theory]
     [InlineData("""{"version":"26.2"}""", "no longer supported")]
     [InlineData("""{"version":"1.7.10"}""", "COMING NEVER")]
-    [InlineData("""{"version":"1.21.11"}""", "not offered")]
+    [InlineData("""{"version":"1.21.10"}""", "not offered")]
     [InlineData("""{"version":""}""", "not offered")]
     [InlineData("""{"version":42}""", "Could not read")]
     [InlineData("""{"other":"1.8.9"}""", "Could not read")]

@@ -59,7 +59,7 @@ public class StartupBoostTests
     [InlineData("26.3", true)]
     [InlineData("1.20.1", true)]
     [InlineData("1.8.9", true)]
-    [InlineData("1.21.11", false)]
+    [InlineData("1.21.11", true)]
     [InlineData(null, false)]
     public void Arguments_OnlyForSupportedVersions(string? version, bool expected)
     {

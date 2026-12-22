@@ -19,7 +19,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 AUDIT = ROOT / 'artifacts/mod-audit'
 REFRESH = False
 UPDATE = False
-GAMES = ['1.20.1', '26.3', '26.4']  # 1.8.9 is Forge (its own manifest); 1.21.1 was dropped in 1.6.0, 1.21.11 and 26.2 later
+GAMES = ['1.20.1', '1.21.11', '26.3', '26.4']  # 1.8.9 is Forge (its own manifest); 26.2 was dropped
 # Only replacements implemented by these version adapters may suppress upstream jars.
 NATIVE = {
     '1.20.1': {'threads': 'ThreadPriorityModule', 'appleskin': 'NativeFood', 'clumps': 'NativeClumps',
@@ -28,6 +28,7 @@ NATIVE = {
     '26.3': {'threads': 'ThreadPriorityModule', 'appleskin': 'NativeFood', 'clumps': 'NativeClumps',
              'dynamic_fps': 'NativeDynamicFps', 'autoreconnectrf': 'NativeReconnect',
              'chatsigninghider': 'ChatIndicatorMixin', 'classic_minecraft_icon': 'WindowIconMixin'},
+    '1.21.11': {'threads': 'ThreadPriorityModule', 'classic_minecraft_icon': 'WindowIconMixin', 'autohidehud': 'NativeAutohide'},
     '26.4': {'threads': 'ThreadPriorityModule', 'appleskin': 'NativeFood', 'clumps': 'NativeClumps',
              'dynamic_fps': 'NativeDynamicFps', 'autoreconnectrf': 'NativeReconnect',
              'chatsigninghider': 'ChatIndicatorMixin', 'classic_minecraft_icon': 'WindowIconMixin'},
@@ -41,7 +42,8 @@ EMBEDDED = {'entity_texture_features': 'embedded.etf', 'entity_model_features': 
             'tooltipstxf': 'embedded.tooltips', 'fixbookgui': 'embedded.fixbookgui', 'hoveringhotbar': 'embedded.hoveringhotbar'}
 for _game, _cushions, _playtime in [('1.20.1', 'optimizedcushionsbackport', 'worldplaytimereborn'),
                                     ('26.3', 'optimizedcushions', 'worldplaytimereborn'),
-                                    ('26.4', 'optimizedcushions', 'worldplaytimereborn')]:
+                                    ('26.4', 'optimizedcushions', 'worldplaytimereborn'),
+                                    ('1.21.11', 'optimizedcushionsbackport', 'worldplaytimereborn')]:
     NATIVE[_game].update(EMBEDDED, **{_cushions: 'embedded.cushions', _playtime: 'embedded.playtime'})
 # 1.7.0: Lads' own remakes replace these jars on 26.x. Configured Defaults lives in the launcher.
 for _game in ['1.20.1', '26.3', '26.4']:
@@ -56,7 +58,8 @@ DROPPED = {_game: {'libjf': 'Only Jasione used it (libjf:asm); Jasione is native
 COMPATIBLE_PROJECTS = {}
 COMPATIBLE_RELEASES = {# Flashback needs voicechat_api >= 2.6.24, which only ships as 'beta' uploads.
                        ('26.3', 'voicechat'): 'OLnMVWXy',
-                       ('26.4', 'voicechat'): 'w85ffdYQ'}
+                       ('26.4', 'voicechat'): 'w85ffdYQ',
+                       ('1.21.11', 'voicechat'): 'MLNG868g', ('1.21.11', 'reeses-sodium-options'): 'yIgAFMna', ('1.21.11', 'sodium-extra'): 'yqY1efrC'}
 KNOWN = {'autoreconnectrf': 'PRy8Khga', 'clientsort': 'K0AkAin6',
          'cloth-config': '9s6osm5g', 'fastershadowmapper': 'nSRLvOHG'}
 # Removed from the pack (modId -> Modrinth project), matched by either key. They are never surveyed, preserved or
@@ -68,8 +71,8 @@ KNOWN = {'autoreconnectrf': 'PRy8Khga', 'clientsort': 'K0AkAin6',
 REMOVED = {'goodmc': 'hwir46QE', 'gammautils': 'wdLuzzEP', 'motionblur': 'fWundlde', 'motionblurplus': 'Qbkde6rq',
            'satin': 'fRbqPLg4', 'sound_physics_remastered': 'qyVF9oeo', 'clientsort': 'K0AkAin6',
            'nopackcompatcheck': '1agMh8Z8', 'essential': 'k2ZPuTBm', 'essential-container': 'k2ZPuTBm'}
-# A frozen pack keeps a mod that left the others (none now: 1.21.11, the last frozen pack, is dropped).
-KEPT = {}
+# A frozen pack keeps a mod that left the others (1.21.11 keeps it until Core does its job there).
+KEPT = {'1.21.11': {'nopackcompatcheck'}}
 
 
 def removed(mod_id, project_id, game):

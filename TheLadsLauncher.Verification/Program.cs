@@ -1879,7 +1879,7 @@ static string InventoryTable(ModInventory inventory)
 sealed record QaCapabilities(bool SharedCreate, bool RenderScale, bool Welcome, bool Version133, bool Version134, bool Replay,
     bool RequestedFeatures, string[] TitleProbes, string[] WorldProbes)
 {
-    public static readonly string[] Supported = ["1.8.9", "1.20.1", "26.3", "26.4"];
+    public static readonly string[] Supported = ["1.8.9", "1.20.1", "1.21.11", "26.3", "26.4"];
 
     public bool Forge { get; init; }
     /// <summary>1.20.1: a Fabric Core with only QaProbe1201 (title, QA world, script, screenshots), none of the 26.x probes, snapshots or shared-content reports.</summary>
@@ -1899,6 +1899,10 @@ sealed record QaCapabilities(bool SharedCreate, bool RenderScale, bool Welcome, 
         // 1.8.9 (Forge): the C1 Core self-test (menu key, pause-menu button, bridge in its own QA world, launcher catalog) is its one probe.
         : GameVersionPolicy.UsesForge(version)
             ? new(false, false, false, false, false, false, false, [], ["Lads 1.8.9 core probe END:"]) { Forge = true }
+        // 1.21.11: NativeWorldVerification on its own QA save, the native feature probe, the menu access probe and the HUD pipeline probe.
+        : version == "1.21.11"
+            ? new(false, false, false, false, false, false, false, [],
+                ["Lads native feature probe END:", "Lads menu access probe END:", "Lads HUD pipeline probe END:", "Lads world capture END:", "Lads shared content probe END:"]) { KillBanner = true }
         : throw new ArgumentException($"Unsupported version {version}.");
 }
 

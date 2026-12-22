@@ -46,7 +46,7 @@ public class VersionAndInstallationTests
     }
 
     [Fact]
-    public void BuiltInProfilesFor262And12111AreNotListedAndAPlayerOnOneLandsOn263()
+    public void BuiltIn262ProfileIsNotListedAndARetired12111OneComesBack()
     {
         using var dir = new TestDirectory();
         var saved = new[] {
@@ -54,22 +54,26 @@ public class VersionAndInstallationTests
             new LauncherProfile { Id = "1.21.11", Name = "The Lads Client 1.21.11 (Legacy)", MinecraftVersion = "1.21.11", FabricVersion = "0.19.5", JavaMajorVersion = 21 },
             new LauncherProfile { Id = "26.3", MinecraftVersion = "26.3", FabricVersion = "0.19.5", JavaMajorVersion = 25 },
         };
-        File.WriteAllText(Path.Combine(dir.Path, "profiles.json"), JsonSerializer.Serialize(new { ActiveProfileId = "1.21.11", Profiles = saved }));
+        // As 1.13.24 - 1.16 saved it: the 1.21.11 entry already sits in the dropped list.
+        File.WriteAllText(Path.Combine(dir.Path, "profiles.json"),
+            JsonSerializer.Serialize(new { ActiveProfileId = "26.2", Profiles = new[] { saved[0], saved[2] }, DroppedProfiles = new[] { saved[1] } }));
         var paths = new PathService(dir.Path);
         string gameFolder = paths.GetProfileDirectory(saved[1]);
         Directory.CreateDirectory(gameFolder);
         File.WriteAllText(Path.Combine(gameFolder, "options.txt"), "fov:0.5\n");
 
         var service = new ProfileService(paths, new SharedContentService(Path.Combine(dir.Path, "global")));
-        Assert.DoesNotContain(service.GetProfiles(), p => p.MinecraftVersion is "26.2" or "1.21.11");
+        Assert.DoesNotContain(service.GetProfiles(), p => p.MinecraftVersion == "26.2");
+        Assert.Equal("The Lads Client 1.21.11", service.GetProfile("1.21.11")!.Name);
         Assert.Equal(GameVersionPolicy.DefaultMinecraftVersion, service.GetActiveProfile().Id);
         Assert.Equal("fov:0.5\n", File.ReadAllText(Path.Combine(gameFolder, "options.txt"))); // the game folder is left alone
         // Kept in profiles.json's dropped list, not deleted, and not brought back by a second start.
         using var json = JsonDocument.Parse(File.ReadAllText(Path.Combine(dir.Path, "profiles.json")));
-        Assert.Equal(2, json.RootElement.GetProperty("DroppedProfiles").GetArrayLength());
+        Assert.Equal(1, json.RootElement.GetProperty("DroppedProfiles").GetArrayLength());
         var again = new ProfileService(paths, new SharedContentService(Path.Combine(dir.Path, "global")));
-        Assert.DoesNotContain(again.GetProfiles(), p => p.MinecraftVersion is "26.2" or "1.21.11");
-        Assert.Equal(2, JsonDocument.Parse(File.ReadAllText(Path.Combine(dir.Path, "profiles.json"))).RootElement.GetProperty("DroppedProfiles").GetArrayLength());
+        Assert.DoesNotContain(again.GetProfiles(), p => p.MinecraftVersion == "26.2");
+        Assert.Single(again.GetProfiles(), p => p.MinecraftVersion == "1.21.11");
+        Assert.Equal(1, JsonDocument.Parse(File.ReadAllText(Path.Combine(dir.Path, "profiles.json"))).RootElement.GetProperty("DroppedProfiles").GetArrayLength());
     }
 
     [Fact]

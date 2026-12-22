@@ -3238,7 +3238,7 @@ public partial class MainWindow : Window
             bool has1710 = false;
             foreach (var p in ProfileTools.NewestFirst(_profileService.GetProfiles()))
             {
-                if (p.MinecraftVersion is "26.2" or "1.21.11")
+                if (p.MinecraftVersion == "26.2")
                     continue;
 
                 if (GameVersionPolicy.IsComingNever(p.MinecraftVersion))

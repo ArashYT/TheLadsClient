@@ -210,8 +210,8 @@ public class Minecraft189Tests
             new LauncherProfile { Id = "old-189", Name = "Old 1.8.9", MinecraftVersion = "1.8.9", FabricVersion = null, JavaMajorVersion = 8 },
             new LauncherProfile { Id = "broken-264", Name = "Broken 26.4", MinecraftVersion = "26.4", FabricVersion = "custom-loader", JavaMajorVersion = 25 },
             new LauncherProfile { Id = "broken", Name = "Broken", MinecraftVersion = "26.3", FabricVersion = "custom-loader", JavaMajorVersion = 25 } } }));
-        // 26.4 and 26.3 are broken here and 26.2 is paused, so the first valid Fabric default (1.20.1) takes over.
-        Assert.Equal("1.20.1", new ProfileService(new PathService(broken), global).GetActiveProfile().Id);
+        // 26.4 and 26.3 are broken here and 26.2 is paused, so the first valid Fabric default (1.21.11) takes over.
+        Assert.Equal("1.21.11", new ProfileService(new PathService(broken), global).GetActiveProfile().Id);
 
         // A 1.8.9 profile an older launcher saved isolated (it was forced) shares its settings now, once: isolating it again sticks.
         var older = Path.Combine(dir.Path, "older");
