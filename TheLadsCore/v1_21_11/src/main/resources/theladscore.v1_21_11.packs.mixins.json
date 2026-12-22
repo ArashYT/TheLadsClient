@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.thelads.core.v1_21_11.feature.packs.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "DownloadQueueParallelMixin",
+    "JsonEventLogLockMixin",
+    "PackSelectionScreenIconMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

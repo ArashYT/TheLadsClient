@@ -125,12 +125,57 @@ public final class NativeWorldVerification {
                     LOGGER.info("Lads auto-world QA READY: existing local world loaded, alive, unpaused and screen-free; focus not asserted");
                 }
             }
-            // After the in-world probes: they reset the banner and restore the settings it changes.
-            // One scene capture at a time: each poses the player and the HUD its own way.
-            boolean captureReady = readyLogged && worldReady() && menuScreen == null && mc.screen == null && NativeHudProbe.finished();
-            KillBannerCapture.tick(gameDirectory, captureReady && !OldAnimationsCapture.busy() && !ZoomCapture.busy());
-            OldAnimationsCapture.tick(gameDirectory, captureReady && !KillBannerCapture.busy() && !ZoomCapture.busy());
-            ZoomCapture.tick(gameDirectory, captureReady && !KillBannerCapture.busy() && !OldAnimationsCapture.busy());
+            // The QA world is a Normal superflat (the probes need hostile mobs), where slimes spawn at any light and killed QA players
+            // mid-run (owner, 2026-10-10): none is ever kept. No probe uses slimes.
+            if (readyLogged && now - slimesClearedAt > 500_000_000L && mc.getSingleplayerServer() instanceof net.minecraft.server.MinecraftServer server) {
+                slimesClearedAt = now;
+                server.execute(() -> {
+                    for (var level : server.getAllLevels())
+                        for (var slime : level.getEntities(net.minecraft.world.entity.EntityType.SLIME, entity -> true)) slime.discard();
+                });
+            }
+            boolean captureReady = readyLogged && worldReady() && menuScreen == null && mc.screen == null;
+            // In-world captures run one at a time: each may tick while it is the one running or none is.
+            KillBannerCapture.tick(gameDirectory, captureReady && (KillBannerCapture.busy() || !captureBusy()));
+            KillStreakCapture.tick(gameDirectory, captureReady && (KillStreakCapture.busy() || !captureBusy()));
+            KillBanner191Capture.tick(gameDirectory, captureReady && !captureBusy());
+            OldAnimationsCapture.tick(gameDirectory, captureReady && (OldAnimationsCapture.busy() || !captureBusy()));
+            Anim172Capture.tick(gameDirectory, captureReady && (Anim172Capture.busy() || !captureBusy()));
+            ZoomCapture.tick(gameDirectory, captureReady && (ZoomCapture.busy() || !captureBusy()));
+            SkinLayersCapture.tick(gameDirectory, captureReady && (SkinLayersCapture.busy() || !captureBusy()));
+            SprintCapture.tick(gameDirectory, captureReady && (SprintCapture.busy() || !captureBusy()));
+            Hud170Capture.tick(gameDirectory, captureReady && (Hud170Capture.busy() || !captureBusy()));
+            UiCapture.tick(gameDirectory, captureReady && (UiCapture.busy() || !captureBusy()));
+            ItemPhysicsCapture.tick(gameDirectory, captureReady && (ItemPhysicsCapture.busy() || !captureBusy()));
+            InventoryCapture.tick(gameDirectory, captureReady && (InventoryCapture.busy() || !captureBusy()));
+            ItemsCapture.tick(gameDirectory, captureReady && (ItemsCapture.busy() || !captureBusy()));
+            CheatsProbe.tick(gameDirectory, captureReady);
+            KeepUiProbe12111.tick(captureReady && !captureBusy());
+            SoundBreakProbe12111.tick(captureReady && !captureBusy());
+            HudOverrideCapture12111.tick(captureReady && !captureBusy());
+            Anim1910Capture12111.tick(captureReady && !captureBusy());
+            com.thelads.core.v1_21_11.cosmetics.anim.EmoteCapture12111.tick(gameDirectory, captureReady && !captureBusy() && chatCaptureStep >= 2 && !NativeRenderScaleProbe.pending() && !com.thelads.core.v1_21_11.feature.screenshots.screen.manage_screenshots.NativeScreenshotsProbe.pending()); // LADS_QA_EMOTE=1: after the world probes, which move the player and open screens
+            Anim1911Capture12111.tick(captureReady && !captureBusy());
+            ServerFeaturesCapture.tick(gameDirectory, captureReady && (ServerFeaturesCapture.busy() || !captureBusy()));
+            // After the Chat module's own capture, so its message does not land among the heads, and after the render scale probe,
+            // whose world frames its chat screen would interrupt.
+            ChatHeadsCapture.tick(captureReady && chatCaptureStep >= 2 && !NativeRenderScaleProbe.pending() && (ChatHeadsCapture.busy() || !captureBusy()));
+            F3FovCapture.tick(gameDirectory, captureReady && (F3FovCapture.busy() || !captureBusy()));
+            RaisedDollCapture.tick(gameDirectory, captureReady && (RaisedDollCapture.busy() || !captureBusy()));
+            HudLayoutCapture.tick(gameDirectory, captureReady && (HudLayoutCapture.busy() || !captureBusy()));
+            MouseTweaksCapture.tick(gameDirectory, captureReady && (MouseTweaksCapture.busy() || !captureBusy()));
+            ResolutionCapture.tick(gameDirectory, captureReady && (ResolutionCapture.busy() || !captureBusy()));
+            DynamicLightsCapture.tick(gameDirectory, captureReady && (DynamicLightsCapture.busy() || !captureBusy()));
+            ParticleCoreCapture.tick(gameDirectory, captureReady && (ParticleCoreCapture.busy() || !captureBusy()));
+            SoundsCapture.tick(gameDirectory, captureReady && (SoundsCapture.busy() || !captureBusy()));
+            HypixelCapture.tick(gameDirectory, captureReady && (HypixelCapture.busy() || !captureBusy()));
+            ActionBarCapture.tick(gameDirectory, captureReady && (ActionBarCapture.busy() || !captureBusy()));
+            WorldCapture.tick(gameDirectory, captureReady && (WorldCapture.busy() || !captureBusy()));
+            F1914Capture12111.tick(gameDirectory, captureReady && (F1914Capture12111.busy() || !captureBusy()));
+            P2PCapture12111.tick(gameDirectory, captureReady && (P2PCapture12111.busy() || !captureBusy())); // QA only: LADS_VERIFY_P2P
+            FixesCapture.tick(gameDirectory, captureReady && !captureBusy());
+            com.thelads.core.v1_21_11.feature.food.AppleSkinSyncCapture.tick(gameDirectory, captureReady && (com.thelads.core.v1_21_11.feature.food.AppleSkinSyncCapture.busy() || !captureBusy()));
+            barRuns();
             if (opened && !readyLogged && now - openedAt > 90_000_000_000L)
                 throw new IllegalStateException("QA world did not become ready within 90 seconds; screen=" + (mc.screen == null ? "none" : mc.screen.getClass().getName()));
             Path menuRequest = gameDirectory.resolve(".lads-qa-capture-menu");

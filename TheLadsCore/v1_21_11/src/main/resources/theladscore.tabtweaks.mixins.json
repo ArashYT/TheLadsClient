@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "com.thelads.core.v1_21_11.feature.tabtweaks.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "PlayerTabOverlayMixin",
+    "BossHealthOverlayMixin",
+    "PlayerFaceRendererMixin",
+    "TabProbeMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

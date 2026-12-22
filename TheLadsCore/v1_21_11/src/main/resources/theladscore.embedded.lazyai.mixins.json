@@ -4,7 +4,13 @@
   "package": "com.thelads.core.v1_21_11.embedded.lazyai.mixin",
   "plugin": "com.thelads.core.v1_21_11.embedded.lazyai.LazyAiMixinPlugin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["MobMixin", "PathNavigationMixin", "SensorMixin"],
+  "mixins": [
+    "MobMixin",
+    "PathNavigationMixin",
+    "SensorMixin"
+  ],
   "client": [],
-  "injectors": { "defaultRequire": 1 }
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

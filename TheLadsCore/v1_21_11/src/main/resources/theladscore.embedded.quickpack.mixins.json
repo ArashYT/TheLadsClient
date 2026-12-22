@@ -4,7 +4,17 @@
   "package": "com.thelads.core.v1_21_11.embedded.quickpack.mixin",
   "plugin": "com.thelads.core.v1_21_11.embedded.quickpack.QuickPackMixinPlugin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["FilePackResourcesAccessor", "FilePackResourcesMixin", "FileResourcesSupplierMixin", "SharedZipFileAccessAccessor"],
-  "client": ["GuiMixin", "LoadingOverlayMixin"],
-  "injectors": { "defaultRequire": 1 }
+  "mixins": [
+    "FilePackResourcesAccessor",
+    "FilePackResourcesMixin",
+    "FileResourcesSupplierMixin",
+    "SharedZipFileAccessAccessor"
+  ],
+  "client": [
+    "GuiMixin",
+    "LoadingOverlayMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

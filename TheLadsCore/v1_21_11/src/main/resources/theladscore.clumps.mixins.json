@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "com.thelads.core.v1_21_11.feature.clumps.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ExperienceOrbMixin",
+    "ExperienceOrbAccess"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

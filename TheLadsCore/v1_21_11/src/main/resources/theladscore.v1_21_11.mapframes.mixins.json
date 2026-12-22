@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.thelads.core.v1_21_11.feature.mapframes.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "MapFrameItemFrameMixin12111",
+    "MapFramePacketMixin12111",
+    "MapFrameRendererMixin12111",
+    "MapFrameStateMixin12111"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

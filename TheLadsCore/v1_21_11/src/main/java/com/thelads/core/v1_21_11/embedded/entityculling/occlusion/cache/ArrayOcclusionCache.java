@@ -10,15 +10,30 @@ public class ArrayOcclusionCache implements OcclusionCache {
     private int positionKey;
     private int entry;
     private int offset;
+    // Lads: the entries written since the last reset; reset zeroes only those (every other entry is still 0).
+    // More than fit in the list: reset zeroes everything.
+    private final int[] written;
+    private int writtenCount;
 
     public ArrayOcclusionCache(int reach) {
         this.reachX2 = reach * 2;
         this.cache = new byte[(reachX2 * reachX2 * reachX2) / 4];
+        this.written = new int[cache.length / 16];
     }
 
     @Override
     public void resetCache() {
-        Arrays.fill(cache, (byte) 0);
+        if (writtenCount > written.length) Arrays.fill(cache, (byte) 0);
+        else for (int i = 0; i < writtenCount; i++) cache[written[i]] = 0;
+        writtenCount = 0;
+    }
+
+    private void write(int bit) {
+        if (cache[entry] == 0 && writtenCount <= written.length) {
+            if (writtenCount < written.length) written[writtenCount] = entry;
+            writtenCount++;
+        }
+        cache[entry] |= bit;
     }
 
     @Override
@@ -26,7 +41,7 @@ public class ArrayOcclusionCache implements OcclusionCache {
         positionKey = x + y * reachX2 + z * reachX2 * reachX2;
         entry = positionKey / 4;
         offset = (positionKey % 4) * 2;
-        cache[entry] |= 1 << offset;
+        write(1 << offset);
     }
 
     @Override
@@ -34,7 +49,7 @@ public class ArrayOcclusionCache implements OcclusionCache {
         positionKey = x + y * reachX2 + z * reachX2 * reachX2;
         entry = positionKey / 4;
         offset = (positionKey % 4) * 2;
-        cache[entry] |= 1 << offset + 1;
+        write(1 << offset + 1);
     }
 
     @Override
@@ -47,12 +62,12 @@ public class ArrayOcclusionCache implements OcclusionCache {
 
     @Override
     public void setLastVisible() {
-        cache[entry] |= 1 << offset;
+        write(1 << offset);
     }
 
     @Override
     public void setLastHidden() {
-        cache[entry] |= 1 << offset + 1;
+        write(1 << offset + 1);
     }
 
 }

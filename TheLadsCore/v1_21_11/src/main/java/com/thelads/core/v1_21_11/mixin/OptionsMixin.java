@@ -20,10 +20,13 @@ public class OptionsMixin {
     private void ladsRegisterControls(CallbackInfo ci) {
         // Register before native options parsing, so saved bindings load on the first launch.
         // Reloads and upgrades add only missing entries, retaining every other mod's binding.
-        boolean zoom = false, modules = false;
-        for (KeyMapping binding : keyMappings) {
-            zoom |= binding == NativeKeyBindings.ZOOM;
-            modules |= binding == NativeKeyBindings.MODULES;
+        for (KeyMapping ours : new KeyMapping[] {NativeKeyBindings.ZOOM, NativeKeyBindings.MODULES,
+                NativeKeyBindings.TOGGLE_SPRINT, NativeKeyBindings.TOGGLE_SNEAK,
+                NativeKeyBindings.QUICKPLAY, NativeKeyBindings.PLAY_AGAIN, NativeKeyBindings.FREELOOK, NativeKeyBindings.SNAPLOOK,
+                NativeKeyBindings.TOAST_ACCEPT, NativeKeyBindings.TOAST_DENY, NativeKeyBindings.ELYTRA_SWAP, NativeKeyBindings.OFFHAND_USE}) {
+            if (Arrays.asList(keyMappings).contains(ours)) continue;
+            keyMappings = Arrays.copyOf(keyMappings, keyMappings.length + 1);
+            keyMappings[keyMappings.length - 1] = ours;
         }
         if (zoom && modules) return;
         int next = keyMappings.length;

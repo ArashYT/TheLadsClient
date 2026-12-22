@@ -20,6 +20,7 @@ public class LadsSettingsScreen12111 extends Screen {
         super(Component.literal("Lads Settings"));
         this.parent = parent;
         this.ui = new LadsSettingsScreen();
+        this.ui.setWorldLoaded(() -> net.minecraft.client.Minecraft.getInstance().level != null);
         this.ui.setOnOpenHudEditor(() -> {
             Minecraft.getInstance().setScreen(new DraggableHudScreen12111(this));
         });
@@ -104,6 +105,8 @@ public class LadsSettingsScreen12111 extends Screen {
         if (ui.mouseDragged(event.x(), event.y(), event.button(), deltaX, deltaY)) return true;
         return super.mouseDragged(event, deltaX, deltaY);
     }
+
+    @Override public void removed() { ui.screenClosed(); minecraft.textInputManager().stopTextInput(this); com.thelads.core.v1_21_11.feature.HudEditorView.release(); super.removed(); }
 
     /** Save through the common UI's existing close path; no separate menu state. */
     public void closeFromMenuKey() { ui.close(); }

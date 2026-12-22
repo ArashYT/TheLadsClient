@@ -32,7 +32,8 @@ public final class ExternalModSettings {
                 + "Dynamic FPS provides supported background frame limiting.");
         }
         external("AppleSkin", "AppleSkin", "appleskin");
-        external("Performance", "Sodium", "sodium");
+        com.thelads.core.modules.PerformanceManagerModule.register(com.thelads.core.modules.PerformanceManagerModule.TEXT_WIDTH_CACHING,
+            com.thelads.core.modules.PerformanceManagerModule.ASYNC_CHAT, com.thelads.core.modules.PerformanceManagerModule.CHUNK_PRIORITY);
         external("Lithium", "Lithium", "lithium");
         external("FerriteCore", "FerriteCore", "ferritecore");
         external("XaeroMinimap", "Xaero Minimap", "xaerominimap");

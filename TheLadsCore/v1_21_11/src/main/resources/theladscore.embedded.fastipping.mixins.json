@@ -5,6 +5,10 @@
   "plugin": "com.thelads.core.v1_21_11.embedded.fastipping.FastIpPingMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [],
-  "client": ["AddressResolverMixin"],
-  "injectors": { "defaultRequire": 1 }
+  "client": [
+    "AddressResolverMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

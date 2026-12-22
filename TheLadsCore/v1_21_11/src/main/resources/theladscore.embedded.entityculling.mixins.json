@@ -5,6 +5,15 @@
   "plugin": "com.thelads.core.v1_21_11.embedded.entityculling.EntityCullingMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [],
-  "client": ["EntityCullableMixin", "BlockEntityCullableMixin", "EntityRenderDispatcherMixin", "EntityRendererAccessor", "BlockEntityRenderDispatcherMixin"],
-  "injectors": { "defaultRequire": 1 }
+  "client": [
+    "EntityCullableMixin",
+    "BlockEntityCullableMixin",
+    "EntityRenderDispatcherMixin",
+    "EntityRendererAccessor",
+    "BlockEntityRenderDispatcherMixin",
+    "LevelExtractorMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

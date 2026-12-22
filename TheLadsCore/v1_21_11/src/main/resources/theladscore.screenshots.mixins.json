@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "com.thelads.core.v1_21_11.feature.screenshots.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.thelads.core.v1_21_11.feature.screenshots.mixin.ScreenshotsMixinPlugin",
+  "client": [
+    "ScreenMixin",
+    "ScreenshotMixin",
+    "ScreenshotsKeyboardMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -10,7 +10,6 @@
     "fields.ClientLanguageFields",
     "fields.ClientLevelFields",
     "fields.CommandSuggestionsFields",
-    "fields.DecoratedPotPatternsFields",
     "fields.EntitySelectorFields",
     "fields.FontManagerFields",
     "fields.KeyMappingFields",
@@ -19,6 +18,7 @@
     "fields.TextColorFields",
     "fields.TextureAtlasFields",
     "misc.ArgumentCommandNodeMixin",
+    "misc.EditBoxMixin",
     "suggestions.SuggestionsListMixin",
     "suggestions.arguments.ComponentArgumentMixin",
     "suggestions.arguments.CompoundTagArgumentMixin",
@@ -31,7 +31,8 @@
     "suggestions.selectors.ItemParserStateMixin",
     "fabric.ArgumentCommandNodeMixin",
     "fabric.CommandDispatcherMixin",
-    "fabric.MinecraftMixin"
+    "fabric.MinecraftMixin",
+    "fields.DecoratedPotPatternsFields"
   ],
   "injectors": {
     "defaultRequire": 1

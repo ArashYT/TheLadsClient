@@ -366,10 +366,92 @@ public class VanillaGameBridge12111 implements LadsGameBridge {
         return packNames;
     }
 
+    /** What the player picked, highest priority first (the top of the pack screen): not the required, fixed-position or built-in packs (vanilla, mods' own). */
+    private static List<String> ownPacks(java.util.Collection<net.minecraft.server.packs.repository.Pack> selected) {
+        var own = new java.util.ArrayList<String>();
+        for (var pack : selected)
+            if (!pack.isRequired() && !pack.isFixedPosition() && pack.getPackSource() != net.minecraft.server.packs.repository.PackSource.BUILT_IN) own.add(0, pack.getId());
+        return List.copyOf(own);
+    }
+    @Override public String getDimensionId() {
+        var level = Minecraft.getInstance().level;
+        return level == null ? "" : level.dimension().identifier().toString();
+    }
+    @Override public Session session() {
+        var user = Minecraft.getInstance().getUser();
+        return user == null ? null : new Session(user.getProfileId(), user.getName(), user.getAccessToken());
+    }
+    /** "Singleplayer" only for this game's own world (also opened to LAN): a connection without server data is "Unknown", whose rules block. */
+    @Override public String getServerAddress() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.getSingleplayerServer() != null) {
+            com.thelads.core.client.HypixelSafetyManager.clearTransferTarget();
+            return "Singleplayer";
+        }
+        var server = mc.getCurrentServer();
+        if (server == null) return "Unknown";
+        return com.thelads.core.client.HypixelSafetyManager.effectiveServerAddress(server.ip);
+    }
+    @Override public String getItemCountText(int selection) { return com.thelads.core.v1_21_11.feature.NativeHudInfo.itemCount(selection); }
+
+    @Override
+    public int getHeldItemBlockCount() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return -1;
+        net.minecraft.world.item.ItemStack held = mc.player.getMainHandItem();
+        if (held.isEmpty() || !(held.getItem() instanceof net.minecraft.world.item.BlockItem)) return -1;
+        int total = 0;
+        for (int i = 0; i < 9; i++) {
+            net.minecraft.world.item.ItemStack stack = mc.player.getInventory().getItem(i);
+            if (!stack.isEmpty() && stack.getItem() == held.getItem()) {
+                total += stack.getCount();
+            }
+        }
+        return total;
+    }
+
+    @Override
+    public int getHotbarBlockCount() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return -1;
+        int total = 0;
+        for (int i = 0; i < 9; i++) {
+            net.minecraft.world.item.ItemStack stack = mc.player.getInventory().getItem(i);
+            if (!stack.isEmpty() && stack.getItem() instanceof net.minecraft.world.item.BlockItem) {
+                total += stack.getCount();
+            }
+        }
+        return total;
+    }
+    @Override public String getRecentReachText() { return com.thelads.core.v1_21_11.feature.NativeHudInfo.reachText(); }
+
     @Override
     public boolean isHudHidden() {
         Minecraft mc = Minecraft.getInstance();
-        return mc.options != null && mc.options.hideGui;
+        return mc.gui != null && mc.gui != null && mc.gui.isHidden();
+    }
+
+    @Override
+    public boolean isPackScreenOpen() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.gui != null && mc.screen instanceof net.minecraft.client.gui.screens.packs.PackSelectionScreen;
+    }
+
+    @Override
+    public boolean isFriendsScreenOpen() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.gui != null && mc.screen instanceof com.thelads.core.v1_21_11.social.FriendsScreen12111;
+    }
+
+    @Override
+    public boolean isDebugScreenOpen() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.debugEntries != null && mc.debugEntries.isOverlayVisible();
+    }
+
+    @Override
+    public float partialTick() {
+        return Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
     }
 
     @Override
@@ -433,5 +515,262 @@ public class VanillaGameBridge12111 implements LadsGameBridge {
         if (mc.getResourcePackRepository().getSelectedIds().stream().noneMatch(id -> id.startsWith("server/"))) return;
         org.slf4j.LoggerFactory.getLogger("TheLadsCore").info("Server resource packs were still loaded with no server connected (failed transfer): unloading them");
         mc.clearDownloadedResourcePacks();
+    }
+
+    @Override
+    public DefenseEnchants getDefenseEnchants() {
+        var player = Minecraft.getInstance().player;
+        if (player == null) return new DefenseEnchants(0, 0, 0, 0, 0);
+        int prot = 0, fire = 0, blast = 0, proj = 0, ff = 0;
+        for (var slot : ARMOR_SLOTS) {
+            var stack = player.getItemBySlot(slot);
+            if (!stack.isEmpty()) {
+                var enchants = stack.get(net.minecraft.core.component.DataComponents.ENCHANTMENTS);
+                if (enchants != null) {
+                    for (var entry : enchants.entrySet()) {
+                        String path = entry.getKey().unwrapKey().map(k -> k.identifier().getPath()).orElse("");
+                        int lvl = entry.getIntValue();
+                        if (path.contains("fire_protection")) fire += lvl;
+                        else if (path.contains("blast_protection")) blast += lvl;
+                        else if (path.contains("projectile_protection")) proj += lvl;
+                        else if (path.contains("feather_falling") || path.contains("fall_protection")) ff += lvl;
+                        else if (path.contains("protection")) prot += lvl;
+                    }
+                }
+            }
+        }
+        return new DefenseEnchants(prot, fire, blast, proj, ff);
+    }
+
+    private int lastCooldownTick = -1;
+    private List<CooldownEntry> cachedCooldowns = List.of();
+    private int lastInventoryScanTick = -1;
+    private int cachedPotionCount = 0;
+    private int cachedSoupCount = 0;
+    private boolean lastAttackKeyDown = false;
+    private int lastEatSlot = -1;
+
+    private static java.lang.reflect.Field COOLDOWNS_MAP_26;
+    private static java.lang.reflect.Field TICK_COUNT_26;
+    private static java.lang.reflect.Field END_TIME_26;
+
+    static {
+        try {
+            for (var f : net.minecraft.world.item.ItemCooldowns.class.getDeclaredFields()) {
+                if (java.util.Map.class.isAssignableFrom(f.getType())) {
+                    f.setAccessible(true);
+                    COOLDOWNS_MAP_26 = f;
+                } else if (f.getType() == int.class) {
+                    f.setAccessible(true);
+                    TICK_COUNT_26 = f;
+                }
+            }
+            for (var inner : net.minecraft.world.item.ItemCooldowns.class.getDeclaredClasses()) {
+                int intCount = 0;
+                for (var f : inner.getDeclaredFields()) {
+                    if (f.getType() == int.class) {
+                        intCount++;
+                        if (intCount == 2 || f.getName().equals("endTime")) {
+                            f.setAccessible(true);
+                            END_TIME_26 = f;
+                        }
+                    }
+                }
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    @Override
+    public List<CooldownEntry> getActiveCooldowns() {
+        var mc = Minecraft.getInstance();
+        var player = mc.player;
+        if (player == null) return List.of();
+        int currentTick = player.tickCount;
+        if (currentTick == lastCooldownTick) {
+            return cachedCooldowns;
+        }
+        lastCooldownTick = currentTick;
+
+        var cooldowns = player.getCooldowns();
+        List<CooldownEntry> list = new ArrayList<>();
+        java.util.Set<net.minecraft.resources.Identifier> seen = new java.util.HashSet<>();
+        int tickNow = currentTick;
+        java.util.Map<?, ?> cdMap = null;
+        if (COOLDOWNS_MAP_26 != null && TICK_COUNT_26 != null) {
+            try {
+                cdMap = (java.util.Map<?, ?>) COOLDOWNS_MAP_26.get(cooldowns);
+                tickNow = TICK_COUNT_26.getInt(cooldowns);
+            } catch (Throwable ignored) {}
+        }
+
+        for (int i = 0; i < 37; i++) {
+            var stack = i == 36 ? player.getOffhandItem() : player.getInventory().getItem(i);
+            if (!stack.isEmpty() && seen.add(cooldowns.getCooldownGroup(stack))) {
+                float remainingPct = cooldowns.getCooldownPercent(stack, 0.0f);
+                if (remainingPct > 0.0f) {
+                    float remainingSec = remainingPct;
+                    if (cdMap != null && END_TIME_26 != null) {
+                        Object inst = cdMap.get(cooldowns.getCooldownGroup(stack));
+                        if (inst != null) {
+                            try {
+                                int endTime = END_TIME_26.getInt(inst);
+                                remainingSec = Math.max(0.0f, (endTime - tickNow) / 20.0f);
+                            } catch (Throwable ignored) {}
+                        }
+                    }
+                    list.add(new CooldownEntry(stack.getHoverName().getString(), remainingPct, remainingSec));
+                }
+            }
+        }
+        cachedCooldowns = list.isEmpty() ? List.of() : list;
+        return cachedCooldowns;
+    }
+
+    @Override
+    public float getToughness() {
+        var player = Minecraft.getInstance().player;
+        return player != null ? (float) player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS) : 0.0f;
+    }
+
+    @Override
+    public int getArmorValue() {
+        var player = Minecraft.getInstance().player;
+        return player != null ? player.getArmorValue() : 0;
+    }
+
+    @Override
+    public boolean isHardcore() {
+        var level = Minecraft.getInstance().level;
+        return level != null && level.getLevelData().isHardcore();
+    }
+
+    @Override
+    public boolean isMainInventoryEmpty() {
+        var player = Minecraft.getInstance().player;
+        if (player == null) return true;
+        for (int i = 9; i < 36; i++) if (!player.getInventory().getItem(i).isEmpty()) return false;
+        return true;
+    }
+
+    private void updateInventoryCountsIfNeeded() {
+        var player = Minecraft.getInstance().player;
+        if (player == null) {
+            cachedPotionCount = 0;
+            cachedSoupCount = 0;
+            return;
+        }
+        int curTick = player.tickCount;
+        if (curTick == lastInventoryScanTick) return;
+        lastInventoryScanTick = curTick;
+        int pots = 0, soups = 0;
+        for (int i = 0; i < 37; i++) {
+            var stack = i == 36 ? player.getOffhandItem() : player.getInventory().getItem(i);
+            if (!stack.isEmpty()) {
+                if (stack.is(net.minecraft.world.item.Items.POTION) || stack.is(net.minecraft.world.item.Items.SPLASH_POTION) || stack.is(net.minecraft.world.item.Items.LINGERING_POTION))
+                    pots += stack.getCount();
+                else if (stack.is(net.minecraft.world.item.Items.MUSHROOM_STEW) || stack.is(net.minecraft.world.item.Items.SUSPICIOUS_STEW) || stack.is(net.minecraft.world.item.Items.RABBIT_STEW))
+                    soups += stack.getCount();
+            }
+        }
+        cachedPotionCount = pots;
+        cachedSoupCount = soups;
+    }
+
+    @Override
+    public int getPotionCount() {
+        updateInventoryCountsIfNeeded();
+        return cachedPotionCount;
+    }
+
+    @Override
+    public int getSoupCount() {
+        updateInventoryCountsIfNeeded();
+        return cachedSoupCount;
+    }
+
+    private boolean inWorld;
+
+    /** Per-tick HUD caches are keyed by the player, and a HUD that is off or a title screen never replaces it: without this the last world stays in memory. */
+    private void forgetWorld() {
+        if (!inWorld) return;
+        inWorld = false;
+        armorPlayer = null;
+        scoreboardPlayer = null;
+        scoreboardSnapshot = null;
+        potionPlayer = null;
+        // vanilla's encoded-item cache keeps the registries of the last worlds as keys; it refills by itself
+        net.minecraft.core.component.DataComponents.ENCODER_CACHE.cache.invalidateAll();
+    }
+
+    @Override
+    public void tickClient() {
+        com.thelads.core.client.LadsNetwork.tick(this);
+        var mc = Minecraft.getInstance();
+        var player = mc.player;
+        if (player == null || mc.level == null) {
+            forgetWorld();
+            return;
+        }
+        inWorld = true;
+        int currentTick = player.tickCount;
+
+        // 1. Air swing detection (attack key pressed with no entity under crosshair)
+        if (mc.options != null) {
+            boolean attackDown = mc.options.keyAttack.isDown();
+            if (attackDown && !lastAttackKeyDown && mc.screen == null) {
+                if (mc.hitResult == null || mc.hitResult.getType() != net.minecraft.world.phys.HitResult.Type.ENTITY) {
+                    com.thelads.core.client.CombatTracker.get().onAirSwing();
+                }
+            }
+            lastAttackKeyDown = attackDown;
+
+            // 2. Block counter placed detection (decrease within 2 ticks of use on block)
+            boolean useDown = mc.options.keyUse.isDown();
+            boolean hitBlock = mc.hitResult != null && mc.hitResult.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK;
+            if (useDown && hitBlock && mc.screen == null) {
+                com.thelads.core.client.BlockTracker.get().onUseKeyOnBlock(currentTick);
+            }
+        }
+        var held = player.getMainHandItem();
+        boolean isBlock = !held.isEmpty() && held.getItem() instanceof net.minecraft.world.item.BlockItem;
+        int heldCount = held.getCount();
+        int slot = player.getInventory().getSelectedSlot();
+        com.thelads.core.client.BlockTracker.get().checkHeldBlockTick(currentTick, slot, isBlock, heldCount);
+
+        // 3. Golden apple eating detection
+        boolean using = player.isUsingItem();
+        var useItem = player.getUseItem();
+        boolean isGapple = !useItem.isEmpty() && (useItem.is(net.minecraft.world.item.Items.GOLDEN_APPLE) || useItem.is(net.minecraft.world.item.Items.ENCHANTED_GOLDEN_APPLE));
+        int gappleCount = isGapple ? useItem.getCount() : 0;
+        if (isGapple) {
+            net.minecraft.world.InteractionHand hand = player.getUsedItemHand();
+            lastEatSlot = (hand == net.minecraft.world.InteractionHand.OFF_HAND) ? 36 : player.getInventory().getSelectedSlot();
+        }
+        int eatSlot = lastEatSlot >= 0 ? lastEatSlot : ((using && player.getUsedItemHand() == net.minecraft.world.InteractionHand.OFF_HAND) ? 36 : player.getInventory().getSelectedSlot());
+        var stackInSlot = eatSlot == 36 ? player.getOffhandItem() : player.getInventory().getItem(eatSlot);
+        boolean isGappleInSlot = !stackInSlot.isEmpty() && (stackInSlot.is(net.minecraft.world.item.Items.GOLDEN_APPLE) || stackInSlot.is(net.minecraft.world.item.Items.ENCHANTED_GOLDEN_APPLE));
+        int slotGCount = isGappleInSlot ? stackInSlot.getCount() : 0;
+        int totalDuration = isGapple ? useItem.getUseDuration(player) : 32;
+        int ticksUsed = isGapple ? (totalDuration - player.getUseItemRemainingTicks()) : 0;
+        com.thelads.core.client.GappleTracker.get().onTick(using && isGapple, isGappleInSlot, eatSlot, slotGCount, ticksUsed, totalDuration);
+        if (!using) {
+            lastEatSlot = -1;
+        }
+
+        // 4. Item tracker inventory diffing (every 10 client ticks)
+        if (currentTick % 10 == 0) {
+            boolean containerOpen = mc.screen != null && !(mc.screen instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen);
+            com.thelads.core.client.InventoryDiffTracker diff = com.thelads.core.client.InventoryDiffTracker.get();
+            diff.beginScan(containerOpen);
+            if (!containerOpen) {
+                for (int i = 0; i < 37; i++) {
+                    var stack = i == 36 ? player.getOffhandItem() : player.getInventory().getItem(i);
+                    if (!stack.isEmpty()) {
+                        diff.addScannedItem(net.minecraft.core.registries.BuiltInRegistries.ITEM.getId(stack.getItem()), stack.getCount(), stack.getHoverName().getString());
+                    }
+                }
+            }
+            diff.endScan();
+        }
     }
 }

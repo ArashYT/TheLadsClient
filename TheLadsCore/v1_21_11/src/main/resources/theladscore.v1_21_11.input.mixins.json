@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.thelads.core.v1_21_11.input.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "injectors": {
+    "defaultRequire": 0
+  },
+  "client": [
+    "InputLatencyMixins12111$DebugEntries",
+    "InputLatencyMixins12111$Poll",
+    "InputLatencyMixins12111$Submit"
+  ]
+}

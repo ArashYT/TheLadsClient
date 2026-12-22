@@ -12,5 +12,7 @@
     "ServerKeyLangMixin12111",
     "DialogHudMixin12111"
   ],
-  "injectors": { "defaultRequire": 0 }
+  "injectors": {
+    "defaultRequire": 0
+  }
 }

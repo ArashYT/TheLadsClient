@@ -5,6 +5,8 @@
   "plugin": "com.thelads.core.v1_21_11.embedded.hoveringhotbar.HoveringHotbarMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "ChatComponentMixin",
+    "HudMixin",
     "GuiMixin"
   ],
   "injectors": {

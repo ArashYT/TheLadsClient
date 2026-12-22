@@ -5,8 +5,12 @@
   "plugin": "com.thelads.core.v1_21_11.embedded.capes.CapesMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "AccessorEntityRenderManager",
+    "AccessorEntityRenderDispatcher",
     "MixinCapeFeatureRenderer",
+    "MixinEntityRenderDispatcher",
+    "MixinPlayerInfo",
+    "MixinSkinCustomizationScreen",
+    "AccessorEntityRenderManager",
     "MixinEntityRenderManager",
     "MixinPlayerListEntry",
     "MixinSkinOptionsScreen"

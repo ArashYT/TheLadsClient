@@ -1,0 +1,22 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.thelads.core.v1_21_11.feature.pvp.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "LivingEntityOverlayMixin12111",
+    "OverlayTextureAccessor12111",
+    "PvpBlockOverlayMixin12111",
+    "PvpHitboxMixin12111",
+    "PvpDebugRendererMixin12111",
+    "PvpEntityDispatcherMixin12111",
+    "PvpMountStateMixin12111",
+    "PvpMountOpacityMixin12111",
+    "PvpGlintMixin12111",
+    "PvpGlintSpeedMixin12111",
+    "PvpShinyPotionMixin12111"
+  ]
+}

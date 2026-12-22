@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.thelads.core.v1_21_11.feature.fastquit.mixin",
+  "plugin": "com.thelads.core.v1_21_11.feature.fastquit.FastQuitMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ConnectScreenFastQuitMixin",
+    "CreateWorldScreenFastQuitMixin",
+    "DirectoryLockFastQuitMixin",
+    "LevelStorageSourceFastQuitMixin",
+    "LevelSummaryFastQuitMixin",
+    "MinecraftFastQuitMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

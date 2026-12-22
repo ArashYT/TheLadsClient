@@ -13,28 +13,36 @@ public final class NativeQualityOfLife {
 
     /** Ported features register here (registerBuiltIn plus their own register()) once their hooks work on 1.21.11. */
     public static void register() {
-        // ChatMixin / ChatIndicatorMixin / ScreenshotChatMixin and BorderlessWindowMixin, as on 26.x.
-        ModuleSupport.registerBuiltIn("Chat", "BorderlessFullscreen");
-        // 1.21.11 is frozen: Discord presence (1.7.1) was not ported, so no Discord connection is made here.
-        ModuleSupport.registerUnavailable("DiscordRPC", "Discord presence runs on Minecraft 1.8.9, 26.2 and 26.3.");
-        // U3 HUD pipeline: the hud mixins (Autohide scope and faded GUI states, SmoothHotbar, BossBar overlay).
-        ModuleSupport.registerBuiltIn("RawInput", "Autohide", "SmoothHotbar", "BossBar");
-        NativeAutohide.register();
-        // NativeKillBanner through the KillBanner stats, attack and HUD mixins, as on 26.x.
-        ModuleSupport.registerBuiltIn("KillBanner");
-        // NametagMixin, NametagShadowMixin, OwnNametagMixin, NicknameTabMixin and the ChatMixin rename, as on 26.x.
-        ModuleSupport.registerBuiltIn("Nametags");
-        // NativeOldAnimations through the OldAnimations* mixins, ClientTickMixin (swing while using) and GuiMixin (hearts).
-        ModuleSupport.registerBuiltIn(com.thelads.core.modules.OldAnimationsModule.NAME);
-        // LegacySwingMixin (and OldAnimationsHandMixin's no-dip tick hook), as on 26.x.
-        ModuleSupport.registerBuiltIn("LegacySwing");
-        // QA only (-Dthelads.verifyAutoWorld): the isolated auto-world runtime; registers nothing in normal launches.
-        NativeWorldVerification.register();
+        ModuleSupport.registerBuiltIn("Autohide", "LegacySwing", "BossBar", "DisableNarrator", "Chat", "BorderlessFullscreen",
+            "SmoothHotbar", "Raised", com.thelads.core.client.DamageTilt.MODULE, "EnhancedTooltips",
+            "Nametags", "SignalLoss", "DynamicFPS", "VerticalBobbing", "FarBlockEntities", "KillBanner", com.thelads.core.modules.ComboSoundsModule.NAME, "ShulkerBoxUtils", "DiscordRPC", com.thelads.core.client.social.SocialState.MODULE, "BetterResolution",
+            com.thelads.core.modules.OldAnimationsModule.NAME, "ResourcePacks", com.thelads.core.client.KeepUiOpen.MODULE_NAME);
+        // A loaded Custom Crosshair Mod or Durability Tooltip jar keeps its module (ExternalModSettings registered it as installed).
+        if (!com.thelads.core.v1_21_11.feature.crosshair.NativeCrosshair.externalPresent()) ModuleSupport.registerBuiltIn("Crosshair Tweaks");
+        if (!net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("durabilitytooltip")) ModuleSupport.registerBuiltIn("EnhancedToolbars");
+        Raised12111.register();
+        ModuleSupport.registerBuiltIn(com.thelads.core.modules.MouseTweaksModule.NAME); // NativeMouseTweaks
+        ModuleSupport.registerBuiltIn(com.thelads.core.client.hud.ActionBar.MODULE); // NativeHudMixin, ActionBarHudElement
+        for (String voice : new String[] {"Voice Chat", "Voice Chat Group"})
+            if (VoiceChatIntegration.loaded()) ModuleSupport.registerBuiltIn(voice);
+            else ModuleSupport.registerUnavailable(voice, "Simple Voice Chat is not installed in this game.");
+        // The Entity Culling switch is the 1.8.9 Core's own culling; 26.x culls hidden entities by itself, with no switch.
+        ModuleSupport.registerUnavailable("EntityCulling", "Only for Minecraft 1.8.9: this version already skips drawing hidden entities by itself.");
+        NativeHudInfo.register();
+        NativeConnectionStatus.register();
+        NativeReconnect.register();
+        ConnectionTweaks.register();
+        com.thelads.core.v1_21_11.feature.crosshair.NativeCrosshair.register();
+        com.thelads.core.v1_21_11.feature.survivaltweaks.NativeSurvivalTweaks.register();
+        NativeStackRefill.register();
     }
 
     /** Every client tick, from ClientTickMixin (Minecraft.tick HEAD). */
     public static void tick() {
-        // Registers "Minimap" on the first tick once Xaero is found (the catalog export follows the revision).
+        NativeHudInfo.tick();
+        NativeStackRefill.tick();
+        com.thelads.core.v1_21_11.feature.cartcam.MinecartCameraRotation.onEndClientTick(Minecraft.getInstance());
+        NativeNarrator.tick();
         MinimapIntegration.tick();
         NativeKillBanner.tick();
         rawInput();
@@ -45,20 +53,31 @@ public final class NativeQualityOfLife {
     }
 
     private static Boolean rawApplied;
-    /** RawInput is vanilla's Raw Input (Mouse Settings): the module sets it, and a change made there flows back into the module. */
+    /**
+     * Raw Input (an Input Optimizer option): Minecraft 26.3 has no Raw Input switch; its mouse (SDL relative mode) is raw already. On keeps that; off applies
+     * Windows' pointer speed and acceleration, as vanilla's switch did when it was off.
+     */
     private static void rawInput() {
-        var options = net.minecraft.client.Minecraft.getInstance().options;
-        Module module = module("RawInput");
-        if (module == null) return;
-        boolean vanilla = options.rawMouseInput().get();
-        if (rawApplied != null && vanilla != rawApplied) {
-            module.setEnabled(vanilla);
-            com.thelads.core.config.ConfigManager.save();
-        } else if (vanilla != module.isEnabled()) {
-            options.rawMouseInput().set(module.isEnabled());
-            options.save();
-        }
-        rawApplied = options.rawMouseInput().get();
+        boolean on = com.thelads.core.modules.ExtraModules.INPUT_OPTIMIZER.rawInput();
+        if (rawApplied != null && rawApplied == on) return;
+        org.lwjgl.sdl.SDLHints.SDL_SetHint(org.lwjgl.sdl.SDLHints.SDL_HINT_MOUSE_RELATIVE_SYSTEM_SCALE, on ? "0" : "1");
+        rawApplied = on;
+    }
+
+    private static final java.util.concurrent.ConcurrentHashMap<String, Module> MODULE_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
+
+    public static Module module(String name) {
+        Module cached = MODULE_CACHE.get(name);
+        if (cached != null) return cached;
+        Module m = ModuleManager.getInstance().getModule(name);
+        if (m != null) MODULE_CACHE.put(name, m);
+        return m;
+    }
+
+    /** Module.getOption is already a hash lookup by name, so no "module/option" key is built per call (this runs per block entity, nametag and crosshair part each frame). */
+    public static com.thelads.core.config.Option option(String modName, String optName) {
+        Module m = module(modName);
+        return m == null ? null : m.getOption(optName);
     }
 
     public static Module module(String name) { return ModuleManager.getInstance().getModule(name); }
