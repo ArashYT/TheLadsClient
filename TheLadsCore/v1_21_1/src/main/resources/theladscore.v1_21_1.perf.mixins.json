@@ -3,6 +3,10 @@
   "minVersion": "0.8",
   "package": "com.thelads.core.v1_21_1.perf.mixin",
   "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "FuelCacheMixin121",
+    "FuelRegistryMixin121"
+  ],
   "client": [
     "CameraEyeAccessor",
     "FogColorMixin",
