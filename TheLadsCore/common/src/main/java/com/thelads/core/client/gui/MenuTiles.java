@@ -63,7 +63,7 @@ final class MenuTiles {
         g.disableScissor();
         s.drawScrollbar(g);
         // Footer: what the clicks do (or the latest notice) left, Move HUD and More right.
-        int moreX = x + w - MenuChrome.buttonWidth(g, "More") + 2, hudX = moreX - 12 - MenuChrome.buttonWidth(g, "Move HUD");
+        int moreX = x + w - MenuChrome.buttonWidth(g, "More") + 2, hudX = moreX - 12 - MenuChrome.hudButtonWidth(g);
         int hintW = hudX - 10 - x, ty = MenuChrome.textY(g, footY, footH);
         String notice = s.notice();
         if (!notice.isEmpty()) g.drawText(fit(g, notice, hintW), x, ty, MenuChrome.TEXT);
@@ -73,7 +73,7 @@ final class MenuTiles {
             if (aw + 18 + bw <= hintW) { g.drawText(a, x, ty, MenuChrome.MUTED); g.drawText(b, x + aw + 18, ty, MenuChrome.MUTED); }
             else if (bw <= hintW) g.drawText(b, x, ty, MenuChrome.MUTED);
         }
-        MenuChrome.textButton(s, g, "hud", "Move HUD", "expand", hudX, footY, footH, s::moveHud, mx, my, false);
+        MenuChrome.hudButton(s, g, hudX, footY, footH, mx, my);
         MenuChrome.textButton(s, g, "more", "More", "menu-dots", moreX, footY, footH, s::openMore, mx, my, s.isMoreOpen());
     }
 

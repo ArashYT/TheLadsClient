@@ -20,7 +20,8 @@ public class ToggleSprintHudElement extends TextHudElement {
     protected String updateText(LadsGraphics g) {
         boolean hasPlayer = g.getGame() != null && g.getGame().hasPlayer();
         String status = hasPlayer && ModuleManager.getInstance().getModule(ToggleSprintModule.NAME) instanceof ToggleSprintModule module
-            ? module.status() : "";
+            ? module.isShownOnHud() ? module.status() : null : "";
+        if (status == null) return editor ? SAMPLE : ""; // "Show on HUD" off: still placeable in the HUD editor
         return status.isEmpty() && (editor || !hasPlayer) ? SAMPLE : status;
     }
 }

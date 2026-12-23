@@ -1,6 +1,11 @@
 package com.thelads.core.config;
 
+import com.thelads.core.modules.CloudHeightModule;
+import com.thelads.core.modules.ToggleSprintModule;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.Set;
 
 /**
@@ -17,7 +22,14 @@ public final class PackProfile {
         "Clumps", "Cloud Height", "1.7 Animations", "Raised", "SkinLayers", "Wavy Capes",
         "Toggle Sprint & Sneak", "Zoom", "AutoReconnect", "ConfirmDisconnect", "KillBanner",
         "Cosmetics", "DiscordRPC", "Lads Badge", "Link Preview", "PingView",
-        "Audio Engine", "Flashback Settings", "Schematic Visualizer", "XaeroWorldmap");
+        "Audio Engine", "Flashback Settings", "Schematic Visualizer", "XaeroWorldmap",
+        "FPS", "Minimap");
+    /** The pack's HUD elements that are on: the player cannot switch, move or set them (every other HUD element is left out above). */
+    private static final Set<String> HUD_ON = Set.of("FPS", "Minimap");
+    /** What the menu says where it would offer the HUD editor. */
+    public static final String HUD_LOCKED = "HUD locked in pack";
+    /** Beside the pack's config once the defaults below were applied; the player's own changes stick from then on. */
+    static final String DEFAULTS_MARKER = "pack-defaults-1", DEFAULTS_BACKUP = ".before-pack-defaults";
 
     private static volatile String id = System.getProperty("lads.packProfile", "");
 
@@ -30,8 +42,73 @@ public final class PackProfile {
 
     public static Set<String> modules() { return ARASH_RYLEIGH_MODULES; }
 
+    /** A HUD module the pack keeps on and takes out of the menu. */
+    public static boolean pinsHud(String module) { return active() && module != null && HUD_ON.contains(module); }
+
+    /**
+     * The pack's HUD, put back: FPS top left, minimap top right, at the shipped options. Run on every config read and write, so
+     * neither an edited file nor anything in the game changes it.
+     */
+    static void enforceHud() {
+        if (!active()) return;
+        ModuleManager modules = ModuleManager.getInstance();
+        HudSettings hud = HudSettings.getInstance();
+        for (String name : HUD_ON) {
+            Module module = modules.getModule(name);
+            module.getOptions().forEach(Option::reset);
+            module.setEnabled(true);
+        }
+        ((BoolOption) modules.getModule(ToggleSprintModule.NAME).getOption(ToggleSprintModule.SHOW_ON_HUD)).set(false);
+        // Saved outright: a HUD with no saved place gets the shipped one back on the next start (FPS in the left column's group).
+        pin(hud, "FPS", 5, 5, 0);
+        pin(hud, "Minimap", 819, 44, 2);
+        hud.replaceGroups(hud.getGroups().stream()
+            .map(group -> group.stream().filter(name -> !HUD_ON.contains(name)).toList()).toList());
+        hud.setHudScale(0);
+    }
+
     /** Where the pack keeps {@code fileName}; the game runs in its own folder. */
     public static Path file(String fileName) { return Path.of("config", "thelads-pack", fileName).toAbsolutePath(); }
+
+    /** Copies a config from before the pack's defaults beside itself, ahead of anything that saves over it; false if it couldn't. */
+    static boolean backUp(Path config) {
+        if (!active() || Files.exists(config.resolveSibling(DEFAULTS_MARKER)) || !Files.exists(config)) return true;
+        try {
+            Files.copy(config, config.resolveSibling(config.getFileName() + DEFAULTS_BACKUP), StandardCopyOption.REPLACE_EXISTING);
+            return true;
+        } catch (IOException e) {
+            System.err.println("[Lads] pack defaults wait for a backup of " + config + ": " + e);
+            return false;
+        }
+    }
+
+    /** Clouds at the top and a readable FPS plate, once per install: the player's own changes to those stick from then on. */
+    static void applyDefaultsOnce(Path config) {
+        if (!active()) return;
+        Path marker = config.resolveSibling(DEFAULTS_MARKER);
+        if (Files.exists(marker)) return;
+        ModuleManager modules = ModuleManager.getInstance();
+        HudSettings hud = HudSettings.getInstance();
+        modules.resetToDefaults(CloudHeightModule.NAME);
+        modules.getModule(CloudHeightModule.NAME).setEnabled(true);
+        ((SliderOption) modules.getModule(CloudHeightModule.NAME).getOption("Height")).setValue(CloudHeightModule.MAX_VALUE);
+        hud.setBackgrounds(true);
+        hud.setGlobalBackground(0x80000000);
+        ConfigManager.save();
+        try {
+            Files.createDirectories(marker.getParent());
+            Files.writeString(marker, "applied\n");
+        } catch (IOException e) {
+            System.err.println("[Lads] could not mark the pack defaults as applied: " + e);
+        }
+    }
+
+    /** {@code side} 0: from the left edge; 2: from the right edge, where {@code x} only has to match the saved position. */
+    private static void pin(HudSettings hud, String name, int x, int y, int side) {
+        hud.getPositions().put(name, new int[] {x, y}); // setPosition refuses the pinned elements
+        hud.setAnchor(name, new HudSettings.Anchor(x, y, null,
+            new HudSettings.Axis(side, side, side == 0 ? x : -5, 0), new HudSettings.Axis(0, 0, y, 0)));
+    }
 
     static void setForTest(String value) { id = value; }
 }

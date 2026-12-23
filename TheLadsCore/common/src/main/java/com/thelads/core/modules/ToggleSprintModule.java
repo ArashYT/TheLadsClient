@@ -17,11 +17,12 @@ import com.thelads.core.config.Option;
  */
 public class ToggleSprintModule extends Module {
     public static final String NAME = "Toggle Sprint & Sneak";
+    public static final String SHOW_ON_HUD = "Show on HUD";
     public static final int TOGGLE = 0, ALWAYS = 1, VANILLA = 2; // Sprint; Sneak is TOGGLE or 1 (Vanilla)
     /** 0.25 s: no START_SPRINTING follows a STOP_SPRINTING sooner (see {@link #sent}). */
     static final int RESTART_TICKS = 5;
     private final DropdownOption sprintMode, sneakMode;
-    private final BoolOption pauseWhileSneaking, sprintToggled, sneakToggled, disableDoubleTap;
+    private final BoolOption pauseWhileSneaking, sprintToggled, sneakToggled, disableDoubleTap, showOnHud;
     /** Shows the key and opens Controls; adapters set both. */
     public final ActionOption sprintKey, sneakKey;
     private boolean owned, sentSprint, sprinting, sneaking, sprintKeyDown;
@@ -34,6 +35,7 @@ public class ToggleSprintModule extends Module {
         pauseWhileSneaking = addOption(new BoolOption("Pause sprint while sneaking", true));
         disableDoubleTap = addOption(new BoolOption("Disable double-tap sprint", false));
         sneakMode = addOption(new DropdownOption("Sneak", 1, "Toggle", "Vanilla"));
+        showOnHud = addOption(new BoolOption(SHOW_ON_HUD, true));
         sprintKey = addOption(new ActionOption("Toggle Sprint key", "Controls"));
         sneakKey = addOption(new ActionOption("Toggle Sneak key", "Controls"));
         sprintToggled = addOption(new BoolOption("Sprint toggled", false));
@@ -41,7 +43,8 @@ public class ToggleSprintModule extends Module {
     }
 
     /** The saved toggle states are not settings: the menu leaves them out. */
-    public boolean hidden(Option option) { return option == sprintToggled || option == sneakToggled; }
+    public boolean hidden(Option option) { return option == sprintToggled || option == sneakToggled
+        || option == showOnHud && com.thelads.core.config.PackProfile.active(); }
 
     public boolean isSprintToggled() { return sprintToggled.get(); }
     public boolean isSneakToggled() { return sneakToggled.get(); }
@@ -108,6 +111,8 @@ public class ToggleSprintModule extends Module {
         this.sneaking = sneaking;
         this.sprintKeyDown = sprintKeyDown;
     }
+
+    public boolean isShownOnHud() { return showOnHud.get(); }
 
     /** The HUD text: what is toggled or held right now, sprint then sneak, each on its own line (owner, 1.9.10); empty when neither. */
     public String status() {

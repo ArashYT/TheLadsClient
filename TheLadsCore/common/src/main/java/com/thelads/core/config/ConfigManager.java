@@ -74,6 +74,7 @@ public class ConfigManager {
 
     /** Serialize the current module + HUD state to a JSON snapshot (also used by profiles). */
     public static JsonObject toJson() {
+        PackProfile.enforceHud();
         JsonObject json = new JsonObject();
         JsonObject modulesJson = new JsonObject();
         for (java.util.Map.Entry<String, JsonObject> entry : unmanagedModules.entrySet()) {
@@ -434,6 +435,7 @@ public class ConfigManager {
             com.thelads.core.modules.OptiFine189Module.getInstance().sync();
         }
         com.thelads.core.client.ladsapi.ServerPolicy.bumpEpoch();
+        PackProfile.enforceHud();
     }
 
     /** Before 1.7.1 Discord presence was "Coming soon", so nothing saved for it was the player's choice: it starts from the new defaults. */
@@ -811,6 +813,13 @@ public class ConfigManager {
     }
 
     public static void load() {
+        java.nio.file.Path path = getConfigFile().toPath().toAbsolutePath();
+        boolean backedUp = PackProfile.backUp(path);
+        loadFile();
+        if (backedUp) PackProfile.applyDefaultsOnce(path);
+    }
+
+    private static void loadFile() {
         File configFile = getConfigFile();
         if (!configFile.exists()) {
             if (testConfigFile == null) {
@@ -843,7 +852,7 @@ public class ConfigManager {
         try {
             boolean dirty = needsMigrationSave(loaded);
             applyJson(loaded);
-            if (dirty && testConfigFile == null) {
+            if (PackProfile.active() || dirty && testConfigFile == null) { // a pack writes its locked HUD back at once
                 save();
             }
         } catch (RuntimeException e) {
