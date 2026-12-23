@@ -870,6 +870,7 @@ public class ConfigManager {
 
     /** A module's saved on/off, read before modules exist: for features set up once at startup (Jasione). */
     public static boolean savedEnabled(String module, boolean fallback) {
+        if (!PackProfile.allows(module)) return false;
         File configFile = getConfigFile();
         if (!configFile.exists()) return fallback;
         try (InputStreamReader reader = new InputStreamReader(new FileInputStream(configFile), StandardCharsets.UTF_8)) {
