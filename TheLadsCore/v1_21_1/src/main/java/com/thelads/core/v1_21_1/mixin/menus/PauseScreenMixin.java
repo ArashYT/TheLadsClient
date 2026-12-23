@@ -124,6 +124,9 @@ public abstract class PauseScreenMixin extends Screen {
     private void ladsPauseTheme(GuiGraphics g, int mx, int my, float dt, CallbackInfo ci) {
         if (!showPauseMenu) return;
         ladsLayout();
+        // 1.21.1 blurs whatever is already on screen when a screen background draws: the world first, the Lads chrome after it.
+        renderBackground(g, mx, my, dt);
+        ladsBackgroundDrawn = true;
         g.fill(0, 0, width, height, 0xB8100B10);
         g.fill(0, 0, width, 2, 0xFFCF1535);
         var adapter = new GuiGraphicsLadsAdapter121(g, font);
@@ -139,8 +142,20 @@ public abstract class PauseScreenMixin extends Screen {
                 }
             }
         }
-        super.render(g, mx, my, dt);
+        try {
+            super.render(g, mx, my, dt);
+        } finally {
+            ladsBackgroundDrawn = false;
+        }
         ci.cancel();
+    }
+
+    @Unique private boolean ladsBackgroundDrawn;
+
+    /** Vanilla's rule (only with the pause menu showing), and only once a frame: the themed menu draws it before its own chrome. */
+    @Override
+    public void renderBackground(GuiGraphics g, int mx, int my, float dt) {
+        if (showPauseMenu && !ladsBackgroundDrawn) super.renderBackground(g, mx, my, dt);
     }
 
     @Inject(method = "init()V", at = @At("TAIL"), require = 1)

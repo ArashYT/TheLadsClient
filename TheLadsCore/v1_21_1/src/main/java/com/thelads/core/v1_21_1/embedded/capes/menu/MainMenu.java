@@ -45,8 +45,8 @@ public class MainMenu extends OptionsSubScreen {
 
     @Override
     public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
-        this.renderBackground(context, mouseX, mouseY, delta);
-        context.drawCenteredString(this.font, this.title, this.width / 2, 20, 16777215);
+        // 1.21.1: super.render draws (and blurs) the background itself, so the title goes after it.
         super.render(context, mouseX, mouseY, delta);
+        context.drawCenteredString(this.font, this.title, this.width / 2, 20, 16777215);
     }
 }

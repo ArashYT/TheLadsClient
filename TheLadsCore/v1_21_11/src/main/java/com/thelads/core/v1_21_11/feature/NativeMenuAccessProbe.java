@@ -391,7 +391,14 @@ final class NativeMenuAccessProbe {
         if (!FlashbackScreens.available()) return;
         // Replays from the re-opened title, clicked where it is drawn, as a player would.
         title.mouseClicked(new MouseButtonEvent(-1, -1, new MouseButtonInfo(0, 0)), false);
-        click(title, button(title, "Replays"));
+        // The title draws its layout scaled to the window (TitleScreenMixin.ladsMatrixScale): a widget's centre in layout
+        // units is that times the scale on screen, which is where the mouse would be.
+        var replays = button(title, "Replays");
+        double perPixel = com.thelads.core.modules.TitleScreenModule.legacyLayout() ? 3.0
+            : com.thelads.core.client.title.TitleNoir.windowPerCanvasPixel(mc.getWindow().getWidth(), mc.getWindow().getHeight());
+        double scale = mc.getWindow().getHeight() <= 0 ? 1.0 : title.height / (double) Math.max(1, Math.round(mc.getWindow().getHeight() / perPixel));
+        title.mouseClicked(new MouseButtonEvent((replays.getX() + replays.getWidth() / 2.0) * scale,
+            (replays.getY() + replays.getHeight() / 2.0) * scale, new MouseButtonInfo(0, 0)), false);
         check(mc.screen != null && mc.screen.getClass().getName().equals("com.moulberry.flashback.screen.select_replay.SelectReplayScreen"),
             "Replays opens Flashback's replay browser, found " + mc.screen);
         mc.setScreen(title);

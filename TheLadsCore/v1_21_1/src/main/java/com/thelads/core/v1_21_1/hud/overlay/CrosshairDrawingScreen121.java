@@ -88,6 +88,10 @@ public final class CrosshairDrawingScreen121 extends Screen {
         }
     }
 
+    /** The screen paints its own backdrop; 1.21.1's background would blur the editor drawn before the widgets. */
+    @Override
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partial) {}
+
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partial) {
         graphics.fill(0, 0, width, height, 0xf510131a);
