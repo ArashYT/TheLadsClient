@@ -325,8 +325,14 @@ public final class QaProbe12111 {
                 ConnectScreen.startConnecting(new TitleScreen(), mc, ServerAddress.parseString(address), data, false, null);
             }
             case "cmd" -> {
-                if (mc.player != null && mc.player.connection != null) {
-                    mc.player.connection.sendCommand(rest(s, 1).replaceFirst("^/", ""));
+                var own = mc.getSingleplayerServer();
+                String command = rest(s, 1).replaceFirst("^/", "");
+                if (mc.player != null && own != null && !own.getWorldData().isAllowCommands()) {
+                    // the QA world has cheats off: the server runs it as the player, so give/kill/gamemode steps still work
+                    String as = "execute as " + mc.player.getStringUUID() + " at @s run " + command;
+                    own.execute(() -> own.getCommands().performPrefixedCommand(own.createCommandSourceStack().withSuppressedOutput(), as));
+                } else if (mc.player != null && mc.player.connection != null) {
+                    mc.player.connection.sendCommand(command);
                 }
             }
             case "chat" -> {

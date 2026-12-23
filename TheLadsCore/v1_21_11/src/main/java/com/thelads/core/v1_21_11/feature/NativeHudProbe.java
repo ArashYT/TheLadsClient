@@ -206,6 +206,7 @@ final class NativeHudProbe {
             check(count(state) == 0, "BossBar replaces vanilla's boss bars");
             ((BoolOption) module("BossBar").getOption("Darken sky")).set(false);
             check(!mc.gui.getBossOverlay().shouldDarkenScreen(), "Darken sky off stops a boss darkening the sky");
+            com.thelads.core.client.hud.HudCover.frame(); com.thelads.core.client.hud.HudCover.frame(); // a tab list or F3 drawn by another startup probe must not count as covering the bars
             module("BossBar").setEnabled(false); mc.gui.getBossOverlay().render(graphics);
             check(count(state) > 0 && mc.gui.getBossOverlay().shouldDarkenScreen(), "vanilla boss bars and sky return with BossBar off");
             bosses.remove(boss); state.reset();
