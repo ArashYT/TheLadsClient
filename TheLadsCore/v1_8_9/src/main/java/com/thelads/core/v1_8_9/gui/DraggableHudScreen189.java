@@ -15,7 +15,7 @@ import org.lwjgl.input.Mouse;
  * sub-GUI-pixel precision, since the preview is drawn smaller than the game. The preview's backdrop is this frame's world and
  * vanilla HUD, copied from the framebuffer before the editor draws (NativeHud skips the Lads HUD while the editor is open).
  */
-public class DraggableHudScreen189 extends GuiScreen {
+public class DraggableHudScreen189 extends GuiScreen implements com.thelads.core.client.gui.ToastPause.Menu {
     private final GuiScreen parent;
     private final DraggableHudScreen ui = new DraggableHudScreen();
     private final GameView189 view = new GameView189();

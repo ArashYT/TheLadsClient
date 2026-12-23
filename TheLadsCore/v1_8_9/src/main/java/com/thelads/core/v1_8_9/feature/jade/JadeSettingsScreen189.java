@@ -8,7 +8,7 @@ import net.minecraftforge.fml.client.config.GuiSlider;
 import org.lwjgl.input.Keyboard;
 
 /** "Settings and addons" of the Lads Jade module on 1.8.9: info lines, behaviour and placement, with a live preview of the panel. */
-final class JadeSettingsScreen189 extends GuiScreen implements GuiSlider.ISlider {
+final class JadeSettingsScreen189 extends GuiScreen implements GuiSlider.ISlider, com.thelads.core.client.gui.ToastPause.Menu {
     private static final String[] ANCHORS = {"Top left", "Top centre", "Top right", "Middle left", "Centre", "Middle right",
         "Bottom left", "Bottom centre", "Bottom right"};
     private static final int W = 130, H = 20, GAP = 4, POSITION = 100, SCALE = 101, OPACITY = 102, OFFSET_X = 103, OFFSET_Y = 104, DONE = 105;

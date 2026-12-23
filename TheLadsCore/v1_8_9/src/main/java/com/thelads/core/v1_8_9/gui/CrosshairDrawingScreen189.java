@@ -19,7 +19,7 @@ import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
 
 /** Crosshair Tweaks' drawing editor, as 26.x CrosshairDrawingScreen: edits stay local until Save; Escape and Cancel discard them. */
-public final class CrosshairDrawingScreen189 extends GuiScreen {
+public final class CrosshairDrawingScreen189 extends GuiScreen implements com.thelads.core.client.gui.ToastPause.Menu {
     private static final int[] SIZES = {9, 17, 25, 33, 49, 64};
     private final GuiScreen parent;
     private final GameView189 view = new GameView189();

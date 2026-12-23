@@ -12,7 +12,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-public class LadsSettingsScreen26 extends Screen {
+public class LadsSettingsScreen26 extends Screen implements com.thelads.core.client.gui.ToastPause.Menu {
     private final Screen parent;
     private final LadsSettingsScreen ui;
 

@@ -9,7 +9,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-public class DraggableHudScreen12111 extends Screen implements InputCapture {
+public class DraggableHudScreen12111 extends Screen implements InputCapture, com.thelads.core.client.gui.ToastPause.Menu {
     private final Screen parent;
     private final DraggableHudScreen ui;
 

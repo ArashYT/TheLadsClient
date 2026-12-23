@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
 /** Crosshair Tweaks' drawing editor (26.3 CrosshairDrawingScreen): edits stay local until Save; Escape and Cancel discard them. */
-public final class CrosshairDrawingScreen121 extends Screen {
+public final class CrosshairDrawingScreen121 extends Screen implements com.thelads.core.client.gui.ToastPause.Menu {
     private final Screen parent;
     private CrosshairDrawing draft = Crosshair121.drawing();
     private final ArrayDeque<CrosshairDrawing> history = new ArrayDeque<>();

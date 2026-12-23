@@ -11,7 +11,7 @@ import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 
 /** The shared Lads menu on 1.8.9: LWJGL 2 key codes are translated to the GLFW codes the common menu uses. */
-public class LadsSettingsScreen189 extends GuiScreen {
+public class LadsSettingsScreen189 extends GuiScreen implements com.thelads.core.client.gui.ToastPause.Menu {
     private final GuiScreen parent;
     private final LadsSettingsScreen ui = new LadsSettingsScreen();
     private final GameView189 view = new GameView189();
