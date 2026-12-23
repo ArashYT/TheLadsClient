@@ -93,7 +93,14 @@ public final class NativeDynamicLights {
     private NativeDynamicLights() {}
 
     public static void initialize() {
-        if (module != null || FabricLoader.getInstance().isModLoaded("lambdynlights")) return;
+        if (module != null) return;
+        for (String[] other : new String[][] {{"lambdynlights", "LambDynamicLights"}, {"ryoamiclights", "RyoamicLights"},
+                {"sodiumdynamiclights", "Sodium Dynamic Lights"}}) {
+            if (!FabricLoader.getInstance().isModLoaded(other[0])) continue;
+            ModuleSupport.registerExternal(DynamicLightsModule.NAME, other[1], other[0], true);
+            LoggerFactory.getLogger("TheLadsCore").info("Lads Dynamic Lights: {} is installed and keeps the job", other[1]);
+            return;
+        }
         module = (DynamicLightsModule) ModuleManager.getInstance().getModule(DynamicLightsModule.NAME);
         ModuleSupport.registerBuiltIn(DynamicLightsModule.NAME);
         initLuminanceTables();

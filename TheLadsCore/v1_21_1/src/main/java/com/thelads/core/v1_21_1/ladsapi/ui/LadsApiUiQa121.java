@@ -61,7 +61,7 @@ public final class LadsApiUiQa121 {
                 LOGGER.info("Lads qa ladsui keybinds: screen={} filter={}", scr.getClass().getName(), filter);
             }
             case "rebind" -> { // ladsui rebind <actionId> <glfwKey>: selects that action's entry in the open Controls screen and presses the key
-                var scr = (com.thelads.core.v1_21_1.embedded.controlling.client.NewKeyBindsScreen) mc.screen;
+                var scr = (net.minecraft.client.gui.screens.options.controls.KeyBindsScreen) mc.screen;
                 for (KeyMapping k : mc.options.keyMappings)
                     if (k.getName().equals("lads.server." + s[2])) scr.selectedKey = k;
                 boolean ok = scr.keyPressed(Integer.parseInt(s[3]), 0, 0);

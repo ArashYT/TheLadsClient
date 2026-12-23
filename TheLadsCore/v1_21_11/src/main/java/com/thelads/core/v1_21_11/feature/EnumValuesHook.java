@@ -24,7 +24,8 @@ public final class EnumValuesHook {
     private EnumValuesHook() {}
 
     public static void install() {
-        if (FabricLoader.getInstance().isModLoaded("jasione") || !ConfigManager.savedEnabled("Jasione", true)) return;
+        if (FabricLoader.getInstance().isModLoaded("jasione") || FabricLoader.getInstance().isModLoaded("extensibleenums")
+                || !ConfigManager.savedEnabled("Jasione", true)) return;
         try {
             ClassLoader knot = EnumValuesHook.class.getClassLoader();
             Object delegate = field(knot.getClass(), "delegate").get(knot);

@@ -76,4 +76,13 @@ public class LastPlayedTests
         }
         finally { Directory.Delete(dir, true); }
     }
+
+    [Fact]
+    public void ExperienceLine_SaysUpdateAvailableOnlyWhenIdleAndInstalled()
+    {
+        Assert.Equal("Update available", LastPlayed.ExperienceLine(true, false, false, "1.2", null, true));
+        Assert.Equal("Running", LastPlayed.ExperienceLine(true, true, false, "1.2", null, true));
+        Assert.Equal("Reinstall failed: offline", LastPlayed.ExperienceLine(true, false, false, "1.2", "Reinstall failed: offline", true));
+        Assert.Equal("Not installed", LastPlayed.ExperienceLine(false, false, false, null, null, true));
+    }
 }

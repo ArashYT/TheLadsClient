@@ -37,7 +37,7 @@ import org.slf4j.LoggerFactory;
  * PlayerModel.setupAnim, after other mods' hooks (PlayerModelMixin), plus the eased crouch drop (PlayerRendererMixin).
  * Every pose is a pure function of the player's state and its render age (tickCount + partial tick), so it is smooth at any
  * frame rate; the only memory is one {@link State} per player for the cross-fade between poses. Stands down when the real
- * mod is installed and while player-animation-lib plays an animation on that player.
+ * mod or VividMotion is installed and while player-animation-lib plays an animation on that player.
  */
 public final class Nea121 {
     private static final Logger LOGGER = LoggerFactory.getLogger("TheLadsCore-1.21.1");
@@ -72,9 +72,13 @@ public final class Nea121 {
     }
 
     public static void register() {
-        external = ModPresence121.loaded("notenoughanimations");
+        boolean neaMod = ModPresence121.loaded("notenoughanimations");
+        boolean vividMotion = ModPresence121.loaded("vividmotion");
+        external = neaMod || vividMotion;
         qa = com.thelads.core.v1_21_1.game.Gameplay121.qaActive();
-        if (external) ModuleSupport.registerExternal(NotEnoughAnimationsModule.NAME, "Not Enough Animations", "notenoughanimations", true);
+        if (neaMod) ModuleSupport.registerExternal(NotEnoughAnimationsModule.NAME, "Not Enough Animations", "notenoughanimations", true);
+        else if (vividMotion) ModuleSupport.registerUnavailable(NotEnoughAnimationsModule.NAME,
+            "Disabled while VividMotion is installed so VividMotion controls player animations.");
         else ModuleSupport.registerBuiltIn(NotEnoughAnimationsModule.NAME);
         try {
             animatedPlayer = Class.forName("dev.kosmx.playerAnim.impl.IAnimatedPlayer", false, Nea121.class.getClassLoader());
@@ -84,7 +88,8 @@ public final class Nea121 {
         } catch (ReflectiveOperationException | LinkageError absent) {
             animatedPlayer = null;
         }
-        LOGGER.info("Lads Not Enough Animations: {}{}", external ? "the installed mod animates players (Lads stands down)" : "built in",
+        LOGGER.info("Lads Not Enough Animations: {}{}", neaMod ? "the installed mod animates players (Lads stands down)"
+            : vividMotion ? "VividMotion animates players (Lads stands down)" : "built in",
             animatedPlayer != null ? "; player-animation-lib animations take precedence" : "");
     }
 

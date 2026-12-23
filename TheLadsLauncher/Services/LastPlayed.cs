@@ -23,12 +23,13 @@ public static class LastPlayed
             ? "Last played " + Relative(at, nowUtc) : null;
 
     /// <summary>One-line status of an Experience card from data the launcher has: install state, running, pack version, current step.</summary>
-    public static string ExperienceLine(bool installed, bool running, bool busy, string? packVersion, string? message)
+    public static string ExperienceLine(bool installed, bool running, bool busy, string? packVersion, string? message, bool updateAvailable = false)
     {
         if (busy) return string.IsNullOrWhiteSpace(message) ? "Working..." : message.Trim();
         if (running) return "Running";
         if (IsFailure(message)) return message!.Trim();
         if (!installed) return "Not installed";
+        if (updateAvailable) return "Update available";
         return string.IsNullOrWhiteSpace(packVersion) ? "Installed" : "Installed · v" + packVersion.TrimStart('v', 'V');
     }
 

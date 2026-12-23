@@ -82,7 +82,6 @@
     "theladscore.embedded.playtime.mixins.json",
     "theladscore.embedded.hoveringhotbar.mixins.json",
     "theladscore.embedded.nbtac.mixins.json",
-    "theladscore.embedded.controlling.mixins.json",
     "theladscore.embedded.capes.mixins.json"
   ],
   "custom": {

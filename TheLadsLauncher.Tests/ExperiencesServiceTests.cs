@@ -202,6 +202,43 @@ public class ExperiencesServiceTests : IDisposable
         Assert.True(File.Exists(Path.Combine(instance.GameDirectory, "mods", "new.jar")));
     }
 
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("[]")]
+    [InlineData("{\"game\":\"minecraft\"}")]
+    public async Task Reinstall_WithoutARecord_SurvivesAMalformedOldIndex(string index)
+    {
+        var archive = ExperiencesService.PackArchivePath(_tempDir, "zero-smp-1.20.1");
+        Directory.CreateDirectory(Path.GetDirectoryName(archive)!);
+        File.WriteAllBytes(archive, PackZip(("overrides/mods/old.jar", "old")));
+        var first = await ExperiencesService.InstallZeroSmpAsync(_tempDir, null, CancellationToken.None);
+        File.Delete(Path.Combine(first.Directory, ".lads-pack-mods.txt"));
+        File.WriteAllText(Path.Combine(ExperiencesService.PackSourceDirectory(_tempDir, "zero-smp-1.20.1"), "modrinth.index.json"), index);
+
+        // The newer archive replaces the broken source.
+        File.WriteAllBytes(archive, PackZip(("overrides/mods/new.jar", "new"), ("overrides/config/x.toml", "x")));
+        var instance = await ExperiencesService.InstallZeroSmpAsync(_tempDir, null, CancellationToken.None);
+
+        Assert.True(File.Exists(Path.Combine(instance.GameDirectory, "mods", "new.jar")));
+    }
+
+    [Fact]
+    public async Task Reinstall_PrunesTheDisabledCopy_WhenTheJarIsLocked()
+    {
+        var archive = ExperiencesService.PackArchivePath(_tempDir, "zero-smp-1.20.1");
+        Directory.CreateDirectory(Path.GetDirectoryName(archive)!);
+        File.WriteAllBytes(archive, PackZip(("overrides/mods/old.jar", "old")));
+        var first = await ExperiencesService.InstallZeroSmpAsync(_tempDir, null, CancellationToken.None);
+        var jar = Path.Combine(first.GameDirectory, "mods", "old.jar");
+        File.WriteAllText(jar + ".disabled", "old");
+        File.WriteAllBytes(archive, PackZip(("overrides/mods/new.jar", "new"), ("overrides/config/x.toml", "x")));
+
+        using (new FileStream(jar, FileMode.Open, FileAccess.Read, FileShare.None))
+            await ExperiencesService.InstallZeroSmpAsync(_tempDir, null, CancellationToken.None);
+
+        Assert.False(File.Exists(jar + ".disabled"));
+    }
+
     [Fact]
     public async Task ArchiveEntryOutsideTheSource_IsRefused()
     {
@@ -887,5 +924,56 @@ public class ExperiencesServiceTests : IDisposable
 
         var part = ExperiencesService.PackArchivePath(_tempDir, exp.Id) + ".part";
         Assert.False(File.Exists(part));
+    }
+
+    private void FakeInstall(ExperienceDefinition exp, string packVersion, string? savedSha)
+    {
+        var dir = ExperiencesService.InstanceDirectory(_tempDir, exp.Id);
+        Directory.CreateDirectory(Path.Combine(dir, "minecraft", "mods"));
+        File.WriteAllText(Path.Combine(dir, "minecraft", "mods", "testmod.jar"), "dummy");
+        Modpacks.Save(new ModpackInstance { Id = exp.Id, Name = exp.Title, McVersion = exp.McVersion, PackVersion = packVersion, Directory = dir });
+        if (savedSha != null) File.WriteAllText(Path.Combine(dir, ".lads-pack-sha256"), savedSha);
+    }
+
+    [Fact]
+    public void HasPackUpdate_ComparesTheSavedHash()
+    {
+        var exp = ExperiencesService.ZeroSmp;
+        Assert.False(ExperiencesService.HasPackUpdate(_tempDir, exp, exp.Id)); // not installed
+
+        FakeInstall(exp, "1.0.0", " " + exp.PackArchiveSha256.ToLowerInvariant() + "\n");
+        Assert.False(ExperiencesService.HasPackUpdate(_tempDir, exp, exp.Id));
+
+        FakeInstall(exp, "1.0.0", new string('0', 64));
+        Assert.True(ExperiencesService.HasPackUpdate(_tempDir, exp, exp.Id));
+        Assert.False(ExperiencesService.HasPackUpdate(_tempDir, exp with { PackArchiveSha256 = "" }, exp.Id));
+    }
+
+    [Theory]
+    [InlineData("https://example.com/zero-smp-1.20.1-1.0.4-abc.zip", "1.0.3", true)]
+    [InlineData("https://example.com/zero-smp-1.20.1-1.0.4.zip", "1.0.4", false)]
+    [InlineData("https://example.com/zero-smp-1.20.1-1.0.4.zip", "1.0.5", false)]
+    [InlineData("https://example.com/zero-smp-1.20.1.zip", "1.0.0", false)] // no pack version in the name
+    public void HasPackUpdate_WithoutASavedHash_OnlyFlagsAnOlderPackVersion(string url, string installed, bool expected)
+    {
+        var exp = ExperiencesService.ZeroSmp with { PackArchiveUrl = url };
+        FakeInstall(exp, installed, null);
+        Assert.Equal(expected, ExperiencesService.HasPackUpdate(_tempDir, exp, exp.Id));
+    }
+
+    [Fact]
+    public async Task Install_RecordsTheHashOfTheArchiveUsed()
+    {
+        var archive = ExperiencesService.PackArchivePath(_tempDir, "zero-smp-1.20.1");
+        Directory.CreateDirectory(Path.GetDirectoryName(archive)!);
+        var bytes = PackZip(SamplePack);
+        File.WriteAllBytes(archive, bytes);
+        var exp = ExperiencesService.ZeroSmp with { PackArchiveUrl = "", PackArchiveSha256 = Convert.ToHexString(SHA256.HashData(bytes)) };
+
+        await ExperiencesService.InstallExperienceAsync(exp, _tempDir, null, CancellationToken.None);
+
+        var saved = Path.Combine(ExperiencesService.InstanceDirectory(_tempDir, exp.Id), ".lads-pack-sha256");
+        Assert.Equal(exp.PackArchiveSha256, File.ReadAllText(saved));
+        Assert.False(ExperiencesService.HasPackUpdate(_tempDir, exp, exp.Id));
     }
 }

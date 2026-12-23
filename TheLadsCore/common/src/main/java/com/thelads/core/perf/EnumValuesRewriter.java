@@ -57,6 +57,15 @@ public final class EnumValuesRewriter {
         "com.thelads.core."
     };
 
+    /** Vanilla enums commonly extended at runtime by mods (Mojang + Intermediary internal names). */
+    private static final Set<String> SKIP_ENUMS = Set.of(
+        "net/minecraft/world/entity/raid/Raid$RaiderType", "net/minecraft/class_3765$class_3766",
+        "net/minecraft/world/entity/monster/SpellcasterIllager$IllagerSpell", "net/minecraft/class_1617$class_1618",
+        "net/minecraft/world/entity/vehicle/Boat$Type", "net/minecraft/class_1690$class_1691",
+        "net/minecraft/world/item/Rarity", "net/minecraft/class_1814",
+        "net/minecraft/world/level/block/state/properties/NoteBlockInstrument", "net/minecraft/class_2766"
+    );
+
     private EnumValuesRewriter() {}
 
     /** Fast package prefix filter for infrastructure/library namespaces that do not need Enum#values() rewriting. */
@@ -164,7 +173,7 @@ public final class EnumValuesRewriter {
             if (insn.getOpcode() != Opcodes.INVOKESTATIC) continue;
             MethodInsnNode call = (MethodInsnNode) insn;
             if (call.name.equals("values") && call.desc.equals("()[L" + call.owner + ";") && !call.owner.equals(owner)
-                && isEnum.test(call.owner)) calls.add(call);
+                && !SKIP_ENUMS.contains(call.owner) && isEnum.test(call.owner)) calls.add(call);
         }
         if (calls.isEmpty()) return 0;
         ReadOnlyUses uses = new ReadOnlyUses(calls);

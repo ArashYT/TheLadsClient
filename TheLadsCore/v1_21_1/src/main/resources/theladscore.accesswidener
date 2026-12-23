@@ -78,9 +78,6 @@ accessible field net/minecraft/client/gui/screens/inventory/BookViewScreen IMAGE
 accessible class net/minecraft/client/gui/screens/inventory/BookEditScreen$Pos2i
 accessible method net/minecraft/client/gui/screens/inventory/BookEditScreen$Pos2i <init> (II)V
 
-# Embedded Controlling
-extendable method net/minecraft/client/gui/screens/options/controls/KeyBindsList$Entry refreshEntry ()V
-
 # 1.7 Animations: OldAnimationsCameraMixin; the rest lets NativeOldAnimationsProbe drive and restore the hand, camera, HUD and use state
 accessible field net/minecraft/client/Camera eyeHeight F
 accessible field net/minecraft/client/Camera eyeHeightOld F

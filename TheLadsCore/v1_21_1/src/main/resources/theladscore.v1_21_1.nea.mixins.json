@@ -2,6 +2,7 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.thelads.core.v1_21_1.game.nea.mixin",
+  "plugin": "com.thelads.core.v1_21_1.game.nea.NeaMixinPlugin121",
   "compatibilityLevel": "JAVA_21",
   "injectors": {
     "defaultRequire": 1

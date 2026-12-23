@@ -1,5 +1,7 @@
 package com.thelads.core.v1_21_1.embedded.entityculling;
 
+import com.thelads.core.config.Module;
+import com.thelads.core.config.ModuleManager;
 import com.thelads.core.v1_21_1.embedded.entityculling.occlusion.OcclusionCullingInstance;
 import com.thelads.core.v1_21_1.embedded.entityculling.occlusion.util.Vec3d;
 import java.lang.invoke.MethodHandle;
@@ -92,7 +94,7 @@ public final class EntityCulling {
 
     /** Render thread, for an entity vanilla is about to draw: false when it was found fully occluded. */
     public static boolean drawEntity(Entity entity) {
-        if (exempt(entity)) return true;
+        if (switchedOff() || exempt(entity)) return true;
         boolean hidden = hidden((Cullable) entity);
         if (QA) (hidden ? CULLED : DRAWN).incrementAndGet();
         return !hidden;
@@ -100,9 +102,16 @@ public final class EntityCulling {
 
     /** Render thread, for a block entity vanilla is about to draw (callers skip off-screen renderers). */
     public static boolean drawBlockEntity(BlockEntity blockEntity) {
+        if (switchedOff()) return true;
         boolean hidden = hidden((Cullable) blockEntity);
         if (QA) (hidden ? BE_CULLED : BE_DRAWN).incrementAndGet();
         return !hidden;
+    }
+
+    /** The player's Entity Culling switch (Module caches isEnabled, so this is one map lookup per call). */
+    private static boolean switchedOff() {
+        Module module = ModuleManager.getInstance().getModule("EntityCulling");
+        return module != null && !module.isEnabled();
     }
 
     private static boolean exempt(Entity entity) {

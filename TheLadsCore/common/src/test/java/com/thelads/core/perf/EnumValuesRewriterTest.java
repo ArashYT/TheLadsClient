@@ -18,7 +18,9 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.ConstantDynamic;
+import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
@@ -139,6 +141,34 @@ class EnumValuesRewriterTest {
         assertTrue(IS_ENUM.test(SampleColor.class.getName().replace('.', '/')));
         assertFalse(IS_ENUM.test("com/thelads/core/perf/Missing"));
         assertTrue(EnumValuesRewriter.summary().startsWith("Jasione: "));
+    }
+
+    @Test void runtimeExtendedEnumsKeepTheirValuesCall() {
+        Map<String, String> enums = Map.of(
+            "mojang", "net/minecraft/world/entity/monster/SpellcasterIllager$IllagerSpell",
+            "intermediary", "net/minecraft/class_1617$class_1618",
+            "other", "com/example/Other");
+        ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        writer.visit(Opcodes.V17, Opcodes.ACC_PUBLIC, "com/example/Caller", null, "java/lang/Object", null);
+        enums.forEach((name, owner) -> {
+            MethodVisitor method = writer.visitMethod(Opcodes.ACC_STATIC, name, "()I", null, null);
+            method.visitCode();
+            method.visitMethodInsn(Opcodes.INVOKESTATIC, owner, "values", "()[L" + owner + ";", false);
+            method.visitInsn(Opcodes.ARRAYLENGTH);
+            method.visitInsn(Opcodes.IRETURN);
+            method.visitMaxs(0, 0);
+            method.visitEnd();
+        });
+        writer.visitEnd();
+        byte[] rewritten = EnumValuesRewriter.rewrite(writer.toByteArray(), name -> true, true);
+        assertNotNull(rewritten);
+        Map<String, int[]> found = calls(rewritten);
+        for (String skipped : new String[] {"mojang", "intermediary"}) {
+            assertEquals(1, found.get(skipped)[0], skipped + " must keep values()");
+            assertEquals(0, found.get(skipped)[1], skipped + " must not share the array");
+        }
+        assertEquals(0, found.get("other")[0]);
+        assertEquals(1, found.get("other")[1]);
     }
 
     @Test void savedModuleStateIsReadBeforeModulesLoad(@TempDir Path dir) throws IOException {

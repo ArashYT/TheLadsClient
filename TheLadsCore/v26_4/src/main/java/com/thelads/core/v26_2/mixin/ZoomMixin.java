@@ -1,19 +1,20 @@
 package com.thelads.core.v26_2.mixin;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.thelads.core.v26_2.feature.NativeFeatures;
 import net.minecraft.client.Camera;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Camera.class)
 public class ZoomMixin {
-    @Inject(method = "calculateFov(F)F", at = @At("RETURN"), cancellable = true, require = 1)
-    private void ladsWorldFov(float delta, CallbackInfoReturnable<Float> cir) {
-        cir.setReturnValue(NativeFeatures.fov(cir.getReturnValueF(), false));
+    // Wraps the whole method: mods that set the return value at RETURN skip anything injected there.
+    // A minigame shot replaces the result at the call site (MgCameraMixin26), outside this wrapper.
+    @WrapMethod(method = "calculateFov(F)F", require = 1)
+    private float ladsWorldFov(float delta, Operation<Float> original) {
+        return NativeFeatures.fov(original.call(delta), false);
     }
-    @Inject(method = "calculateHudFov(F)F", at = @At("RETURN"), cancellable = true, require = 1)
-    private void ladsHandFov(float delta, CallbackInfoReturnable<Float> cir) {
-        cir.setReturnValue(NativeFeatures.fov(cir.getReturnValueF(), true));
+    @WrapMethod(method = "calculateHudFov(F)F", require = 1)
+    private float ladsHandFov(float delta, Operation<Float> original) {
+        return NativeFeatures.fov(original.call(delta), true);
     }
 }
