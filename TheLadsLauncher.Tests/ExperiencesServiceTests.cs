@@ -185,6 +185,8 @@ public class ExperiencesServiceTests : IDisposable
         var first = await ExperiencesService.InstallZeroSmpAsync(_tempDir, null, CancellationToken.None);
         var mods = Path.Combine(first.GameDirectory, "mods");
         File.WriteAllText(Path.Combine(mods, "players-own.jar"), "mine");
+        first.MaxRamMb = 3072;
+        Modpacks.Save(first);
         // recordLess: an instance installed before the launcher kept a list of the pack's jars.
         if (recordLess) File.Delete(Path.Combine(first.Directory, ".lads-pack-mods.txt"));
 
@@ -192,6 +194,7 @@ public class ExperiencesServiceTests : IDisposable
         var instance = await ExperiencesService.InstallZeroSmpAsync(_tempDir, null, CancellationToken.None);
         Assert.False(File.Exists(Path.Combine(mods, "old.jar")));
         Assert.True(File.Exists(Path.Combine(mods, "players-own.jar")));
+        Assert.Equal(3072, instance.MaxRamMb);
 
         var source = ExperiencesService.PackSourceDirectory(_tempDir, "zero-smp-1.20.1");
         Assert.False(File.Exists(Path.Combine(source, "overrides", "mods", "old.jar")));
