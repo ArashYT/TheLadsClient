@@ -35,13 +35,13 @@ OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWA
 --------------------------------------------------------------------------------
 2. Avalonia UI Framework (MIT License) & Inter Font (SIL OFL 1.1)
 --------------------------------------------------------------------------------
-* `Avalonia`, `Avalonia.Desktop`, `Avalonia.Themes.Fluent` (12.0.4)
+* `Avalonia`, `Avalonia.Desktop`, `Avalonia.Themes.Fluent` (12.0.5)
 * `AvaloniaUI.DiagnosticsSupport` (2.2.1, debug builds only)
 
 Copyright (c) AvaloniaUI OÜ and Contributors. All rights reserved.
 Licensed under the MIT License (https://github.com/AvaloniaUI/Avalonia/blob/master/licence.md).
 
-* `Avalonia.Fonts.Inter` (12.0.4) — Inter Font Family
+* `Avalonia.Fonts.Inter` (12.0.5) — Inter Font Family
 Copyright (c) 2016-2024 The Inter Project Authors (https://github.com/rsms/inter)
 Licensed under the SIL Open Font License, Version 1.1:
 
