@@ -71,7 +71,9 @@ final class NativeHudProbe {
             if (!started) {
                 if (!NativeWorldVerification.worldReady()) return;
                 started = true;
-                run(mc);
+                // The QA progress bar is drawn inside renderLadsHud: leave it out while submissions are counted.
+                com.thelads.core.client.qa.QaProgress.hide(true);
+                try { run(mc); } finally { com.thelads.core.client.qa.QaProgress.hide(false); }
                 iconDeadline = System.nanoTime() + 10_000_000_000L;
                 return;
             }

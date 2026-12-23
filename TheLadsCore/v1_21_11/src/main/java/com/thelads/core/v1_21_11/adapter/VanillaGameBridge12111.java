@@ -27,6 +27,8 @@ public class VanillaGameBridge12111 implements LadsGameBridge {
     @Override public boolean hasMinimap() { return com.thelads.core.v1_21_11.feature.MinimapIntegration.available(); }
     @Override public int[] minimapSize() { return com.thelads.core.v1_21_11.feature.MinimapIntegration.size(); }
     @Override public void positionMinimap(int x, int y) { com.thelads.core.v1_21_11.feature.MinimapIntegration.position(x, y); }
+    @Override public VoiceChatState voiceChat() { return com.thelads.core.v1_21_11.feature.VoiceChatIntegration.state(); }
+    @Override public boolean hasPaperDollRenderer() { return com.thelads.core.v1_21_11.feature.paperdoll.PaperDoll12111.active(); }
     @Override public int bossBarCount() { return ((com.thelads.core.v1_21_11.mixin.hud.BossBarAccessor) Minecraft.getInstance().gui.getBossOverlay()).ladsEvents().size(); }
     private final GameTimeText gameTimeText = new GameTimeText();
     private static final net.minecraft.world.entity.EquipmentSlot[] ARMOR_SLOTS = {
@@ -83,6 +85,57 @@ public class VanillaGameBridge12111 implements LadsGameBridge {
         return mc.level == null || mc.player == null ? null
             : mc.level.getBiome(mc.player.blockPosition()).unwrapKey()
                 .map(key -> key.identifier().toString()).orElse(null);
+    }
+
+    @Override
+    public float getPitch() {
+        var player = Minecraft.getInstance().player;
+        if (player == null) return 0;
+        return player.getXRot();
+    }
+
+    @Override
+    public int getClientTicks() {
+        var player = Minecraft.getInstance().player;
+        if (player != null) return player.tickCount;
+        return (int) (System.currentTimeMillis() / 50);
+    }
+
+    @Override
+    public boolean offhandSlotLeft() {
+        var player = Minecraft.getInstance().player;
+        return player != null && !player.getOffhandItem().isEmpty() && player.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT;
+    }
+
+    @Override
+    public int getRenderedChunks() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.levelRenderer != null ? mc.levelRenderer.countRenderedSections() : 0;
+    }
+
+    @Override public List<String> getOnlinePlayerNames() {
+        var connection = Minecraft.getInstance().getConnection();
+        if (connection == null) return List.of();
+        var players = connection.getOnlinePlayers();
+        if (players == null || players.isEmpty()) return List.of();
+        List<String> names = new ArrayList<>(players.size());
+        for (var p : players) {
+            if (p != null && p.getProfile() != null && p.getProfile().name() != null) names.add(p.getProfile().name());
+        }
+        return names;
+    }
+
+    @Override public void quitGame() { Minecraft.getInstance().stop(); }
+
+    @Override public void showToast(String title, String message) {
+        var mc = Minecraft.getInstance();
+        Runnable show = () -> {
+            if (mc.getToastManager() != null) net.minecraft.client.gui.components.toasts.SystemToast.add(mc.getToastManager(),
+                net.minecraft.client.gui.components.toasts.SystemToast.SystemToastId.PERIODIC_NOTIFICATION,
+                net.minecraft.network.chat.Component.literal(title), net.minecraft.network.chat.Component.literal(message));
+        };
+        if (mc.isSameThread()) show.run();
+        else mc.execute(show);
     }
 
     @Override
@@ -347,19 +400,44 @@ public class VanillaGameBridge12111 implements LadsGameBridge {
     private java.util.Collection<net.minecraft.server.packs.repository.Pack> packSelection = List.of();
     private List<String> packNames = List.of();
 
-    /** Localized effect names ("Speed (30s)"), rebuilt once per player tick as on 26.x. */
-    @Override
-    public List<String> getActivePotionEffects() {
+    private List<PotionEffectInfo> detailedPotions = List.of();
+
+    private static String romanNumeral(int value) {
+        return switch (value) {
+            case 1 -> "I";
+            case 2 -> "II";
+            case 3 -> "III";
+            case 4 -> "IV";
+            case 5 -> "V";
+            default -> String.valueOf(value);
+        };
+    }
+
+    /** The Potion HUD's rows (name with level, time left, effect id for the icon), rebuilt once per player tick as on 26.x. */
+    @Override public List<PotionEffectInfo> getActivePotions() {
         var player = Minecraft.getInstance().player;
-        if (player == null) { potionPlayer = null; potionTick = Integer.MIN_VALUE; return potions = List.of(); }
+        if (player == null) { potionPlayer = null; potionTick = Integer.MIN_VALUE; detailedPotions = List.of(); potions = List.of(); return detailedPotions; }
         if (player != potionPlayer || player.tickCount != potionTick) {
             potionPlayer = player; potionTick = player.tickCount;
             var snapshot = new ArrayList<String>();
-            for (MobEffectInstance effect : player.getActiveEffects())
-                snapshot.add(net.minecraft.network.chat.Component.translatable(effect.getEffect().value().getDescriptionId()).getString()
-                    + " (" + (effect.getDuration() / 20) + "s)");
+            var detailed = new ArrayList<PotionEffectInfo>();
+            for (MobEffectInstance effect : player.getActiveEffects()) {
+                String name = net.minecraft.network.chat.Component.translatable(effect.getEffect().value().getDescriptionId()).getString();
+                if (effect.getAmplifier() > 0) name += " " + romanNumeral(effect.getAmplifier() + 1);
+                int totalSec = effect.getDuration() / 20;
+                String dur = effect.isInfiniteDuration() ? "\u221e" : totalSec >= 60 ? String.format("%d:%02d", totalSec / 60, totalSec % 60) : totalSec + "s";
+                String effectId = effect.getEffect().unwrapKey().map(k -> k.identifier().getPath()).orElse("");
+                detailed.add(new PotionEffectInfo(name, dur, 0, effectId, 0xFFFFFFFF));
+                snapshot.add(name + " (" + dur + ")");
+            }
             potions = List.copyOf(snapshot);
+            detailedPotions = List.copyOf(detailed);
         }
+        return detailedPotions;
+    }
+
+    @Override public List<String> getActivePotionEffects() {
+        getActivePotions();
         return potions;
     }
 
@@ -493,6 +571,17 @@ public class VanillaGameBridge12111 implements LadsGameBridge {
     }
 
     @Override public void previewKillBannerSound(String skin, float volume) { com.thelads.core.v1_21_11.feature.NativeKillBanner.previewSound(skin, volume); }
+    @Override public float getMasterVolume() { return Minecraft.getInstance().options.getSoundSourceVolume(net.minecraft.sounds.SoundSource.MASTER); }
+    @Override public java.util.concurrent.CompletableFuture<java.nio.file.Path> gameFileDialog(String title, boolean folder, String filterName, String... extensions) { return com.thelads.core.v1_21_11.gui.NativeFileDialogs.choose(folder, title, filterName, extensions); }
+    @Override public void playComboSound(float pitch, float volume) {
+        Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+            net.minecraft.sounds.SoundEvents.NOTE_BLOCK_PLING.value(), pitch, volume));
+    }
+    @Override public void playBowSound(boolean headshot, float volume) {
+        Minecraft.getInstance().getSoundManager().play(headshot
+            ? net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.ANVIL_LAND, 1.8f, volume * .5f)
+            : net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP, 1f, volume));
+    }
 
     @Override
     public void disconnectWithReason(String title, String message) {

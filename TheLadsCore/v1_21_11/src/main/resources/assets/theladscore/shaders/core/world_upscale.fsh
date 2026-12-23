@@ -1,6 +1,6 @@
 #version 330
 
-#include <theladscore:world_upscale.glsl>
+#moj_import <theladscore:world_upscale.glsl>
 
 uniform sampler2D InSampler;
 

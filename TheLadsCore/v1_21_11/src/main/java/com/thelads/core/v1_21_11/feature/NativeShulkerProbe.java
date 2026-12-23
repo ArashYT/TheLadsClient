@@ -102,8 +102,9 @@ final class NativeShulkerProbe {
             int[] itemSubmissions = {0};
             SubmitNodeCollector collector = (SubmitNodeCollector) Proxy.newProxyInstance(SubmitNodeCollector.class.getClassLoader(),
                 new Class<?>[] {SubmitNodeCollector.class}, (proxy, method, arguments) -> {
-                    if (method.getName().equals("submitItem")) itemSubmissions[0]++;
-                    return method.getName().equals("order") ? proxy : null;
+                    // Runtime names are intermediary: tell the calls apart by shape, not by name.
+                    if (java.util.Arrays.asList(method.getParameterTypes()).contains(net.minecraft.world.item.ItemDisplayContext.class)) itemSubmissions[0]++;
+                    return method.getReturnType().isInstance(proxy) && method.getDeclaringClass() != Object.class ? proxy : null;
                 });
             PoseStack pose = new PoseStack();
             var poseBefore = new org.joml.Matrix4f(pose.last().pose());

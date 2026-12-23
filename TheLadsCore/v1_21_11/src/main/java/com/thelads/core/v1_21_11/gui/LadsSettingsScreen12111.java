@@ -12,7 +12,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-public class LadsSettingsScreen12111 extends Screen {
+public class LadsSettingsScreen12111 extends Screen implements InputCapture {
     private final Screen parent;
     private final LadsSettingsScreen ui;
 
@@ -63,7 +63,12 @@ public class LadsSettingsScreen12111 extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         ui.setReducedMotion(minecraft.options.screenEffectScale().get() <= 0);
-        ui.render(new GuiGraphicsLadsAdapter(g, this.font), mouseX, mouseY);
+        ui.render(new GuiGraphicsLadsAdapter(g, this.font) {
+            // Fullbright's preview shows the live world (no HUD), so a gamma change is seen as it is made.
+            @Override public boolean drawGameView(int x, int y, int width, int height) {
+                return com.thelads.core.v1_21_11.feature.HudEditorView.draw(g, x, y, width, height, false);
+            }
+        }, mouseX, mouseY);
         super.render(g, mouseX, mouseY, delta);
     }
 
@@ -108,6 +113,8 @@ public class LadsSettingsScreen12111 extends Screen {
     }
 
     @Override public void removed() { ui.screenClosed(); com.thelads.core.v1_21_11.feature.HudEditorView.release(); super.removed(); }
+
+    @Override public boolean isInputCaptured() { return ui.isEditingText() || getFocused() instanceof net.minecraft.client.gui.components.EditBox box && box.canConsumeInput(); }
 
     /** Save through the common UI's existing close path; no separate menu state. */
     public void closeFromMenuKey() { ui.close(); }

@@ -9,7 +9,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-public class DraggableHudScreen12111 extends Screen {
+public class DraggableHudScreen12111 extends Screen implements InputCapture {
     private final Screen parent;
     private final DraggableHudScreen ui;
 
@@ -41,7 +41,11 @@ public class DraggableHudScreen12111 extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
-        ui.render(new GuiGraphicsLadsAdapter(g, this.font), mouseX, mouseY);
+        ui.render(new GuiGraphicsLadsAdapter(g, this.font) {
+            @Override public boolean drawGameView(int x, int y, int width, int height) {
+                return com.thelads.core.v1_21_11.feature.HudEditorView.draw(g, x, y, width, height);
+            }
+        }, mouseX, mouseY);
         super.render(g, mouseX, mouseY, delta);
     }
 
@@ -93,5 +97,6 @@ public class DraggableHudScreen12111 extends Screen {
 
     @Override public boolean charTyped(net.minecraft.client.input.CharacterEvent event) {return ui.charTyped(event.codepoint()) || super.charTyped(event);}
 
-    @Override public void removed() { ui.close(); super.removed(); }
+    @Override public void removed() { ui.close(); com.thelads.core.v1_21_11.feature.HudEditorView.release(); super.removed(); }
+    @Override public boolean isInputCaptured() { return ui.isEditingText() || getFocused() instanceof net.minecraft.client.gui.components.EditBox box && box.canConsumeInput(); }
 }

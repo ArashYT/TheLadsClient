@@ -70,6 +70,106 @@ public class GuiGraphicsLadsAdapter implements LadsGraphics {
         guiGraphics.renderItem(new net.minecraft.world.item.ItemStack(item.orElse(net.minecraft.world.item.Items.COMPASS)), x, y);
     }
 
+    @Override public boolean drawKillBannerPreview(String skin, int variant, int x, int y, int width, int height, double clock) {
+        return com.thelads.core.v1_21_11.feature.NativeKillBanner.drawPreview(guiGraphics, skin, variant, x, y, width, height, clock);
+    }
+    @Override public boolean drawCrosshairPreview(int cx, int cy) {
+        return com.thelads.core.v1_21_11.feature.crosshair.NativeCrosshair.preview(guiGraphics, cx, cy);
+    }
+
+    @Override public int actionBarWidth(Object text) {
+        return text instanceof net.minecraft.network.chat.Component message ? font.width(message) : LadsGraphics.super.actionBarWidth(text);
+    }
+
+    @Override public void drawActionBar(Object text, int x, int y, int color, boolean shadow, boolean plain) {
+        if (!(text instanceof net.minecraft.network.chat.Component message)) { LadsGraphics.super.drawActionBar(text, x, y, color, shadow, plain); return; }
+        if (!plain) { guiGraphics.drawString(font, message, x, y, color, shadow); return; }
+        // Its own colours left out (formatting codes in its text included, as the font reads them): the rest of its style stays.
+        net.minecraft.util.FormattedCharSequence styled = message.getVisualOrderText();
+        guiGraphics.drawString(font, (net.minecraft.util.FormattedCharSequence) sink -> styled.accept((i, style, c) -> sink.accept(i, style.withColor((net.minecraft.network.chat.TextColor) null), c)), x, y, color, shadow);
+    }
+
+    private static final Identifier HOTBAR = Identifier.withDefaultNamespace("hud/hotbar");
+    private static final Identifier[] EMPTY_ARMOR = {Identifier.withDefaultNamespace("container/slot/helmet"),
+        Identifier.withDefaultNamespace("container/slot/chestplate"), Identifier.withDefaultNamespace("container/slot/leggings"),
+        Identifier.withDefaultNamespace("container/slot/boots")};
+    private static final java.util.concurrent.ConcurrentHashMap<String, Identifier> IDENTIFIER_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.concurrent.ConcurrentHashMap<String, Identifier> MOB_EFFECT_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
+
+    @Override public void drawGuiIcon(String sprite, int u, int v, int x, int y, int width, int height) {
+        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, IDENTIFIER_CACHE.computeIfAbsent(sprite, Identifier::parse), x, y, width, height);
+    }
+
+    @Override public void drawSprite(String sprite, int x, int y, int size) {
+        if (sprite == null) return;
+        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, IDENTIFIER_CACHE.computeIfAbsent(sprite, Identifier::parse), x, y, size, size);
+    }
+
+    @Override public void drawPotionIcon(String effectId, int iconIndex, int x, int y, int size) {
+        if (effectId != null && !effectId.isEmpty()) {
+            try {
+                Identifier id = MOB_EFFECT_CACHE.computeIfAbsent(effectId, k -> Identifier.withDefaultNamespace("mob_effect/" + k));
+                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, id, x, y, size, size);
+            } catch (Throwable ignored) {}
+        }
+    }
+
+    @Override public void drawPackIcon(String pack, int x, int y, int size) { com.thelads.core.v1_21_11.gui.PackIcons.draw(guiGraphics, pack, x, y, size); }
+
+    @Override public void drawHotbarSlots(int x, int y, int slots) {
+        if (slots == 4) {
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR, 182, 22, 0, 0, x, y, 41, 22);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR, 182, 22, 141, 0, x + 41, y, 41, 22);
+            return;
+        }
+        int width = 1 + slots * 20;
+        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR, 182, 22, 0, 0, x, y, width, 22);
+        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR, 182, 22, 181, 0, x + width, y, 1, 22);
+    }
+
+    @Override public void drawArmorSlot(int slot, int x, int y, boolean preview) {
+        var equipment = new net.minecraft.world.entity.EquipmentSlot[]{net.minecraft.world.entity.EquipmentSlot.HEAD,
+            net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET};
+        var player = Minecraft.getInstance().player;
+        net.minecraft.world.item.ItemStack stack = net.minecraft.world.item.ItemStack.EMPTY;
+        if (preview) {
+            // The editor sample: a worn helmet, no chestplate, leggings and boots.
+            var items = new net.minecraft.world.item.Item[]{net.minecraft.world.item.Items.TURTLE_HELMET, null,
+                net.minecraft.world.item.Items.IRON_LEGGINGS, net.minecraft.world.item.Items.GOLDEN_BOOTS};
+            if (items[slot] != null) {
+                stack = new net.minecraft.world.item.ItemStack(items[slot]);
+                if (slot != 2) stack.setDamageValue(stack.getMaxDamage() * (slot == 0 ? 9 : 2) / 10);
+            }
+        } else if (player != null) stack = player.getItemBySlot(equipment[slot]);
+        if (stack.isEmpty()) guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, EMPTY_ARMOR[slot], x, y, 16, 16, 0.35f);
+        else { guiGraphics.renderItem(stack, x, y); guiGraphics.renderItemDecorations(font, stack, x, y); }
+    }
+
+    @Override public void drawInventorySlot(int slot, int x, int y, boolean preview) {
+        var player = Minecraft.getInstance().player;
+        net.minecraft.world.item.ItemStack stack = net.minecraft.world.item.ItemStack.EMPTY;
+        if (preview) {
+            if (slot == 0) stack = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD);
+            else if (slot == 1) stack = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLDEN_APPLE, 16);
+            else if (slot == 2) stack = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ENDER_PEARL, 8);
+            else if (slot == 3) stack = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE);
+            else if (slot == 4) stack = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COBBLESTONE, 64);
+            else if (slot == 5) stack = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WATER_BUCKET);
+            else if (slot == 6) stack = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BOW);
+            else if (slot == 7) stack = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW, 32);
+        } else if (player != null) {
+            int idx = slot + 9;
+            if (idx >= 0 && idx < player.getInventory().getContainerSize()) stack = player.getInventory().getItem(idx);
+        }
+        if (!stack.isEmpty()) { guiGraphics.renderItem(stack, x, y); guiGraphics.renderItemDecorations(font, stack, x, y); }
+    }
+
+    @Override public void drawPlayerModel(int x, int y, int width, int height, boolean editor) {
+        com.thelads.core.v1_21_11.feature.paperdoll.PaperDoll12111.render(guiGraphics, x, y, width, height, editor);
+    }
+
+    @Override public int guiScale() { return Minecraft.getInstance().getWindow().getGuiScale(); }
+
     @Override public void drawArmorItem(int index, int x, int y, boolean preview) {
         var stack = armorStack(index, preview);
         if (!stack.isEmpty()) { guiGraphics.renderItem(stack, x, y); guiGraphics.renderItemDecorations(font, stack, x, y); }

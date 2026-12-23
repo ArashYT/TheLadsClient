@@ -160,12 +160,13 @@ final class NativeMenuAccessProbe {
             check(mc.screen instanceof LadsSettingsScreen12111, "Lads Client opens the Lads menu");
             ((LadsSettingsScreen12111) mc.screen).closeFromMenuKey();
             check(mc.screen == pause, "the Lads menu closes back to its pause-menu parent");
+            // Since 1.9.1 the server list opens over the world; only joining a server from it leaves the world (PauseMultiplayer).
+            FixesCapture.localServersOnly(); // the list pings every entry
+            var levelBefore = mc.level;
             button(pause, multiplayer).onPress(null);
-            check(mc.screen instanceof ConfirmScreen, "Multiplayer asks before leaving the world, found " + mc.screen);
-            Button stay = button(mc.screen, "Stay in game");
-            check(stay != null, "the confirm dialog offers Stay in game");
-            stay.onPress(null);
-            check(mc.screen == pause && mc.level != null, "Stay in game returns to the pause menu with the world still open");
+            check(mc.screen instanceof net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen, "Multiplayer opens the server list over the world, found " + mc.screen);
+            mc.screen.onClose();
+            check(mc.screen == pause && mc.level == levelBefore, "Back returns to the pause menu with the world still open");
         } finally { if (mc.level != null) mc.setScreen(null); }
         menu = new LadsSettingsScreen12111(null);
         mc.setScreen(menu);

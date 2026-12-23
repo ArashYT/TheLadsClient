@@ -384,17 +384,19 @@ final class NativeOldAnimationsProbe {
     /** A collector that records each submission instead of drawing it. */
     private static SubmitNodeCollector recorder(List<Call> calls) {
         InvocationHandler handler = (proxy, method, args) -> {
-            if (method.getName().equals("order")) return proxy;
+            // Runtime names are intermediary: tell the calls apart by shape, not by name.
+            if (method.getReturnType().isInstance(proxy) && method.getDeclaringClass() != Object.class) return proxy;
             if (method.getDeclaringClass() == Object.class)
                 return method.getName().equals("equals") ? proxy == args[0] : method.getName().equals("hashCode") ? System.identityHashCode(proxy) : "QA recorder";
             if (method.isDefault()) return InvocationHandler.invokeDefault(proxy, method, args);
             ItemDisplayContext context = null;
             Matrix4f pose = null;
-            for (Object arg : args) {
+            if (args != null) for (Object arg : args) {
                 if (arg instanceof PoseStack stack && pose == null) pose = new Matrix4f(stack.last().pose());
                 if (arg instanceof ItemDisplayContext display) context = display;
             }
-            calls.add(new Call(method.getName(), context, method.getName().equals("submitModel") ? (int) args[6] : -1, pose));
+            boolean model = args != null && args.length == 10 && args[0] instanceof net.minecraft.client.model.Model && args[6] instanceof Integer;
+            calls.add(new Call(model ? "submitModel" : method.getName(), context, model ? (int) args[6] : -1, pose));
             return null;
         };
         return (SubmitNodeCollector) Proxy.newProxyInstance(SubmitNodeCollector.class.getClassLoader(), new Class<?>[]{SubmitNodeCollector.class}, handler);
