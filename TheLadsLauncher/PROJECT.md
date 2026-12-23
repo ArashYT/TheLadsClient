@@ -2,7 +2,7 @@
 
 ## Architecture
 - Target 1 (Launcher): <repo-root>\TheLadsLauncher_Clean
-- Tech Stack 1: .NET 8 (Windows), Avalonia UI v12.0.4
+- Tech Stack 1: .NET 8 (Windows), Avalonia UI v12.0.5
 - Target 2 (Client Mod): <repo-root>\TheLadsCore
 - Tech Stack 2: Java, Fabric Modding API (Minecraft 1.21.2)
 
