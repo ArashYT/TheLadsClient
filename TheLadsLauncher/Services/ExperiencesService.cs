@@ -410,8 +410,8 @@ public static class ExperiencesService
             CreatedUtc = DateTime.UtcNow,
             Author = "The Lads",
             PackVersion = pack.Version ?? defaultVersion,
-            // A reinstall keeps the player's RAM choice.
-            MaxRamMb = GetInstance(baseDirectory, instanceId) is { MaxRamMb: > 0 } existing ? existing.MaxRamMb : exp.RecommendedRamMb,
+            // A reinstall keeps a RAM choice above what the pack needs; a smaller one is raised to it.
+            MaxRamMb = Math.Max(GetInstance(baseDirectory, instanceId)?.MaxRamMb ?? 0, exp.RecommendedRamMb),
             Directory = instDir
         };
         Modpacks.Save(instance);
