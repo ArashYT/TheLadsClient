@@ -3,6 +3,7 @@ package com.thelads.core.v26_2.embedded.cushions;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.QuadInstance;
+import com.mojang.blaze3d.vertex.SectionBufferBuilder;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import java.util.ArrayList;
@@ -44,6 +45,11 @@ public final class CushionBaker {
     private record CaptureSet(EntityModelSet source, Map<Direction, List<QuadTemplate>> byDirection) {
     }
 
+    /** Takes one cushion quad at a section-relative offset. */
+    private interface QuadSink {
+        void add(float x, float y, float z, BakedQuad quad, QuadInstance instance);
+    }
+
     // Inlined from com.mojang.blaze3d.platform.Lighting: that class is client-only,
     // so no access widener is needed and a Mojang descriptor change cannot break boot.
     private static final Vector3fc LIGHT_0 = new Vector3f(0.2F, 1.0F, -0.7F).normalize();
@@ -65,6 +71,21 @@ public final class CushionBaker {
 
     /** Called on section meshing worker threads (vanilla and Sodium alike: both regions expose block/sky brightness and cardinal lighting). */
     public static void emit(final VertexConsumer buffer, final CushionTracker.Snapshot cushion, final SectionPos sectionPos, final BlockAndTintGetter region) {
+        emit((x, y, z, quad, instance) -> {
+            var pose = new com.mojang.blaze3d.vertex.PoseStack(); pose.translate(x, y, z); buffer.putBakedQuad(pose.last(), quad, instance);
+        }, false, cushion, sectionPos, region);
+    }
+
+    /**
+     * Vanilla 26.4 section mesher: {@code SectionCompiler} hands out {@link SectionBufferBuilder}, not a
+     * VertexConsumer. It packs the quad offset in 1/15 block steps, so only the whole-block part goes
+     * there and the rest is added to the quad's own positions (stored as floats).
+     */
+    public static void emit(final SectionBufferBuilder buffer, final CushionTracker.Snapshot cushion, final SectionPos sectionPos, final BlockAndTintGetter region) {
+        emit(buffer::addQuad, true, cushion, sectionPos, region);
+    }
+
+    private static void emit(final QuadSink sink, final boolean wholeBlockOffset, final CushionTracker.Snapshot cushion, final SectionPos sectionPos, final BlockAndTintGetter region) {
         // Worker threads can race atlas reload / init / disconnect: isolate per cushion
         // so one bad lookup never aborts the whole section.
         Minecraft mc = Minecraft.getInstance();
@@ -89,6 +110,20 @@ public final class CushionBaker {
         float offsetX = (float)(cushion.x() - sectionPos.minBlockX());
         float offsetY = (float)(cushion.y() - sectionPos.minBlockY());
         float offsetZ = (float)(cushion.z() - sectionPos.minBlockZ());
+        float fracX = 0.0F;
+        float fracY = 0.0F;
+        float fracZ = 0.0F;
+        if (wholeBlockOffset) {
+            float blockX = Math.clamp((float)Math.floor(offsetX), 0.0F, 15.0F);
+            float blockY = Math.clamp((float)Math.floor(offsetY), 0.0F, 15.0F);
+            float blockZ = Math.clamp((float)Math.floor(offsetZ), 0.0F, 15.0F);
+            fracX = offsetX - blockX;
+            fracY = offsetY - blockY;
+            fracZ = offsetZ - blockZ;
+            offsetX = blockX;
+            offsetY = blockY;
+            offsetZ = blockZ;
+        }
         BakedQuad.MaterialInfo materialInfo = new BakedQuad.MaterialInfo(sprite, ChunkSectionLayer.CUTOUT, null, null, null, -1, null, 0);
         QuadInstance instance = new QuadInstance();
         instance.setLightCoords(light);
@@ -96,10 +131,10 @@ public final class CushionBaker {
         for (QuadTemplate template : quads) {
             instance.setColor(ARGB.gray(diffuse[template.face().get3DDataValue()]));
             BakedQuad quad = new BakedQuad(
-                template.positions()[0],
-                template.positions()[1],
-                template.positions()[2],
-                template.positions()[3],
+                at(template.positions()[0], fracX, fracY, fracZ),
+                at(template.positions()[1], fracX, fracY, fracZ),
+                at(template.positions()[2], fracX, fracY, fracZ),
+                at(template.positions()[3], fracX, fracY, fracZ),
                 UVPair.pack(sprite.getU(template.u()[0]), sprite.getV(template.v()[0])),
                 UVPair.pack(sprite.getU(template.u()[1]), sprite.getV(template.v()[1])),
                 UVPair.pack(sprite.getU(template.u()[2]), sprite.getV(template.v()[2])),
@@ -107,8 +142,12 @@ public final class CushionBaker {
                 template.face(),
                 materialInfo
             );
-            var pose = new com.mojang.blaze3d.vertex.PoseStack(); pose.translate(offsetX, offsetY, offsetZ); buffer.putBakedQuad(pose.last(), quad, instance);
+            sink.add(offsetX, offsetY, offsetZ, quad, instance);
         }
+    }
+
+    private static Vector3fc at(final Vector3f position, final float x, final float y, final float z) {
+        return x == 0.0F && y == 0.0F && z == 0.0F ? position : new Vector3f(position).add(x, y, z);
     }
 
     private static List<QuadTemplate> templates(final Direction direction) {
