@@ -8,7 +8,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-public class DraggableHudScreen121 extends Screen {
+public class DraggableHudScreen121 extends Screen implements com.thelads.core.client.gui.ToastPause.Menu {
     private final Screen parent;
     private final DraggableHudScreen ui;
 

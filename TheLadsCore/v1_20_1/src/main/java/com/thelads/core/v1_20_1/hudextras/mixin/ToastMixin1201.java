@@ -2,14 +2,17 @@ package com.thelads.core.v1_20_1.hudextras.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.thelads.core.client.gui.ToastPause;
 import com.thelads.core.client.hud.HudExtras;
 import com.thelads.core.modules.ToastControlModule;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.toasts.AdvancementToast;
 import net.minecraft.client.gui.components.toasts.RecipeToast;
 import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.components.toasts.ToastComponent;
 import net.minecraft.client.gui.components.toasts.TutorialToast;
+import net.minecraft.Util;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -27,6 +30,7 @@ public class ToastMixin1201 {
 
     @WrapMethod(method = "render(Lnet/minecraft/client/gui/GuiGraphics;)V")
     private void lads$move(GuiGraphics graphics, Operation<Void> original) {
+        if (ToastPause.hold(Minecraft.getInstance().screen, Util.getMillis())) return; // not over the Lads menu
         ToastControlModule toasts = HudExtras.TOASTS;
         if (toasts.dx == 0 && toasts.dy == 0) {
             original.call(graphics);

@@ -14,6 +14,7 @@
     "SubtitleMixin121",
     "TabKeyMixin121",
     "TabMixin121",
+    "ToastInstanceMixin121",
     "ToastMixin121",
     "TotemMixin121"
   ]

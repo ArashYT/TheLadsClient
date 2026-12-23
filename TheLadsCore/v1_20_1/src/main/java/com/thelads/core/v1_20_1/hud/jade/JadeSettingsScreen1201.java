@@ -15,7 +15,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
 /** "Settings and addons" of the Lads Jade module: info lines, behaviour and placement, with a live preview of the panel. */
-final class JadeSettingsScreen1201 extends Screen {
+final class JadeSettingsScreen1201 extends Screen implements com.thelads.core.client.gui.ToastPause.Menu {
     private static final String[] ANCHORS = {"Top left", "Top centre", "Top right", "Middle left", "Centre", "Middle right",
         "Bottom left", "Bottom centre", "Bottom right"};
     private static final int W = 130, H = 20, GAP = 4;

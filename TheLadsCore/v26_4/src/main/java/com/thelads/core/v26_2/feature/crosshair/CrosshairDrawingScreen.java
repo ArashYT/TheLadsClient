@@ -15,7 +15,7 @@ import net.minecraft.network.chat.Component;
 import com.mojang.blaze3d.platform.InputConstants;
 
 /** Transactional drawing editor: edits remain local until Save; Escape and Cancel discard them. */
-public final class CrosshairDrawingScreen extends Screen {
+public final class CrosshairDrawingScreen extends Screen implements com.thelads.core.client.gui.ToastPause.Menu {
     private final Screen parent;
     private CrosshairDrawing draft=NativeCrosshair.drawing();
     private final ArrayDeque<CrosshairDrawing> history=new ArrayDeque<>();
