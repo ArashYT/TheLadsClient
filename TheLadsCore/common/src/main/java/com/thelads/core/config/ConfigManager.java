@@ -811,6 +811,11 @@ public class ConfigManager {
     }
 
     public static void load() {
+        loadFile();
+        PackProfile.applyDefaultsOnce(getConfigFile().toPath().toAbsolutePath());
+    }
+
+    private static void loadFile() {
         File configFile = getConfigFile();
         if (!configFile.exists()) {
             if (testConfigFile == null) {

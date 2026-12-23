@@ -826,26 +826,33 @@ public class ModuleManager {
      * while preserving existing {@link Module} object references.
      */
     public synchronized void resetToDefaults() {
-        for (Map.Entry<String, JsonObject> entry : defaultEntries().entrySet()) {
-            JsonObject defMod = entry.getValue();
-            Module liveMod = modules.get(entry.getKey());
-            if (liveMod == null) {
-                continue;
-            }
-            liveMod.setEnabled(defMod.get("enabled").getAsBoolean());
-            liveMod.setFavorite(false);
-            liveMod.setLastModified(0L);
-            if (liveMod instanceof HudModule liveHud) {
-                liveHud.setUseGlobalColor(defMod.get("useGlobalColor").getAsBoolean());
-                liveHud.setCustomColor(defMod.get("customColor").getAsInt());
-            }
-            for (Map.Entry<String, JsonElement> defOpt : defMod.getAsJsonObject("options").entrySet()) {
-                Option liveOpt = liveMod.getOption(defOpt.getKey());
-                if (liveOpt != null) {
-                    try {
-                        liveOpt.load(defOpt.getValue());
-                    } catch (Exception ignored) {}
-                }
+        defaultEntries().forEach(this::reset);
+    }
+
+    /** One module's shipped defaults. */
+    synchronized void resetToDefaults(String name) {
+        JsonObject defaults = defaultEntries().get(name);
+        if (defaults != null) reset(name, defaults);
+    }
+
+    private void reset(String name, JsonObject defMod) {
+        Module liveMod = modules.get(name);
+        if (liveMod == null) {
+            return;
+        }
+        liveMod.setEnabled(defMod.get("enabled").getAsBoolean());
+        liveMod.setFavorite(false);
+        liveMod.setLastModified(0L);
+        if (liveMod instanceof HudModule liveHud) {
+            liveHud.setUseGlobalColor(defMod.get("useGlobalColor").getAsBoolean());
+            liveHud.setCustomColor(defMod.get("customColor").getAsInt());
+        }
+        for (Map.Entry<String, JsonElement> defOpt : defMod.getAsJsonObject("options").entrySet()) {
+            Option liveOpt = liveMod.getOption(defOpt.getKey());
+            if (liveOpt != null) {
+                try {
+                    liveOpt.load(defOpt.getValue());
+                } catch (Exception ignored) {}
             }
         }
     }

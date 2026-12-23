@@ -12,7 +12,7 @@ public final class HudDefaults {
         // The lowest a widget near the middle may start: its bottom just above the action bar (and the hotbar group under it).
         int floor=hotbar.y()-54-eh;
         switch(name){
-            case "FPS" -> y=40;
+            case "FPS" -> y=com.thelads.core.config.PackProfile.active() ? 5 : 40; // the pack shows FPS alone, in the corner
             case "Coordinates" -> y=58;
             case "Memory" -> y=100;
             case "Biome" -> y=118;
