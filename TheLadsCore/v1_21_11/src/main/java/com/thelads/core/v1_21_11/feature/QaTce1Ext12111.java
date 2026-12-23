@@ -40,8 +40,8 @@ final class QaTce1Ext12111 {
                 KeyMapping k = switch (s[1].toLowerCase(Locale.ROOT)) {
                     case "use" -> mc.options.keyUse; case "attack" -> mc.options.keyAttack; case "forward" -> mc.options.keyUp;
                     case "back" -> mc.options.keyDown; case "left" -> mc.options.keyLeft; case "right" -> mc.options.keyRight;
-                    case "sneak" -> mc.options.keyShift; case "jump" -> mc.options.keyJump; case "sprint" -> mc.options.keySprint;
-                    default -> throw new IllegalArgumentException("hold: use attack forward back left right sneak jump sprint");
+                    case "sneak" -> mc.options.keyShift; case "jump" -> mc.options.keyJump; case "sprint" -> mc.options.keySprint; case "zoom" -> NativeKeyBindings.ZOOM;
+                    default -> throw new IllegalArgumentException("hold: use attack forward back left right sneak jump sprint zoom");
                 };
                 k.setDown(down);
                 if (down && k == mc.options.keyUse) KeyMapping.click(mc.options.keyUse.getDefaultKey());

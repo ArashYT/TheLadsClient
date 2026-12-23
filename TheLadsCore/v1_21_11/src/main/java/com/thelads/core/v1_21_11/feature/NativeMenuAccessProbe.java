@@ -50,7 +50,10 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.levelgen.Heightmap;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL21;
@@ -80,7 +83,7 @@ final class NativeMenuAccessProbe {
     private static final Map<Module, Saved> saved = new LinkedHashMap<>();
     private static boolean titleDone, finished, persisted, restored = true;
     private static long titleFrame = Long.MAX_VALUE - 10;
-    private static int step, passed, dark;
+    private static int step, passed, dark, zoomWait, groundTries;
     private static long ticks, wakeTick, wakeFrame;
     private static LadsSettingsScreen12111 menu;
     // U4 (title, pause and GUI chrome): the screens the chrome steps drive across rendered frames.
@@ -133,6 +136,8 @@ final class NativeMenuAccessProbe {
         try {
             if (step == 0) {
                 if (!NativeWorldVerification.worldReady()) return;
+                // The latches are saved with the config: a run that was stopped mid-check must not start the next one toggled.
+                for (String latch : List.of("Sprint toggled", "Sneak toggled")) ((BoolOption) module(ToggleSprintModule.NAME).getOption(latch)).set(false);
                 for (String name : List.of("Zoom", "Fullbright", ToggleSprintModule.NAME, "FPS")) save(module(name));
                 restored = false;
             } else check(NativeWorldVerification.active() && mc.level != null && mc.player != null, "the isolated QA world is still open");
@@ -213,7 +218,10 @@ final class NativeMenuAccessProbe {
     }
 
     private static boolean zoom(Minecraft mc) {
-        check(NativeWorldVerification.worldReady(), "gameplay is showing for the module checks");
+        // The pause flag clears on the frame after the menu closes; several ticks can run before that frame under load.
+        if (!NativeWorldVerification.worldReady() && ++zoomWait < 200) return false;
+        check(NativeWorldVerification.worldReady(), "gameplay is showing for the module checks (screen " + mc.screen + ", overlay " + mc.getOverlay()
+            + ", paused " + mc.isPaused() + ")");
         Module zoom = module("Zoom");
         ((BoolOption) zoom.getOption("Smooth Zoom")).set(false);
         int key = key(NativeKeyBindings.ZOOM);
@@ -277,17 +285,74 @@ final class NativeMenuAccessProbe {
     }
 
     private static boolean sneakReleased(Minecraft mc) {
-        check(!((ToggleSprintModule) module(ToggleSprintModule.NAME)).isSneakToggled() && !mc.player.isShiftKeyDown(), "a second sneak-key tap releases the latch");
-        // ToggleSprint in Toggle mode: one tap of the real sprint key, then walking forward sprints without holding it.
-        ((DropdownOption) module(ToggleSprintModule.NAME).getOption("Sprint")).setIndex(ToggleSprintModule.TOGGLE);
-        tap(key(mc.options.keySprint), 0);
-        check(((ToggleSprintModule) module(ToggleSprintModule.NAME)).isSprintToggled(), "ToggleSprint latches on a sprint-key tap");
+        if (groundTries == 0) {
+            check(!((ToggleSprintModule) module(ToggleSprintModule.NAME)).isSneakToggled() && !mc.player.isShiftKeyDown(), "a second sneak-key tap releases the latch");
+            // ToggleSprint in Toggle mode: one tap of the real sprint key, then walking forward sprints without holding it.
+            ((DropdownOption) module(ToggleSprintModule.NAME).getOption("Sprint")).setIndex(ToggleSprintModule.TOGGLE);
+            tap(key(mc.options.keySprint), 0);
+            check(((ToggleSprintModule) module(ToggleSprintModule.NAME)).isSprintToggled(), "ToggleSprint latches on a sprint-key tap");
+        }
+        // The QA world is kept between runs and every run walks: a wall or a pit must not end the sprint.
+        if (!faceOpenGround(mc) && groundTries++ < 3) {
+            moveToOpenGround(mc);
+            after(10, 0);
+            return false;
+        }
         press(key(mc.options.keyUp), true);
         return after(10, 0);
     }
 
+    private static boolean open(Minecraft mc, BlockPos pos) {
+        return mc.level.getBlockState(pos).getCollisionShape(mc.level, pos).isEmpty();
+    }
+
+    /** Blocks the player can walk from {@code feet} towards {@code side}, at most 8. */
+    private static int freePath(Minecraft mc, BlockPos feet, Direction side) {
+        int free = 0;
+        while (free < 8) {
+            BlockPos next = feet.relative(side, free + 1);
+            if (!open(mc, next) || !open(mc, next.above()) || open(mc, next.below())) break;
+            free++;
+        }
+        return free;
+    }
+
+    /** Turns to the side with the longest free path; false when no side has room to sprint. */
+    private static boolean faceOpenGround(Minecraft mc) {
+        int best = -1;
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            int free = freePath(mc, mc.player.blockPosition(), side);
+            if (free > best) { best = free; mc.player.setYRot(side.toYRot()); mc.player.setXRot(0); }
+        }
+        return best >= 6;
+    }
+
+    /** Singleplayer QA world only: puts the player on the nearest surface spot with 8 free blocks ahead. */
+    private static void moveToOpenGround(Minecraft mc) {
+        var server = mc.getSingleplayerServer();
+        if (server == null) return;
+        BlockPos from = mc.player.blockPosition();
+        java.util.UUID id = mc.player.getUUID();
+        for (int radius = 3; radius <= 30; radius += 3) for (int dx = -radius; dx <= radius; dx += 3) for (int dz = -radius; dz <= radius; dz += 3) {
+            if (Math.max(Math.abs(dx), Math.abs(dz)) != radius) continue;
+            int x = from.getX() + dx, z = from.getZ() + dz;
+            BlockPos spot = new BlockPos(x, mc.level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z);
+            if (!open(mc, spot) || !open(mc, spot.above()) || open(mc, spot.below())) continue;
+            for (Direction side : Direction.Plane.HORIZONTAL) if (freePath(mc, spot, side) >= 8) {
+                server.execute(() -> {
+                    var player = server.getPlayerList().getPlayer(id);
+                    if (player != null) player.connection.teleport(x + 0.5, spot.getY(), z + 0.5, player.getYRot(), player.getXRot());
+                });
+                return;
+            }
+        }
+    }
+
     private static boolean sprinting(Minecraft mc) {
-        check(mc.player.isSprinting(), "the latched sprint makes the player sprint while walking forward");
+        check(mc.player.isSprinting(), "the latched sprint makes the player sprint while walking forward (screen " + mc.screen + ", food "
+            + mc.player.getFoodData().getFoodLevel() + ", forward key " + mc.options.keyUp.isDown() + ", input " + mc.player.input.keyPresses
+            + ", wall " + mc.player.horizontalCollision + ", water " + mc.player.isInWater() + ", flying " + mc.player.getAbilities().flying
+            + ", using " + mc.player.isUsingItem() + ", at " + mc.player.blockPosition() + ")");
         press(key(mc.options.keyUp), false);
         tap(key(mc.options.keySprint), 0);
         return after(3, 0);
@@ -481,6 +546,9 @@ final class NativeMenuAccessProbe {
     }
 
     /** Smooth scrolling (26.x Version133Probe): the wheel sets a target, frames ease toward it, direct positioning stays immediate. */
+    /** Three wheel notches of the key list (10 px each) times the Lads scroll factor. */
+    private static final double WHEEL_TARGET = 30 * com.thelads.core.client.gui.SmoothScroll.FACTOR;
+
     private static boolean smoothWheel(Minecraft mc) throws Exception {
         check(mc.screen == keys, "the controls screen is still open, found " + mc.screen);
         keyList.setScrollAmount(0);
@@ -491,12 +559,12 @@ final class NativeMenuAccessProbe {
         frame.setLong(keyList, System.nanoTime() - 25_000_000L);
         ((SmoothScrollTarget) keyList).ladsAdvanceScroll();
         wheelStep = keyList.scrollAmount();
-        check(wheelStep > 0 && wheelStep < 30, "one frame eases part of the way to the wheel target (" + wheelStep + " of 30)");
+        check(wheelStep > 0 && wheelStep < WHEEL_TARGET, "one frame eases part of the way to the wheel target (" + wheelStep + " of " + WHEEL_TARGET + ")");
         return after(20, 3);
     }
 
     private static boolean smoothSettled(Minecraft mc) {
-        check(keyList.scrollAmount() == 30, "rendered frames finish easing to the wheel target (" + keyList.scrollAmount() + ")");
+        check(keyList.scrollAmount() == WHEEL_TARGET, "rendered frames finish easing to the wheel target (" + keyList.scrollAmount() + ")");
         keyList.setScrollAmount(0);
         check(keyList.scrollAmount() == 0, "direct scrollbar/navigation positioning remains immediate");
         buttonSurface(mc);

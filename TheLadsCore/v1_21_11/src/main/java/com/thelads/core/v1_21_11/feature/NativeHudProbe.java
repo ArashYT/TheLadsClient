@@ -154,6 +154,8 @@ final class NativeHudProbe {
                 // Fabric resolves HUD element replacements while the HUD renders.
                 if (MinimapIntegration.faded == null) { mc.gui.render(graphics, mc.getDeltaTracker()); state.reset(); }
                 check(MinimapIntegration.faded != null, "Xaero's HUD element runs inside the Autohide scope");
+                // The loop above switched every HUD module off; Xaero draws its map only while the Minimap module is on.
+                module("Minimap").setEnabled(true); MinimapIntegration.tick();
                 NativeAutohide.activity = System.nanoTime() - 60_000_000_000L; NativeAutohide.opacity = 0; NativeAutohide.frame = System.nanoTime();
                 MinimapIntegration.faded.render(graphics, mc.getDeltaTracker());
                 check(count(state) == 0, "a hidden HUD hides Xaero's minimap");
@@ -161,7 +163,10 @@ final class NativeHudProbe {
                 MinimapIntegration.faded.render(graphics, mc.getDeltaTracker());
                 PictureInPictureRenderState[] map = {null};
                 state.forEachPictureInPicture(picture -> { if (picture.getClass().getName().startsWith("xaero.")) map[0] = picture; });
-                check(map[0] != null, "Xaero submits its minimap picture");
+                StringBuilder pictures = new StringBuilder();
+                state.forEachPictureInPicture(picture -> pictures.append(picture.getClass().getName()).append(' '));
+                check(map[0] != null, "Xaero submits its minimap picture (covered " + HudManager.getInstance().isCovered("Minimap") + ", server rule off "
+                    + com.thelads.core.client.HypixelSafetyManager.isMinimapBanned() + ", " + count(state) + " submissions, pictures: " + pictures + ")");
                 Float alpha = NativeAutohide.PICTURES.get(map[0]);
                 check(alpha != null && alpha > 0 && alpha < 1, "the minimap picture keeps the partial HUD opacity for its blit (" + alpha + ")");
                 state.reset();

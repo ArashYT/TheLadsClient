@@ -118,6 +118,7 @@ public final class QaProbe12111 {
         }
     }
 
+    private static int probeWait;
     private static void script(Minecraft mc) {
         if (steps.isEmpty()) {
             if (!scriptDone) {
@@ -130,6 +131,8 @@ public final class QaProbe12111 {
             return;
         }
         if (!scriptStarted) {
+            // In a harness run the startup probes drive the real keys and screens: the script waits for the last one (at most 3 minutes).
+            if (NativeWorldVerification.active() && !NativeHudProbe.finished() && ++probeWait < 3600) return;
             scriptStarted = true;
             LOGGER.info("Lads 1.21.11 qa script BEGIN: {} steps", steps.size());
             QaProgress.begin("1.21.11 script", steps.size());
