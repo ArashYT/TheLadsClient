@@ -686,7 +686,7 @@ public class ExperiencesServiceTests : IDisposable
         Assert.Equal("1.21.1", exp.McVersion);
         Assert.Equal("0.20.1", exp.LoaderVersion);
         Assert.True(exp.InviteOnly);
-        Assert.Equal(276, exp.ModCount);
+        Assert.Equal(284, exp.ModCount);
         Assert.Equal(10240, exp.RecommendedRamMb);
         Assert.StartsWith("https://bot.arashyt.ca/packs/", exp.PackArchiveUrl);
         Assert.Matches("^[0-9A-Fa-f]{64}$", exp.PackArchiveSha256);
