@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.thelads.core.v1_21_1.render.mixin",
+  "plugin": "com.thelads.core.v1_21_1.render.RenderMixinPlugin121",
+  "compatibilityLevel": "JAVA_21",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "GameRendererProbeMixin",
+    "ItemRendererCullMixin",
+    "NativeImageAnimationAccess",
+    "SpriteContentsAnimationMixin",
+    "TextureAtlasAnimationMixin"
+  ]
+}

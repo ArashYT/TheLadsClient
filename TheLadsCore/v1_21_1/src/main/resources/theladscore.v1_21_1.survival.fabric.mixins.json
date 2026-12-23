@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.thelads.core.v1_21_1.game.survival.mixin",
+  "plugin": "com.thelads.core.v1_21_1.game.survival.FabricOnlyMixinPlugin121",
+  "compatibilityLevel": "JAVA_21",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "SurvivalKeepBarsMixin121"
+  ]
+}

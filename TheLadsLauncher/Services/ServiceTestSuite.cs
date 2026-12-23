@@ -78,8 +78,8 @@ public static class ServiceTestSuite
             if (profiles.Count == 0)
                 throw new Exception("No profiles returned by ProfileService");
 
-            if (profiles.Any(p => p.MinecraftVersion is "1.21.11" or "26.2"))
-                throw new Exception("the retired 1.21.11 / 26.2 built-in profiles are listed");
+            if (profiles.Any(p => p.MinecraftVersion == "26.2"))
+                throw new Exception("the retired 26.2 built-in profile is listed");
 
             // Create custom profile
             string customName = $"Test_Profile_{Guid.NewGuid():N}";

@@ -175,7 +175,9 @@ public final class EnumValuesRewriter {
         for (AbstractInsnNode insn : calls) {
             String enumName = ((MethodInsnNode) insn).owner;
             if (condy) {
-                method.instructions.set(insn, Condy.load(enumName));
+                // The checkcast, not the constant, must give the array its type (see Condy).
+                method.instructions.insertBefore(insn, Condy.load(enumName));
+                method.instructions.set(insn, new TypeInsnNode(Opcodes.CHECKCAST, "[L" + enumName + ";"));
             } else {
                 // sun.misc.SharedSecrets.getJavaLangAccess().getEnumConstantsShared(Enum.class): the JDK's own unshared copy,
                 // which Forge's EnumHelper resets when it adds a constant.
@@ -246,14 +248,18 @@ public final class EnumValuesRewriter {
         }
     }
 
-    /** Java 11+ only (ASM 7+): a class constant resolved once by calling {@code values()}, shared by the class's call sites. */
+    /**
+     * Java 11+ only (ASM 7+): a class constant resolved once by calling {@code values()}, shared by the class's call sites.
+     * Typed as Object on purpose: with an array-typed constant, Java 21's C2 aborts the JVM (ciObjectFactory.cpp:407,
+     * ShouldNotReachHere) when it compiles a method that reads an element of a not yet resolved one.
+     */
     static final class Condy {
         private static final Handle INVOKE = new Handle(Opcodes.H_INVOKESTATIC, "java/lang/invoke/ConstantBootstraps", "invoke",
             "(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/Class;Ljava/lang/invoke/MethodHandle;[Ljava/lang/Object;)Ljava/lang/Object;", false);
 
         static AbstractInsnNode load(String enumName) {
             String array = "[L" + enumName + ";";
-            return new LdcInsnNode(new ConstantDynamic("values", array, INVOKE,
+            return new LdcInsnNode(new ConstantDynamic("values", "Ljava/lang/Object;", INVOKE,
                 new Handle(Opcodes.H_INVOKESTATIC, enumName, "values", "()" + array, false)));
         }
     }

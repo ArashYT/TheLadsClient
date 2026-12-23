@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.thelads.core.v1_21_11.pvp.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "ClearGlassMixin12111",
+    "CustomSkyMixin12111",
+    "HideFoliageMixin12111",
+    "MenuBlurRadiusMixin12111",
+    "MenuBlurScreenMixin12111"
+  ]
+}

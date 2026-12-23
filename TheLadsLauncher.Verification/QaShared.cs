@@ -193,35 +193,47 @@ static class QaShared
 
     // ---- the Core jar -----------------------------------------------------------------------------------------------
 
-    /// <summary>The freshly built 1.20.1 Core (TheLadsCore\v1_20_1 remapJar output). Rebuilt first when a source file is newer than
-    /// the jar (or --build), unless --no-build. Checks its Fabric id and that every mixin class its mixin JSONs list is in the jar.</summary>
-    public static string CoreJar1201(string root, string? explicitJar, bool forceBuild, bool noBuild)
+    /// <summary>The freshly built 1.20.1 Core (TheLadsCore\v1_20_1 remapJar output).</summary>
+    public static string CoreJar1201(string root, string? explicitJar, bool forceBuild, bool noBuild) =>
+        CoreJarForVersion("1.20.1", root, explicitJar, forceBuild, noBuild);
+
+    /// <summary>The freshly built Fabric Core jar for <paramref name="version"/> (1.20.1, 1.21.1, or 1.21.11).
+    /// Rebuilt first when a source file is newer than the jar (or --build), unless --no-build. Checks its Fabric id
+    /// and that every mixin class its mixin JSONs list is in the jar.</summary>
+    public static string CoreJarForVersion(string version, string root, string? explicitJar, bool forceBuild, bool noBuild)
     {
         if (explicitJar != null) { CheckCoreJar(Path.GetFullPath(explicitJar)); return Path.GetFullPath(explicitJar); }
-        string libs = Path.Combine(root, "TheLadsCore", "v1_20_1", "build", "libs");
+        (string module, string classifier) = version switch
+        {
+            "1.20.1" => ("v1_20_1", "mc1.20.1"),
+            "1.21.1" => ("v1_21_1", "mc1.21.1"),
+            "1.21.11" => ("v1_21_11", "mc1.21.11"),
+            _ => throw new ArgumentException($"CoreJarForVersion does not support {version}.")
+        };
+        string libs = Path.Combine(root, "TheLadsCore", module, "build", "libs");
         string? Newest() => Directory.Exists(libs)
-            ? new DirectoryInfo(libs).EnumerateFiles("*-mc1.20.1.jar").Where(f => !f.Name.Contains("-sources", StringComparison.Ordinal)).OrderByDescending(f => f.LastWriteTimeUtc).FirstOrDefault()?.FullName
+            ? new DirectoryInfo(libs).EnumerateFiles($"*-{classifier}.jar").Where(f => !f.Name.Contains("-sources", StringComparison.Ordinal)).OrderByDescending(f => f.LastWriteTimeUtc).FirstOrDefault()?.FullName
             : null;
         string? jar = Newest();
-        bool stale = jar == null || NewestSource(root) > File.GetLastWriteTimeUtc(jar);
+        bool stale = jar == null || NewestSource(root, module) > File.GetLastWriteTimeUtc(jar);
         if (!noBuild && (forceBuild || stale))
         {
-            Console.WriteLine(jar == null ? "No 1.20.1 Core jar yet: building it (gradlew :v1_20_1:remapJar)." : "The 1.20.1 Core jar is older than its sources: rebuilding (gradlew :v1_20_1:remapJar).");
-            Gradle(root, ":v1_20_1:remapJar");
+            Console.WriteLine(jar == null ? $"No {version} Core jar yet: building it (gradlew :{module}:remapJar)." : $"The {version} Core jar is older than its sources: rebuilding (gradlew :{module}:remapJar).");
+            Gradle(root, $":{module}:remapJar");
             jar = Newest();
         }
-        else if (stale) Console.WriteLine("WARNING: the 1.20.1 Core jar is older than the sources (--no-build): this run does not test your latest edits.");
-        if (jar == null) throw new FileNotFoundException("No TheLadsCore\\v1_20_1\\build\\libs\\*-mc1.20.1.jar; build it with: gradlew :v1_20_1:remapJar");
+        else if (stale) Console.WriteLine($"WARNING: the {version} Core jar is older than the sources (--no-build): this run does not test your latest edits.");
+        if (jar == null) throw new FileNotFoundException($"No TheLadsCore\\{module}\\build\\libs\\*-{classifier}.jar; build it with: gradlew :{module}:remapJar");
         CheckCoreJar(jar);
         return jar;
     }
 
-    private static DateTime NewestSource(string root)
+    private static DateTime NewestSource(string root, string module)
     {
         DateTime newest = DateTime.MinValue;
-        foreach (var build in new[] { "v1_20_1\\build.gradle", "common\\build.gradle", "build.gradle", "gradle.properties" })
+        foreach (var build in new[] { $"{module}\\build.gradle", "common\\build.gradle", "build.gradle", "gradle.properties" })
             if (File.Exists(Path.Combine(root, "TheLadsCore", build)) && File.GetLastWriteTimeUtc(Path.Combine(root, "TheLadsCore", build)) is var written && written > newest) newest = written;
-        foreach (var dir in new[] { "v1_20_1\\src", "common\\src" })
+        foreach (var dir in new[] { $"{module}\\src", "common\\src" })
         {
             string path = Path.Combine(root, "TheLadsCore", dir);
             if (!Directory.Exists(path)) continue;

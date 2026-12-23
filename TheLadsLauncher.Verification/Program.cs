@@ -34,7 +34,9 @@ if (args.Length >= 2 && args[0] == "--external") return await ExternalQa.RunAsyn
 // 1.20.1 Core, started through the launcher's own ModpackLauncher (ZeroSmpQa.cs). --mc1201 <repo root> [options]: the plain Fabric
 // "The Lads Client 1.20.1" profile as a --title run with the QA world (Mc1201Qa.cs); both are described in README-1201.md.
 if (args.Length >= 1 && args[0] == "--zero-smp") return await ZeroSmpQa.RunAsync(args[1..]);
-if (args.Length >= 1 && args[0] == "--mc1201") args = Mc1201Qa.Prepare(args[1..]);
+if (args.Length >= 1 && args[0] == "--mc1201") args = Mc1201Qa.PrepareFor("1.20.1", args[1..]);
+if (args.Length >= 1 && args[0] == "--mc1211") args = Mc1201Qa.PrepareFor("1.21.1", args[1..]);
+if (args.Length >= 1 && args[0] == "--mc12111") args = Mc1201Qa.PrepareFor("1.21.11", args[1..]);
 // LADS_VERIFY_ACCOUNT_PIPE=1: stands in for the launcher on the account switch pipe (a fake Microsoft token, which Mojang refuses; "account ms <name>").
 if (Environment.GetEnvironmentVariable("LADS_VERIFY_ACCOUNT_PIPE") == "1")
     AccountSwitchPipe.StartListener(
@@ -707,10 +709,10 @@ try
         Console.WriteLine($"Install: {progress.ProgressedTasks}/{progress.TotalTasks}");
     };
     string bundleRoot = Path.Combine(root, "TheLadsLauncher");
-    if (capabilities.Minimal)
+    if (capabilities.Minimal || (version == "1.21.11" && Env("LADS_VERIFY_CORE_JAR") != null))
     {
-        // The 1.20.1 Core is the one built from THIS worktree (rebuilt when its sources are newer), staged beside the production manifest.
-        string coreJar = QaShared.CoreJar1201(root, Env("LADS_VERIFY_CORE_JAR"), Env("LADS_VERIFY_BUILD") == "1", Env("LADS_VERIFY_NO_BUILD") == "1");
+        // Built Core from THIS worktree (rebuilt when its sources are newer for 1.20.1/1.21.1, or explicit --core-jar), staged beside the production manifest.
+        string coreJar = QaShared.CoreJarForVersion(version, root, Env("LADS_VERIFY_CORE_JAR"), Env("LADS_VERIFY_BUILD") == "1", Env("LADS_VERIFY_NO_BUILD") == "1");
         bundleRoot = Path.Combine(verificationRoot, "core-bundle-" + dirName);
         foreach (var other in supportedVersions)
         {
@@ -1879,17 +1881,17 @@ static string InventoryTable(ModInventory inventory)
 sealed record QaCapabilities(bool SharedCreate, bool RenderScale, bool Welcome, bool Version133, bool Version134, bool Replay,
     bool RequestedFeatures, string[] TitleProbes, string[] WorldProbes)
 {
-    public static readonly string[] Supported = ["1.8.9", "1.20.1", "26.3", "26.4"];
+    public static readonly string[] Supported = ["1.8.9", "1.20.1", "1.21.1", "1.21.11", "26.3", "26.4"];
 
     public bool Forge { get; init; }
-    /// <summary>1.20.1: a Fabric Core with only QaProbe1201 (title, QA world, script, screenshots), none of the 26.x probes, snapshots or shared-content reports.</summary>
+    /// <summary>1.20.1 and 1.21.1: Fabric Cores with QaProbe (title, QA world, script, screenshots), none of the 26.x probes, snapshots or shared-content reports.</summary>
     public bool Minimal { get; init; }
     /// <summary>The Kill Banner skins exist in the Fabric Cores (1.21.x and 26.x), not on 1.8.9.</summary>
     public bool KillBanner { get; init; }
 
-    public static QaCapabilities For(string version) => version == "1.20.1"
+    public static QaCapabilities For(string version) => version is "1.20.1" or "1.21.1"
         ? new(false, false, false, false, false, false, false, [], ["Lads world capture END:"]) { Minimal = true }
-        : version is "26.3" or "26.4" // 26.4 (default since 12-09): v26_4 is the 26.3 Core ported, same probes
+        : version is "26.3" or "26.4" or "1.21.11" // 26.4 (default since 12-09) & 1.21.11 (ported from 26.x): same probes (Vulkan on 26.x only)
         ? new(true, true, true, true, GraphicsRenderer.SupportsVulkan(version), true, true,
             ["Lads raised title probe END:", "Lads native reconnect probe END:", "Lads background policy probe END:", "Lads native SignalLoss probe END:", "Lads narrator probe END:"],
             ["Lads native feature probe END:", "Lads food probe END:",

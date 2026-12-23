@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.thelads.core.v1_21_1.perf.borderless.mixin",
+  "plugin": "com.thelads.core.v1_21_1.perf.borderless.BorderlessMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "BorderlessWindowMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,118 @@
+package com.thelads.core.v1_21_11.feature;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.*;
+import net.minecraft.client.gui.screens.*;
+import net.minecraft.client.gui.screens.options.*;
+import net.minecraft.client.gui.screens.options.controls.*;
+import net.minecraft.client.gui.screens.packs.*;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.render.state.GuiRenderState;
+import net.minecraft.network.chat.Component;
+import net.minecraft.client.telemetry.*;
+import com.thelads.core.client.LegacyVerticalBob;
+import com.thelads.core.v1_21_11.mixin.hud.BossBarAccessor;
+import java.util.*;
+public final class NativeRequestProbe {
+    public static int run() throws Exception {
+        var mc=Minecraft.getInstance();var original=mc.screen;int passed=0;
+        try{
+            // 1.21.11: OpenGL only (no preferredGraphicsBackend option), so there is no renderer request or renderer option migration to check.
+            require(mc.getTelemetryManager().getOutsideSessionSender()==TelemetryEventSender.DISABLED,"telemetry event sender disabled");passed++;
+            var logs=QaReflect12111.field(ClientTelemetryManager.class,"field_41429",java.util.concurrent.CompletableFuture.class);
+            require(((java.util.concurrent.CompletableFuture<java.util.Optional<?>>)logs.get(mc.getTelemetryManager())).join().isEmpty(),"telemetry log creation disabled");passed++;
+            Screen pause=new PauseScreen(true);mc.setScreen(pause);
+            for(String key:List.of("menu.sendFeedback","menu.reportBugs","menu.playerReporting")){
+                require(pause.children().stream().noneMatch(c->c instanceof AbstractWidget w&&w.getMessage().getString().equals(Component.translatable(key).getString())),"pause removes "+key);passed++;
+            }
+            var multiplayer=pause.children().stream().filter(c->c instanceof Button b&&b.getMessage().getString().equals(Component.translatable("menu.multiplayer").getString())).map(c->(Button)c).findFirst().orElseThrow();
+            require(multiplayer.active,"pause exposes Multiplayer action");passed++;
+            if(mc.allowsMultiplayer()&&mc.level!=null) {
+                FixesCapture.localServersOnly(); // the list pings every entry
+                var levelBefore=mc.level;multiplayer.onPress(null);
+                require(mc.screen instanceof net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen,"Multiplayer opens the server list over the world (1.9.1)");passed++;
+                require(mc.level==levelBefore,"the server list keeps the loaded world");passed++;
+                mc.screen.onClose();require(mc.level==levelBefore&&mc.screen==pause,"Back returns to pause without disconnecting");passed++;
+            }
+            passed += NativeImprovementsProbe.run();
+            passed+=swing();
+            passed+=BorderlessProbe.run();
+            Screen skin=new SkinCustomizationScreen(original,mc.options);mc.setScreen(skin);
+            require(skin.children().stream().anyMatch(c->c instanceof PlayerSkinWidget),"custom skin contains real 3D skin widget");passed++;
+            extract(skin);passed++;
+            Screen keys=new KeyBindsScreen(original,mc.options);mc.setScreen(keys);
+            // Exercise the screen the player actually sees with the complete mod pack loaded.
+            keys=mc.screen;
+            // Controlling's screen: the embedded copy, or the original jar's while one is installed.
+            require(keys.getClass().getSimpleName().equals("NewKeyBindsScreen"),"active controls screen is Controlling's");passed++;
+            require(keys.children().stream().filter(c->c instanceof EditBox).count()==1,"exactly one controls search field (Controlling's)");passed++;
+            var search=keys.children().stream().filter(c->c instanceof EditBox).map(c->(EditBox)c).findFirst().orElseThrow();
+            var list=keys.children().stream().filter(c->c instanceof KeyBindsList).map(c->(KeyBindsList)c).findFirst().orElseThrow();
+            int total=list.children().size();
+            keys.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(search.getX()+8,search.getY()+8,new net.minecraft.client.input.MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT,0)),false);
+            for(char c:"Lads".toCharArray()) keys.charTyped(new net.minecraft.client.input.CharacterEvent(c,0));
+            require(search.getValue().equals("Lads"),"mouse focus and typed characters reach controls search");passed++;
+            require(!list.children().isEmpty()&&list.children().size()<total,"controls search filters real bindings");passed++;
+            search.setValue("no_control_should_match_this_309127");require(list.children().isEmpty(),"controls search empty state");passed++;
+            search.setValue("");require(list.children().size()==total,"clearing search restores bindings");passed++;extract(keys);
+            search.setValue("category:lads");
+            require(list.children().stream().anyMatch(c->c instanceof com.thelads.core.v1_21_11.embedded.controlling.api.entries.IKeyEntry e&&e.getKey().getName().equals("key.theladscore.modules"))
+                &&list.children().stream().allMatch(c->c instanceof com.thelads.core.v1_21_11.embedded.controlling.api.entries.IKeyEntry),"category: search finds the Lads menu key");passed++;
+            search.setValue("");
+            var unbound=keys.children().stream().filter(c->c instanceof Button b&&b.getMessage().getString().equals("Show Unbound")).map(c->(Button)c).findFirst().orElseThrow();
+            require(keys.children().stream().anyMatch(c->c instanceof Button b&&b.getMessage().getString().equals("Show Conflicts")),"Controlling's conflict filter is present");passed++;
+            unbound.onPress(null);
+            require(unbound.getMessage().getString().equals("Show All")&&list.children().stream().allMatch(c->c instanceof com.thelads.core.v1_21_11.embedded.controlling.api.entries.IKeyEntry e&&e.getKey().isUnbound()),"Show Unbound lists only unbound keys");passed++;
+            unbound.onPress(null);require(list.children().size()==total,"Show All lists every binding again");passed++;
+            list.setScrollAmount(Math.min(260,list.maxScrollAmount()));double scrollBefore=list.scrollAmount();
+            require(scrollBefore>0,"controls regression fixture is scrolled down");passed++;
+            extract(keys);
+            keys.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(1,1,new net.minecraft.client.input.MouseButtonInfo(0,0)),false);
+            require(list.scrollAmount()==scrollBefore,"ordinary controls click keeps scroll position");passed++;
+            var entry=(com.thelads.core.v1_21_11.embedded.controlling.api.entries.IKeyEntry)list.children().stream().filter(c->c instanceof com.thelads.core.v1_21_11.embedded.controlling.api.entries.IKeyEntry).findFirst().orElseThrow();
+            var key=entry.getKey();
+            var keyField=QaReflect12111.field(net.minecraft.client.KeyMapping.class,"field_1655",com.mojang.blaze3d.platform.InputConstants.Key.class);
+            var oldKey=(com.mojang.blaze3d.platform.InputConstants.Key)keyField.get(key);
+            try {
+                entry.getBtnChangeKeyBinding().onPress(null);
+                keys.keyPressed(new net.minecraft.client.input.KeyEvent(290,0,0));
+                require(list.scrollAmount()==scrollBefore,"assigning a key keeps controls scroll position");passed++;
+            }finally{key.setKey(oldKey);net.minecraft.client.KeyMapping.resetMapping();list.resetMappingAndUpdateButtons();mc.options.save();}
+            keys.init(mc.getWindow().getGuiScaledWidth(),mc.getWindow().getGuiScaledHeight());
+            require(keys.children().stream().filter(c->c instanceof EditBox).count()==1,"resize leaves exactly one search field");passed++;
+
+            Screen video=new VideoSettingsScreen(original,mc,mc.options);mc.setScreen(video);
+            extract(mc.screen);passed++;
+            Screen packs=new PackSelectionScreen(mc.getResourcePackRepository(),repository->{},mc.getResourcePackDirectory(),Component.literal("Resource packs"));mc.setScreen(packs);
+            require(packs.children().stream().anyMatch(c->c instanceof AbstractWidget w&&w.getMessage().getString().equals("Version: all")),"resource pack compatibility filter is installed");passed++;
+            extract(packs);passed++;
+            var global=GlobalScreenshots.directory();require(global.getName().equals("screenshots")&&!global.toPath().startsWith(mc.gameDirectory.toPath()),"screenshots use global location");passed++;
+            require(com.thelads.core.v1_21_11.feature.screenshots.ScreenshotViewerUtils.getVanillaScreenshotsFolder().equals(global),"gallery shares global screenshot location");passed++;
+            var overlay=(BossBarAccessor)mc.gui.getBossOverlay();var graphics=new GuiGraphics(mc,new GuiRenderState(),0,0);
+            var adapter=new com.thelads.core.v1_21_11.adapter.GuiGraphicsLadsAdapter(graphics);adapter.drawBossBars(10,10,3,true,true);passed++;
+            var motion=new LegacyVerticalBob();float a=motion.sample(1,.4,false,true,1,true);float expected=(float)(Math.atan(-.4*.2)*15*.8);
+            require(Math.abs(a-expected)<.00001,"legacy airborne pitch formula");passed++;
+            require(motion.sample(1,.4,false,true,1,true)==a,"render frames do not advance tick smoothing");passed++;
+            require(motion.sample(2,0,true,true,1,true)<0&&Math.abs(motion.sample(2,0,true,true,1,true))<Math.abs(a),"landing eases pitch to zero");passed++;
+            require(motion.sample(3,.4,false,true,1,false)==0,"disabled bob resets immediately");passed++;
+            org.slf4j.LoggerFactory.getLogger("TheLadsCore").info("Lads requested features probe END: {} passed, 0 failed",passed);
+            return passed;
+        }finally{mc.setScreen(original);}
+    }
+    private static int swing()throws Exception{
+        var module=NativeQualityOfLife.module("LegacySwing");boolean enabled=module.isEnabled();long modified=module.getLastModified();
+        var method=QaReflect12111.method(net.minecraft.client.renderer.ItemInHandRenderer.class,"method_65816",void.class,float.class,com.mojang.blaze3d.vertex.PoseStack.class,int.class,net.minecraft.world.entity.HumanoidArm.class);
+        Object renderer=Minecraft.getInstance().gameRenderer.itemInHandRenderer;
+        try{
+            module.setEnabled(false);var vanilla=new com.mojang.blaze3d.vertex.PoseStack();method.invoke(renderer,.5F,vanilla,1,net.minecraft.world.entity.HumanoidArm.RIGHT);
+            module.setEnabled(true);var console=new com.mojang.blaze3d.vertex.PoseStack();method.invoke(renderer,.5F,console,1,net.minecraft.world.entity.HumanoidArm.RIGHT);
+            require(!console.last().pose().equals(vanilla.last().pose()),"actual held-item renderer switches console animation");
+            require(Math.abs(console.last().pose().m30()+Math.sin(Math.PI*.25)*.55)<.001,"reference swing translation at half progress");
+            var left=new com.mojang.blaze3d.vertex.PoseStack();method.invoke(renderer,.5F,left,-1,net.minecraft.world.entity.HumanoidArm.LEFT);
+            require(Math.abs(left.last().pose().m30()+console.last().pose().m30())<.001,"console swing mirrors left hand");
+            module.setEnabled(false);var restored=new com.mojang.blaze3d.vertex.PoseStack();method.invoke(renderer,.5F,restored,1,net.minecraft.world.entity.HumanoidArm.RIGHT);
+            require(restored.last().pose().equals(vanilla.last().pose()),"disabling module restores vanilla swing");return 4;
+        }finally{module.setEnabled(enabled);module.setLastModified(modified);}
+    }
+    private static void extract(Screen screen){var mc=Minecraft.getInstance();screen.render(new GuiGraphics(mc,new GuiRenderState(),0,0),0,0,0);}
+    private static void require(boolean condition,String message){if(!condition)throw new IllegalStateException(message);}
+}

@@ -1,0 +1,28 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.thelads.core.v1_21_1.hud.items.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.thelads.core.v1_21_1.hud.HudMixinPlugin",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "AppleSkinPayloadMixin",
+    "CreativeMenuMixin",
+    "FoodDebugMixin",
+    "FoodForgeGuiMixin",
+    "FoodGuiMixin",
+    "ItemTooltipMixin",
+    "ShulkerBlockChangesMixin",
+    "ShulkerHoverTextMixin",
+    "ShulkerInteractionMixin",
+    "ShulkerInventoryMixin",
+    "ShulkerPacketsMixin",
+    "ShulkerPlacedMixin",
+    "ShulkerRemovedMixin",
+    "ShulkerRendererMixin",
+    "TooltipFactoryMixin",
+    "TooltipFitMixin"
+  ]
+}

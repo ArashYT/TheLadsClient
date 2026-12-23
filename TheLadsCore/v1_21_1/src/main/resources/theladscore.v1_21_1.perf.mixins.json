@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.thelads.core.v1_21_1.perf.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "CameraEyeAccessor",
+    "FogColorMixin",
+    "FontReloadMixin",
+    "FontWidthCacheMixin",
+    "AsyncChatMixin121",
+    "WrapComponentsMixin121",
+    "JoinMultiplayerInvoker",
+    "PacketDecodeGuardMixin",
+    "SkyColorMixin",
+    "XaeroWorldMapPaceMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

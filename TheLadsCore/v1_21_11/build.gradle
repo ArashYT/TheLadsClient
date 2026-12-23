@@ -1,0 +1,205 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+loom { accessWidenerPath = file('src/main/resources/theladscore.accesswidener') }
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xmaxerrs', '5000']
+}
+
+repositories { maven { url 'https://maven.shedaniel.me/' } }
+
+dependencies {
+    minecraft 'com.mojang:minecraft:1.21.11'
+    mappings loom.officialMojangMappings()
+    modImplementation 'net.fabricmc:fabric-loader:0.19.3'
+    // The version the 1.21.11 launcher pack ships (game-mods/1.21.11/client-mods.json).
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.141.7+1.21.11'
+
+    implementation project(':common')
+    // Retained MIT configuration libraries, as nested in Screenshot Viewer 1.3.5 for 1.21.11 (../v26_3/libs/README.md).
+    modImplementation files('libs/catconfig-mc-1.21.11-0.2.1.jar')
+    implementation files('libs/catconfig-0.3.0.jar')
+    implementation('ca.weblite:java-objc-bridge:1.0.0') { transitive = false }
+    include 'ca.weblite:java-objc-bridge:1.0.0'
+    // Editor API only; the pinned pack supplies Cloth Config as a retained library.
+    modCompileOnly('maven.modrinth:cloth-config:H5PKdRcX') { transitive = false }
+    // Common classes are merged below. Minecraft supplies Gson and SLF4J.
+}
+
+processResources {
+    // The pinned library already contains Fabric metadata and its CatConfig child jar.
+    from('libs/catconfig-mc-1.21.11-0.2.1.jar') { into 'META-INF/jars' }
+    from('src/main/java') {
+        include 'com/thelads/core/v1_21_11/feature/clumps/**'
+        into 'META-INF/lads-sources/clumps/v1_21_11'
+    }
+    from('src/main/resources/theladscore.clumps.mixins.json') {
+        into 'META-INF/lads-sources/clumps/resources'
+    }
+    from('src/main/java') {
+        include 'com/thelads/core/v1_21_11/feature/screenshots/**'
+        into 'META-INF/lads-sources/screenshots/v1_21_11'
+    }
+    inputs.property "version", project.version
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version
+    }
+    from('src/main/java') {
+        include 'com/thelads/core/v1_21_11/feature/tabtweaks/**'
+        into 'META-INF/lads-sources/tabtweaks/v1_21_11'
+    }
+    from('src/main/resources/theladscore.tabtweaks.mixins.json') {
+        into 'META-INF/lads-sources/tabtweaks/resources'
+    }
+    from('src/main/java') {
+        include 'com/thelads/core/v1_21_11/feature/*SignalLoss*.java'
+        include 'com/thelads/core/v1_21_11/feature/NativeConnectionStatus.java'
+        into 'META-INF/lads-sources/signalloss/v1_21_11'
+    }
+    from('../common/src/main/java') {
+        include 'com/thelads/core/client/SignalLossPolicy.java'
+        include 'com/thelads/core/modules/SignalLossModule.java'
+        into 'META-INF/lads-sources/signalloss/common'
+    }
+}
+
+jar {
+    from(project(':common').sourceSets.main.output)
+}
+
+remapJar {
+    archiveClassifier = 'mc1.21.11'
+}
+
+// Embedded Entity Texture/Model Features (LGPL-3.0-only): upstream's compile-only APIs, and the modified sources in the jar.
+repositories {
+    maven { url 'https://api.modrinth.com/maven'; content { includeGroup 'maven.modrinth' } }
+    maven { url 'https://repo.redlance.org/public'; content { includeGroup 'com.zigythebird.playeranim' } }
+}
+dependencies {
+    compileOnly 'com.demonwav.mcdev:annotations:2.1.0'
+    modCompileOnly('maven.modrinth:iris:ka9PDlsN') { transitive = false }
+    modCompileOnly('maven.modrinth:immediatelyfast:H6kGSQ5g') { transitive = false }
+    modCompileOnly('maven.modrinth:nvQzSEkH:swJhAyak') { transitive = false } // Jade 21.1.6, the pack's jar (JadeGate12111)
+    modCompileOnly('maven.modrinth:3dskinlayers:3hDVDLMp') { transitive = false }
+    modCompileOnly 'maven.modrinth:cushions-backport:ww2wBrI7' // cushionbackport 1.0.5 (Fabric)
+    // Flashback 0.39.10 for this version: the Flashback Settings mixins compile against it; Flashback stays an optional mod.
+    modCompileOnly('maven.modrinth:flashback:JTAZ57qO') { transitive = false }
+    compileOnly('com.zigythebird.playeranim:PlayerAnimationLibCommon:1.1.0+alpha.1+mc.1.21.9') { transitive = false }
+    compileOnly('com.zigythebird.playeranim:PlayerAnimationLibCore:1.1.0+alpha.1+mc.1.21.9') { transitive = false }
+}
+processResources {
+    from('src/main/java') { include 'com/thelads/core/v1_21_11/embedded/etf/**'; into 'META-INF/lads-sources/etf/v1_21_11' }
+    from('src/main/java') { include 'com/thelads/core/v1_21_11/embedded/emf/**'; into 'META-INF/lads-sources/emf/v1_21_11' }
+}
+
+tasks.register('verifyThirdPartyNotices') {
+    dependsOn tasks.named('jar')
+    doLast {
+        def archive = new java.util.zip.ZipFile(tasks.named('jar').get().archiveFile.get().asFile)
+        try {
+            def entries = archive.entries().collect { it.name } as Set
+            def noticeEntry = archive.getEntry('assets/theladscore/licenses/THIRD_PARTY_NOTICES.txt')
+            if (noticeEntry == null) throw new GradleException('Missing assets/theladscore/licenses/THIRD_PARTY_NOTICES.txt in built jar')
+            def text = archive.getInputStream(noticeEntry).text
+            def matcher = text =~ /`([^`\n]+)`/
+            def missing = []
+            while (matcher.find()) {
+                def path = matcher.group(1).trim()
+                if (path.contains('<') || path.contains('>')) continue
+                // The shared notice's Jade section is 26.x only: 1.21.11 ships the Jade jar beside Core instead of its sources.
+                if (path.toLowerCase(Locale.ROOT).contains('/jade')) continue
+                if (path.startsWith('assets/') || path.startsWith('META-INF/lads-sources/')) {
+                    if (path.endsWith('/')) {
+                        if (!entries.any { it.startsWith(path) }) missing << path
+                    } else {
+                        if (!entries.contains(path)) missing << path
+                    }
+                }
+            }
+            if (!missing.isEmpty()) {
+                throw new GradleException("THIRD_PARTY_NOTICES references paths missing from jar: " + missing)
+            }
+        } finally { archive.close() }
+    }
+}
+tasks.named('check') { dependsOn tasks.named('verifyThirdPartyNotices') }
+
+// Embedded LGPL mods (1.4.6): the complete modified sources ship in the jar beside their notices.
+processResources {
+    ['fastipping', 'immediatelyfast'].each { key ->
+        from('src/main/java') {
+            include "com/thelads/core/v1_21_11/embedded/${key}/**"
+            into "META-INF/lads-sources/${key}/v1_21_11"
+        }
+        from("src/main/resources/theladscore.embedded.${key}.mixins.json") { into "META-INF/lads-sources/${key}/v1_21_11" }
+    }
+}
+
+// Embedded upstream mods (1.4.6): the modified LGPL/MPL sources ship in the jar.
+processResources {
+    from('src/main/java') {
+        include 'com/thelads/core/v1_21_11/embedded/fixbookgui/**'
+        into 'META-INF/lads-sources/fixbookgui/v1_21_11'
+    }
+    from('src/main/java') {
+        include 'com/thelads/core/v1_21_11/embedded/hoveringhotbar/**'
+        into 'META-INF/lads-sources/hoveringhotbar/v1_21_11'
+    }
+    from('src/main/java') {
+        include 'com/thelads/core/v1_21_11/embedded/nbtac/**'
+        into 'META-INF/lads-sources/nbtac/v1_21_11'
+    }
+    from('src/main/java') {
+        include 'com/thelads/core/v1_21_11/embedded/capes/**'
+        into 'META-INF/lads-sources/capes/v1_21_11'
+    }
+}
+
+tasks.register('runShowcaseTest', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.thelads.core.v1_21_11.showcase.ShowcaseScriptParserTest'
+}
+
+tasks.register('runSocialChecks', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.thelads.core.v1_21_11.social.SocialBridge12111Checks'
+}
+
+tasks.register('runCodecChecks', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.thelads.core.v1_21_11.feature.WorldEditCuiCodecChecks'
+}
+
+tasks.register('runQuickPackConfigTest', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.thelads.core.v1_21_11.embedded.quickpack.QuickPackConfigTest'
+}
+
+tasks.named('test') {
+    failOnNoDiscoveredTests = false
+    dependsOn tasks.named('runShowcaseTest'), tasks.named('runSocialChecks'), tasks.named('runCodecChecks'), tasks.named('runQuickPackConfigTest')
+}
+
+// ImmediatelyFast (embedded) uses the Reflect library, bundled nested like upstream does.
+dependencies {
+    implementation 'net.lenni0451:Reflect:1.6.2'
+    include 'net.lenni0451:Reflect:1.6.2'
+}
+
+// Compile-time stubs of Xaero's Minimap API for the ImmediatelyFast compat mixin; the real classes come from the pack.
+jar { exclude 'xaero/**' }

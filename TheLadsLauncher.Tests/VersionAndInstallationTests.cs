@@ -46,7 +46,7 @@ public class VersionAndInstallationTests
     }
 
     [Fact]
-    public void BuiltInProfilesFor262And12111AreNotListedAndAPlayerOnOneLandsOn263()
+    public void BuiltIn262ProfileIsNotListedAndARetired12111OneComesBack()
     {
         using var dir = new TestDirectory();
         var saved = new[] {
@@ -54,22 +54,26 @@ public class VersionAndInstallationTests
             new LauncherProfile { Id = "1.21.11", Name = "The Lads Client 1.21.11 (Legacy)", MinecraftVersion = "1.21.11", FabricVersion = "0.19.5", JavaMajorVersion = 21 },
             new LauncherProfile { Id = "26.3", MinecraftVersion = "26.3", FabricVersion = "0.19.5", JavaMajorVersion = 25 },
         };
-        File.WriteAllText(Path.Combine(dir.Path, "profiles.json"), JsonSerializer.Serialize(new { ActiveProfileId = "1.21.11", Profiles = saved }));
+        // As 1.13.24 - 1.16 saved it: the 1.21.11 entry already sits in the dropped list.
+        File.WriteAllText(Path.Combine(dir.Path, "profiles.json"),
+            JsonSerializer.Serialize(new { ActiveProfileId = "26.2", Profiles = new[] { saved[0], saved[2] }, DroppedProfiles = new[] { saved[1] } }));
         var paths = new PathService(dir.Path);
         string gameFolder = paths.GetProfileDirectory(saved[1]);
         Directory.CreateDirectory(gameFolder);
         File.WriteAllText(Path.Combine(gameFolder, "options.txt"), "fov:0.5\n");
 
         var service = new ProfileService(paths, new SharedContentService(Path.Combine(dir.Path, "global")));
-        Assert.DoesNotContain(service.GetProfiles(), p => p.MinecraftVersion is "26.2" or "1.21.11");
+        Assert.DoesNotContain(service.GetProfiles(), p => p.MinecraftVersion == "26.2");
+        Assert.Equal("The Lads Client 1.21.11", service.GetProfile("1.21.11")!.Name);
         Assert.Equal(GameVersionPolicy.DefaultMinecraftVersion, service.GetActiveProfile().Id);
         Assert.Equal("fov:0.5\n", File.ReadAllText(Path.Combine(gameFolder, "options.txt"))); // the game folder is left alone
         // Kept in profiles.json's dropped list, not deleted, and not brought back by a second start.
         using var json = JsonDocument.Parse(File.ReadAllText(Path.Combine(dir.Path, "profiles.json")));
-        Assert.Equal(2, json.RootElement.GetProperty("DroppedProfiles").GetArrayLength());
+        Assert.Equal(1, json.RootElement.GetProperty("DroppedProfiles").GetArrayLength());
         var again = new ProfileService(paths, new SharedContentService(Path.Combine(dir.Path, "global")));
-        Assert.DoesNotContain(again.GetProfiles(), p => p.MinecraftVersion is "26.2" or "1.21.11");
-        Assert.Equal(2, JsonDocument.Parse(File.ReadAllText(Path.Combine(dir.Path, "profiles.json"))).RootElement.GetProperty("DroppedProfiles").GetArrayLength());
+        Assert.DoesNotContain(again.GetProfiles(), p => p.MinecraftVersion == "26.2");
+        Assert.Single(again.GetProfiles(), p => p.MinecraftVersion == "1.21.11");
+        Assert.Equal(1, JsonDocument.Parse(File.ReadAllText(Path.Combine(dir.Path, "profiles.json"))).RootElement.GetProperty("DroppedProfiles").GetArrayLength());
     }
 
     [Fact]
@@ -192,7 +196,7 @@ public class VersionAndInstallationTests
         File.WriteAllText(Path.Combine(dir.Path, "profiles.json"),
             JsonSerializer.Serialize(new { ActiveProfileId = "1.21.11", Profiles = saved }));
         var service = new ProfileService(new PathService(dir.Path), new SharedContentService(Path.Combine(dir.Path, "global")));
-        Assert.Equal(6, service.GetProfiles().Count); // the two saved ones (own game folders, so not retired) plus the 26.4, 26.3, 1.20.1 and 1.8.9 defaults
+        Assert.Equal(7, service.GetProfiles().Count); // the two saved ones (own game folders, so not retired) plus the 26.4, 26.3, 1.21.1, 1.20.1 and 1.8.9 defaults
         Assert.Equal("existing-world", service.GetProfile("1.21.11")!.CustomGameDir);
         Assert.Equal(saved[0].FabricVersion, service.GetProfile("1.21.11")!.FabricVersion);
         Assert.Equal(saved[1].FabricVersion, service.GetProfile("26.2")!.FabricVersion);
@@ -201,37 +205,34 @@ public class VersionAndInstallationTests
         GameVersionPolicy.ResolveVersionId(service.GetActiveProfile());
     }
 
-    /// <summary>1.6.0 dropped Minecraft 1.21.1: a saved 1.21.1 profile is no longer offered and the launcher starts on the default
-    /// version, but the profile entry stays in profiles.json and its game folder is left alone.</summary>
+    /// <summary>1.17.0 brings Minecraft 1.21.1 back: a 1.21.1 profile that 1.6.0-1.16 kept in DroppedProfiles comes back
+    /// with its CustomGameDir and game folder untouched, and its "(Legacy)" suffix cleaned up.</summary>
     [Fact]
-    public void DroppedVersionProfileIsKeptButNoLongerOffered()
+    public void Retired1211ProfileComesBackWithItsGameFolderIntact()
     {
         using var dir = new TestDirectory();
         string world = Path.Combine(dir.Path, "my-1.21.1-game");
         Directory.CreateDirectory(Path.Combine(world, "saves", "Old World"));
         File.WriteAllText(Path.Combine(world, "options.txt"), "fov:0.5\n");
+        var dropped1211 = new LauncherProfile { Id = "1.21.1", Name = "The Lads Client 1.21.1 (Legacy)", MinecraftVersion = "1.21.1", FabricVersion = "0.19.5", JavaMajorVersion = 21, CustomGameDir = world };
         var saved = new[] {
-            new LauncherProfile { Id = "1.21.1", Name = "The Lads Client 1.21.1 (Legacy)", MinecraftVersion = "1.21.1", FabricVersion = "0.19.5", JavaMajorVersion = 21, CustomGameDir = world },
-            new LauncherProfile { Id = "1.8.9", Name = "The Lads Client 1.8.9", MinecraftVersion = "1.8.9", JavaMajorVersion = 8 }
+            new LauncherProfile { Id = "1.8.9", Name = "The Lads Client 1.8.9", MinecraftVersion = "1.8.9", JavaMajorVersion = 25 }
         };
         string file = Path.Combine(dir.Path, "profiles.json");
-        File.WriteAllText(file, JsonSerializer.Serialize(new { ActiveProfileId = "1.21.1", Profiles = saved }));
+        File.WriteAllText(file, JsonSerializer.Serialize(new { ActiveProfileId = "1.8.9", Profiles = saved, DroppedProfiles = new[] { dropped1211 } }));
 
         var service = new ProfileService(new PathService(dir.Path), new SharedContentService(Path.Combine(dir.Path, "global")));
-        Assert.DoesNotContain(service.GetProfiles(), p => p.MinecraftVersion == "1.21.1");
-        Assert.Null(service.GetProfile("1.21.1"));
-        Assert.Equal(GameVersionPolicy.DefaultMinecraftVersion, service.GetActiveProfile().MinecraftVersion); // the default, never 1.8.9 by surprise
-        service.SetActiveProfile("1.21.1");
-        Assert.Equal(GameVersionPolicy.DefaultMinecraftVersion, service.GetActiveProfile().MinecraftVersion);
-
-        using var json = JsonDocument.Parse(File.ReadAllText(file));
-        var kept = Assert.Single(json.RootElement.GetProperty("DroppedProfiles").EnumerateArray());
-        Assert.Equal(("1.21.1", world), (kept.GetProperty("MinecraftVersion").GetString(), kept.GetProperty("CustomGameDir").GetString()));
+        var restored = service.GetProfile("1.21.1");
+        Assert.NotNull(restored);
+        Assert.Equal("The Lads Client 1.21.1", restored!.Name);
+        Assert.Equal(world, restored.CustomGameDir);
         Assert.True(Directory.Exists(Path.Combine(world, "saves", "Old World")));
         Assert.Equal("fov:0.5\n", File.ReadAllText(Path.Combine(world, "options.txt")));
-        string migrated = File.ReadAllText(file);
-        Assert.Equal(GameVersionPolicy.DefaultMinecraftVersion, new ProfileService(new PathService(dir.Path), new SharedContentService(Path.Combine(dir.Path, "global"))).GetActiveProfile().MinecraftVersion);
-        Assert.Equal(migrated, File.ReadAllText(file)); // a second start changes nothing
+
+        using var json = JsonDocument.Parse(File.ReadAllText(file));
+        Assert.False(json.RootElement.TryGetProperty("DroppedProfiles", out var droppedProp) && droppedProp.ValueKind == JsonValueKind.Array && droppedProp.GetArrayLength() > 0);
+        var again = new ProfileService(new PathService(dir.Path), new SharedContentService(Path.Combine(dir.Path, "global")));
+        Assert.Single(again.GetProfiles(), p => p.MinecraftVersion == "1.21.1");
     }
 
     /// <summary>26.2 is paused (2026-10-08): its saved profile stays as it was and is still listed, but it is never the active

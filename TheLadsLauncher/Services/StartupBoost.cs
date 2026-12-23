@@ -25,7 +25,7 @@ public static class StartupBoost
     public const int CacheMagic = 0x4C424335;
 
     /// <summary>Fabric (Knot) and 1.8.9 Forge on RetroFuturaBootstrap: the two class loaders the agent knows how to patch.</summary>
-    private static readonly HashSet<string> Versions = new(StringComparer.Ordinal) { "26.4", "26.3", "1.20.1", "1.8.9" };
+    private static readonly HashSet<string> Versions = new(StringComparer.Ordinal) { "26.4", "26.3", "1.21.11", "1.21.1", "1.20.1", "1.8.9" };
 
     private sealed record CachedHash(long Size, long Ticks, string Hash);
     private static readonly ConcurrentDictionary<string, CachedHash> JarHashMemo = new(StringComparer.OrdinalIgnoreCase);

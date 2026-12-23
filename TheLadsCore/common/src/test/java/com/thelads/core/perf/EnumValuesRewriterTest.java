@@ -19,11 +19,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ConstantDynamic;
+import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.LdcInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.analysis.Analyzer;
 import org.objectweb.asm.tree.analysis.BasicVerifier;
 
@@ -71,6 +73,23 @@ class EnumValuesRewriterTest {
             assertEquals(0, found.get(escape)[1], escape + " must not share the array");
         }
         assertEquals(2, found.get("sameArray")[0], "an identity comparison keeps both calls");
+    }
+
+    /** Java 21's C2 aborts the JVM on an array-typed constant whose elements are read before it is resolved. */
+    @Test void sharedArrayConstantIsTypedByACheckcastNotByItself() {
+        ClassNode node = new ClassNode();
+        new ClassReader(EnumValuesRewriter.rewrite(bytes(SAMPLES.replace('.', '/')), IS_ENUM, true)).accept(node, 0);
+        int loads = 0;
+        for (MethodNode method : node.methods) {
+            for (AbstractInsnNode insn : method.instructions) {
+                if (!(insn instanceof LdcInsnNode ldc && ldc.cst instanceof ConstantDynamic constant)) continue;
+                assertEquals("Ljava/lang/Object;", constant.getDescriptor(), method.name);
+                assertTrue(insn.getNext() instanceof TypeInsnNode cast && cast.getOpcode() == Opcodes.CHECKCAST
+                    && cast.desc.startsWith("[L"), method.name + " casts the constant to its array type");
+                loads++;
+            }
+        }
+        assertTrue(loads > 0);
     }
 
     @Test void rewrittenClassBehavesTheSame() throws Exception {

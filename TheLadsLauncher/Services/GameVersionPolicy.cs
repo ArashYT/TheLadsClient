@@ -13,7 +13,8 @@ public static class GameVersionPolicy
     public const string DefaultMinecraftVersion = "26.4"; // owner 2026-12-09: client and Lads Network are native 26.4 (Core: VersionSwitch.LATEST)
 
     /// <summary>Default and minimum Fabric loader for a supported Fabric Minecraft version.</summary>
-    public static string DefaultFabricLoader(string minecraftVersion) => minecraftVersion == "26.4" ? "0.20.1" : "0.19.5";
+    public static string DefaultFabricLoader(string minecraftVersion) =>
+        minecraftVersion is "26.4" or "1.21.11" or "1.21.1" ? "0.20.1" : "0.19.5";
 
     /// <summary>Minecraft 1.8.9 runs on this Forge build only (installed by LaunchService.InstallForgeAsync).</summary>
     public const string ForgeMinecraftVersion = "1.8.9", ForgeBuild = "11.15.1.2318";
@@ -76,21 +77,21 @@ public static class GameVersionPolicy
     };
 
     public static bool RequiresBundledCore(string minecraftVersion) =>
-        minecraftVersion is "1.20.1" or "26.3" or "26.4" or ForgeMinecraftVersion;
+        minecraftVersion is "1.20.1" or "1.21.1" or "1.21.11" or "26.3" or "26.4" or ForgeMinecraftVersion;
 
-    /// <summary>A version The Lads Client no longer offers (1.21.1, dropped in 1.6.0). Saved profiles of it are kept in
-    /// profiles.json, and their game folders untouched, but they are not listed or launched (see ProfileService).</summary>
-    public static bool IsDropped(string minecraftVersion) => minecraftVersion == "1.21.1";
+    /// <summary>A version The Lads Client no longer offers. Saved profiles of it are kept in
+    /// profiles.json, and their game folders untouched, but they are not listed or launched (see ProfileService).
+    /// None currently: 1.21.1 returned in 1.17.0, and 26.2 is retired via <see cref="IsPaused"/> / <see cref="IsRetiredBuiltIn"/>.</summary>
+    public static bool IsDropped(string minecraftVersion) => false;
 
-    /// <summary>The built-in "Lads Client 26.2" and "Lads Client 1.21.11" entries (their default ids, no own game folder) are retired in
+    /// <summary>The built-in "Lads Client 26.2" entry (its default id, no own game folder) is retired in
     /// 1.13.24: saved ones move to profiles.json's dropped list like a dropped version's, so nothing is listed or deleted. A profile the
     /// player made for those versions, or pointed at a game folder of their own, stays.</summary>
     public static bool IsRetiredBuiltIn(Models.LauncherProfile profile) =>
-        profile.Id == profile.MinecraftVersion && profile.MinecraftVersion is "26.2" or "1.21.11" && string.IsNullOrWhiteSpace(profile.CustomGameDir);
+        profile.Id == profile.MinecraftVersion && profile.MinecraftVersion == "26.2" && string.IsNullOrWhiteSpace(profile.CustomGameDir);
 
     /// <summary>26.2 support is dropped: its profile stays and is listed greyed out, but it is never launched, made
-    /// active at startup or created anew. Its game folder and settings are left alone. 1.21.11 (also dropped) has no Core either
-    /// and is simply not offered on the Play screen, like any other Minecraft version.</summary>
+    /// active at startup or created anew. Its game folder and settings are left alone.</summary>
     public const string PausedMessage = "26.2 is no longer supported — use " + DefaultMinecraftVersion;
     public static bool IsPaused(string minecraftVersion) => minecraftVersion == "26.2";
 

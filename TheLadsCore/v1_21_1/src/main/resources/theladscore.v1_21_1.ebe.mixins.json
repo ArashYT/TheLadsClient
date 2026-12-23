@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.thelads.core.v1_21_1.mixin.ebe",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "EbeBlockBehaviourInvoker",
+    "EbeBlockModelShaperMixin",
+    "EbeBlockStateMixin",
+    "EbeBlockRenderDispatcherMixin",
+    "EbeBlockEntityRenderDispatcherMixin",
+    "EbeSignRendererMixin",
+    "EbeChestRendererMixin",
+    "EbeLevelRendererMixin",
+    "EbeChestBlockEntityMixin",
+    "EbeEnderChestBlockEntityMixin",
+    "EbeChestLidControllerMixin",
+    "EbeDecoratedPotBlockEntityMixin"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}

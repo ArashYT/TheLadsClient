@@ -52,9 +52,9 @@ class VersionSwitchTest {
     @Test
     void withoutALauncherListTheSupportedVersionsMinusTheRunningOne(@TempDir Path dir) {
         assertEquals("1.20.1", VersionSwitch.current(dir, "1.20.1"));
-        assertEquals(List.of("26.4", "26.3", "1.8.9"), VersionSwitch.available(dir, "1.20.1"));
-        assertEquals(List.of("26.4", "1.20.1", "1.8.9"), VersionSwitch.available(dir, "26.3"));
-        assertEquals(List.of("26.4", "26.3", "1.20.1"), VersionSwitch.available(dir, "1.8.9"));
+        assertEquals(List.of("26.4", "26.3", "1.21.11", "1.21.1", "1.8.9"), VersionSwitch.available(dir, "1.20.1"));
+        assertEquals(List.of("26.4", "1.21.11", "1.21.1", "1.20.1", "1.8.9"), VersionSwitch.available(dir, "26.3"));
+        assertEquals(List.of("26.4", "26.3", "1.21.11", "1.21.1", "1.20.1"), VersionSwitch.available(dir, "1.8.9"));
         assertFalse(VersionSwitch.available(dir, "1.20.1").contains("26.2")); // 26.2 is dropped
         assertFalse(VersionSwitch.request(dir, " "));
     }
@@ -62,6 +62,6 @@ class VersionSwitchTest {
     @Test
     void anUnreadableListFallsBackToo(@TempDir Path dir) throws Exception {
         Files.write(dir.resolve(VersionSwitch.VERSIONS_FILE), "{\"versions\":".getBytes(StandardCharsets.UTF_8));
-        assertEquals(List.of("26.4", "26.3", "1.8.9"), VersionSwitch.available(dir, "1.20.1"));
+        assertEquals(List.of("26.4", "26.3", "1.21.11", "1.21.1", "1.8.9"), VersionSwitch.available(dir, "1.20.1"));
     }
 }

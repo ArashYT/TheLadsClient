@@ -1,0 +1,26 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.thelads.core.v1_21_11.qol.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "AbilitiesMixin12111",
+    "ConfirmLinkScreenMixin12111",
+    "ConnectScreenQolMixin12111",
+    "GuiGraphicsQolMixin12111",
+    "GuiQolMixin12111",
+    "JeiStartGuardMixin12111",
+    "MinecraftQolMixin12111",
+    "MouseHandlerQolMixin12111",
+    "SoundEngineQolMixin12111",
+    "AudioEngineMixin12111",
+    "InstantHotbarMixin12111",
+    "OffhandKeyMixin12111",
+    "SmoothClientMixin12111",
+    "SmoothEntityMixin12111",
+    "SmoothServerMixin12111"
+  ]
+}

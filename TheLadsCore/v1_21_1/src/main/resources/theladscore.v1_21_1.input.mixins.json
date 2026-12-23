@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.thelads.core.v1_21_1.input.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "LowLatencyDebugMixin121",
+    "MinecraftInputMixin",
+    "MouseHandlerInvoker121",
+    "RenderSystemInputMixin",
+    "RenderSystemInvoker121"
+  ]
+}

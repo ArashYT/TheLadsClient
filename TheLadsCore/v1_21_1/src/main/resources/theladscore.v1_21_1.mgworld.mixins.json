@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.thelads.core.v1_21_1.ladsapi.minigame.world.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "MgCameraMixin121",
+    "MgGameRendererMixin121",
+    "MgGhostOpacityMixin121",
+    "MgHudMixin121"
+  ]
+}

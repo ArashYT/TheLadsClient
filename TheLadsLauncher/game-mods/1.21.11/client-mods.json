@@ -1,0 +1,1298 @@
+{
+  "minecraftVersion": "1.21.11",
+  "resolveThroughApi": true,
+  "mods": [
+    {
+      "projectId": "lhGA9TYQ",
+      "projectSlug": "architectury-api",
+      "name": "Architectury API",
+      "modId": "architectury",
+      "versionId": "uNdfrcQ8",
+      "version": "19.0.1+fabric",
+      "fileName": "architectury-19.0.1-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/uNdfrcQ8/architectury-19.0.1-fabric.jar",
+      "sha512": "7ca532844a0ed3d35e8515e13d1e84f8eadfceaae93281b79ad6b4dac253f4634e3dfcc7592f9543871dec117e1a3092c196ba5eae33735162de223be19dc4ad",
+      "size": 568474,
+      "license": "LGPL-3.0-only",
+      "sourceUrl": "https://github.com/architectury/architectury",
+      "projectUrl": "https://modrinth.com/mod/architectury-api"
+    },
+    {
+      "projectId": "g96Z4WVZ",
+      "projectSlug": "badoptimizations",
+      "name": "BadOptimizations",
+      "modId": "badoptimizations",
+      "versionId": "v0MMPMmh",
+      "version": "3.0.1",
+      "fileName": "BadOptimizations-3.0.1-1.21.10-11.jar",
+      "url": "https://cdn.modrinth.com/data/g96Z4WVZ/versions/v0MMPMmh/BadOptimizations-3.0.1-1.21.10-11.jar",
+      "sha512": "e1161262f2e71f5c0a951fc9a95c72e960710f59ae89f5732351a7268fd83ac8315a5448241852fcbd2796e114a9b21473e72e72b6e94a98fe7d5262cd09d02b",
+      "size": 130191,
+      "license": "MIT",
+      "sourceUrl": "https://github.com/ItsThosea/BadOpitmizations",
+      "projectUrl": "https://modrinth.com/mod/badoptimizations"
+    },
+    {
+      "projectId": "MBAkmtvl",
+      "projectSlug": "balm",
+      "name": "Balm",
+      "modId": "balm",
+      "versionId": "5POKgjJn",
+      "version": "21.11.9.1+fabric-1.21.11",
+      "fileName": "balm-fabric-1.21.11-21.11.9.1.jar",
+      "url": "https://cdn.modrinth.com/data/MBAkmtvl/versions/5POKgjJn/balm-fabric-1.21.11-21.11.9.1.jar",
+      "sha512": "8c1d759a5abb065da25b395c166c82435417ad456995930cff7bba6c12067206efa57c8ca2c9accd3beb2e40c35982238519fc2a3697794998929c37a20377e2",
+      "size": 873058,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "sourceUrl": "https://github.com/TwelveIterations/Balm",
+      "projectUrl": "https://modrinth.com/mod/balm"
+    },
+    {
+      "projectId": "iRXmuz7a",
+      "projectSlug": "better-render-distance",
+      "name": "Better Render Distance",
+      "modId": "betterrenderdistance",
+      "versionId": "OTLarqSh",
+      "version": "1.2.2",
+      "fileName": "BetterRenderDistance-1.2.2+mc1.21.11.jar",
+      "url": "https://cdn.modrinth.com/data/iRXmuz7a/versions/OTLarqSh/BetterRenderDistance-1.2.2%2Bmc1.21.11.jar",
+      "sha512": "408d02e50315bfc6ef9843ec68177e85c53516ff0b044c3ce365c71a599bd5e46fa1e85366cf9044dca6a5e477ac041479dc16be8bb21bfad693a312b8f221ed",
+      "size": 76149,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "sourceUrl": null,
+      "projectUrl": "https://modrinth.com/mod/better-render-distance"
+    },
+    {
+      "projectId": "n6PXGAoM",
+      "projectSlug": "better-stats",
+      "name": "Better Statistics Screen",
+      "modId": "betterstats",
+      "versionId": "99mBkJp1",
+      "version": "5.1.0+fabric-1.21.11",
+      "fileName": "betterstats-5.1.0+fabric-1.21.11.jar",
+      "url": "https://cdn.modrinth.com/data/n6PXGAoM/versions/99mBkJp1/betterstats-5.1.0%2Bfabric-1.21.11.jar",
+      "sha512": "54bcb9336ba8088ad4611ffc37d29f7cc4ed3c89465d6cedfe065ea641f5c252aa1ac4b2306a9c033ee6db9f29a916ed6101cb85e1867de09073894b9bcafe34",
+      "size": 293453,
+      "license": "LicenseRef-Better-Statistics-Screen-License",
+      "sourceUrl": "https://github.com/TheCSDev/betterstats",
+      "projectUrl": "https://modrinth.com/mod/better-stats"
+    },
+    {
+      "projectId": "VSNURh3q",
+      "projectSlug": "c2me-fabric",
+      "name": "Concurrent Chunk Management Engine (Fabric)",
+      "modId": "c2me",
+      "versionId": "olrVZpJd",
+      "version": "0.3.6.0.0",
+      "fileName": "c2me-fabric-mc1.21.11-0.3.6.0.0.jar",
+      "url": "https://cdn.modrinth.com/data/VSNURh3q/versions/olrVZpJd/c2me-fabric-mc1.21.11-0.3.6.0.0.jar",
+      "sha512": "c9b11100572fb71c3080ff11b011467624e8013b9942aade09a5c77eb62b3289667bad70501ddea8f35deb0a5d26884b79f76d4ed112d32342471ca7384b788a",
+      "size": 4687147,
+      "license": "MIT",
+      "sourceUrl": "https://github.com/RelativityMC/C2ME-fabric",
+      "projectUrl": "https://modrinth.com/mod/c2me-fabric"
+    },
+    {
+      "projectId": "9s6osm5g",
+      "projectSlug": "cloth-config",
+      "name": "Cloth Config API",
+      "modId": "cloth-config",
+      "versionId": "H5PKdRcX",
+      "version": "21.11.169+fabric",
+      "fileName": "cloth-config-21.11.169-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/H5PKdRcX/cloth-config-21.11.169-fabric.jar",
+      "sha512": "c3be6c1c8a94c69a888b5694e88dfece1e4512944bc32b7ca03f9ff0dbff056c52794598348b661064e68443e973647db76536431c11322a9d66875105ae4d0d",
+      "size": 1149266,
+      "license": "LGPL-3.0-only",
+      "sourceUrl": "https://github.com/shedaniel/ClothConfig/",
+      "projectUrl": "https://modrinth.com/mod/cloth-config"
+    },
+    {
+      "projectId": "1IjD5062",
+      "projectSlug": "continuity",
+      "name": "Continuity",
+      "modId": "continuity",
+      "versionId": "mX1iknM1",
+      "version": "3.0.1-beta.1+1.21.11",
+      "fileName": "continuity-3.0.1-beta.1+1.21.11.jar",
+      "url": "https://cdn.modrinth.com/data/1IjD5062/versions/mX1iknM1/continuity-3.0.1-beta.1%2B1.21.11.jar",
+      "sha512": "b092e95668bf5e32d531842d920e99f865213eaf3e7c26759b51e5a95ef2702c2c0485bba6d8adf4543e8d71680d5a05fad68e94159e8e507033b516b736eb60",
+      "size": 997125,
+      "license": "LGPL-3.0-only",
+      "sourceUrl": "https://github.com/PepperCode1/Continuity",
+      "projectUrl": "https://modrinth.com/mod/continuity"
+    },
+    {
+      "projectId": "OoF97Pto",
+      "projectSlug": "effectual",
+      "name": "Effectual",
+      "modId": "effectual",
+      "versionId": "Wm45PVDx",
+      "version": "1.4.2-1.21.11",
+      "fileName": "effectual-fabric-1.4.2-1.21.11.jar",
+      "url": "https://cdn.modrinth.com/data/OoF97Pto/versions/Wm45PVDx/effectual-fabric-1.4.2-1.21.11.jar",
+      "sha512": "617e8ff70b37a67275b1fefb203233f54d13c58bddd53e72df66d06f9b069f521b83e54a8b908d0cd78fa451e93c6d9dffd38b47b4717a9993438c4bceb08e06",
+      "size": 331024,
+      "license": "MIT",
+      "sourceUrl": "https://github.com/iMeeTake/Effectual",
+      "projectUrl": "https://modrinth.com/mod/effectual"
+    },
+    {
+      "projectId": "4H6sumDB",
+      "projectSlug": "euphoria-patches",
+      "name": "Euphoria Patches",
+      "modId": "euphoria_patcher",
+      "versionId": "EvJ02zHJ",
+      "version": "1.11.8-r5.10.1-fabric",
+      "fileName": "EuphoriaPatcher-1.11.8-r5.10.1-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/4H6sumDB/versions/EvJ02zHJ/EuphoriaPatcher-1.11.8-r5.10.1-fabric.jar",
+      "sha512": "8a1d32b6316a19433252bbe28881b66904a12c25fa11663ef44c4136fdfbd06f899de8a06a4931ca1711f43a7c89c1011cd5c5ec2c9a1b640f49e964aa3d7ada",
+      "size": 4198023,
+      "license": "MPL-2.0",
+      "sourceUrl": "https://github.com/EuphoriaPatches/EuphoriaPatcher",
+      "projectUrl": "https://modrinth.com/mod/euphoria-patches"
+    },
+    {
+      "projectId": "P7dR8mSH",
+      "projectSlug": "fabric-api",
+      "name": "Fabric API",
+      "modId": "fabric-api",
+      "versionId": "aBAd8A8F",
+      "version": "0.141.7+1.21.11",
+      "fileName": "fabric-api-0.141.7+1.21.11.jar",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/aBAd8A8F/fabric-api-0.141.7%2B1.21.11.jar",
+      "sha512": "23758d496268e905b228311dd61fe1c5409323f5ae703d618bce47f50553d1bd882aec218a831079ebf98702646a5f1e12a2c50746a6a1e04c0ddccd8f267487",
+      "size": 2426111,
+      "license": "Apache-2.0",
+      "sourceUrl": "https://github.com/FabricMC/fabric-api",
+      "projectUrl": "https://modrinth.com/mod/fabric-api"
+    },
+    {
+      "projectId": "Ha28R6CL",
+      "projectSlug": "fabric-language-kotlin",
+      "name": "Fabric Language Kotlin",
+      "modId": "fabric-language-kotlin",
+      "versionId": "5gm6MHc3",
+      "version": "1.14.4+kotlin.2.5.0",
+      "fileName": "fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar",
+      "url": "https://cdn.modrinth.com/data/Ha28R6CL/versions/5gm6MHc3/fabric-language-kotlin-1.14.4%2Bkotlin.2.5.0.jar",
+      "sha512": "abba59557a24f1a8d01d5d34106bea4ab3af5e20a3329ca09ec838247105eacdcadf8c6bbf8c94a7849623df6b28efab17dd6fbe3729a57c83af982db6e9aac7",
+      "size": 8344584,
+      "license": "Apache-2.0",
+      "sourceUrl": "https://github.com/FabricMC/fabric-language-kotlin/",
+      "projectUrl": "https://modrinth.com/mod/fabric-language-kotlin"
+    },
+    {
+      "projectId": "uXXizFIs",
+      "projectSlug": "ferrite-core",
+      "name": "FerriteCore",
+      "modId": "ferritecore",
+      "versionId": "Ii0gP3D8",
+      "version": "8.2.0-fabric",
+      "fileName": "ferritecore-8.2.0-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/Ii0gP3D8/ferritecore-8.2.0-fabric.jar",
+      "sha512": "3210926a82eb32efd9bcebabe2f6c053daf5c4337eebc6d5bacba96d283510afbde646e7e195751de795ec70a2ea44fef77cb54bf22c8e57bb832d6217418869",
+      "size": 80138,
+      "license": "MIT",
+      "sourceUrl": "https://github.com/malte0811/FerriteCore",
+      "projectUrl": "https://modrinth.com/mod/ferrite-core"
+    },
+    {
+      "projectId": "nSRLvOHG",
+      "projectSlug": "fism",
+      "name": "Faster Iris Shadow Mapper [FISM]",
+      "modId": "fism",
+      "versionId": "9ek39DRZ",
+      "version": "1.0.2",
+      "fileName": "fism+1.21.11-1.0.2.jar",
+      "url": "https://cdn.modrinth.com/data/nSRLvOHG/versions/9ek39DRZ/fism%2B1.21.11-1.0.2.jar",
+      "sha512": "f554a1d8ca86f7454d5fe2f1e6aa437129c000cf66437a8946b194c036982ee4c36dd01fe2cf4a990410a738ad441399bfeb817f5a1f55c02a4d1ee2d2cfc3e3",
+      "size": 24593,
+      "license": "MIT",
+      "sourceUrl": "https://github.com/maDU59/FasterIrisShadowMapper",
+      "projectUrl": "https://modrinth.com/mod/fism"
+    },
+    {
+      "projectId": "4das1Fjq",
+      "projectSlug": "flashback",
+      "name": "Flashback",
+      "modId": "flashback",
+      "versionId": "JTAZ57qO",
+      "version": "0.39.10",
+      "fileName": "Flashback-0.39.10-for-MC1.21.11.jar",
+      "url": "https://cdn.modrinth.com/data/4das1Fjq/versions/JTAZ57qO/Flashback-0.39.10-for-MC1.21.11.jar",
+      "sha512": "eb2cb1ad543df6102c5c26a1272887ed0cbbb15332adeb5f4e32b3221e4570ad227cf1b390d9f11a4924e41a8b9f7dc2ae4f5bc8de1a7068a005d7ed449b9f66",
+      "size": 210513938,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "sourceUrl": "https://github.com/Moulberry/Flashback",
+      "projectUrl": "https://modrinth.com/mod/flashback"
+    },
+    {
+      "projectId": "eNKAxsVp",
+      "projectSlug": "framepacer",
+      "name": "FramePacer",
+      "modId": "framepacer",
+      "versionId": "SSOdxW33",
+      "version": "1.2",
+      "fileName": "framepacer-1.2-1.15-1.21.11-multiloader.jar",
+      "url": "https://cdn.modrinth.com/data/eNKAxsVp/versions/SSOdxW33/framepacer-1.2-1.15-1.21.11-multiloader.jar",
+      "sha512": "fc9a525ec4711d9b37b2a8a6739957770e34e87b8a2650c9e241f72e670a582d0c074735fd19775fa4c95fe1efa017aa3f604909c1315abff4c074c201dea763",
+      "size": 4812,
+      "license": "MIT",
+      "sourceUrl": null,
+      "projectUrl": "https://modrinth.com/mod/framepacer"
+    },
+    {
+      "projectId": "hYykXjDp",
+      "projectSlug": "fzzy-config",
+      "name": "Fzzy Config",
+      "modId": "fzzy_config",
+      "versionId": "5SSZmpdx",
+      "version": "0.7.7+1.21.11",
+      "fileName": "fzzy_config-0.7.7+1.21.11.jar",
+      "url": "https://cdn.modrinth.com/data/hYykXjDp/versions/5SSZmpdx/fzzy_config-0.7.7%2B1.21.11.jar",
+      "sha512": "4831d81b938eb379fffc355af19e24316cb8eb883daed7abedcdfa7d5a9392ca931b6b930b493fc9b4e4c4b16610b8079a53b561f15070312c697611743ef5b4",
+      "size": 2393199,
+      "license": "LicenseRef-TDL-M",
+      "sourceUrl": "https://github.com/fzzyhmstrs/fconfig",
+      "projectUrl": "https://modrinth.com/mod/fzzy-config"
+    },
+    {
+      "projectId": "YL57xq9U",
+      "projectSlug": "iris",
+      "name": "Iris Shaders",
+      "modId": "iris",
+      "versionId": "ka9PDlsN",
+      "version": "1.10.8+1.21.11-fabric",
+      "fileName": "iris-fabric-1.10.8+mc1.21.11.jar",
+      "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/ka9PDlsN/iris-fabric-1.10.8%2Bmc1.21.11.jar",
+      "sha512": "f0cad4b6af593b6fc25738c4ef5a2b346125f9693d25a0d486858e54798d2ea87b24d1497e1bb4391729d7d9e490f42771f7fb468d4e1420e372d8643f9e2055",
+      "size": 2807718,
+      "license": "LGPL-3.0-only",
+      "sourceUrl": "https://github.com/IrisShaders/Iris",
+      "projectUrl": "https://modrinth.com/mod/iris"
+    },
+    {
+      "projectId": "p8RJPJIC",
+      "projectSlug": "ixeris",
+      "name": "Ixeris",
+      "modId": "ixeris",
+      "versionId": "MP0R3Y33",
+      "version": "4.7.1+1.21.11-fabric",
+      "fileName": "Ixeris-4.7.1+1.21.11-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/p8RJPJIC/versions/MP0R3Y33/Ixeris-4.7.1%2B1.21.11-fabric.jar",
+      "sha512": "b7f6282ff05aad44b2f6d20c0c1bc24f31ba679239463d0b77864667c85f0d115ffaaa2acd7d7e770c0f04f20e5fbd9f8814583b1de29a89b0220bef192cf793",
+      "size": 786384,
+      "license": "LGPL-3.0-only",
+      "sourceUrl": "https://github.com/decce6/Ixeris",
+      "projectUrl": "https://modrinth.com/mod/ixeris"
+    },
+    {
+      "projectId": "nvQzSEkH",
+      "projectSlug": "jade",
+      "name": "Jade \ud83d\udd0d",
+      "modId": "jade",
+      "versionId": "swJhAyak",
+      "version": "21.1.6+fabric",
+      "fileName": "Jade-1.21.11-Fabric-21.1.6.jar",
+      "url": "https://cdn.modrinth.com/data/nvQzSEkH/versions/swJhAyak/Jade-1.21.11-Fabric-21.1.6.jar",
+      "sha512": "6dee10effa6d68c822c59b7704f5506fe674c50d6195da25171641decfa684dc4f14d919656f768fe8fc39003c6193126cb05bb59eed8a1a2bd354dc53875e6d",
+      "size": 950484,
+      "license": "CC-BY-NC-SA-4.0",
+      "sourceUrl": "https://github.com/Snownee/Jade",
+      "projectUrl": "https://modrinth.com/mod/jade"
+    },
+    {
+      "projectId": "u6dRKJwZ",
+      "projectSlug": "jei",
+      "name": "Just Enough Items (JEI)",
+      "modId": "jei",
+      "versionId": "EyMfb3aZ",
+      "version": "27.55.0.122",
+      "fileName": "jei-1.21.11-fabric-27.55.0.122.jar",
+      "url": "https://cdn.modrinth.com/data/u6dRKJwZ/versions/EyMfb3aZ/jei-1.21.11-fabric-27.55.0.122.jar",
+      "sha512": "abfbc08fbd8eb8921b92014cb46c3362cc6bb31d05b0eef7160699d6a19d2fb588668198f31ba9fd99ca33a809d0e55aaa098b3466457da07e1a87b029ab56aa",
+      "size": 7132734,
+      "license": "MIT",
+      "sourceUrl": "https://github.com/mezz/JustEnoughItems",
+      "projectUrl": "https://modrinth.com/mod/jei"
+    },
+    {
+      "projectId": "gvQqBUqZ",
+      "projectSlug": "lithium",
+      "name": "Lithium",
+      "modId": "lithium",
+      "versionId": "Ow7wA0kG",
+      "version": "mc1.21.11-0.21.4-fabric",
+      "fileName": "lithium-fabric-0.21.4+mc1.21.11.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/Ow7wA0kG/lithium-fabric-0.21.4%2Bmc1.21.11.jar",
+      "sha512": "f14a5c3d2fad786347ca25083f902139694f618b7c103947f2fd067a7c5ee88a63e1ef8926f7d693ea79ed7d00f57317bae77ef9c2d630bf5ed01ac97a752b94",
+      "size": 900462,
+      "license": "LGPL-3.0-only",
+      "sourceUrl": "https://github.com/caffeinemc/lithium-fabric",
+      "projectUrl": "https://modrinth.com/mod/lithium"
+    },
+    {
+      "projectId": "7tEfOcA7",
+      "projectSlug": "mezzconfig",
+      "name": "MezzConfig",
+      "modId": "mezz_config",
+      "versionId": "8gStKqne",
+      "version": "0.7.6",
+      "fileName": "mezz_config-1.21.11-fabric-0.7.6.jar",
+      "url": "https://cdn.modrinth.com/data/7tEfOcA7/versions/8gStKqne/mezz_config-1.21.11-fabric-0.7.6.jar",
+      "sha512": "ead703ed38ec0f0355a4fae00a628110a0319ec3e84caf8b857efa9260af021f8a969684de8a8cfe4e4418072a37a8bbb5fce53d4c9326087b079107c326a1de",
+      "size": 395154,
+      "license": "MIT",
+      "sourceUrl": "https://github.com/mezz/MezzConfig",
+      "projectUrl": "https://modrinth.com/mod/mezzconfig"
+    },
+    {
+      "projectId": "TjSm1wrD",
+      "projectSlug": "modernfix-mvus",
+      "name": "ModernFix-mVUS",
+      "modId": "modernfix",
+      "versionId": "QrRIY2rV",
+      "version": "5.26.3-build.2",
+      "fileName": "modernfix-5.26.3-build.2.jar",
+      "url": "https://cdn.modrinth.com/data/TjSm1wrD/versions/QrRIY2rV/modernfix-5.26.3-build.2.jar",
+      "sha512": "81c991b1ab4e13a68cf79c25cd39cd3073348907ec002745c030d6a5d26fe5abd6eab1d35325e66acccdada2b78786c742581bd92e4e8ad9f3a424a0e98fe006",
+      "size": 630900,
+      "license": "LGPL-3.0-only",
+      "sourceUrl": "https://github.com/coredex-source/ModernFix---mVUS",
+      "projectUrl": "https://modrinth.com/mod/modernfix-mvus"
+    },
+    {
+      "projectId": "mOgUt4GM",
+      "projectSlug": "modmenu",
+      "name": "Mod Menu",
+      "modId": "modmenu",
+      "versionId": "cLkYaVuL",
+      "version": "17.0.1",
+      "fileName": "modmenu-17.0.1.jar",
+      "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/cLkYaVuL/modmenu-17.0.1.jar",
+      "sha512": "cb68cc39c8da66d05a1d2054a0e7b62144881e0cdb5fd681bc4f337b1313fafac394246f4e0aa0c4b6343db9e9750250a00c1bb72689b762da685ce1ccfee51f",
+      "size": 960882,
+      "license": "MIT",
+      "sourceUrl": "https://github.com/TerraformersMC/ModMenu",
+      "projectUrl": "https://modrinth.com/mod/modmenu"
+    },
+    {
+      "projectId": "GRYu7wWv",
+      "projectSlug": "modpack-core-essentials",
+      "name": "Modpack Core Essentials",
+      "modId": "modpackcoreessentials",
+      "versionId": "gSLGCFDA",
+      "version": "1.2.0",
+      "fileName": "MCE_fabric_1.21.11.jar",
+      "url": "https://cdn.modrinth.com/data/GRYu7wWv/versions/gSLGCFDA/MCE_fabric_1.21.11.jar",
+      "sha512": "d7a7ca5d51277290bf922f653cf7ec5e7742c42541fe37a8e0963ae8ef97b0d0afcab8d8c735f5a405062d53cba80a9e9148486172ff731082f28ffcb4cd5ac1",
+      "size": 43687,
+      "license": "MIT",
+      "sourceUrl": null,
+      "projectUrl": "https://modrinth.com/mod/modpack-core-essentials"
+    },
+    {
+      "projectId": "51shyZVL",
+      "projectSlug": "moreculling",
+      "name": "More Culling",
+      "modId": "moreculling",
+      "versionId": "wOzykoLV",
+      "version": "1.6.2",
+      "fileName": "moreculling-fabric-1.21.11-1.6.2.jar",
+      "url": "https://cdn.modrinth.com/data/51shyZVL/versions/wOzykoLV/moreculling-fabric-1.21.11-1.6.2.jar",
+      "sha512": "58cec88e84835c543d8604411f89a0984abe51f0332860354355ede290d2442fc33a86ecda1766e0b1a82ba4edfab27f3c9f6855c0af3234e200218b892756f2",
+      "size": 340975,
+      "license": "GPL-3.0-only",
+      "sourceUrl": "https://github.com/fxmorin/moreculling",
+      "projectUrl": "https://modrinth.com/mod/moreculling"
+    },
+    {
+      "projectId": "6xKUDQcB",
+      "projectSlug": "no-resource-pack-warnings",
+      "name": "No Resource Pack Warnings",
+      "modId": "no-resource-pack-warnings",
+      "versionId": "tvP3UXwY",
+      "version": "1.4.0",
+      "fileName": "no-resource-pack-warnings-1.4.0.jar",
+      "url": "https://cdn.modrinth.com/data/6xKUDQcB/versions/tvP3UXwY/no-resource-pack-warnings-1.4.0.jar",
+      "sha512": "fd3bb10d7f8ab52c8692a2c43bbe2e425d16ecf819c953c36c283c90e441a468ff919dedb5685a4f612be80664c3e15c7d10d8d66bc4f98751c5ea84023fbd9a",
+      "size": 5012,
+      "license": "MIT",
+      "sourceUrl": "https://github.com/SpaceWalkerRS/no-resource-pack-warnings",
+      "projectUrl": "https://modrinth.com/mod/no-resource-pack-warnings"
+    },
+    {
+      "projectId": "MPCX6s5C",
+      "projectSlug": "not-enough-animations",
+      "name": "Not Enough Animations",
+      "modId": "notenoughanimations",
+      "versionId": "UXdzulF8",
+      "version": "1.12.8",
+      "fileName": "notenoughanimations-fabric-1.12.8-mc1.21.11.jar",
+      "url": "https://cdn.modrinth.com/data/MPCX6s5C/versions/UXdzulF8/notenoughanimations-fabric-1.12.8-mc1.21.11.jar",
+      "sha512": "1b5cb3fc754d1cff087c1afd81664ec2f7a75169c550586108e82d6228cb12d52a1d443c118de56805805386e1e4a5ad967e30e66ade41336df84e2b572d1792",
+      "size": 1889427,
+      "license": "LicenseRef-tr7zw-Protective-License",
+      "sourceUrl": "https://github.com/tr7zw/NotEnoughAnimations",
+      "projectUrl": "https://modrinth.com/mod/not-enough-animations"
+    },
+    {
+      "projectId": "eXts2L7r",
+      "projectSlug": "placeholder-api",
+      "name": "Text Placeholder API",
+      "modId": "placeholder-api",
+      "versionId": "qxjzQ9xY",
+      "version": "2.8.2+1.21.10",
+      "fileName": "placeholder-api-2.8.2+1.21.10.jar",
+      "url": "https://cdn.modrinth.com/data/eXts2L7r/versions/qxjzQ9xY/placeholder-api-2.8.2%2B1.21.10.jar",
+      "sha512": "507ab10b7938dcd14d33121b8462649bdbe575cef248e917dfdf7566078ab5d0195ca1add95eae4863de3f652eb56db0a8669a67d5b5344e094d086f9dab5a08",
+      "size": 268662,
+      "license": "LGPL-3.0-only",
+      "sourceUrl": "https://github.com/Patbox/TextPlaceholderAPI",
+      "projectUrl": "https://modrinth.com/mod/placeholder-api"
+    },
+    {
+      "projectId": "Bh37bMuy",
+      "projectSlug": "reeses-sodium-options",
+      "name": "Reese's Sodium Options",
+      "modId": "reeses-sodium-options",
+      "versionId": "plO4qIIS",
+      "version": "mc1.21.11-2.2.9+fabric",
+      "fileName": "reeses-sodium-options-fabric-2.2.9+mc1.21.11.jar",
+      "url": "https://cdn.modrinth.com/data/Bh37bMuy/versions/plO4qIIS/reeses-sodium-options-fabric-2.2.9%2Bmc1.21.11.jar",
+      "sha512": "b69b806e9936857ec4f032edfdfa35c6f6d38c631aa89dc29571eab370af723c0cea2f591d9906b832325613e5950db16b0b6ec9ffec4767743dd7236b270c12",
+      "size": 266268,
+      "license": "MIT",
+      "sourceUrl": "https://github.com/FlashyReese/reeses-sodium-options",
+      "projectUrl": "https://modrinth.com/mod/reeses-sodium-options"
+    },
+    {
+      "projectId": "RLzHAoZe",
+      "projectSlug": "resourcify",
+      "name": "Resourcify",
+      "modId": "resourcify",
+      "versionId": "AWDZGavc",
+      "version": "1.8.8",
+      "fileName": "Resourcify (1.21.11-fabric)-1.8.8.jar",
+      "url": "https://cdn.modrinth.com/data/RLzHAoZe/versions/AWDZGavc/Resourcify%20%281.21.11-fabric%29-1.8.8.jar",
+      "sha512": "098c60fce799521b56b08d6dd2fa337034d24b886d16bcc6d11accdcd369393246ae1ad958918ab9227de77343e72f5d5fa70d7648f5f2506d69ad62b62febe6",
+      "size": 2999753,
+      "license": "LGPL-3.0-only",
+      "sourceUrl": "https://github.com/DeDiamondPro/Resourcify",
+      "projectUrl": "https://modrinth.com/mod/resourcify"
+    },
+    {
+      "projectId": "Ps1zyz6x",
+      "projectSlug": "scalablelux",
+      "name": "ScalableLux",
+      "modId": "scalablelux",
+      "versionId": "PV9KcrYQ",
+      "version": "0.1.6+fabric.c25518a",
+      "fileName": "ScalableLux-0.1.6+fabric.c25518a-all.jar",
+      "url": "https://cdn.modrinth.com/data/Ps1zyz6x/versions/PV9KcrYQ/ScalableLux-0.1.6%2Bfabric.c25518a-all.jar",
+      "sha512": "729515c1e75cf8d9cd704f12b3487ddb9664cf9928e7b85b12289c8fbbc7ed82d0211e1851375cbd5b385820b4fedbc3f617038fff5e30b302047b0937042ae7",
+      "size": 182846,
+      "license": "LGPL-3.0-only",
+      "sourceUrl": "https://github.com/RelativityMC/ScalableLux",
+      "projectUrl": "https://modrinth.com/mod/scalablelux"
+    },
+    {
+      "projectId": "zV5r3pPn",
+      "projectSlug": "3dskinlayers",
+      "name": "3D Skin Layers",
+      "modId": "skinlayers3d",
+      "versionId": "3hDVDLMp",
+      "version": "1.12.0",
+      "fileName": "skinlayers3d-fabric-1.12.0-mc1.21.11.jar",
+      "url": "https://cdn.modrinth.com/data/zV5r3pPn/versions/3hDVDLMp/skinlayers3d-fabric-1.12.0-mc1.21.11.jar",
+      "sha512": "b5cfd9ced896e6788605fe0967e1daea67b8691852af4f99657c0de2b442a27819433301b2a92c4b6953e9c41d57b2739eb6bccf6734fabc83d339dbf78203ac",
+      "size": 1914949,
+      "license": "LicenseRef-tr7zw-Protective-License",
+      "sourceUrl": "https://github.com/tr7zw/3d-skin-layers",
+      "projectUrl": "https://modrinth.com/mod/3dskinlayers"
+    },
+    {
+      "projectId": "AANobbMI",
+      "projectSlug": "sodium",
+      "name": "Sodium",
+      "modId": "sodium",
+      "versionId": "YDluZZCl",
+      "version": "mc1.21.11-0.8.15-fabric",
+      "fileName": "sodium-fabric-0.8.15+mc1.21.11.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/YDluZZCl/sodium-fabric-0.8.15%2Bmc1.21.11.jar",
+      "sha512": "3b1b7f8616e65abeff433f7f104b58aa23ae8dc600452bbf44fc31fa384732a5d006df332dfb9784cf2a2eac220fc48ebc7547c023ad564f404a034b4b20fdb5",
+      "size": 1915377,
+      "license": "LicenseRef-Polyform-Shield-1.0.0",
+      "sourceUrl": "https://github.com/CaffeineMC/sodium",
+      "projectUrl": "https://modrinth.com/mod/sodium"
+    },
+    {
+      "projectId": "PtjYWJkn",
+      "projectSlug": "sodium-extra",
+      "name": "Sodium Extra",
+      "modId": "sodium-extra",
+      "versionId": "FHJKuXxl",
+      "version": "mc1.21.11-0.9.6+fabric",
+      "fileName": "sodium-extra-fabric-0.9.6+mc1.21.11.jar",
+      "url": "https://cdn.modrinth.com/data/PtjYWJkn/versions/FHJKuXxl/sodium-extra-fabric-0.9.6%2Bmc1.21.11.jar",
+      "sha512": "71ab2ff88c5dfcd1908cdda802f4e84c9e5c82187a14c3fc3f8a9841eea80053a68e4e10d142144780198c3c0cfce8872bd64de295ad3d5dde08e068661b6ae3",
+      "size": 487570,
+      "license": "LGPL-3.0-only",
+      "sourceUrl": "https://github.com/FlashyReese/sodium-extra-fabric",
+      "projectUrl": "https://modrinth.com/mod/sodium-extra"
+    },
+    {
+      "projectId": "Eldc1g37",
+      "projectSlug": "tcdcommons",
+      "name": "TCDCommons API",
+      "modId": "tcdcommons",
+      "versionId": "X850L9UC",
+      "version": "5.1.0+fabric-1.21.11",
+      "fileName": "tcdcommons-5.1.0+fabric-1.21.11.jar",
+      "url": "https://cdn.modrinth.com/data/Eldc1g37/versions/X850L9UC/tcdcommons-5.1.0%2Bfabric-1.21.11.jar",
+      "sha512": "88b248ff84ce52bcb09ef5b8d7169f0de66dfed5f6860fb5799ab63deea2b81968c1af3adabfedbdf80025681c58ef1fd82c3e6a3624b7aaa43276d3133aca9f",
+      "size": 457898,
+      "license": "LicenseRef-TCDCommons-API-License",
+      "sourceUrl": "https://github.com/TheCSDev/tcdcommons",
+      "projectUrl": "https://modrinth.com/mod/tcdcommons"
+    },
+    {
+      "projectId": "sBn7rVvc",
+      "projectSlug": "tlib",
+      "name": "TLib",
+      "modId": "tlib",
+      "versionId": "xG2Tytwp",
+      "version": "1.5.0-1.21.11",
+      "fileName": "tlib-fabric-1.5.0-1.21.11.jar",
+      "url": "https://cdn.modrinth.com/data/sBn7rVvc/versions/xG2Tytwp/tlib-fabric-1.5.0-1.21.11.jar",
+      "sha512": "f39c8f762a3d98de3a69f1ade464c15dd03756dd2d9424aef2bb19ef2fcde97d9cad3832ef1b0727251e517a75616cfad958f6479349e55e0bbc0ab2760d4ff1",
+      "size": 237505,
+      "license": "MIT",
+      "sourceUrl": "https://github.com/iMeeTake/TLib",
+      "projectUrl": "https://modrinth.com/mod/tlib"
+    },
+    {
+      "projectId": "rIC2XJV4",
+      "projectSlug": "viafabricplus",
+      "name": "ViaFabricPlus",
+      "modId": "viafabricplus",
+      "versionId": "RM6hveoK",
+      "version": "4.4.15",
+      "fileName": "ViaFabricPlus-4.4.15.jar",
+      "url": "https://cdn.modrinth.com/data/rIC2XJV4/versions/RM6hveoK/ViaFabricPlus-4.4.15.jar",
+      "sha512": "6762685c0243a9c7ec43321f2bc011030fd6566797a647219ed275d956c2272777dae0ff43ebd82a77368350494394f5b0c1d98284ffd762a4876fcfd68958c4",
+      "size": 27015009,
+      "license": "GPL-3.0-only",
+      "sourceUrl": "https://github.com/ViaVersion/ViaFabricPlus",
+      "projectUrl": "https://modrinth.com/mod/viafabricplus"
+    },
+    {
+      "projectId": "9eGKb6K1",
+      "projectSlug": "simple-voice-chat",
+      "name": "Simple Voice Chat",
+      "modId": "voicechat",
+      "versionId": "uaXPjKjo",
+      "version": "fabric-1.21.11-2.6.28",
+      "fileName": "voicechat-fabric-1.21.11-2.6.28.jar",
+      "url": "https://cdn.modrinth.com/data/9eGKb6K1/versions/uaXPjKjo/voicechat-fabric-1.21.11-2.6.28.jar",
+      "sha512": "76b243704e34f9f594dc1cb23f1b58ad5a8dff15c58e09668d6d47cd77c79c67c3095d84dadf2631e8bbda05b7c40fc50f39b27c4c15b84058d13a27c178d260",
+      "size": 5609608,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "sourceUrl": "https://github.com/henkelmax/simple-voice-chat",
+      "projectUrl": "https://modrinth.com/mod/simple-voice-chat"
+    },
+    {
+      "projectId": "1bokaNcj",
+      "projectSlug": "xaeros-minimap",
+      "name": "Xaero's Minimap",
+      "modId": "xaerominimap",
+      "versionId": "g0LRDWwe",
+      "version": "fabric-1.21.11-26.6.2",
+      "fileName": "xaerominimap-fabric-1.21.11-26.6.2.jar",
+      "url": "https://cdn.modrinth.com/data/1bokaNcj/versions/g0LRDWwe/xaerominimap-fabric-1.21.11-26.6.2.jar",
+      "sha512": "dd6cb67230b0790f22c4eb7c4bd383a3fe7047e5d0cb0c3acf53b263eaef25c6410ede7b6b5789f2a77d7b6cd294f08d7301f3ceea48d85d2328594de02438fd",
+      "size": 2204205,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "sourceUrl": null,
+      "projectUrl": "https://modrinth.com/mod/xaeros-minimap"
+    },
+    {
+      "projectId": "NcUtCpym",
+      "projectSlug": "xaeros-world-map",
+      "name": "Xaero's World Map",
+      "modId": "xaeroworldmap",
+      "versionId": "ksfmc45B",
+      "version": "fabric-1.21.11-1.47.2",
+      "fileName": "xaeroworldmap-fabric-1.21.11-1.47.2.jar",
+      "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/ksfmc45B/xaeroworldmap-fabric-1.21.11-1.47.2.jar",
+      "sha512": "85fba137b461bd6b68dee71468072082d081d8f8ed2ff2edd13bd57dc3d19bbce5ed77856b360a40384e4a6607fbad48c7c232e179a2504491c215817078aad1",
+      "size": 1473335,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "sourceUrl": null,
+      "projectUrl": "https://modrinth.com/mod/xaeros-world-map"
+    },
+    {
+      "projectId": "1eAoo2KR",
+      "projectSlug": "yacl",
+      "name": "YetAnotherConfigLib (YACL)",
+      "modId": "yet_another_config_lib_v3",
+      "versionId": "pHWDw3Vc",
+      "version": "3.8.2+1.21.11-fabric",
+      "fileName": "yet_another_config_lib_v3-3.8.2+1.21.11-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/1eAoo2KR/versions/pHWDw3Vc/yet_another_config_lib_v3-3.8.2%2B1.21.11-fabric.jar",
+      "sha512": "392db7d471030cca27483ecf58c626a14cd73d71a18afe6d4173c6b030948b8a925b36e708d4cc2c897dfa3f20a7f23b999fc18aa6d36c156da29037601153ac",
+      "size": 1126948,
+      "license": "LGPL-3.0-or-later",
+      "sourceUrl": "https://github.com/isXander/YetAnotherConfigLib",
+      "projectUrl": "https://modrinth.com/mod/yacl"
+    }
+  ],
+  "published": {
+    "badoptimizations": [
+      "ff91f1866f21a13a32d379080b8efb5d4e07577591228c1d307b34d052696c9bdcbaf7706208dfbac56abc2c29482a15edcbf11f69fc0a01e459c4c20a5c2c28"
+    ],
+    "betterrenderdistance": [
+      "7c09130782c5d13e7016bd85f7e3ad136521bcdebb566da7f7717b5a956d92bf5470db6830077ee74c2b189575adac689666e45d34e77a756061f77a1c4aa6d4"
+    ],
+    "euphoria_patcher": [
+      "683d3b1d4c123247b1b0745683c7788ed0b30daeeb30d2e7f8b4d66193c7c7a0d228813fe47d83138af381423e37a9377dd7fd2e0818803b1e380d30ec4ad2e6"
+    ],
+    "fabric-api": [
+      "852d3682c4f353fd0ca86546af8578513e8bcf628377fa9d49c556bc59c5024c69ab56c92fc6dfba11fed19e4316a3f5636e7e07fd3d96f7043b531aef59b637"
+    ],
+    "fabric-language-kotlin": [
+      "9a63c35a550b0362b7b25ff045d93709c7b0dae08c89076cba422813fdfb9e5f5dd021ed3afac9f82e74e95b88c249e8f68b240717151540ca3e88cc27fb9c77",
+      "91404f87774466ce8604aafea791d8cc97b603bc310dce17c8188f94f7783cca6dc14fc726ce871ca317bfe9033c199d8d858d51284106a00754e952147703b8",
+      "7fb475c4a7e7bdf8d0aca4b5798a58a354c51443d5b1fbde3e8cf34dfbf7191ef4238b5f07d08ec9490ec180b371624523326c3ad45d4ed2b2be541de9407e5d"
+    ],
+    "iris": [
+      "b009a07ecbdf3eb510b4acacbb435e058406ddbabcc4f1a5efeacad154cd26777474dcf4a2b5a3a92644b150f047977ada5687a9d9172132fbe6d3d036961b7e"
+    ],
+    "modmenu": [
+      "146f8c356f86c32e5aab76598e021ac123779c89fc7a51a486fccd2871d2751b02046b4eea3194e52f2e7f38abbb5f78301c8f49bde6e60e1839677db9c84e33"
+    ],
+    "reeses-sodium-options": [
+      "13b54698be3cbecdcf544ff92186423652c6b1e91544864c979f51297a3159137f794db4e3ee21e0bae3abcf651bb4ecc0e2a5b4aa1eab1f1a81d6529fe82e59",
+      "224e324effcaa03a38582b05c09cbd79a5922e916888b45849d966a6a7f30a7be18a8cc2ea09f44e79e6ea1a8d143a28c3cbfafdb398025b48ab1a1a7d71fd49"
+    ],
+    "resourcify": [
+      "d9e0e07d270a0384bfe2a252ee429e594eac89d81e521cb913a6a3f8dbec2540238885fb3628c89b7bd7540ad66dedd9e5d8e5d300d1c2e178533ddc92027bce"
+    ],
+    "skinlayers3d": [
+      "04329d14e0af83b979e33ee5d200f2db1211a3ded5175d75d8d56dc466931990ad6582477258b82c02d4cc7108d9ca71bbe756377035d98904acd50e7fe3c9c5",
+      "d8911912a7935e8578c488b35711beaaf28127778a8ce120d77406c3636071b9b16813f4c467ee64fadda3104ae822711af237c1742005fce2d3defbb801f884"
+    ],
+    "sodium": [
+      "d7f035d6112eaac92cf0f11e4426db631fca5a7115dd355c2126efee4255b648a0102552bbf7b22a7eae9203d08f8740435842bfddcd94e2434f51b57ee9c641",
+      "04c43f9e8534b87a52c42ffd51b0e344d4ef92dc9cc52da33d13af6a18bf74b05380d2027f1e0db982698d0aff274c42741c1e21b313b0cd75ed3af005fc98d9"
+    ],
+    "sodium-extra": [
+      "b268a22ec7d27a45142f839ecf9a902c4ead4a5ef01e480f9e042f700a75a12a0db6346914f5445be68136b849a068de88d54823444c5d13268cfc0661854465",
+      "65d1c245ffc89efd8a3c9412efd4f11c2d365be2c15ec8a5edb8da4b9bca5537dea62bf0fd04462c34e2f785a9b3980b54d506a377bdb6f263a177b1d0e06edc"
+    ],
+    "voicechat": [
+      "ffe87edb4655a287175dbd4286281a4b83e30e47649c40940059e43f75d234ee9539a4e665468f39556761f9959096fa28da57682bca613b7875492404a18467",
+      "d20183ff6de8248ed7d55492bf3e620fd9531fa1eebcf2992c72e3b530a72fc459499fa6ed7feeb09be845ad5b70f175445690bb8ee5eec182ada564b429e36a",
+      "dab29df8577b220e1c2ad97b784c5acb837501c8ba42d83205c085f44b4a6df75bce2477b8c2c7905285d248fd2d195b3dc77f169cb11a226dc2965e23f5859a"
+    ],
+    "xaerominimap": [
+      "7df415f04472bf9de4cf5c2b6d11e640c1018d121829e859ea92bb61c75996c6a7fced5707e70743ac9a33aed725e5501e143f82a03f17fc022a1a8ed32c6238",
+      "8d9d2eccd96f5c446ff0e88d7680cc8fee2d7a4a9192a6fdba71cefd503c5c7c419221320628a55576d90431fc86caff215566ff3dd52500a8cc5702d1559394"
+    ],
+    "xaeroworldmap": [
+      "cf4a927acdb22e8c6c5febd461e473485b3ae95741be3f2d8fb4cffb544a2e99f7ce523b8c0f09c5bf4b7b9c918e1a478eb162c1af2f05b97acd587774794ff2",
+      "17aa854d8b7b21e4331a8a510ed28ab20617467e7b9b30214380a4c21bcc81145bf42bc57f26ae93fbe5157a0b9d272235c123269e7532c8c7d54239c57c2174"
+    ],
+    "cloth-config": [
+      "8f455489d4b71069e998568cf4e1450116f4360a4eb481cd89117f629c6883164886cf63ca08ac4fc929dd13d1112152755a6216d4a1498ee6406ef102093e51"
+    ],
+    "continuity": [
+      "b092e95668bf5e32d531842d920e99f865213eaf3e7c26759b51e5a95ef2702c2c0485bba6d8adf4543e8d71680d5a05fad68e94159e8e507033b516b736eb60"
+    ],
+    "effectual": [
+      "617e8ff70b37a67275b1fefb203233f54d13c58bddd53e72df66d06f9b069f521b83e54a8b908d0cd78fa451e93c6d9dffd38b47b4717a9993438c4bceb08e06"
+    ],
+    "ferritecore": [
+      "3210926a82eb32efd9bcebabe2f6c053daf5c4337eebc6d5bacba96d283510afbde646e7e195751de795ec70a2ea44fef77cb54bf22c8e57bb832d6217418869"
+    ],
+    "fism": [
+      "f554a1d8ca86f7454d5fe2f1e6aa437129c000cf66437a8946b194c036982ee4c36dd01fe2cf4a990410a738ad441399bfeb817f5a1f55c02a4d1ee2d2cfc3e3"
+    ],
+    "ixeris": [
+      "6756d9a77c56b834b05d483f1709cf41ac8754ce34295bec1baf87b066b42f5532703684771fb3e6a1de7e0e4d58842c1343d45579030560cdf01bfc3f027d0b",
+      "3fcdbf895e0ccbd5cb74ed2cc26ca274240c6502e0cc74e0c597ed7abdf1c259e6a64b3aa53c35058207de0a59a593bd126f731e08101dfba5c0907b6848ecf8"
+    ],
+    "jei": [
+      "f747dec422e110fdec26033921b01f52b3dc16f3a307ba1e97634fb2d51fb526d4029383c571949668e9e851927039c30aeda02ec4a7b5323d7c9ecc0899a775",
+      "2adce43705d85bf49965d37d4d55a2d694ed6d4f6112645a9f176dba508f57e0d6c4aa13d8048ccfb4c3d4dc81d8f840772b87c36fb72c5fd00edae643eb09ec"
+    ],
+    "mezz_config": [
+      "04044b63ffdecc07ad7a899bd71ef13e174c3b5e8d4ecf29b4660cf78fde017f1a76cca19d523c5b6228c8acf9d547156702c6b71c816f7e703f52e8b7d247c9"
+    ],
+    "modernfix": [
+      "81c991b1ab4e13a68cf79c25cd39cd3073348907ec002745c030d6a5d26fe5abd6eab1d35325e66acccdada2b78786c742581bd92e4e8ad9f3a424a0e98fe006"
+    ],
+    "moreculling": [
+      "58cec88e84835c543d8604411f89a0984abe51f0332860354355ede290d2442fc33a86ecda1766e0b1a82ba4edfab27f3c9f6855c0af3234e200218b892756f2"
+    ],
+    "no-resource-pack-warnings": [
+      "fd3bb10d7f8ab52c8692a2c43bbe2e425d16ecf819c953c36c283c90e441a468ff919dedb5685a4f612be80664c3e15c7d10d8d66bc4f98751c5ea84023fbd9a"
+    ],
+    "notenoughanimations": [
+      "f3b82fe757c16a969544f30daedc9de4100e93003c7fab328bb506274e86846823e89802b4cecdfea42ec31090827d490f1c40235010f62b6c91f6ec834f7aff",
+      "32a75704d907c3a6c63d3068971b8d10f2ea666589b14d9de1534d8623cff87a15cd86d999fc1ca4c054b434c104028b6d0fc522dd75af638cc5aebe42621a73",
+      "32feb22fcfbd7df2669a5d2405c00f9a6febf08af470855dcd84c5741e3e6d91ca0186a18c2e780b60c5010320843a8fddd5742003c00f3b76e18269283fd1dd"
+    ],
+    "placeholder-api": [
+      "507ab10b7938dcd14d33121b8462649bdbe575cef248e917dfdf7566078ab5d0195ca1add95eae4863de3f652eb56db0a8669a67d5b5344e094d086f9dab5a08"
+    ],
+    "tlib": [
+      "f39c8f762a3d98de3a69f1ade464c15dd03756dd2d9424aef2bb19ef2fcde97d9cad3832ef1b0727251e517a75616cfad958f6479349e55e0bbc0ab2760d4ff1"
+    ],
+    "viafabricplus": [
+      "6762685c0243a9c7ec43321f2bc011030fd6566797a647219ed275d956c2272777dae0ff43ebd82a77368350494394f5b0c1d98284ffd762a4876fcfd68958c4"
+    ]
+  },
+  "retired": [
+    {
+      "modId": "appleskin",
+      "projectId": "EsAfCjCV",
+      "name": "AppleSkin",
+      "sha512": [
+        "d32206cb8d6fac7f0b579f7269203135777283e1639ccb68f8605e9f5469b5b54305fd36ba82c64b48b89ae4f1a38501bfb5827284520c3ec622d95edcfa34de"
+      ],
+      "reason": "Not in the 1.21.11 client mod set, which matches 26.3 + Jade + ScalableLux."
+    },
+    {
+      "modId": "asynclogger",
+      "projectId": "zvNzKfGF",
+      "name": "Async Logger",
+      "sha512": [
+        "c85dca36e9f58981bac003f33e20c5d7dae425cbcb0a3f8af691cfd32f94e11905d50bae631a3d04c77a473dc22f489c6b4920394eb7c556e28996685a28cbf7",
+        "88df926e56b43aeb65b55dbac6853dde5f216d3489355b37bdf4763b7c0397de72b8d30160776a9ef2e8db3b424f5c7736e609d77ab960886fb3dd7a28da9bcb"
+      ],
+      "reason": "Replaced by native Lads Core functionality in 1.7.0 (built-in async logging)."
+    },
+    {
+      "modId": "autohidehud",
+      "projectId": "WfEV6RRi",
+      "name": "Auto Hide HUD",
+      "sha512": [
+        "8ffa549643dfcffa65a24eb7203b50e8e391049fe338342ef22523aed308458c08ec957d11dca7f7a16b7fbfc0262e7045394c3ad686c22c06bb852e27785918"
+      ],
+      "reason": "Replaced by native Lads Core functionality in 1.4.0."
+    },
+    {
+      "modId": "autoreconnectrf",
+      "projectId": "PRy8Khga",
+      "name": "Auto Reconnect Reforged",
+      "sha512": [
+        "271f9299c8e9b88a2a9c403232842082ca376bf3a33e8905d8b3e92c9f5d4ff137880e5e35411202c39aa37dfd7a60ec580f3bd491c5f19d61c10830a464fad9"
+      ],
+      "reason": "Not in the 1.21.11 client mod set, which matches 26.3 + Jade + ScalableLux."
+    },
+    {
+      "modId": "betterf3",
+      "projectId": "8shC1gFX",
+      "name": "BetterF3",
+      "sha512": [
+        "5f9f2c7129508a3e27c8f275eb514d53451ba19ffb90aa23c256253c84585a21b4624b24cd51ed3ee28cc1f02fc5fe8bcdbeb48033a6e910f15653c4455b4c50"
+      ],
+      "reason": "Not in the 1.21.11 client mod set, which matches 26.3 + Jade + ScalableLux."
+    },
+    {
+      "modId": "capes",
+      "projectId": "89Wsn8GD",
+      "name": "Capes",
+      "sha512": [
+        "54a91977bed9eef58fedb25bc3d845e1bbac5a0c056c9e5f2672d40f54b8193f813eaf89bb243b1c88e8f37728e2d9d6682b578b036f816c7567d64d6d5436bc"
+      ],
+      "reason": "Replaced by native Lads Core functionality in 1.4.6."
+    },
+    {
+      "modId": "chat_heads",
+      "projectId": "Wb5oqrBJ",
+      "name": "Chat Heads",
+      "sha512": [
+        "4d163de835ad3698ba06d7362f5c3fd7e51394a09cf64dabd29938c312d3bc5ab0c563d6a92cdd6250675e6c734e4b301617fb6675812cb8dd5dc2716fdaa7b5",
+        "6a5bdb79c62c66e6273614ab75c673c88a3fdfd840d1afdbf8b10d952e4251786887dd6097c6ccae4e11e9efe8b1dc89ffcd0599058af7d756c64b299eddf9d0"
+      ],
+      "reason": "Replaced by native Lads Core functionality in 1.7.0 (Chat Heads module)."
+    },
+    {
+      "modId": "chatsigninghider",
+      "projectId": "6KrNtW32",
+      "name": "Chat Signing Hider",
+      "sha512": [
+        "fede74dfc5549479cb944d144f2f8d26699d32d348b4a6320996adbca78d30b3911c9fedec028f81d2497a89badecc80dbec64f26dc50c92bafba577e3ff8dc0"
+      ],
+      "reason": "Not in the 1.21.11 client mod set, which matches 26.3 + Jade + ScalableLux."
+    },
+    {
+      "modId": "classic_minecraft_icon",
+      "projectId": "NTUQ8Yoi",
+      "name": "Classic Minecraft Icon",
+      "sha512": [
+        "480bd5af116dbae3b67f41ccf274f6e5f62625cb133b8394893c31d9e5351086b47c03048c706f966e03406325961bf692a880f09d7126169b212ecc77aeeaf3"
+      ],
+      "reason": "Replaced by native Lads Core functionality in 1.4.0."
+    },
+    {
+      "modId": "clientsort",
+      "projectId": "K0AkAin6",
+      "name": "Client Sort",
+      "sha512": [
+        "6cd31623a37ef8fe848fa2716a799c5305952e5e679b8dd742ce43e3880e28db7ff7e4969266b52ed43b5f23b03384603e944eac019a8faa76a3e13567c019bc"
+      ],
+      "reason": "Removed from The Lads Client pack in 1.4.6."
+    },
+    {
+      "modId": "clumps",
+      "projectId": "Wnxd13zP",
+      "name": "Clumps",
+      "sha512": [
+        "3cff3cd2d600a6d84030b38ce6244143d13774d5287627bb7312adae5edc7ae2d9151a2c9c39a00681c354d549b0a62ac48c0077ba586cc10c00d32f39e87f18"
+      ],
+      "reason": "Not in the 1.21.11 client mod set, which matches 26.3 + Jade + ScalableLux."
+    },
+    {
+      "modId": "collective",
+      "projectId": "e0M1UDsY",
+      "name": "Collective",
+      "sha512": [
+        "25fceab7df75a0ff8ce8c3f998a9d86e279b0da8d971ac539d135052bfb7d651ad159af23892c250ebdd3064489aea47db677d3c2be6e4df20ac5e25551f5909"
+      ],
+      "reason": "No mod in the 1.21.11 client mod set requires this library."
+    },
+    {
+      "modId": "configureddefaults",
+      "projectId": "SISoSFPP",
+      "name": "Configured Defaults",
+      "sha512": [
+        "117e305c77d20e2b57d787e223e27e9b8e4dfa3e68dfd7b2a180a2390315b21a0b615a1683dc8cfa167bd17dedbea4f230bb64c40a6cf85458104ba9bbdc6374"
+      ],
+      "reason": "Replaced by native Lads launcher functionality in 1.7.0 (pack defaults from the configureddefaults folder)."
+    },
+    {
+      "modId": "controlling",
+      "projectId": "xv94TkTM",
+      "name": "Controlling",
+      "sha512": [
+        "fae3f7be237b901783b873ecc3167e04fdc24819f16539610565993b7916691058b8d6e1aba4c13c0c75503bbd07a8ec4d2d6ce2bf5f94433fdee58933b049d9"
+      ],
+      "reason": "Replaced by native Lads Core functionality in 1.4.6."
+    },
+    {
+      "modId": "cushionbackport",
+      "projectId": "DBGOO7gw",
+      "name": "Cushion Backport",
+      "sha512": [
+        "071040053c42fea9c276a661abf977dadda5322fea59f0ad2e0b5d7e9ad26e036f87853296e9af615cfa537c0e96f52ec342ea7ca90366583664511db875c9a5"
+      ],
+      "reason": "Not in the 1.21.11 client mod set, which matches 26.3 + Jade + ScalableLux."
+    },
+    {
+      "modId": "custom-crosshair-mod",
+      "projectId": "o1tyE5vJ",
+      "name": "Custom Crosshair Mod",
+      "sha512": [
+        "6f76393c9b15ff9b5e3ab7cb4e50b2e00506102e0dc40266709b88ca1c045c7283899002175b7f5422472ef65e4e080c834884ac53295c8eea8c0fcfc041d738"
+      ],
+      "reason": "Not in the 1.21.11 client mod set, which matches 26.3 + Jade + ScalableLux."
+    },
+    {
+      "modId": "customfov",
+      "projectId": "uZAcFHLd",
+      "name": "Custom FOV",
+      "sha512": [
+        "3c31e6f59afc00ea7c41e4fabf5ec96405f0d314c0e6665150667b48fff12913d7214aefc009bc7459f0fbde300c8961b82c1e41264b3c6f4d945b7832904f38"
+      ],
+      "reason": "Replaced by native Lads Core functionality in 1.7.0 (Custom FOV module)."
+    },
+    {
+      "modId": "drippyloadingscreen",
+      "projectId": "v3CYg2V9",
+      "name": "Drippy Loading Screen",
+      "sha512": [
+        "6273b982e2b75eaf05fcbd2919b4c395fe49a0dad29cf76722ed7c6f1e24b77c342ddbaeb6db6a8d910a93d9150af30c700a61726ee0d927eb1305a8bcd46690"
+      ],
+      "reason": "Retired in 1.9.12 (performance) with FancyMenu, which it needs; the Lads loading screen is drawn by Lads Core."
+    },
+    {
+      "modId": "durabilitytooltip",
+      "projectId": "smUP7V3r",
+      "name": "Durability Tooltip",
+      "sha512": [
+        "fe18983b96b86bcf2a8e0f9e4016243230f9835ac81556ed8fbd671b93effc0caec828585134910052eb83ceb05facff79a6a5df20df34bf769f53e234264026",
+        "4472d904e60e04dfcc2252fabe089343bb4b684607ff279ca3a8976a8624f8d4c2d3c7c94f25405f8151902378bedacf1708eb1ae4489071528dba106060f800"
+      ],
+      "reason": "Not in the 1.21.11 client mod set, which matches 26.3 + Jade + ScalableLux."
+    },
+    {
+      "modId": "dynamic_fps",
+      "projectId": "LQ3K71Q1",
+      "name": "Dynamic FPS",
+      "sha512": [
+        "c45652252e2176cb8e2c44dfd9032c617135a100dcf161b9e6e6717803c14d1359d0f940fa10dc1aa6ad80669983f4b9c5636c0c2953d3314e06f893f0cdc736"
+      ],
+      "reason": "Not in the 1.21.11 client mod set, which matches 26.3 + Jade + ScalableLux."
+    },
+    {
+      "modId": "entity_model_features",
+      "projectId": "4I1XuqiY",
+      "name": "[EMF] Entity Model Features",
+      "sha512": [
+        "680cc1f9d37837ae7ead2a4a7a5bf94cd8871057b01de615a13cf515e903207928072854be5baccfef0384d7cee4654e0aa8ad238d036dc909e518cb1433d395"
+      ],
+      "reason": "Replaced by native Lads Core functionality in 1.4.6."
+    },
+    {
+      "modId": "entity_texture_features",
+      "projectId": "BVzZfTc1",
+      "name": "[ETF] Entity Texture Features",
+      "sha512": [
+        "dd21c1e2359aba58a15086cc848e90101797869d0c909e9244881c2ef06d3e054b60cf3dcba123d4d60e741fbde614fd70a166fbff42c77dd4b29553e52a50d3"
+      ],
+      "reason": "Replaced by native Lads Core functionality in 1.4.6."
+    },
+    {
+      "modId": "entityculling",
+      "projectId": "NNAgCjsB",
+      "name": "Entity Culling",
+      "sha512": [
+        "bb73145270e645c95a285fd01ce174f8f4b53e22c688e87d1a989f9afdf4e740ca3cb3984e23441ced8097c67e4e01f48d348d516b0903f756751d5c28e6de47",
+        "67c4fb10bec6dba3368e65cd57f1bb53b9ca4172b2dc391c3d524f2c6e88c8782d8ff5f9634d549fbf7590296d18042cca84b12f3a8035a12f2ab555420df5a9"
+      ],
+      "reason": "Replaced by native Lads Core functionality in 1.4.6."
+    },
+    {
+      "modId": "essential-container",
+      "projectId": "k2ZPuTBm",
+      "name": "Essential Mod",
+      "sha512": [
+        "acf7777baee2b78abf0a4d42b5157a617db2f437f6de2afa6c55f89aa0b549ce2fa2e6c8ca545b4162377cf2a265f29430b0b8b9058c5dba0d3d3c460679d315"
+      ],
+      "reason": "Removed from The Lads Client pack in 1.9.2."
+    },
+    {
+      "modId": "fancymenu",
+      "projectId": "Wq5SjeWM",
+      "name": "FancyMenu",
+      "sha512": [
+        "7aa8bb3534594d280ab38d26809b295ecd66aeefa67952077346746b51a824539861c39280c1e17f68357e9dcc78ff98cdbafc978d0c42a0b19db941b9ac8e64"
+      ],
+      "reason": "Retired in 1.9.12 (performance): ran with no layouts in modpack mode, so nothing used it, but its pose-stack hooks cost 12 % FPS with many entities, 14 % with the HUD hidden and 3 s of startup on 26.3 (Legion bench)."
+    },
+    {
+      "modId": "fastipping",
+      "projectId": "9mtu0sUO",
+      "name": "Fast IP Ping",
+      "sha512": [
+        "965b6d26c426550951e071679b58f09fed9b8ff68e6d38b3b867477c080009d1f2bbbe909ae47457a55377ae1b8f12e860650b2fd22728eb603e309a38126a0c"
+      ],
+      "reason": "Replaced by native Lads Core functionality in 1.4.6."
+    },
+    {
+      "modId": "fixbookgui",
+      "projectId": "myKgAJq6",
+      "name": "FixBookGUI",
+      "sha512": [
+        "888732f2c4f21aa885c2277b16282042267d919e6aa24bf301b9f5d62dfd26d5ba18b74564b0d1c68fbd2a4384017cce6202e266b6fcd74f68dfc46b7adc7072"
+      ],
+      "reason": "Replaced by native Lads Core functionality in 1.4.6."
+    },
+    {
+      "modId": "forgeconfigapiport",
+      "projectId": "ohNO6lps",
+      "name": "Forge Config API Port",
+      "sha512": [
+        "28791c992d613da14b8685505d3ef632ed53b5f1e1d517f0b41677d10f8419f192dfbde991308df6cda5d0f113c0aa8fc18ecf4a0834029403b16d2f68dc52d6"
+      ],
+      "reason": "Removed from The Lads Client pack in 1.4.6: no remaining mod needs it."
+    },
+    {
+      "modId": "gammautils",
+      "projectId": "wdLuzzEP",
+      "name": "Gamma Utils (Fullbright)",
+      "sha512": [
+        "476bb6ae151ff7136ceea239f2613ba17fff48017f8e58aa2a6ab8920d70733fcbd462560c8cfb3a6e71a752315c5581af8274f09ad79ddc5f964d153609721e"
+      ],
+      "reason": "Removed from The Lads Client pack in 1.4.6."
+    },
+    {
+      "modId": "hoveringhotbar",
+      "projectId": "IJ4PIJR2",
+      "name": "Hovering Hotbar",
+      "sha512": [
+        "2c2c154ba7b555d604421adb0c6d99a0239c0d91b44f87d022e220cb073c0ac92f0a4a726023f532668466cf3bba6071f987c72edebc3b9f9acf129b34eeaf49"
+      ],
+      "reason": "Replaced by native Lads Core functionality in 1.4.6."
+    },
+    {
+      "modId": "immediatelyfast",
+      "projectId": "5ZwdcRci",
+      "name": "ImmediatelyFast",
+      "sha512": [
+        "2564cb28259352c3aa5759aceca62667de08a7860a40910dad40a043af851a074b2d75cef50b9fa6f1971febb3a5ecebe4067cbd4b60e63ef711b85f4bc21407"
+      ],
+      "reason": "Replaced by native Lads Core functionality in 1.4.6."
+    },
+    {
+      "modId": "jasione",
+      "projectId": "qlDkBPij",
+      "name": "Jasione",
+      "sha512": [
+        "cee9391028af42ef8845a149ff46b1841d89cec9ee2111266c93f5d0cebfeddd0da8813c83fff7a01cb5f9ccfcd02866961e40e66c13942b399b0906a0b3b956",
+        "bc67535dde06440702addd5608bfaeebf9311eb9cdd6379512e9bd08d3a6d8d3285f8a938f5cbf0f635043c79c24b159380ad087f8d011eb81038c70707606ba"
+      ],
+      "reason": "Replaced by native Lads Core functionality in 1.7.0 (Jasione module)."
+    },
+    {
+      "modId": "konkrete",
+      "projectId": "J81TRJWm",
+      "name": "Konkrete",
+      "sha512": [
+        "44d787e88d9e3991df90d8926b93620b7e347a5f30c27bd6bfa58016f38d3e549f2eafe7c66d9654f22c5d5fdc32ad977aec3be7d488efb766f6ce1b89f1f2fd"
+      ],
+      "reason": "Retired in 1.9.12 (performance) with FancyMenu, which it needs (FancyMenu library)."
+    },
+    {
+      "modId": "ksyxis",
+      "projectId": "2ecVyZ49",
+      "name": "Ksyxis",
+      "sha512": [
+        "36bb32947ba8dd6160b37bbcf02ae4d54c6c42583717908d646412092088de6e7bbf1db99e7a75738147cdc78e5b34494ab780f7ac7c3f160a70a4d1e8d8e82b"
+      ],
+      "reason": "Replaced by native Lads Core functionality in 1.4.6."
+    },
+    {
+      "modId": "lambdynlights",
+      "projectId": "yBW8D80W",
+      "name": "LambDynamicLights - Dynamic Lights",
+      "sha512": [
+        "df006fad702f713fa93feaa21ead00f446aa79e1771b5e049844842c7701d3a8a1b360a996c28f79c79a941e95ef63d27bfc563b5bec2ab8bf96eba0b2232fb8"
+      ],
+      "reason": "Replaced by native Lads Core functionality in 1.7.0 (Dynamic Lights module)."
+    },
+    {
+      "modId": "lazy_ai_pixelindiedev",
+      "projectId": "qgWgCnzi",
+      "name": "LazyAI",
+      "sha512": [
+        "fe41c209156f7228bd29c4e3812cea258a6a01bcea03b80725550803db73e4a63b826f14f26e3303efda93c81119933a9e63d96bc9c685c9db91a4c87d288403"
+      ],
+      "reason": "Replaced by native Lads Core functionality in 1.4.6."
+    },
+    {
+      "modId": "libjf",
+      "projectId": "WKwQAwke",
+      "name": "LibJF",
+      "sha512": [
+        "ab441123a02af8a6ff59ed71145255c5a528240daa59579ee354681b9ee60aa745cdaaeeedcc323111433d4a9c78051b7b7086ff663f56a4d0a13f856bb9f0e5"
+      ],
+      "reason": "Removed from The Lads Client pack in 1.7.0: no remaining mod needs it (Jasione, its only user, is native now)."
+    },
+    {
+      "modId": "melody",
+      "projectId": "CVT4pFB2",
+      "name": "Melody",
+      "sha512": [
+        "9a9ed54077daec16ea4ac6000cf40264d5bdaf97f0cc7b718d5062d538f0a09373bacedc276f43fe7ee4a9c14b4af7909a32b36c10d1b180d36f35b8a24a2a23"
+      ],
+      "reason": "Retired in 1.9.12 (performance) with FancyMenu, which it needs (FancyMenu library)."
+    },
+    {
+      "modId": "motionblurplus",
+      "projectId": "Qbkde6rq",
+      "name": "Motion Blur Plus",
+      "sha512": [
+        "d500fa94418657b0e307b8930c951656482ac0a610d2d55cbcd3200500cba32cdae13efa235f9386326f906e548665e123b9cab654a646eeacdda2c8fe08a787"
+      ],
+      "reason": "Removed from The Lads Client pack in 1.4.6."
+    },
+    {
+      "modId": "mousetweaks",
+      "projectId": "aC3cM3Vq",
+      "name": "Mouse Tweaks",
+      "sha512": [
+        "bc2202d067f997a191d6e435d326e12cc5756b72c076e0e342e9f3119dbeb29de7b77fac62d8b48a60e657c79e35bc7e248df969d43f9b5e53492f7890fc2b9c"
+      ],
+      "reason": "Replaced by native Lads Core functionality in 1.7.0 (Mouse Tweaks module)."
+    },
+    {
+      "modId": "mru",
+      "projectId": "SNVQ2c0g",
+      "name": "MRU",
+      "sha512": [
+        "5da1641bc57d1e04e858fcfa7fe9fe69163e4216f94d5f28430371c98aba1958dc8994243dac816af083033e203df1b51a1a55cea8bf50eadc7dac47136e9ccf"
+      ],
+      "reason": "No mod in the 1.21.11 client mod set requires this library."
+    },
+    {
+      "modId": "nbtac",
+      "projectId": "UR0ocuEt",
+      "name": "NBT Autocomplete",
+      "sha512": [
+        "6b161cc59792a27ea69f90400503b588e67595b58407be0030f5da48be5ef03775cc59791931387244799b754da5f27bb77b8780f4f68ad255326efe6f22d577"
+      ],
+      "reason": "Replaced by native Lads Core functionality in 1.4.6."
+    },
+    {
+      "modId": "netprodis",
+      "projectId": "XFlUmiDF",
+      "name": "Network Protocol Disconnect",
+      "sha512": [
+        "41f2c2ba301fe61440f90175f9623817dd661ef790272ffd1dcd74f83608b941613e18abc081e72ef9707de87b4cca9098e76d12c386caca60bff0b6d4a7f0d9"
+      ],
+      "reason": "Replaced by native Lads Core functionality in 1.7.0 (IgnorePacketErrors module)."
+    },
+    {
+      "modId": "nopackcompatcheck",
+      "projectId": "1agMh8Z8",
+      "name": "NoPackCompatCheck",
+      "sha512": [
+        "64ce012e21c19f0cb317231d41f9a805c0e8dafe554cac421f447054f5a5571286bac879b71106db1ee0d7128ef4507a77a42ee33c7d31877c359e7dad03be25"
+      ],
+      "reason": "Removed from The Lads Client pack in 1.7.0: No Resource Pack Warnings already hides the outdated-pack warnings."
+    },
+    {
+      "modId": "obe",
+      "projectId": "AtOSAunf",
+      "name": "Optimized Block Entities [OBE]",
+      "sha512": [
+        "776a5089f6b03242eb712dd7a5df53095d1c088886d6bde013239e0c5d617258090f88c2b9ba9068418a1d7cf2b547f69e255a23fbaa9d6287842675b24ce36c",
+        "56597c030b5ae9b1a804addc9f76181013d770e97bf636364a4d319aa0eb56136048cef902b855df4be3c1c626a8c80473a6f4ddc7e294d05c928c3e51818cb6"
+      ],
+      "reason": "Replaced by native Lads Core functionality in 1.8.5 (built-in baked block entities)."
+    },
+    {
+      "modId": "optimizedcushionsbackport",
+      "projectId": "PD2xMNLQ",
+      "name": "Optimized Cushions",
+      "sha512": [
+        "352e81106b841a51ae2296e56a114e0891076fb2214081bb677e8653b4a8d5492006cf6e29be0abb878a87e7312b415f5a819a38858c7c0941cbded344050d28"
+      ],
+      "reason": "Replaced by native Lads Core functionality in 1.4.6."
+    },
+    {
+      "modId": "paperdoll",
+      "projectId": "hD0W2Wde",
+      "name": "Paper Doll",
+      "sha512": [
+        "fcd2c920c58a848f404b217ff121fc799fde05e8c0c17dc88c892cf156c8d68dd861d6506c3d55b486329af0fea8567460091089410201d02ad308bca3e1e15c"
+      ],
+      "reason": "Not in the 1.21.11 client mod set, which matches 26.3 + Jade + ScalableLux."
+    },
+    {
+      "modId": "puzzleslib",
+      "projectId": "QAGBst4M",
+      "name": "Puzzles Lib",
+      "sha512": [
+        "7b15baef432dbee4ac7d92ef404e18942cfdb3f718b3144f1f39a23b2834ae33340f035da7c1e24a6e43579a4847eae714763015b4fc60f5f30dc24c09c4b126"
+      ],
+      "reason": "Removed from The Lads Client pack in 1.4.6: no remaining mod needs it."
+    },
+    {
+      "modId": "quick-pack",
+      "projectId": "pSISfJ4O",
+      "name": "quick pack",
+      "sha512": [
+        "a405234b6bf58038287480fe11c4f4ae63c891462f43bd6a5a9b7e205a8c956effc85a77b425039c3e367a29f9856fd5e6c24d9fbc6ce77a8548a0232c66a763"
+      ],
+      "reason": "Replaced by native Lads Core functionality in 1.4.6."
+    },
+    {
+      "modId": "raised",
+      "projectId": "nCQRBEiR",
+      "name": "Raised",
+      "sha512": [
+        "6cdbfc20cf16b6f39bf01cd3cd8d2d86487f34bd94f75d3cef39526add910eb7fd43f625f051a0ddcbdf469f0168942113527f74f69c49d011965352906c61b8",
+        "77e696f667896dc1036cb4e42ef7201035e809de3c4e27ae0eee4d57143065ccd99962019563bff97915f4f5a9373b5c8c025ba554b4ea65ec32c6f7f8cf5241"
+      ],
+      "reason": "Not in the 1.21.11 client mod set, which matches 26.3 + Jade + ScalableLux."
+    },
+    {
+      "modId": "screenshot_viewer",
+      "projectId": "laNoi025",
+      "name": "Screenshot Viewer",
+      "sha512": [
+        "57048aa69c8062b470dd49447845888507a48a869683b630f292241b287cb0af18a30cedfd74e5035972e452ce599bb447737d33aff6b2c7a688d33fb2b2f20e"
+      ],
+      "reason": "Not in the 1.21.11 client mod set, which matches 26.3 + Jade + ScalableLux."
+    },
+    {
+      "modId": "searchables",
+      "projectId": "fuuu3xnx",
+      "name": "Searchables",
+      "sha512": [
+        "e9b3d4d1fe7297d4476db1c9f909c209da360c46e7a5a0fef691e43d8fe6a2ba28fdb9e5afc393289785f0ed392252c98896b231901f29e31d01d430a3b55a07"
+      ],
+      "reason": "Replaced by native Lads Core functionality in 1.4.6."
+    },
+    {
+      "modId": "serverpingerfixer",
+      "projectId": "iqK5uv72",
+      "name": "Server Pinger Fixer",
+      "sha512": [
+        "f572a99f55484487702bb16202675e8abd79b3d1629eadf7ca5c4506d2d06fcaf8fc21aa15228a526782999515569210e6e4d4531c515540761a9122e3188c47"
+      ],
+      "reason": "Replaced by native Lads Core functionality in 1.4.6."
+    },
+    {
+      "modId": "sound_physics_remastered",
+      "projectId": "qyVF9oeo",
+      "name": "Sound Physics Remastered",
+      "sha512": [
+        "0413e8d654fa5d74dc32ab7c21a82cf8e44aec22c7392648f23a34e2cdb7255af5b34a6016d71bda226c251e5089838f2be9310360723f88e9080fd048efd25f"
+      ],
+      "reason": "Removed from The Lads Client pack in 1.4.6."
+    },
+    {
+      "modId": "supermartijn642configlib",
+      "projectId": "LN9BxssP",
+      "name": "SuperMartijn642's Config Lib",
+      "sha512": [
+        "89330ac0aead9c906a845ca000dafcbacd84185609c306691f64734ef0cffb4b4f4c72d12c7aefad2de8169dcd5d5c25bd79bdfeedf81c0263488290a5f38000"
+      ],
+      "reason": "Not in the 1.21.11 client mod set, which matches 26.3 + Jade + ScalableLux."
+    },
+    {
+      "modId": "tabtweaks",
+      "projectId": "aVyWAtot",
+      "name": "Tab Tweaks",
+      "sha512": [
+        "408dfeca3db5d0c3d7bf630e7511252a5f66f891a4a3d34bde7d39b6b20a715a526ad4f34770c1ad77d0110503ce30f5b2832e9c78e7b04515d8abe07deadb9b"
+      ],
+      "reason": "Not in the 1.21.11 client mod set, which matches 26.3 + Jade + ScalableLux."
+    },
+    {
+      "modId": "tooltipstxf",
+      "projectId": "RJXFHzQ1",
+      "name": "Tooltips TXF",
+      "sha512": [
+        "16ba427760964026daab2043e47af0ade3f1dcf10c626c51420a69d69e528b7ebad03b85393439dca251369c249c4a3e299675691683afc8d83aceceace3df7c"
+      ],
+      "reason": "Replaced by native Lads Core functionality in 1.4.6."
+    },
+    {
+      "modId": "waveycapes",
+      "projectId": "kYuIpRLv",
+      "name": "Wavey Capes",
+      "sha512": [
+        "0e76d901c4dfe83197f6df7d84c925b9c70e3d64215984a74494af438e6ba67fffbb21cbe299389dfc65a8dba52f01fbef4d98243a4f19f9a698e15dae989ac1",
+        "9dc36e4b6c8fd2e4bf07765a7b0384a4d0afe83558866d9804aeb4924083fdf8ea794c885ac43d3853aeda210ab7dd61db37f922e9e904583f084903fce82009"
+      ],
+      "reason": "Replaced by native Lads Core functionality in 1.9.1 (Wavy Capes module)."
+    },
+    {
+      "modId": "worldplaytimereborn",
+      "projectId": "NDcygmHf",
+      "name": "World Play Time Reborn",
+      "sha512": [
+        "fbde4188e2b73d3b9b8917ae5c7145cbd6d8e8f24167330e56f9774832fe8710fc5a65e996b03b107b00085233dc28268d0303212e8a9408f7d860ff187bea6f"
+      ],
+      "reason": "Replaced by native Lads Core functionality in 1.4.6."
+    }
+  ]
+}

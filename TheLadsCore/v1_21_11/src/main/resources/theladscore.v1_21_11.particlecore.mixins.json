@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.thelads.core.v1_21_11.mixin.particlecore",
+  "plugin": "com.thelads.core.v1_21_11.feature.ParticleCoreMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "ParticleEngineMixin",
+    "QuadParticleGroupMixin",
+    "QuadParticleRenderStateMixin",
+    "SingleQuadParticleMixin",
+    "ParticleLightMixin",
+    "SingleQuadParticleStyleMixin"
+  ]
+}

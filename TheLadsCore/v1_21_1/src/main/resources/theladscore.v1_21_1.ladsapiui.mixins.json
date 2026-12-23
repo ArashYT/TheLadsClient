@@ -1,0 +1,17 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.thelads.core.v1_21_1.ladsapi.ui.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "injectors": { "defaultRequire": 1 },
+  "client": [
+    "KeyMappingAccess121",
+    "LockKeyMixin121",
+    "LockMouseMixin121",
+    "InputStampMixin121",
+    "ServerKeysOptionsMixin121",
+    "ServerKeyLangMixin121",
+    "DialogHudMixin121",
+    "SoundEngineQaInvoker121"
+  ]
+}

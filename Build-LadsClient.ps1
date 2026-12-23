@@ -17,13 +17,25 @@ try {
 finally { Pop-Location }
 
 if ($Launcher -or $Install) {
+    $publishedGameMods = Join-Path $publishDirectory 'game-mods'
+    if (Test-Path -LiteralPath $publishedGameMods) {
+        Remove-Item -LiteralPath $publishedGameMods -Recurse -Force
+    }
     & dotnet publish $launcherProject -c Release -r win-x64 --self-contained true -o $publishDirectory
     if ($LASTEXITCODE -ne 0) { throw 'Launcher publication failed.' }
-    foreach ($version in @('1.8.9', '1.20.1', '26.3', '26.4')) {
+    $seenVersions = @()
+    foreach ($version in @('1.8.9', '1.20.1', '1.21.1', '1.21.11', '26.3', '26.4')) {
+        $seenVersions += $version
         $artifact = Join-Path $publishDirectory "game-mods/$version/theladscore.jar"
         if (-not (Test-Path -LiteralPath $artifact -PathType Leaf)) { throw "Missing production core for $version." }
         $manifestPath = Join-Path $publishDirectory "game-mods/$version/client-mods.json"
         if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) { throw "Missing client mod manifest for $version." }
+    }
+    foreach ($jar in Get-ChildItem -LiteralPath $publishedGameMods -Filter 'theladscore.jar' -Recurse -File -ErrorAction SilentlyContinue) {
+        $verDir = Split-Path -Leaf (Split-Path -Parent $jar.FullName)
+        if ($seenVersions -notcontains $verDir) {
+            throw "Unexpected stale core jar in publish output: game-mods/$verDir/theladscore.jar"
+        }
     }
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'docs/MICROSOFT_LOGIN_SETUP.md') -Destination $publishDirectory -Force
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'docs/REPAIR_STATUS.md') -Destination $publishDirectory -Force

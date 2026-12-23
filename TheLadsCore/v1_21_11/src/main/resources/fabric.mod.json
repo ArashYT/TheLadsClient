@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "id": "theladscore",
+  "version": "${version}",
+  "name": "The Lads Core",
+  "description": "The Lads Core multi-version client mod (1.21.11)",
+  "authors": [
+    "The Lads"
+  ],
+  "license": [
+    "MPL-2.0",
+    "MIT",
+    "Unlicense",
+    "LGPL-3.0-or-later",
+    "LGPL-3.0-only",
+    "Apache-2.0",
+    "CC-BY-NC-SA-4.0",
+    "LGPL-2.1-only"
+  ],
+  "icon": "assets/modid/icon.png",
+  "environment": "*",
+  "accessWidener": "theladscore.accesswidener",
+  "entrypoints": {
+    "client": [
+      "com.thelads.core.v1_21_11.TheLadsCoreClient12111"
+    ],
+    "preLaunch": [
+      "com.thelads.core.v1_21_11.LadsPreLaunch"
+    ],
+    "main": [
+      "com.thelads.core.v1_21_11.embedded.EmbeddedModsMain"
+    ],
+    "modmenu": [],
+    "jade": [
+      "com.thelads.core.v1_21_11.feature.JadeGate12111"
+    ],
+    "jei_mod_plugin": []
+  },
+  "mixins": [
+    "theladscore.v1_21_11.mixins.json",
+    "theladscore.v1_21_11.particlecore.mixins.json",
+    "theladscore.food.mixins.json",
+    "theladscore.dynamicfps.mixins.json",
+    "theladscore.tabtweaks.mixins.json",
+    "theladscore.screenshots.mixins.json",
+    "theladscore.flashback.mixins.json",
+    "theladscore.clumps.mixins.json",
+    "theladscore.async.mixins.json",
+    "theladscore.v1_21_11.quit.mixins.json",
+    "theladscore.v1_21_11.packs.mixins.json",
+    "theladscore.v1_21_11.mapframes.mixins.json",
+    "theladscore.embedded.etf.mixins.json",
+    "theladscore.embedded.emf.mixins.json",
+    "theladscore.embedded.ksyxis.mixins.json",
+    "theladscore.embedded.serverpingerfixer.mixins.json",
+    "theladscore.embedded.fastipping.mixins.json",
+    "theladscore.embedded.quickpack.mixins.json",
+    "theladscore.embedded.lazyai.mixins.json",
+    "theladscore.embedded.entityculling.mixins.json",
+    "theladscore.embedded.cushions.mixins.json",
+    "theladscore.embedded.immediatelyfast.mixins.json",
+    "theladscore.embedded.fixbookgui.mixins.json",
+    "theladscore.embedded.playtime.mixins.json",
+    "theladscore.embedded.hoveringhotbar.mixins.json",
+    "theladscore.embedded.nbtac.mixins.json",
+    "theladscore.embedded.controlling.mixins.json",
+    "theladscore.embedded.capes.mixins.json",
+    "theladscore.v1_21_11.render.mixins.json",
+    "theladscore.v1_21_11.lod.mixins.json",
+    "theladscore.v1_21_11.ladsapiui.mixins.json",
+    "theladscore.v1_21_11.pvp.mixins.json",
+    "theladscore.v1_21_11.visuals.mixins.json",
+    "theladscore.v1_21_11.input.mixins.json",
+    "theladscore.v1_21_11.mgworld.mixins.json",
+    "theladscore.v1_21_11.ebe.mixins.json",
+    "theladscore.v1_21_11.world.mixins.json",
+    "theladscore.v1_21_11.emotes.mixins.json",
+    "theladscore.v1_21_11.pvp2.mixins.json",
+    "theladscore.v1_21_11.pvp3.mixins.json",
+    "theladscore.v1_21_11.hudextras.mixins.json",
+    "theladscore.v1_21_11.utility.mixins.json",
+    "theladscore.v1_21_11.qol.mixins.json",
+    "theladscore.v1_21_11.hud.mixins.json",
+    "theladscore.v1_21_11.qa.mixins.json",
+    "theladscore.v1_21_11.chrome.mixins.json",
+    "theladscore.v1_21_11.screenshots.mixins.json"
+  ],
+  "jars": [
+    {
+      "file": "META-INF/jars/catconfig-mc-1.21.11-0.2.1.jar"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "fabric-api": "*",
+    "minecraft": "1.21.11",
+    "java": ">=21"
+  },
+  "custom": {
+    "badoptimizations:cache_hooks": {
+      "lightmap": "com.thelads.core.v1_21_11.feature.FullbrightLightmapHook"
+    }
+  }
+}

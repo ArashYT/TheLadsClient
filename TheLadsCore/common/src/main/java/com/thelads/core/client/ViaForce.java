@@ -5,7 +5,8 @@ import java.lang.reflect.Method;
 /**
  * ViaFabricPlus' per-server forced version, the field its own server screen sets (a mixin on ServerData), so it stays with that entry in
  * servers.dat and the global target version is left alone. Reflection, because the mod is optional and its API differs per game version:
- * verified against the jars the launcher ships: 2.8.7 on 1.20.1 ({@code IServerInfo.viafabricplus_forceVersion(VersionEnum)}), 4.4.15 on
+ * verified against the jars the launcher ships: 2.8.7 on 1.20.1 ({@code IServerInfo.viafabricplus_forceVersion(VersionEnum)}), 3.4.9 on
+ * 1.21.1 (the same {@code IServerInfo}, with the newer {@code viaFabricPlus$forceVersion(ProtocolVersion)}), 4.4.15 on
  * 1.21.11 ({@code access.base.IServerData}), 5.0.2 and 5.1.1 on 26.2 and 26.3 ({@code access.core.IServerData}, both
  * {@code viaFabricPlus$forceVersion(ProtocolVersion)}). 1.8.9 has no ViaFabricPlus: every method here then answers "no".
  */
@@ -23,6 +24,7 @@ public final class ViaForce {
             Class<?> version = Class.forName("com.viaversion.viaversion.api.protocol.version.ProtocolVersion");
             Class<?> duck = duck("com.viaversion.viafabricplus.injection.access.core.IServerData");
             if (duck == null) duck = duck("com.viaversion.viafabricplus.injection.access.base.IServerData");
+            if (duck == null && (duck = duck("de.florianmichael.viafabricplus.injection.access.IServerInfo")) != null && !has(duck, "viaFabricPlus$forceVersion", version)) duck = null;
             if (duck != null) {
                 set = duck.getMethod("viaFabricPlus$forceVersion", version);
                 get = duck.getMethod("viaFabricPlus$forcedVersion");
@@ -47,6 +49,15 @@ public final class ViaForce {
     }
 
     private ViaForce() {}
+
+    private static boolean has(Class<?> type, String name, Class<?> argument) {
+        try {
+            type.getMethod(name, argument);
+            return true;
+        } catch (NoSuchMethodException | LinkageError absent) {
+            return false;
+        }
+    }
 
     private static Class<?> duck(String name) {
         try {

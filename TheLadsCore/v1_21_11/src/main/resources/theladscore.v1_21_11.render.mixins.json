@@ -1,0 +1,25 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.thelads.core.v1_21_11.render.mixin",
+  "plugin": "com.thelads.core.v1_21_11.render.RenderMixinPlugin12111",
+  "compatibilityLevel": "JAVA_21",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "AnimatedTextureAnimationAccess",
+    "AnimatedTextureAnimationMixin",
+    "AnimationStateAnimationMixin",
+    "FrameInfoAnimationAccess",
+    "GameRendererProbeMixin",
+    "GuiRendererProbeAccess",
+    "ItemFeatureRendererCullMixin",
+    "ProjectionCullMixin", "OrthoProjectionCullMixin",
+    "RenderSystemCullMixin",
+    "TextureAtlasAnimationMixin",
+    "TextureAtlasSpriteAnimationAccess",
+    "ItemQuadCullMixin",
+    "LevelProjectionCullMixin"
+  ]
+}

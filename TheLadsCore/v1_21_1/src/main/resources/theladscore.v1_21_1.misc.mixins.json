@@ -1,0 +1,35 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.thelads.core.v1_21_1.game.misc.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "ItemPhysicsEntityMixin",
+    "ItemPhysicsRenderMixin",
+    "ItemPhysicsInputMixin",
+    "ItemPhysicsThrowMixin",
+    "DynamicLightsBlockMixin",
+    "DynamicLightsEntityMixin",
+    "DynamicLightsExplosionMixin",
+    "SodiumDynamicLightsMixin",
+    "EuphoriaClipboardMixin",
+    "EuphoriaNoticeMixin",
+    "EuphoriaUpdateCheckMixin",
+    "XaeroVersionCheckMixin",
+    "MahouClipShaderCloseMixin",
+    "TcdcPayloadReleaseMixin",
+    "QuarkBackButtonMixin",
+    "MouseTweaksMixin",
+    "MouseTweaksScrollMixin",
+    "CreativeTabAccessor121",
+    "MouseAccess121",
+    "ContainerAccess121",
+    "FarBlockEntitiesMixin",
+    "ItemModelGapsMixin",
+    "InventoryTweaksMixin121",
+    "SlotLockGameModeMixin121"
+  ]
+}

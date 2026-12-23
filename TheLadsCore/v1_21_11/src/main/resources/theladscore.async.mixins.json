@@ -1,0 +1,35 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.thelads.core.v1_21_11.feature.async.mixin",
+  "plugin": "com.thelads.core.v1_21_11.feature.async.AsyncMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ChunkMapAsyncMixin",
+    "EntityAsyncMixin",
+    "EntitySectionCallbackAsyncMixin",
+    "EntitySectionManagerAsyncMixin",
+    "LevelAsyncMixin",
+    "LevelRandomAccessor",
+    "LevelTicksAsyncMixin",
+    "LivingEntityAsyncMixin",
+    "MobAsyncMixin",
+    "NeighborUpdaterAsyncMixin",
+    "PathNavigationAsyncMixin",
+    "PathTypeCacheAsyncMixin",
+    "PoiManagerAsyncMixin",
+    "SectionStorageAsyncMixin",
+    "ServerChunkCacheAsyncMixin",
+    "ServerLevelAsyncMixin",
+    "ServerPlayerAsyncMixin",
+    "SharedStateAsyncMixins$Criteria",
+    "SharedStateAsyncMixins$GameEvents",
+    "SharedStateAsyncMixins$LootRolls",
+    "SharedStateAsyncMixins$LootSequences",
+    "SharedStateAsyncMixins$SectionLists"
+  ],
+  "client": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

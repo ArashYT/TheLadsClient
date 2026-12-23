@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.thelads.core.v1_21_1.mixin.social",
+  "compatibilityLevel": "JAVA_21",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixins": [
+    "ServerConnectionListenerMixin",
+    "ServerConnectionListenerAccessor121",
+    "PlayerListLoginFilterMixin",
+    "ServerChatMuteMixin"
+  ],
+  "client": [
+    "IntegratedServerAccessor121",
+    "IntegratedServerPublishMixin121",
+    "ChatClickActionMixin",
+    "ConnectScreenMixin"
+  ]
+}

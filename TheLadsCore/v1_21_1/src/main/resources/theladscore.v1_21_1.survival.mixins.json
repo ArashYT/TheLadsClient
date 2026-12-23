@@ -1,0 +1,25 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.thelads.core.v1_21_1.game.survival.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "ChatHistoryQaAccessor121",
+    "CreeperQaInvoker121",
+    "SurvivalFireBlockInvoker121",
+    "SurvivalAnimalFoodMixin121",
+    "SurvivalMobFoodPickupMixin121",
+    "SurvivalBerryBushMixin121",
+    "SurvivalBoat360Mixin121",
+    "SurvivalCreeperDropsMixin121",
+    "SurvivalElytraSwimMixin121",
+    "SurvivalEnchantmentDurabilityMixin121",
+    "SurvivalFasterObsidianMixin121",
+    "SurvivalStableBlockDropsMixin121",
+    "SurvivalStableItemEntityMixin121",
+    "SurvivalLightmapBrightnessMixin121"
+  ]
+}

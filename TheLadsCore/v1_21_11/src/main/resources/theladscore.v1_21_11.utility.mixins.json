@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.thelads.core.v1_21_11.utility.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "AnimalMixin12111",
+    "BreedingLabelsMixin12111",
+    "EnderTooltipMixin12111",
+    "GuardsMixin12111",
+    "PackModelAccessor12111",
+    "PackScreenMixin12111"
+  ]
+}
