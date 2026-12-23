@@ -525,7 +525,7 @@ public static class ExperiencesService
                 status?.Invoke("Downloading the updated pack...");
                 await DownloadArchiveAsync(http, pinned, archive, exp.PackArchiveSha256, status, token);
             }
-            catch (Exception e) when (e is HttpRequestException or InvalidDataException or IOException || (e is TaskCanceledException && !token.IsCancellationRequested))
+            catch (Exception e) when (e is HttpRequestException or InvalidDataException or IOException or TimeoutException || (e is TaskCanceledException && !token.IsCancellationRequested))
             {
                 status?.Invoke("Could not download the updated pack; using the one already downloaded.");
             }

@@ -215,9 +215,11 @@ public class ExperiencesServiceTests : IDisposable
     {
         public byte[] Body = Array.Empty<byte>();
         public int Requests;
+        public Exception? Fail;
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
         {
             Requests++;
+            if (Fail != null) return Task.FromException<HttpResponseMessage>(Fail);
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(Body) });
         }
     }
@@ -243,6 +245,25 @@ public class ExperiencesServiceTests : IDisposable
         // Cached: a second call does not download again.
         await ExperiencesService.EnsurePackSourceAsync(_tempDir, exp, http, null, CancellationToken.None);
         Assert.Equal(1, handler.Requests);
+    }
+
+    [Fact]
+    public async Task StaleArchive_IsKept_WhenTheNewDownloadStalls()
+    {
+        var zip = PackZip(SamplePack);
+        var handler = new FakeHandler { Body = zip };
+        using var http = new HttpClient(handler);
+        var exp = ExperiencesService.ZeroSmp with
+        {
+            PackArchiveUrl = "https://packs.example.invalid/zero-smp.zip",
+            PackArchiveSha256 = Convert.ToHexString(SHA256.HashData(zip))
+        };
+        await ExperiencesService.EnsurePackSourceAsync(_tempDir, exp, http, null, CancellationToken.None);
+
+        handler.Fail = new TimeoutException("stalled");
+        var source = await ExperiencesService.EnsurePackSourceAsync(_tempDir, exp with { PackArchiveSha256 = new string('0', 64) }, http, null, CancellationToken.None);
+
+        Assert.True(File.Exists(Path.Combine(source, "overrides", "mods", "alpha.jar")));
     }
 
     [Fact]
