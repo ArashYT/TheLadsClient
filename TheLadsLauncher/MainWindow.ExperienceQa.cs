@@ -9,7 +9,7 @@ namespace TheLadsLauncher;
 
 /// <summary>
 /// --preview-experience-update &lt;outputDir&gt; [--start-game] (sandbox only, like the other --preview- modes): the Lads SMP Reborn card's
-/// Play path without the window and without an invited Microsoft account. It runs the same calls as ExperiencesView.LadsSmpRebornPlay_Click:
+/// Play path without the window and without an invited Microsoft account. It runs the same calls as ExperiencesView.PlayInvite:
 /// install from the pinned pack when the instance does not exist, else keep it; apply the pack patches it has not had yet (the bundled ones
 /// included); bring the Fabric Loader to the pinned version; with --start-game also launch it through ModpackLauncher.LaunchAsync as an
 /// offline test player (debug builds only). Writes experience-update.log to the output folder, then exits.

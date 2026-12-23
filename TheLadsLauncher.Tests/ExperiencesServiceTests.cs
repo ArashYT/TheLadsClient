@@ -174,16 +174,28 @@ public class ExperiencesServiceTests : IDisposable
         Assert.False(ExperiencesService.IsInstalled(_tempDir, "zero-smp-1.20.1"));
     }
 
-    [Fact]
-    public async Task NewerArchive_ReplacesTheExtractedCopy()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task NewerArchive_ReplacesTheExtractedCopy(bool recordLess)
     {
         var archive = ExperiencesService.PackArchivePath(_tempDir, "zero-smp-1.20.1");
         Directory.CreateDirectory(Path.GetDirectoryName(archive)!);
         File.WriteAllBytes(archive, PackZip(("overrides/mods/old.jar", "old")));
-        await ExperiencesService.InstallZeroSmpAsync(_tempDir, null, CancellationToken.None);
+        var first = await ExperiencesService.InstallZeroSmpAsync(_tempDir, null, CancellationToken.None);
+        var mods = Path.Combine(first.GameDirectory, "mods");
+        File.WriteAllText(Path.Combine(mods, "players-own.jar"), "mine");
+        var recommended = ExperiencesService.ZeroSmp.RecommendedRamMb;
+        first.MaxRamMb = recordLess ? recommended - 1024 : recommended + 1024;
+        Modpacks.Save(first);
+        // recordLess: an instance installed before the launcher kept a list of the pack's jars.
+        if (recordLess) File.Delete(Path.Combine(first.Directory, ".lads-pack-mods.txt"));
 
         File.WriteAllBytes(archive, PackZip(("overrides/mods/new.jar", "new"), ("overrides/config/x.toml", "x")));
         var instance = await ExperiencesService.InstallZeroSmpAsync(_tempDir, null, CancellationToken.None);
+        Assert.False(File.Exists(Path.Combine(mods, "old.jar")));
+        Assert.True(File.Exists(Path.Combine(mods, "players-own.jar")));
+        Assert.Equal(recordLess ? recommended : recommended + 1024, instance.MaxRamMb);
 
         var source = ExperiencesService.PackSourceDirectory(_tempDir, "zero-smp-1.20.1");
         Assert.False(File.Exists(Path.Combine(source, "overrides", "mods", "old.jar")));
@@ -207,9 +219,11 @@ public class ExperiencesServiceTests : IDisposable
     {
         public byte[] Body = Array.Empty<byte>();
         public int Requests;
+        public Exception? Fail;
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
         {
             Requests++;
+            if (Fail != null) return Task.FromException<HttpResponseMessage>(Fail);
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(Body) });
         }
     }
@@ -235,6 +249,25 @@ public class ExperiencesServiceTests : IDisposable
         // Cached: a second call does not download again.
         await ExperiencesService.EnsurePackSourceAsync(_tempDir, exp, http, null, CancellationToken.None);
         Assert.Equal(1, handler.Requests);
+    }
+
+    [Fact]
+    public async Task StaleArchive_IsKept_WhenTheNewDownloadStalls()
+    {
+        var zip = PackZip(SamplePack);
+        var handler = new FakeHandler { Body = zip };
+        using var http = new HttpClient(handler);
+        var exp = ExperiencesService.ZeroSmp with
+        {
+            PackArchiveUrl = "https://packs.example.invalid/zero-smp.zip",
+            PackArchiveSha256 = Convert.ToHexString(SHA256.HashData(zip))
+        };
+        await ExperiencesService.EnsurePackSourceAsync(_tempDir, exp, http, null, CancellationToken.None);
+
+        handler.Fail = new TimeoutException("stalled");
+        var source = await ExperiencesService.EnsurePackSourceAsync(_tempDir, exp with { PackArchiveSha256 = new string('0', 64) }, http, null, CancellationToken.None);
+
+        Assert.True(File.Exists(Path.Combine(source, "overrides", "mods", "alpha.jar")));
     }
 
     [Fact]
@@ -608,9 +641,30 @@ public class ExperiencesServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task InviteOnly_ShowsOnlyWhenBotSaysInvited_AndKeepsLastAnswerOffline()
+    public async Task ArashRyleigh_IsListed_InviteOnly_AndPublished()
     {
-        var exp = ExperiencesService.LadsSmpReborn;
+        var exp = ExperiencesService.ArashRyleigh;
+        Assert.Contains(exp, ExperiencesService.AllExperiences);
+        Assert.Equal("arash-ryleigh-1.21.1", exp.Id);
+        Assert.Equal("1.21.1", exp.McVersion);
+        Assert.Equal("0.20.1", exp.LoaderVersion);
+        Assert.True(exp.InviteOnly);
+        Assert.Equal(274, exp.ModCount);
+        Assert.Equal(10240, exp.RecommendedRamMb);
+        Assert.StartsWith("https://bot.arashyt.ca/packs/", exp.PackArchiveUrl);
+        Assert.Matches("^[0-9A-Fa-f]{64}$", exp.PackArchiveSha256);
+        var unpublished = exp with { PackArchiveUrl = "", PackArchiveSha256 = "" };
+        var error = await Assert.ThrowsAsync<FileNotFoundException>(() =>
+            ExperiencesService.InstallExperienceAsync(unpublished, _tempDir, null, CancellationToken.None, new HttpClient(new RouteHandler())));
+        Assert.Contains("not available yet", error.Message);
+    }
+
+    [Theory]
+    [InlineData("lads-smp-reborn-26.3")]
+    [InlineData("arash-ryleigh-1.21.1")]
+    public async Task InviteOnly_ShowsOnlyWhenBotSaysInvited_AndKeepsLastAnswerOffline(string id)
+    {
+        var exp = ExperiencesService.AllExperiences.Single(e => e.Id == id);
         Assert.True(await ExperiencesService.HasAccessAsync(_tempDir, ExperiencesService.ZeroSmp, Array.Empty<string>()));
         Assert.False(await ExperiencesService.HasAccessAsync(_tempDir, exp, Array.Empty<string>()));
 
@@ -621,6 +675,19 @@ public class ExperiencesServiceTests : IDisposable
         var offline = new HttpClient(new RouteHandler()); // every request 404s
         Assert.True(await ExperiencesService.HasAccessAsync(_tempDir, exp, new[] { "alice", "bob" }, offline));
         Assert.False(await ExperiencesService.HasAccessAsync(_tempDir, exp, new[] { "mallory" }, offline));
+
+        // Invite withdrawn: the cached yes goes, and offline stays hidden.
+        var cache = Path.Combine(ExperiencesService.PackRoot(_tempDir, exp.Id), "access.json");
+        var no = new RouteHandler();
+        no.Add(ExperiencesService.AccessEndpoint + exp.Id + "/access?u=alice&u=bob", Encoding.UTF8.GetBytes("{\"allowed\":false}"));
+        Assert.False(await ExperiencesService.HasAccessAsync(_tempDir, exp, new[] { "alice", "bob" }, new HttpClient(no)));
+        Assert.False(File.Exists(cache));
+        Assert.False(await ExperiencesService.HasAccessAsync(_tempDir, exp, new[] { "alice", "bob" }, offline));
+
+        // Never invited: no folder for the pack at all.
+        Directory.Delete(Path.GetDirectoryName(cache)!, true);
+        Assert.False(await ExperiencesService.HasAccessAsync(_tempDir, exp, new[] { "alice", "bob" }, new HttpClient(no)));
+        Assert.False(Directory.Exists(Path.GetDirectoryName(cache)));
     }
 
     [Fact]
@@ -748,6 +815,8 @@ public class ExperiencesServiceTests : IDisposable
     [InlineData("zero-smp-1.20.1", true)]
     [InlineData("zero-smp-1.20.1-dev", true)]
     [InlineData("lads-smp-reborn-26.3", true)]
+    [InlineData("arash-ryleigh-1.21.1", true)]
+    [InlineData("arash-ryleigh-1.21.1-dev", true)]
     [InlineData("my-fabric-pack", false)]
     public void ExperienceInstancesAreKeptOutOfMyModpacks(string instanceId, bool experience)
     {

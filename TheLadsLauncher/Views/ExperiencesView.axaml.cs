@@ -24,7 +24,6 @@ public partial class ExperiencesView : UserControl
 
     private static readonly HttpClient Http = ExperiencesService.DefaultHttp;
     private static string DataDirectory => PathService.Instance.BaseDirectory;
-    private static string LadsSmpRebornInstanceId => ExperiencesService.ActiveLadsSmpRebornInstanceId();
     private static string ZeroSmpInstanceId => ExperiencesService.ActiveZeroSmpInstanceId();
     private MainWindow? Host => TopLevel.GetTopLevel(this) as MainWindow;
 
@@ -37,9 +36,25 @@ public partial class ExperiencesView : UserControl
     public static ExperiencesService.ExperienceButtonState GetLadsSmpRebornButtonState(bool installed, bool isRunning = false, bool isBusy = false, bool allowMultiInstance = false)
         => ExperiencesService.GetLadsSmpRebornButtonState(installed, isRunning, isBusy, allowMultiInstance);
 
-    private readonly List<RunningInstance> _runningLadsSmpReborn = new();
+    /// <summary>The controls and live state of one invite-only card; they all share the same handlers.</summary>
+    private sealed class InviteCard
+    {
+        public required ExperienceDefinition Exp;
+        public required Border Card, Badge, InstancesBar;
+        public required TextBlock BadgeText, StatusText, DropdownText, ModsText;
+        public required Button PlayBtn, CancelBtn, FolderBtn, ReinstallBtn, DropdownBtn;
+        public required NumericUpDown RamBox;
+        public required ProgressBar ProgressBar;
+        public required WrapPanel QuickButtons;
+        public required ComboBox AccountSelector;
+        public readonly List<RunningInstance> Running = new();
+        public CancellationTokenSource? Cts;
+        public GraphicsRenderer.Relaunch? Relaunch; // the next PlayInvite restarts it for the shader toggle
+        public string InstanceId => ExperiencesService.ActiveInstanceId(Exp);
+    }
+
+    private readonly InviteCard[] _inviteCards;
     private readonly List<RunningInstance> _runningZeroSmp = new();
-    private CancellationTokenSource? _ladsSmpRebornCts;
     private CancellationTokenSource? _zeroSmpCts;
     private bool _syncingAutoJoin;
     private bool _syncingAccounts;
@@ -47,7 +62,6 @@ public partial class ExperiencesView : UserControl
     private string? _accessKey; // the account names last sent to the invite check
     private DateTime _accessCheckedUtc;
     private bool _raceRetry; // the next ZeroSmpPlay_Click is the launcher's own one retry after a known mod-loading race
-    private GraphicsRenderer.Relaunch? _ladsSmpRebornRelaunch; // the next LadsSmpRebornPlay_Click restarts it for the shader toggle
 
     public static int BinaryMbToRamGb(int mb) =>
         Math.Clamp((int)Math.Round(mb / 1024.0), 1, 32);
@@ -69,6 +83,13 @@ public partial class ExperiencesView : UserControl
         statusText.IsVisible = !string.IsNullOrWhiteSpace(text);
     }
 
+    // Posted behind the earlier progress reports, then announced so the Play page's card shows the same error.
+    private void ReportFailure(TextBlock statusText, string message) => Dispatcher.UIThread.Post(() =>
+    {
+        SetStatusText(statusText, message);
+        StateChanged?.Invoke();
+    });
+
     private static bool HasRunningProcess(List<RunningInstance> list)
     {
         list.RemoveAll(i =>
@@ -79,10 +100,10 @@ public partial class ExperiencesView : UserControl
         return list.Count > 0;
     }
 
-    /// <summary>The Zero SMP and Lads SMP Reborn games started here, and whether one is installing or launching: a launcher update
+    /// <summary>The Experience games started here, and whether one is installing or launching: a launcher update
     /// must not restart over them, nor X close the launcher (their post-exit switches run here).</summary>
-    internal IEnumerable<Process> RunningGames => _runningZeroSmp.Concat(_runningLadsSmpReborn).Select(i => i.Process);
-    internal bool IsBusy => _zeroSmpCts != null || _ladsSmpRebornCts != null;
+    internal IEnumerable<Process> RunningGames => _runningZeroSmp.Concat(_inviteCards.SelectMany(c => c.Running)).Select(i => i.Process);
+    internal bool IsBusy => _zeroSmpCts != null || _inviteCards.Any(c => c.Cts != null);
 
     private static string FormatLoader(string? loader) =>
         string.IsNullOrEmpty(loader) ? "" : char.ToUpperInvariant(loader[0]) + loader[1..];
@@ -98,13 +119,44 @@ public partial class ExperiencesView : UserControl
     {
         InitializeComponent();
         ZeroSmpServerText.Text = ExperiencesService.ZeroSmp.ServerAddress; // the one place the address is written down
-        LadsSmpRebornModsText.Text = $"{ExperiencesService.LadsSmpReborn.ModCount} Mods"; // as the pin (the card said 225 since 1.9.10)
         ZeroSmpModsText.Text = $"{ExperiencesService.ZeroSmp.ModCount} Mods";
-        ToolTip.SetTip(LadsSmpRebornRamBox, $"{ExperiencesService.LadsSmpReborn.RecommendedRamMb} MB");
         ToolTip.SetTip(ZeroSmpRamBox, $"{ExperiencesService.ZeroSmp.RecommendedRamMb} MB");
+        _inviteCards = new[]
+        {
+            new InviteCard
+            {
+                Exp = ExperiencesService.LadsSmpReborn, Card = LadsSmpRebornCard, ModsText = LadsSmpRebornModsText,
+                Badge = LadsSmpRebornStatusBadge, BadgeText = LadsSmpRebornStatusBadgeText, StatusText = LadsSmpRebornStatusText,
+                RamBox = LadsSmpRebornRamBox, ProgressBar = LadsSmpRebornProgressBar, AccountSelector = LadsSmpRebornAccountSelector,
+                PlayBtn = LadsSmpRebornPlayBtn, CancelBtn = LadsSmpRebornCancelBtn, FolderBtn = LadsSmpRebornFolderBtn, ReinstallBtn = LadsSmpRebornReinstallBtn,
+                DropdownBtn = LadsSmpRebornInstancesDropdownBtn, DropdownText = LadsSmpRebornInstancesDropdownText,
+                InstancesBar = LadsSmpRebornInstancesBar, QuickButtons = LadsSmpRebornInstancesQuickButtons,
+            },
+            new InviteCard
+            {
+                Exp = ExperiencesService.ArashRyleigh, Card = ArashRyleighCard, ModsText = ArashRyleighModsText,
+                Badge = ArashRyleighStatusBadge, BadgeText = ArashRyleighStatusBadgeText, StatusText = ArashRyleighStatusText,
+                RamBox = ArashRyleighRamBox, ProgressBar = ArashRyleighProgressBar, AccountSelector = ArashRyleighAccountSelector,
+                PlayBtn = ArashRyleighPlayBtn, CancelBtn = ArashRyleighCancelBtn, FolderBtn = ArashRyleighFolderBtn, ReinstallBtn = ArashRyleighReinstallBtn,
+                DropdownBtn = ArashRyleighInstancesDropdownBtn, DropdownText = ArashRyleighInstancesDropdownText,
+                InstancesBar = ArashRyleighInstancesBar, QuickButtons = ArashRyleighInstancesQuickButtons,
+            },
+        };
+        foreach (var card in _inviteCards)
+        {
+            card.ModsText.Text = $"{card.Exp.ModCount} Mods"; // as the pin (the card said 225 since 1.9.10)
+            ((Control)card.ModsText.Parent!).IsVisible = card.Exp.ModCount > 0; // the whole chip
+            ToolTip.SetTip(card.RamBox, $"{card.Exp.RecommendedRamMb} MB");
+            card.PlayBtn.Click += (_, _) => PlayInvite(card);
+            card.CancelBtn.Click += (_, _) => Cancel(card.Cts, card.StatusText);
+            card.FolderBtn.Click += (_, _) => OpenExperienceFolder(card.InstanceId, card.StatusText);
+            card.ReinstallBtn.Click += (_, _) => ReinstallInvite(card);
+            card.RamBox.ValueChanged += (_, _) => OnRamBoxValueChanged(card.RamBox, card.InstanceId, card.Exp.RecommendedRamMb);
+            card.AccountSelector.SelectionChanged += (_, _) => SelectAccount(card.AccountSelector);
+        }
         // The Play page's cards mirror these cards; every status message (install steps, launch) reaches them through here.
-        LadsSmpRebornStatusText.GetObservable(TextBlock.TextProperty).Subscribe(new Avalonia.Reactive.AnonymousObserver<string?>(_ => StateChanged?.Invoke()));
-        ZeroSmpStatusText.GetObservable(TextBlock.TextProperty).Subscribe(new Avalonia.Reactive.AnonymousObserver<string?>(_ => StateChanged?.Invoke()));
+        foreach (var text in _inviteCards.Select(c => c.StatusText).Append(ZeroSmpStatusText))
+            text.GetObservable(TextBlock.TextProperty).Subscribe(new Avalonia.Reactive.AnonymousObserver<string?>(_ => StateChanged?.Invoke()));
     }
 
     /// <summary>Raised whenever an experience's installed/running/busy state or status message may have changed.</summary>
@@ -115,22 +167,22 @@ public partial class ExperiencesView : UserControl
 
     internal HomeState GetHomeState(ExperienceDefinition exp)
     {
-        bool reborn = exp == ExperiencesService.LadsSmpReborn;
-        string instanceId = reborn ? LadsSmpRebornInstanceId : ZeroSmpInstanceId;
+        var card = _inviteCards.FirstOrDefault(c => c.Exp.Id == exp.Id); // null: Zero SMP
+        string instanceId = card?.InstanceId ?? ZeroSmpInstanceId;
         bool installed = ExperiencesService.IsInstalled(DataDirectory, instanceId);
-        bool running = HasRunningProcess(reborn ? _runningLadsSmpReborn : _runningZeroSmp);
-        bool busy = (reborn ? _ladsSmpRebornCts : _zeroSmpCts) != null;
+        bool running = HasRunningProcess(card?.Running ?? _runningZeroSmp);
+        bool busy = (card != null ? card.Cts : _zeroSmpCts) != null;
         var button = ExperiencesService.GetExperienceButtonState(exp, installed, running, busy, Host?.ModpackSettings.AllowMultiInstance == true);
         string? pack = installed ? ExperiencesService.GetInstance(DataDirectory, instanceId)?.PackVersion : null;
-        string? message = (reborn ? LadsSmpRebornStatusText : ZeroSmpStatusText).Text;
-        return new HomeState(!reborn || LadsSmpRebornCard.IsVisible, installed, running, busy, pack, message, button);
+        string? message = (card?.StatusText ?? ZeroSmpStatusText).Text;
+        return new HomeState(card?.Card.IsVisible ?? true, installed, running, busy, pack, message, button);
     }
 
     /// <summary>The Play page's card button: the same handler as the Experiences card's own Play / Install button.</summary>
     internal void StartExperience(ExperienceDefinition exp)
     {
         RefreshState(); // the account selector the handler reads
-        if (exp == ExperiencesService.LadsSmpReborn) LadsSmpRebornPlay_Click(null, new RoutedEventArgs());
+        if (_inviteCards.FirstOrDefault(c => c.Exp.Id == exp.Id) is { } card) PlayInvite(card);
         else ZeroSmpPlay_Click(null, new RoutedEventArgs());
     }
 
@@ -168,32 +220,19 @@ public partial class ExperiencesView : UserControl
 
         bool allowMultiInstance = Host?.ModpackSettings.AllowMultiInstance == true;
 
-        // 1. Refresh The Lads SMP Reborn card
+        // 1. Refresh the invite-only cards
         RefreshInviteAccess();
-        var ladsId = LadsSmpRebornInstanceId;
-        if (string.Equals(ladsId, ExperiencesService.LadsSmpRebornDevId, StringComparison.OrdinalIgnoreCase))
+        foreach (var card in _inviteCards)
         {
-            ExperiencesService.EnsureDevLadsSmpRebornSeeded(DataDirectory);
+            var id = card.InstanceId;
+            if (string.Equals(id, ExperiencesService.DevInstanceId(card.Exp), StringComparison.OrdinalIgnoreCase))
+            {
+                ExperiencesService.EnsureDevExperienceSeeded(DataDirectory, card.Exp);
+            }
+            RefreshCardState(card.Exp, id, card.Running, card.Cts != null, allowMultiInstance, card.PlayBtn, card.CancelBtn,
+                card.Badge, card.BadgeText, card.StatusText, card.RamBox, card.FolderBtn, card.ReinstallBtn,
+                card.DropdownBtn, card.DropdownText, card.InstancesBar, card.QuickButtons, card.ProgressBar);
         }
-        RefreshCardState(
-            ExperiencesService.LadsSmpReborn,
-            ladsId,
-            _runningLadsSmpReborn,
-            _ladsSmpRebornCts != null,
-            allowMultiInstance,
-            LadsSmpRebornPlayBtn,
-            LadsSmpRebornCancelBtn,
-            LadsSmpRebornStatusBadge,
-            LadsSmpRebornStatusBadgeText,
-            LadsSmpRebornStatusText,
-            LadsSmpRebornRamBox,
-            LadsSmpRebornFolderBtn,
-            LadsSmpRebornReinstallBtn,
-            LadsSmpRebornInstancesDropdownBtn,
-            LadsSmpRebornInstancesDropdownText,
-            LadsSmpRebornInstancesBar,
-            LadsSmpRebornInstancesQuickButtons,
-            LadsSmpRebornProgressBar);
 
         // 2. Refresh Zero SMP card
         var zeroId = ZeroSmpInstanceId;
@@ -229,24 +268,35 @@ public partial class ExperiencesView : UserControl
             ZeroSmpAutoJoinCheck.IsChecked = host.ModpackSettings.ZeroSmpAutoJoin;
             _syncingAutoJoin = false;
 
-            SyncAccountSelector(host, LadsSmpRebornAccountSelector);
+            foreach (var card in _inviteCards) SyncAccountSelector(host, card.AccountSelector);
             SyncAccountSelector(host, ZeroSmpAccountSelector);
         }
         StateChanged?.Invoke();
     }
 
-    /// <summary>Invite-only: the Lads SMP Reborn card shows only when one of the Microsoft accounts is invited (/smp_invite on Discord).</summary>
-    private async void RefreshInviteAccess()
+    /// <summary>Invite-only: a card shows only when one of the Microsoft accounts is invited (/smp_invite on Discord).</summary>
+    private void RefreshInviteAccess()
     {
         var names = Host?.GetAccountSummaries().Where(a => a.type == "microsoft").Select(a => a.username).ToList() ?? new List<string>();
         var key = string.Join(",", names.OrderBy(n => n, StringComparer.OrdinalIgnoreCase));
         if (key == _accessKey && DateTime.UtcNow - _accessCheckedUtc < TimeSpan.FromMinutes(1)) return;
+        if (key != _accessKey)
+        {
+            // Other accounts than the ones last checked: hidden until the answer for these is in.
+            foreach (var card in _inviteCards) card.Card.IsVisible = false;
+            StateChanged?.Invoke();
+        }
         _accessKey = key;
         _accessCheckedUtc = DateTime.UtcNow;
+        foreach (var card in _inviteCards) CheckAccess(card, key, names);
+    }
+
+    private async void CheckAccess(InviteCard card, string key, List<string> names)
+    {
         bool allowed;
-        try { allowed = await ExperiencesService.HasAccessAsync(DataDirectory, ExperiencesService.LadsSmpReborn, names); }
+        try { allowed = await ExperiencesService.HasAccessAsync(DataDirectory, card.Exp, names); }
         catch { allowed = false; }
-        if (key == _accessKey) { LadsSmpRebornCard.IsVisible = allowed; StateChanged?.Invoke(); }
+        if (key == _accessKey) { card.Card.IsVisible = allowed; StateChanged?.Invoke(); }
     }
 
     private void RefreshCardState(
@@ -322,26 +372,16 @@ public partial class ExperiencesView : UserControl
         UpdateRunningInstancesUi(exp, runningList, busy, statusText, progressBar, instancesDropdownBtn, instancesDropdownText, instancesBar, instancesQuickButtons);
     }
 
-    private void LadsSmpRebornCancel_Click(object? sender, RoutedEventArgs e)
+    private static void Cancel(CancellationTokenSource? source, TextBlock statusText)
     {
-        if (_ladsSmpRebornCts is { IsCancellationRequested: false } cts)
+        if (source is { IsCancellationRequested: false })
         {
-            SetStatusText(LadsSmpRebornStatusText, "Cancelling...");
-            cts.Cancel();
+            SetStatusText(statusText, "Cancelling...");
+            source.Cancel();
         }
     }
 
-    private void ZeroSmpCancel_Click(object? sender, RoutedEventArgs e)
-    {
-        if (_zeroSmpCts is { IsCancellationRequested: false } cts)
-        {
-            SetStatusText(ZeroSmpStatusText, "Cancelling...");
-            cts.Cancel();
-        }
-    }
-
-    private void LadsSmpRebornRamBox_ValueChanged(object? sender, NumericUpDownValueChangedEventArgs e) =>
-        OnRamBoxValueChanged(LadsSmpRebornRamBox, LadsSmpRebornInstanceId, ExperiencesService.LadsSmpReborn.RecommendedRamMb);
+    private void ZeroSmpCancel_Click(object? sender, RoutedEventArgs e) => Cancel(_zeroSmpCts, ZeroSmpStatusText);
 
     private void ZeroSmpRamBox_ValueChanged(object? sender, NumericUpDownValueChangedEventArgs e) =>
         OnRamBoxValueChanged(ZeroSmpRamBox, ZeroSmpInstanceId, ExperiencesService.ZeroSmp.RecommendedRamMb);
@@ -395,19 +435,12 @@ public partial class ExperiencesView : UserControl
         }
     }
 
-    private void LadsSmpRebornAccountSelector_SelectionChanged(object? sender, SelectionChangedEventArgs e)
-    {
-        if (_syncingAccounts || Host is not { } host) return;
-        if (LadsSmpRebornAccountSelector?.SelectedItem is AccountChoice { Name: var name })
-        {
-            host.SelectLaunchAccount(name);
-        }
-    }
+    private void ZeroSmpAccountSelector_SelectionChanged(object? sender, SelectionChangedEventArgs e) => SelectAccount(ZeroSmpAccountSelector);
 
-    private void ZeroSmpAccountSelector_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+    private void SelectAccount(ComboBox? selector)
     {
         if (_syncingAccounts || Host is not { } host) return;
-        if (ZeroSmpAccountSelector?.SelectedItem is AccountChoice { Name: var name })
+        if (selector?.SelectedItem is AccountChoice { Name: var name })
         {
             host.SelectLaunchAccount(name);
         }
@@ -595,30 +628,32 @@ public partial class ExperiencesView : UserControl
         host.ModpackSettings.Save();
     }
 
-    private async void LadsSmpRebornPlay_Click(object? sender, RoutedEventArgs e)
+    private async void PlayInvite(InviteCard card)
     {
-        var relaunch = _ladsSmpRebornRelaunch;
-        _ladsSmpRebornRelaunch = null;
+        var relaunch = card.Relaunch;
+        card.Relaunch = null;
         if (Host is not { } host) return;
-        if (_ladsSmpRebornCts != null) return;
-        if (HasRunningProcess(_runningLadsSmpReborn) && !host.ModpackSettings.AllowMultiInstance) return;
+        if (!card.Card.IsVisible) return; // not invited, or the check for these accounts is still running
+        if (card.Cts != null) return;
+        if (HasRunningProcess(card.Running) && !host.ModpackSettings.AllowMultiInstance) return;
 
-        var exp = ExperiencesService.LadsSmpReborn;
-        var instanceId = LadsSmpRebornInstanceId;
-        if (string.Equals(instanceId, ExperiencesService.LadsSmpRebornDevId, StringComparison.OrdinalIgnoreCase))
+        var exp = card.Exp;
+        var instanceId = card.InstanceId;
+        if (string.Equals(instanceId, ExperiencesService.DevInstanceId(exp), StringComparison.OrdinalIgnoreCase))
         {
-            ExperiencesService.EnsureDevLadsSmpRebornSeeded(DataDirectory);
+            ExperiencesService.EnsureDevExperienceSeeded(DataDirectory, exp);
         }
 
         bool installed = ExperiencesService.IsInstalled(DataDirectory, instanceId);
-        _ladsSmpRebornCts = new CancellationTokenSource();
-        var token = _ladsSmpRebornCts.Token;
+        card.Cts = new CancellationTokenSource();
+        var token = card.Cts.Token;
 
-        LadsSmpRebornProgressBar.IsVisible = true;
-        LadsSmpRebornProgressBar.Value = 0;
+        card.ProgressBar.IsVisible = true;
+        card.ProgressBar.Value = 0;
+        SetStatusText(card.StatusText, ""); // an old "Failed:" must not show as the busy line
         RefreshState();
 
-        void Report(string message) => Dispatcher.UIThread.Post(() => SetStatusText(LadsSmpRebornStatusText, message));
+        void Report(string message) => Dispatcher.UIThread.Post(() => SetStatusText(card.StatusText, message));
 
         try
         {
@@ -626,17 +661,17 @@ public partial class ExperiencesView : UserControl
             if (!installed)
             {
                 Report($"Installing {exp.Title} isolated instance...");
-                instance = await ExperiencesService.InstallLadsSmpRebornAsync(DataDirectory, Report, token, Http, instanceId);
+                instance = await ExperiencesService.InstallExperienceAsync(exp, DataDirectory, Report, token, Http, instanceId);
             }
             else
             {
                 instance = ExperiencesService.GetInstance(DataDirectory, instanceId)
-                           ?? await ExperiencesService.InstallLadsSmpRebornAsync(DataDirectory, Report, token, Http, instanceId);
+                           ?? await ExperiencesService.InstallExperienceAsync(exp, DataDirectory, Report, token, Http, instanceId);
             }
 
-            if (LadsSmpRebornRamBox.Value.HasValue)
+            if (card.RamBox.Value.HasValue)
             {
-                instance.MaxRamMb = RamGbToBinaryMb(LadsSmpRebornRamBox.Value, exp.RecommendedRamMb);
+                instance.MaxRamMb = RamGbToBinaryMb(card.RamBox.Value, exp.RecommendedRamMb);
                 Modpacks.Save(instance);
             }
 
@@ -657,9 +692,9 @@ public partial class ExperiencesView : UserControl
             var launchedUtc = DateTime.UtcNow;
             InstanceAnalyticsService.RecordLaunch(instance.Directory, instance.Id);
 
-            int instNumber = NextInstanceNumber(_runningLadsSmpReborn);
+            int instNumber = NextInstanceNumber(card.Running);
             var runningInst = new RunningInstance(instNumber, session.Username ?? "Player", process);
-            _runningLadsSmpReborn.Add(runningInst);
+            card.Running.Add(runningInst);
             process.EnableRaisingEvents = true;
             process.Exited += (_, _) => Dispatcher.UIThread.Post(() =>
             {
@@ -667,25 +702,25 @@ public partial class ExperiencesView : UserControl
                 try { start = process.StartTime.ToUniversalTime(); } catch { }
                 var sessionDuration = start != null ? DateTime.UtcNow - start.Value : (DateTime.UtcNow - launchedUtc);
                 InstanceAnalyticsService.RecordSessionExit(instance.Directory, instance.Id, sessionDuration);
-                _runningLadsSmpReborn.Remove(runningInst);
+                card.Running.Remove(runningInst);
                 bool wasCancelled = GameSession.WasCancelled(process);
                 int code = process.ExitCode;
                 host.ModpackLog($"{exp.Title} Instance {instNumber} ({runningInst.Username}) closed (exit code {code}).");
                 if (!wasCancelled)
                 {
-                    SetStatusText(LadsSmpRebornStatusText, code == 0
+                    SetStatusText(card.StatusText, code == 0
                         ? $"Instance {instNumber} ({runningInst.Username}) closed."
                         : $"Instance {instNumber} ({runningInst.Username}) closed with exit code {code}. See logs in Open Folder.");
                 }
-                if (!HasRunningProcess(_runningLadsSmpReborn) && _ladsSmpRebornCts == null) LadsSmpRebornProgressBar.IsVisible = false;
+                if (!HasRunningProcess(card.Running) && card.Cts == null) card.ProgressBar.IsVisible = false;
                 RefreshState();
                 host.ApplyNextAccountRequest(instance.GameDirectory);
                 host.ApplyNextVersionRequest(instance.GameDirectory);
                 // Closed from the in-game shader toggle: start again on the other renderer, back in the world or on the server.
                 if (!wasCancelled && GraphicsRenderer.TakeRelaunch(instance.GameDirectory, host.ModpackLog) is { } next)
                 {
-                    _ladsSmpRebornRelaunch = next;
-                    LadsSmpRebornPlay_Click(null, new RoutedEventArgs());
+                    card.Relaunch = next;
+                    PlayInvite(card);
                 }
             });
 
@@ -699,52 +734,54 @@ public partial class ExperiencesView : UserControl
         }
         catch (Exception error)
         {
-            Report("Failed: " + error.Message);
+            ReportFailure(card.StatusText, "Failed: " + error.Message);
             host.ModpackLog($"{exp.Title} error: {error}");
         }
         finally
         {
-            _ladsSmpRebornCts?.Dispose();
-            _ladsSmpRebornCts = null;
-            if (!HasRunningProcess(_runningLadsSmpReborn)) LadsSmpRebornProgressBar.IsVisible = false;
+            card.Cts?.Dispose();
+            card.Cts = null;
+            if (!HasRunningProcess(card.Running)) card.ProgressBar.IsVisible = false;
             RefreshState();
         }
     }
 
-    private void LadsSmpRebornFolder_Click(object? sender, RoutedEventArgs e) =>
-        OpenExperienceFolder(LadsSmpRebornInstanceId, LadsSmpRebornStatusText);
-
-    private async void LadsSmpRebornReinstall_Click(object? sender, RoutedEventArgs e)
+    private async void ReinstallInvite(InviteCard card)
     {
         if (Host is not { } host) return;
         bool confirmed = await host.ConfirmModpackAsync(
-            "Reinstall The Lads SMP Reborn",
+            $"Reinstall {card.Exp.Title}",
             "This will re-copy the modpack mods and default configurations. Your singleplayer worlds in saves/ will NOT be deleted.",
             "Reinstall");
 
         if (!confirmed) return;
 
-        _ladsSmpRebornCts = new CancellationTokenSource();
-        LadsSmpRebornProgressBar.IsVisible = true;
+        card.Cts = new CancellationTokenSource();
+        card.ProgressBar.IsVisible = true;
+        SetStatusText(card.StatusText, ""); // an old "Failed:" must not show as the busy line
         RefreshState();
 
-        void Report(string message) => Dispatcher.UIThread.Post(() => SetStatusText(LadsSmpRebornStatusText, message));
+        void Report(string message) => Dispatcher.UIThread.Post(() => SetStatusText(card.StatusText, message));
 
         try
         {
-            Report("Reinstalling The Lads SMP Reborn...");
-            await ExperiencesService.InstallLadsSmpRebornAsync(DataDirectory, Report, _ladsSmpRebornCts.Token, Http, LadsSmpRebornInstanceId);
-            Report("The Lads SMP Reborn reinstalled successfully.");
+            Report($"Reinstalling {card.Exp.Title}...");
+            await ExperiencesService.InstallExperienceAsync(card.Exp, DataDirectory, Report, card.Cts.Token, Http, card.InstanceId);
+            Report($"{card.Exp.Title} reinstalled successfully.");
+        }
+        catch (OperationCanceledException)
+        {
+            Report("Action cancelled.");
         }
         catch (Exception ex)
         {
-            Report("Reinstall failed: " + ex.Message);
+            ReportFailure(card.StatusText, "Reinstall failed: " + ex.Message);
         }
         finally
         {
-            _ladsSmpRebornCts?.Dispose();
-            _ladsSmpRebornCts = null;
-            LadsSmpRebornProgressBar.IsVisible = false;
+            card.Cts?.Dispose();
+            card.Cts = null;
+            card.ProgressBar.IsVisible = false;
             RefreshState();
         }
     }
@@ -769,6 +806,7 @@ public partial class ExperiencesView : UserControl
 
         ZeroSmpProgressBar.IsVisible = true;
         ZeroSmpProgressBar.Value = 0;
+        SetStatusText(ZeroSmpStatusText, ""); // an old "Failed:" must not show as the busy line
         RefreshState();
 
         void Report(string message) => Dispatcher.UIThread.Post(() => SetStatusText(ZeroSmpStatusText, message));
@@ -853,7 +891,7 @@ public partial class ExperiencesView : UserControl
         }
         catch (Exception error)
         {
-            Report("Failed: " + error.Message);
+            ReportFailure(ZeroSmpStatusText, "Failed: " + error.Message);
             host.ModpackLog($"Zero SMP error: {error}");
         }
         finally
@@ -900,6 +938,7 @@ public partial class ExperiencesView : UserControl
 
         _zeroSmpCts = new CancellationTokenSource();
         ZeroSmpProgressBar.IsVisible = true;
+        SetStatusText(ZeroSmpStatusText, ""); // an old "Failed:" must not show as the busy line
         RefreshState();
 
         void Report(string message) => Dispatcher.UIThread.Post(() => SetStatusText(ZeroSmpStatusText, message));
@@ -910,9 +949,13 @@ public partial class ExperiencesView : UserControl
             await ExperiencesService.InstallZeroSmpAsync(DataDirectory, Report, _zeroSmpCts.Token, Http, ZeroSmpInstanceId);
             Report("Zero SMP reinstalled successfully.");
         }
+        catch (OperationCanceledException)
+        {
+            Report("Action cancelled.");
+        }
         catch (Exception ex)
         {
-            Report("Reinstall failed: " + ex.Message);
+            ReportFailure(ZeroSmpStatusText, "Reinstall failed: " + ex.Message);
         }
         finally
         {

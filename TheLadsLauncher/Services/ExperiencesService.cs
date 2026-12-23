@@ -79,7 +79,24 @@ public static class ExperiencesService
 
     public const string ZeroSmpDevId = "zero-smp-1.20.1-dev";
 
-    public static readonly IReadOnlyList<ExperienceDefinition> AllExperiences = new[] { LadsSmpReborn, ZeroSmp };
+    public static readonly ExperienceDefinition ArashRyleigh = new(
+        Id: "arash-ryleigh-1.21.1",
+        Title: "Arash & Ryleigh :)",
+        Subtitle: "Private Modpack",
+        Description: "Our own cozy world: Cobblemon, cooking, building and exploring together.",
+        McVersion: "1.21.1",
+        Loader: "fabric",
+        LoaderVersion: GameVersionPolicy.DefaultFabricLoader("1.21.1"),
+        ModCount: 274,
+        ServerAddress: "",
+        IconAsset: "avares://TheLadsLauncher/Assets/arash_ryleigh_icon.png",
+        RecommendedRamMb: 10240, // 6 GB fails: the pack holds 7.8 GB of live heap
+        // A new pack build changes this one line (file name and checksum).
+        PackArchiveUrl: "https://bot.arashyt.ca/packs/arash-ryleigh-1.21.1-1.0.4-cdd9e7a32f4437a1.zip", PackArchiveSha256: "0636CB6B1DACE58FE76C9775DEDC91DF5546D1351A1D5AB6797CAE112DAFA20B",
+        InviteOnly: true
+    );
+
+    public static readonly IReadOnlyList<ExperienceDefinition> AllExperiences = new[] { LadsSmpReborn, ZeroSmp, ArashRyleigh };
 
     public static bool IsDevLauncherEnvironment()
     {
@@ -257,8 +274,13 @@ public static class ExperiencesService
             cts.CancelAfter(TimeSpan.FromSeconds(10));
             using var doc = JsonDocument.Parse(await (http ?? DefaultHttp).GetStringAsync(url, cts.Token));
             var allowed = doc.RootElement.GetProperty("allowed").GetBoolean();
-            Directory.CreateDirectory(Path.GetDirectoryName(cache)!);
-            File.WriteAllText(cache, JsonSerializer.Serialize(new { names = key, allowed }));
+            // An uninvited player gets no folder for the private pack; a withdrawn invite drops the cached yes.
+            if (allowed)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(cache)!);
+                File.WriteAllText(cache, JsonSerializer.Serialize(new { names = key, allowed }));
+            }
+            else if (File.Exists(cache)) File.Delete(cache);
             return allowed;
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
@@ -304,10 +326,27 @@ public static class ExperiencesService
         var rpDir = Path.Combine(gameDir, "resourcepacks");
 
         status?.Invoke($"Setting up {instanceTitle} instance...");
+        // The jars this pack put into mods/ before, so the ones a newer pack left out can go. An instance without the record
+        // (installed by an older launcher) is read from its extracted source, before a newer archive replaces that.
+        var record = Path.Combine(instDir, PackModsFile);
+        IEnumerable<string> previous;
+        try
+        {
+            previous = File.Exists(record) ? File.ReadAllLines(record)
+                : File.Exists(Path.Combine(instDir, "instance.json")) ? PackModNames(PackSourceDirectory(baseDirectory, exp.Id), gameDir)
+                : Array.Empty<string>();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or InvalidDataException)
+        {
+            previous = Array.Empty<string>(); // an unreadable record or old source: nothing is pruned this time
+        }
         var source = await EnsurePackSourceAsync(baseDirectory, exp, http, status, token);
+        var current = PackModNames(source, gameDir);
 
         Directory.CreateDirectory(modsDir);
         Directory.CreateDirectory(rpDir);
+        // Recorded before copying: an install that stops halfway must still know both sets.
+        File.WriteAllLines(record, previous.Union(current, StringComparer.OrdinalIgnoreCase));
         status?.Invoke("Installing modpack files and configurations...");
         await Task.Run(() =>
         {
@@ -357,6 +396,21 @@ public static class ExperiencesService
 
         EnsureExperienceServer(gameDir, exp);
 
+        // Only jars the pack itself put there: the player's own mods and the launcher's Core stay.
+        foreach (var name in previous.Except(current, StringComparer.OrdinalIgnoreCase))
+        {
+            if (name != Path.GetFileName(name) || !name.EndsWith(".jar", StringComparison.OrdinalIgnoreCase)
+                || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0
+                || name.Equals(ModpackCoreSync.BundledName, StringComparison.OrdinalIgnoreCase)) continue;
+            try
+            {
+                File.Delete(Path.Combine(modsDir, name));
+                File.Delete(Path.Combine(modsDir, name + ".disabled"));
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException) { }
+        }
+        File.WriteAllLines(record, current);
+
         var pack = ReadPackInfo(source);
         var defaultVersion = string.Equals(exp.Id, LadsSmpReborn.Id, StringComparison.OrdinalIgnoreCase) ? "0.2.1" : "1.0.0";
         var instance = new ModpackInstance
@@ -370,7 +424,8 @@ public static class ExperiencesService
             CreatedUtc = DateTime.UtcNow,
             Author = "The Lads",
             PackVersion = pack.Version ?? defaultVersion,
-            MaxRamMb = exp.RecommendedRamMb,
+            // A reinstall keeps a RAM choice above what the pack needs; a smaller one is raised to it.
+            MaxRamMb = Math.Max(GetInstance(baseDirectory, instanceId)?.MaxRamMb ?? 0, exp.RecommendedRamMb),
             Directory = instDir
         };
         Modpacks.Save(instance);
@@ -438,6 +493,26 @@ public static class ExperiencesService
         return applied;
     }
 
+    /// <summary>In the instance folder: the file names of the jars the installed pack put into mods/.</summary>
+    private const string PackModsFile = ".lads-pack-mods.txt";
+
+    private static string[] PackModNames(string source, string gameDir)
+    {
+        var jars = new[] { Path.Combine(source, "overrides", "mods"), Path.Combine(source, "all_mods") }
+            .Where(Directory.Exists).SelectMany(dir => Directory.EnumerateFiles(dir, "*.jar")).Select(f => Path.GetFileName(f));
+        var index = Path.Combine(source, "modrinth.index.json");
+        if (File.Exists(index))
+        {
+            using var stream = File.OpenRead(index);
+            var mods = Path.GetFullPath(Path.Combine(gameDir, "mods"));
+            jars = jars.Concat(Mrpack.ParseIndex(stream).Files.Where(f => !f.ClientUnsupported)
+                .Select(f => Mrpack.SafePath(gameDir, f.Path))
+                .Where(t => t.EndsWith(".jar", StringComparison.OrdinalIgnoreCase) && string.Equals(Path.GetDirectoryName(t), mods, StringComparison.OrdinalIgnoreCase))
+                .Select(t => Path.GetFileName(t))).ToList();
+        }
+        return jars.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+    }
+
     /// <summary>The folder the install copies from: an extracted source, else the archive extracted, else the archive downloaded and
     /// extracted. Throws with the place to put the archive when none of these exists.</summary>
     public static async Task<string> EnsurePackSourceAsync(string baseDirectory, ExperienceDefinition exp, HttpClient? http, Action<string>? status, CancellationToken token)
@@ -465,7 +540,7 @@ public static class ExperiencesService
                 status?.Invoke("Downloading the updated pack...");
                 await DownloadArchiveAsync(http, pinned, archive, exp.PackArchiveSha256, status, token);
             }
-            catch (Exception e) when (e is HttpRequestException or InvalidDataException or IOException || (e is TaskCanceledException && !token.IsCancellationRequested))
+            catch (Exception e) when (e is HttpRequestException or InvalidDataException or IOException or TimeoutException || (e is TaskCanceledException && !token.IsCancellationRequested))
             {
                 status?.Invoke("Could not download the updated pack; using the one already downloaded.");
             }
