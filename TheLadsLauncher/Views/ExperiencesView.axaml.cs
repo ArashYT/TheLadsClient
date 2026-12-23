@@ -760,6 +760,10 @@ public partial class ExperiencesView : UserControl
             await ExperiencesService.InstallExperienceAsync(card.Exp, DataDirectory, Report, card.Cts.Token, Http, card.InstanceId);
             Report($"{card.Exp.Title} reinstalled successfully.");
         }
+        catch (OperationCanceledException)
+        {
+            Report("Action cancelled.");
+        }
         catch (Exception ex)
         {
             ReportFailure(card.StatusText, "Reinstall failed: " + ex.Message);
@@ -933,6 +937,10 @@ public partial class ExperiencesView : UserControl
             Report("Reinstalling Zero SMP...");
             await ExperiencesService.InstallZeroSmpAsync(DataDirectory, Report, _zeroSmpCts.Token, Http, ZeroSmpInstanceId);
             Report("Zero SMP reinstalled successfully.");
+        }
+        catch (OperationCanceledException)
+        {
+            Report("Action cancelled.");
         }
         catch (Exception ex)
         {
