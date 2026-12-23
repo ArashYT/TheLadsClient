@@ -62,7 +62,7 @@ public class HudSettings {
     }
     /** The Lads HUD's GUI scale: 0 (Auto) follows vanilla's GUI scale, 1 and up is fixed (HudScale caps it at the window size). */
     public int getHudScale() { return ServerSettings.hud("Scale", hudScale); }
-    public void setHudScale(int scale) { hudScale = Math.max(0, Math.min(16, scale)); }
+    public void setHudScale(int scale) { hudScale = PackProfile.active() ? 0 : Math.max(0, Math.min(16, scale)); }
     public boolean isSoftShadow() { return ServerSettings.hud("Soft Shadow", softShadow); }
     public void setSoftShadow(boolean value) { softShadow = value; }
     public boolean isBackgrounds() { return ServerSettings.hud("Backgrounds", backgrounds); }
@@ -189,7 +189,7 @@ public class HudSettings {
 
     /** A position saved without an anchor; the next layout anchors it where it shows (HudAnchors). */
     public void setPosition(String name, int x, int y) {
-        if (!validName(name)) return;
+        if (!validName(name) || PackProfile.pinsHud(name)) return;
         positions.put(name, new int[] { x, y });
         anchors.remove(name);
     }

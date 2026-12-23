@@ -181,6 +181,10 @@ public abstract class HudElement {
     }
 
     public void setPosition(int x, int y) {
+        if (com.thelads.core.config.PackProfile.pinsHud(moduleName)) { // where the pack put it, whoever asks
+            int[] pinned = HudSettings.getInstance().getPosition(moduleName);
+            if (pinned != null) { x = pinned[0]; y = pinned[1]; }
+        }
         this.x = x;
         this.y = y;
     }

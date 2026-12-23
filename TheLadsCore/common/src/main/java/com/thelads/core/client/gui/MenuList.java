@@ -33,7 +33,7 @@ final class MenuList {
                 g.drawText(count, r.x() + r.width() - 8 - g.textWidth(count), ty, LadsPalette.MENU_DIM_TEXT);
                 s.add(id, tab + ", " + count, r, () -> s.selectTab(tab), true);
             }
-            MenuChrome.textButton(s, g, "hud", "Move HUD", "expand", px + 16, py + ph - 48, 16, s::moveHud, mx, my, false);
+            MenuChrome.hudButton(s, g, px + 16, py + ph - 48, 16, mx, my);
             MenuChrome.textButton(s, g, "more", "More", "menu-dots", px + 16, py + ph - 28, 16, s::openMore, mx, my, s.isMoreOpen());
             cx = px + RAIL + 14; cw = px + pw - 14 - cx;
             // Title at twice the size, "N on" after it, search and the close chip on the right.
@@ -59,8 +59,8 @@ final class MenuList {
             int tabsY = py + 34;
             rowsY = tabsY + MenuChrome.tabs(s, g, cx, tabsY, cw, mx, my) + 4;
             int footY = py + ph - 22;
-            int moreX = cx + cw - MenuChrome.buttonWidth(g, "More") + 2, hudX = moreX - 10 - MenuChrome.buttonWidth(g, "Move HUD");
-            MenuChrome.textButton(s, g, "hud", "Move HUD", "expand", hudX, footY, 16, s::moveHud, mx, my, false);
+            int moreX = cx + cw - MenuChrome.buttonWidth(g, "More") + 2, hudX = moreX - 10 - MenuChrome.hudButtonWidth(g);
+            MenuChrome.hudButton(s, g, hudX, footY, 16, mx, my);
             MenuChrome.textButton(s, g, "more", "More", "menu-dots", moreX, footY, 16, s::openMore, mx, my, s.isMoreOpen());
             if (!s.notice().isEmpty()) g.drawText(fit(g, s.notice(), hudX - 8 - cx), cx, MenuChrome.textY(g, footY, 16), MenuChrome.TEXT);
             rowsBottom = footY - 4;
