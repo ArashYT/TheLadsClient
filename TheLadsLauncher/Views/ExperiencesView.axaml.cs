@@ -643,6 +643,7 @@ public partial class ExperiencesView : UserControl
 
         card.ProgressBar.IsVisible = true;
         card.ProgressBar.Value = 0;
+        SetStatusText(card.StatusText, ""); // an old "Failed:" must not show as the busy line
         RefreshState();
 
         void Report(string message) => Dispatcher.UIThread.Post(() => SetStatusText(card.StatusText, message));
@@ -750,6 +751,7 @@ public partial class ExperiencesView : UserControl
 
         card.Cts = new CancellationTokenSource();
         card.ProgressBar.IsVisible = true;
+        SetStatusText(card.StatusText, ""); // an old "Failed:" must not show as the busy line
         RefreshState();
 
         void Report(string message) => Dispatcher.UIThread.Post(() => SetStatusText(card.StatusText, message));
@@ -797,6 +799,7 @@ public partial class ExperiencesView : UserControl
 
         ZeroSmpProgressBar.IsVisible = true;
         ZeroSmpProgressBar.Value = 0;
+        SetStatusText(ZeroSmpStatusText, ""); // an old "Failed:" must not show as the busy line
         RefreshState();
 
         void Report(string message) => Dispatcher.UIThread.Post(() => SetStatusText(ZeroSmpStatusText, message));
@@ -928,6 +931,7 @@ public partial class ExperiencesView : UserControl
 
         _zeroSmpCts = new CancellationTokenSource();
         ZeroSmpProgressBar.IsVisible = true;
+        SetStatusText(ZeroSmpStatusText, ""); // an old "Failed:" must not show as the busy line
         RefreshState();
 
         void Report(string message) => Dispatcher.UIThread.Post(() => SetStatusText(ZeroSmpStatusText, message));
