@@ -79,7 +79,24 @@ public static class ExperiencesService
 
     public const string ZeroSmpDevId = "zero-smp-1.20.1-dev";
 
-    public static readonly IReadOnlyList<ExperienceDefinition> AllExperiences = new[] { LadsSmpReborn, ZeroSmp };
+    public static readonly ExperienceDefinition ArashRyleigh = new(
+        Id: "arash-ryleigh-1.21.1",
+        Title: "Arash & Ryleigh :)",
+        Subtitle: "Private Modpack",
+        Description: "Our own cozy world: Cobblemon, cooking, building and exploring together.",
+        McVersion: "1.21.1",
+        Loader: "fabric",
+        LoaderVersion: GameVersionPolicy.DefaultFabricLoader("1.21.1"),
+        ModCount: 0, // 0 = not published yet: the card hides the count
+        ServerAddress: "",
+        IconAsset: "avares://TheLadsLauncher/Assets/arash_ryleigh_icon.png",
+        RecommendedRamMb: 8192,
+        PackArchiveUrl: "",
+        PackArchiveSha256: "",
+        InviteOnly: true
+    );
+
+    public static readonly IReadOnlyList<ExperienceDefinition> AllExperiences = new[] { LadsSmpReborn, ZeroSmp, ArashRyleigh };
 
     public static bool IsDevLauncherEnvironment()
     {

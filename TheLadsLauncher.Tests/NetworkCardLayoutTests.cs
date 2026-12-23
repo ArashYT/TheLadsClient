@@ -56,6 +56,8 @@ public class NetworkCardLayoutTests
         System.Xml.Linq.XElement Named(string n) => doc.Descendants().Single(e => (string?)e.Attribute(x + "Name") == n);
 
         Assert.Equal("HomeLadsSmp_Click", (string?)Named("HomeLadsSmpBtn").Attribute("Click"));
+        Assert.Equal("HomeArashRyleigh_Click", (string?)Named("HomeArashRyleighBtn").Attribute("Click"));
+        Assert.Equal("False", (string?)Named("HomeArashRyleighCard").Attribute("IsVisible"));
         Assert.Equal("HomeZeroSmp_Click", (string?)Named("HomeZeroSmpBtn").Attribute("Click"));
         Assert.Equal("HomeHorizon_Click", (string?)Named("HomeHorizonBtn").Attribute("Click"));
         Assert.Equal("Open", (string?)Named("HomeHorizonBtn").Attribute("Content"));

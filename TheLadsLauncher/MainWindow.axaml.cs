@@ -617,11 +617,12 @@ public partial class MainWindow : Window
             ToolTip.SetTip(button, st.Button.Hint);
         }
         Fill(ExperiencesService.LadsSmpReborn, HomeLadsSmpCard, HomeLadsSmpStatus, HomeLadsSmpBtn);
+        Fill(ExperiencesService.ArashRyleigh, HomeArashRyleighCard, HomeArashRyleighStatus, HomeArashRyleighBtn);
         Fill(ExperiencesService.ZeroSmp, HomeZeroSmpCard, HomeZeroSmpStatus, HomeZeroSmpBtn);
         bool horizonReady = HorizonEngine.IsPrepared(_pathService.BaseDirectory);
         HomeHorizonStatus.Text = LastPlayed.HorizonLine(horizonReady, settings.UseHorizon);
-        // Reborn is invite-only, so it is hidden unless allowed: lay the visible cards out in order.
-        var cards = new[] { HomeNetworkCard, HomeLadsSmpCard, HomeZeroSmpCard, HomeHorizonCard }.Where(c => c.IsVisible).ToList();
+        // Invite-only cards are hidden unless allowed: lay the visible cards out in order.
+        var cards = new[] { HomeNetworkCard, HomeLadsSmpCard, HomeArashRyleighCard, HomeZeroSmpCard, HomeHorizonCard }.Where(c => c.IsVisible).ToList();
         HomeCards.ColumnDefinitions.Clear();
         for (int i = 0; i < cards.Count; i++)
         {
@@ -631,6 +632,7 @@ public partial class MainWindow : Window
     }
 
     private void HomeLadsSmp_Click(object? sender, RoutedEventArgs e) => ExperiencesPage.StartExperience(ExperiencesService.LadsSmpReborn);
+    private void HomeArashRyleigh_Click(object? sender, RoutedEventArgs e) => ExperiencesPage.StartExperience(ExperiencesService.ArashRyleigh);
     private void HomeZeroSmp_Click(object? sender, RoutedEventArgs e) => ExperiencesPage.StartExperience(ExperiencesService.ZeroSmp);
     // Horizon is not an experience: it is switched on in Settings (opt-in, at own risk), then Play starts it.
     private void HomeHorizon_Click(object? sender, RoutedEventArgs e) => NavigateTo("Settings");

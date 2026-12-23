@@ -608,9 +608,26 @@ public class ExperiencesServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task InviteOnly_ShowsOnlyWhenBotSaysInvited_AndKeepsLastAnswerOffline()
+    public async Task ArashRyleigh_IsListed_InviteOnly_AndNotYetPublished()
     {
-        var exp = ExperiencesService.LadsSmpReborn;
+        var exp = ExperiencesService.ArashRyleigh;
+        Assert.Contains(exp, ExperiencesService.AllExperiences);
+        Assert.Equal("arash-ryleigh-1.21.1", exp.Id);
+        Assert.Equal("1.21.1", exp.McVersion);
+        Assert.Equal("0.20.1", exp.LoaderVersion);
+        Assert.True(exp.InviteOnly);
+        Assert.Equal(0, exp.ModCount);
+        var error = await Assert.ThrowsAsync<FileNotFoundException>(() =>
+            ExperiencesService.InstallExperienceAsync(exp, _tempDir, null, CancellationToken.None, new HttpClient(new RouteHandler())));
+        Assert.Contains("not available yet", error.Message);
+    }
+
+    [Theory]
+    [InlineData("lads-smp-reborn-26.3")]
+    [InlineData("arash-ryleigh-1.21.1")]
+    public async Task InviteOnly_ShowsOnlyWhenBotSaysInvited_AndKeepsLastAnswerOffline(string id)
+    {
+        var exp = ExperiencesService.AllExperiences.Single(e => e.Id == id);
         Assert.True(await ExperiencesService.HasAccessAsync(_tempDir, ExperiencesService.ZeroSmp, Array.Empty<string>()));
         Assert.False(await ExperiencesService.HasAccessAsync(_tempDir, exp, Array.Empty<string>()));
 
@@ -748,6 +765,8 @@ public class ExperiencesServiceTests : IDisposable
     [InlineData("zero-smp-1.20.1", true)]
     [InlineData("zero-smp-1.20.1-dev", true)]
     [InlineData("lads-smp-reborn-26.3", true)]
+    [InlineData("arash-ryleigh-1.21.1", true)]
+    [InlineData("arash-ryleigh-1.21.1-dev", true)]
     [InlineData("my-fabric-pack", false)]
     public void ExperienceInstancesAreKeptOutOfMyModpacks(string instanceId, bool experience)
     {
