@@ -43,7 +43,11 @@ public class TheLadsCoreClient26 implements ClientModInitializer {
         com.thelads.core.v26_2.render.Render26.init();
         com.thelads.core.v26_2.feature.LocalSkins.initialize();
         com.thelads.core.config.ModuleSupport.registerBuiltIn("Threads");
-        ModuleSupport.registerBuiltInRestart("Jasione");
+        if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("extensibleenums")) {
+            ModuleSupport.registerUnavailable("Jasione", "Disabled while ExtensibleEnums is installed so runtime-extended enums stay valid.");
+        } else {
+            ModuleSupport.registerBuiltInRestart("Jasione");
+        }
         // These HUD controls are consumed by HudManager through the required native HUD mixin.
         // Other modules remain unavailable until their native behavior and options are connected.
         ModuleSupport.registerBuiltIn("FPS", "Coordinates", "PingHUD", "Memory", "Speed",

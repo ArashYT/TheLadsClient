@@ -14,7 +14,11 @@ public class ZoomMixin {
     @WrapMethod(method = "getFov(Lnet/minecraft/client/Camera;FZ)D", require = 1)
     private double ladsFov(Camera camera, float delta, boolean world, Operation<Double> original) {
         double fov = original.call(camera, delta, world);
-        if (world && CameraRender121.current() != null) return fov; // a minigame shot keeps its own field of view
+        if (world && CameraRender121.current() != null) { // a minigame shot keeps its own field of view
+            NativeFeatures121.lastWorldFov = (float) fov; // QA reads the shot's FOV
+            NativeFeatures121.lastWorldNanos = System.nanoTime();
+            return fov;
+        }
         double out = NativeFeatures121.fov((float) fov, !world);
         if (world) CameraRender121.fov = out; // waypoints are placed with the zoomed view
         return out;

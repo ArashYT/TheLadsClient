@@ -100,9 +100,11 @@ public final class NativeDynamicLights121 {
 
     public static void initialize() {
         if (module != null) return;
-        if (ModPresence121.loaded("lambdynlights")) {
-            ModuleSupport.registerExternal(DynamicLightsModule.NAME, "LambDynamicLights", "lambdynlights", true);
-            LoggerFactory.getLogger("TheLadsCore").info("Lads Dynamic Lights: LambDynamicLights is installed and keeps the job");
+        for (String[] other : new String[][] {{"lambdynlights", "LambDynamicLights"}, {"ryoamiclights", "RyoamicLights"},
+                {"sodiumdynamiclights", "Sodium Dynamic Lights"}}) {
+            if (!ModPresence121.loaded(other[0])) continue;
+            ModuleSupport.registerExternal(DynamicLightsModule.NAME, other[1], other[0], true);
+            LoggerFactory.getLogger("TheLadsCore").info("Lads Dynamic Lights: {} is installed and keeps the job", other[1]);
             return;
         }
         module = (DynamicLightsModule) ModuleManager.getInstance().getModule(DynamicLightsModule.NAME);

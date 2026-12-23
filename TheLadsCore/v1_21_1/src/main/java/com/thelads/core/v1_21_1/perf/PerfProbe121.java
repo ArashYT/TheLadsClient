@@ -27,7 +27,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * QA probes of the performance features, off unless {@code -Dthelads.perfProbe=<list>} (or the environment variable
- * LADS_PERF_PROBE) names them (comma separated: {@code presence}, {@code dfps}, {@code borderless}, {@code controlling}). They
+ * LADS_PERF_PROBE) names them (comma separated: {@code presence}, {@code dfps}, {@code borderless}). They
  * drive the real module switches, the real window and the real render loop, measure, and log {@code PERF-PROBE ...} lines;
  * nothing is simulated. The Dynamic FPS probe also hides and minimises its own window for a few seconds to let the real window
  * observer see an unfocused and a minimised game (a QA window is normally focused).
@@ -35,7 +35,7 @@ import org.slf4j.LoggerFactory;
 public final class PerfProbe121 {
     private static final Logger LOGGER = LoggerFactory.getLogger("TheLadsCore-PerfProbe");
     private static final String[] PRESENCE_IDS = {
-        "dynamic_fps", "borderlesswindow", "entityculling", "immediatelyfast", "clumps", "controlling", "searchables",
+        "dynamic_fps", "borderlesswindow", "entityculling", "immediatelyfast", "clumps",
         "entity_model_features", "entity_texture_features", "jade", "mousetweaks", "appleskin", "sodium", "embeddium", "rubidium",
         "oculus", "iris", "modernfix", "ferritecore", "cloth-config", "cloth_config", "connector", "forge", "fabric-api", "theladscore"
     };
@@ -45,7 +45,6 @@ public final class PerfProbe121 {
     private static boolean presenceDone;
     private static Dfps dfps;
     private static Border border;
-    private static Controls controls;
     private static boolean quickDone;
     private static long quickAt;
     private static int quickStep;
@@ -98,11 +97,7 @@ public final class PerfProbe121 {
             dfps.tick(client, now);
         }
         if ((wanted.contains("threads") || wanted.contains("packets")) && (dfps == null || dfps.finished())) quick(client, now);
-        if (wanted.contains("controlling") && (dfps == null || dfps.finished())) {
-            if (controls == null) controls = new Controls();
-            controls.tick(client, now);
-        }
-        if (wanted.contains("borderless") && (dfps == null || dfps.finished()) && (controls == null || controls.finished())) {
+        if (wanted.contains("borderless") && (dfps == null || dfps.finished())) {
             if (border == null) border = new Border();
             border.tick(client, now);
         }
@@ -185,22 +180,9 @@ public final class PerfProbe121 {
         }
     }
 
-    private static int search(com.thelads.core.v1_21_1.embedded.controlling.client.NewKeyBindsScreen screen, String query) {
-        screen.filterKeys(query);
-        return screen.getKeyBindsList().children().size();
-    }
-
-    /** Presses the screen's own free-keys button. */
-    private static void toggleFree(com.thelads.core.v1_21_1.embedded.controlling.client.NewKeyBindsScreen screen) {
-        screen.children().forEach(child -> {
-            if (child instanceof net.minecraft.client.gui.components.Button button && button.getMessage()
-                .equals(com.thelads.core.v1_21_1.embedded.controlling.ControllingConstants.COMPONENT_OPTIONS_TOGGLE_FREE)) button.onPress();
-        });
-    }
-
     /** Once a scenario began it runs on, whatever screen is open. */
     private static boolean started() {
-        return presenceDone || dfps != null || controls != null || border != null || quickStep > 0;
+        return presenceDone || dfps != null || border != null || quickStep > 0;
     }
 
     private static void shot(Minecraft client, String name) {
@@ -379,77 +361,6 @@ public final class PerfProbe121 {
                 }
                 case ICONIFIED -> GLFW.glfwRestoreWindow(handle);
                 case OFF -> module.setEnabled(true);
-                default -> { }
-            }
-        }
-    }
-
-    // ---------------------------------------------------------------- Controlling
-
-    private static final class Controls {
-        private int step;
-        private long stepStart;
-        private int allRows;
-        private boolean failed;
-
-        boolean finished() {
-            return step >= 5;
-        }
-
-        void tick(Minecraft client, long now) {
-            if (step >= 5) return;
-            if (!com.thelads.core.v1_21_1.embedded.EmbeddedMods121.active("controlling")) {
-                LOGGER.info("PERF-PROBE controlling SKIP original Controlling is installed, Lads stands down");
-                step = 5;
-                return;
-            }
-            if (step > 0 && now - stepStart < 1_500_000_000L) return;
-            stepStart = now;
-            switch (step) {
-                case 0 -> {
-                    client.setScreen(new net.minecraft.client.gui.screens.options.controls.KeyBindsScreen(client.screen, client.options));
-                    step = 1;
-                }
-                case 1 -> {
-                    var screen = client.screen;
-                    boolean ok = screen instanceof com.thelads.core.v1_21_1.embedded.controlling.client.NewKeyBindsScreen;
-                    LOGGER.info("PERF-PROBE controlling screen class {} {}", screen == null ? "none" : screen.getClass().getName(), ok ? "PASS (embedded Controlling replaced the vanilla key binds screen)" : "FAIL");
-                    failed |= !ok;
-                    if (!ok) {
-                        step = 3;
-                        return;
-                    }
-                    shot(client, "perf-controlling-1-list");
-                    var c = (com.thelads.core.v1_21_1.embedded.controlling.client.NewKeyBindsScreen) screen;
-                    allRows = c.getKeyBindsList().children().size();
-                    int rows = search(c, "forward");
-                    boolean found = rows >= 1 && rows < allRows;
-                    LOGGER.info("PERF-PROBE controlling search all={} forward={} {}", allRows, rows, found ? "PASS (search narrows the list)" : "FAIL");
-                    failed |= !found;
-                    step = 2;
-                }
-                case 2 -> {
-                    var c = (com.thelads.core.v1_21_1.embedded.controlling.client.NewKeyBindsScreen) client.screen;
-                    shot(client, "perf-controlling-2-search");
-                    int none = search(c, "name:zzzzzzqq");
-                    LOGGER.info("PERF-PROBE controlling search nomatch rows={} {}", none, none == 0 ? "PASS" : "FAIL");
-                    failed |= none != 0;
-                    search(c, "");
-                    toggleFree(c);
-                    int free = c.getKeyBindsList().children().size();
-                    LOGGER.info("PERF-PROBE controlling free keys rows={} {}", free, free > 1 ? "PASS (free keys list)" : "FAIL");
-                    failed |= free <= 1;
-                    step = 4;
-                }
-                case 4 -> {
-                    shot(client, "perf-controlling-3-free");
-                    step = 3;
-                }
-                case 3 -> {
-                    client.setScreen(null);
-                    step = 5;
-                    LOGGER.info("PERF-PROBE controlling RESULT {}", failed ? "FAIL" : "PASS");
-                }
                 default -> { }
             }
         }

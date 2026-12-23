@@ -92,7 +92,7 @@ public static class ExperiencesService
         IconAsset: "avares://TheLadsLauncher/Assets/arash_ryleigh_icon.png",
         RecommendedRamMb: 10240, // 6 GB fails: the pack holds 7.8 GB of live heap
         // A new pack build changes this one line (file name and checksum).
-        PackArchiveUrl: "https://bot.arashyt.ca/packs/arash-ryleigh-1.21.1-1.0.4-cdd9e7a32f4437a1.zip", PackArchiveSha256: "0636CB6B1DACE58FE76C9775DEDC91DF5546D1351A1D5AB6797CAE112DAFA20B",
+        PackArchiveUrl: "https://bot.arashyt.ca/packs/arash-ryleigh-1.21.1-1.0.6-de98074f843a3818.zip", PackArchiveSha256: "CCA2FA5F066A1943325C35123E62510461CBD49546EC44DFE021FBC0C29F119F",
         InviteOnly: true
     );
 
@@ -336,7 +336,8 @@ public static class ExperiencesService
                 : File.Exists(Path.Combine(instDir, "instance.json")) ? PackModNames(PackSourceDirectory(baseDirectory, exp.Id), gameDir)
                 : Array.Empty<string>();
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or InvalidDataException)
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or InvalidDataException
+                                      or KeyNotFoundException or InvalidOperationException or ArgumentException)
         {
             previous = Array.Empty<string>(); // an unreadable record or old source: nothing is pruned this time
         }
@@ -402,12 +403,11 @@ public static class ExperiencesService
             if (name != Path.GetFileName(name) || !name.EndsWith(".jar", StringComparison.OrdinalIgnoreCase)
                 || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0
                 || name.Equals(ModpackCoreSync.BundledName, StringComparison.OrdinalIgnoreCase)) continue;
-            try
+            foreach (var file in new[] { name, name + ".disabled" }) // one locked copy must not keep the other
             {
-                File.Delete(Path.Combine(modsDir, name));
-                File.Delete(Path.Combine(modsDir, name + ".disabled"));
+                try { File.Delete(Path.Combine(modsDir, file)); }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException) { }
             }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException) { }
         }
         File.WriteAllLines(record, current);
 
@@ -442,8 +442,45 @@ public static class ExperiencesService
         }
         ModpackCoreSync.Sync(instance, status: status);
 
+        // Last, so only a finished install counts. The hash of the archive really used: after a failed download that is the older one.
+        if (!string.IsNullOrWhiteSpace(exp.PackArchiveSha256))
+        {
+            try
+            {
+                var shaFile = Path.Combine(instDir, PackShaFile);
+                var archive = PackArchivePath(baseDirectory, exp.Id);
+                if (File.Exists(archive)) File.WriteAllText(shaFile, await FileSha256Async(archive, CancellationToken.None)); // too late to cancel
+                else File.Delete(shaFile); // installed from an extracted folder: no hash to record
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        }
+
         status?.Invoke($"{instanceTitle} instance ready.");
         return instance;
+    }
+
+    /// <summary>In the instance folder: the SHA-256 of the pack archive the install used.</summary>
+    private const string PackShaFile = ".lads-pack-sha256";
+
+    /// <summary>True when the installed pack is not the one this launcher names. An install from before the hash was recorded
+    /// counts only when its pack version is lower than the one in the archive's file name; without both versions it does not.</summary>
+    public static bool HasPackUpdate(string baseDirectory, ExperienceDefinition exp, string instanceId)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(exp.PackArchiveSha256) || !IsInstalled(baseDirectory, instanceId)) return false;
+            var shaFile = Path.Combine(InstanceDirectory(baseDirectory, instanceId), PackShaFile);
+            if (File.Exists(shaFile))
+                return !File.ReadAllText(shaFile).Trim().Equals(exp.PackArchiveSha256.Trim(), StringComparison.OrdinalIgnoreCase);
+
+            // The id can hold a version of its own (the Minecraft one), so it is cut out before looking.
+            var name = Path.GetFileName(exp.PackArchiveUrl).Replace(exp.Id, "", StringComparison.OrdinalIgnoreCase);
+            var pinned = System.Text.RegularExpressions.Regex.Match(name, @"^-(\d+\.\d+\.\d+)");
+            return pinned.Success
+                && Version.TryParse(GetInstance(baseDirectory, instanceId)?.PackVersion, out var installed)
+                && installed < Version.Parse(pinned.Groups[1].Value);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or OverflowException) { return false; }
     }
 
     public static Task<ModpackInstance> InstallLadsSmpRebornAsync(string baseDirectory, Action<string>? status, CancellationToken token, HttpClient? http = null, string? instanceIdOverride = null) =>

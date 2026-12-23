@@ -163,7 +163,7 @@ public partial class ExperiencesView : UserControl
     public event Action? StateChanged;
 
     /// <summary>What the Play page's card for an experience shows. <paramref name="Message"/> is the install/launch step while busy.</summary>
-    public sealed record HomeState(bool Visible, bool Installed, bool Running, bool Busy, string? PackVersion, string? Message, ExperiencesService.ExperienceButtonState Button);
+    public sealed record HomeState(bool Visible, bool Installed, bool Running, bool Busy, string? PackVersion, string? Message, ExperiencesService.ExperienceButtonState Button, bool UpdateAvailable = false);
 
     internal HomeState GetHomeState(ExperienceDefinition exp)
     {
@@ -175,7 +175,8 @@ public partial class ExperiencesView : UserControl
         var button = ExperiencesService.GetExperienceButtonState(exp, installed, running, busy, Host?.ModpackSettings.AllowMultiInstance == true);
         string? pack = installed ? ExperiencesService.GetInstance(DataDirectory, instanceId)?.PackVersion : null;
         string? message = (card?.StatusText ?? ZeroSmpStatusText).Text;
-        return new HomeState(card?.Card.IsVisible ?? true, installed, running, busy, pack, message, button);
+        return new HomeState(card?.Card.IsVisible ?? true, installed, running, busy, pack, message, button,
+            installed && ExperiencesService.HasPackUpdate(DataDirectory, exp, instanceId));
     }
 
     /// <summary>The Play page's card button: the same handler as the Experiences card's own Play / Install button.</summary>
@@ -321,6 +322,7 @@ public partial class ExperiencesView : UserControl
     {
         bool installed = ExperiencesService.IsInstalled(DataDirectory, instanceId);
         bool running = HasRunningProcess(runningList);
+        bool update = installed && ExperiencesService.HasPackUpdate(DataDirectory, exp, instanceId);
 
         var btnState = ExperiencesService.GetExperienceButtonState(exp, installed, running, busy, allowMultiInstance);
         playBtn.Content = btnState.Text;
@@ -340,10 +342,10 @@ public partial class ExperiencesView : UserControl
         }
         else if (installed)
         {
-            statusBadge.Background = Brush.Parse("#1D2A1F");
-            statusBadge.BorderBrush = Brush.Parse("#386B42");
-            statusBadgeText.Text = "Installed";
-            statusBadgeText.Foreground = Brush.Parse("#85E89D");
+            statusBadge.Background = Brush.Parse(update ? "#2A2419" : "#1D2A1F");
+            statusBadge.BorderBrush = Brush.Parse(update ? "#4D3F22" : "#386B42");
+            statusBadgeText.Text = update ? "Update available" : "Installed";
+            statusBadgeText.Foreground = Brush.Parse(update ? "#E0A458" : "#85E89D");
 
             var instance = ExperiencesService.GetInstance(DataDirectory, instanceId);
             if (instance != null && instance.MaxRamMb > 0)
@@ -368,6 +370,8 @@ public partial class ExperiencesView : UserControl
         cancelBtn.IsEnabled = busy;
         folderBtn.IsEnabled = installed && !busy;
         reinstallBtn.IsEnabled = installed && !busy && !running;
+        reinstallBtn.Content = update ? "Reinstall to update" : "Reinstall";
+        ToolTip.SetTip(reinstallBtn, update ? "A newer pack is out. Reinstall to get it. Your worlds and settings stay." : null);
 
         UpdateRunningInstancesUi(exp, runningList, busy, statusText, progressBar, instancesDropdownBtn, instancesDropdownText, instancesBar, instancesQuickButtons);
     }

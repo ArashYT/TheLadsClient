@@ -506,14 +506,8 @@ public final class QaProbe121 {
                 LOGGER.info("Lads qa static: {}.{} = {}", arg(s, 1), arg(s, 2), field.get(null));
             }
             case "posetrace" -> com.thelads.core.v1_21_1.hud.ForgeOverlays121.traceFrames = s.length > 1 ? Integer.parseInt(s[1]) : 2; // Zero SMP: log each overlay's pose
-            case "keymods" -> { // the key binds screen's helper: Forge's key modifiers on Zero SMP (Shift + key)
-                var platform = com.thelads.core.v1_21_1.embedded.controlling.platform.Services.PLATFORM;
-                LOGGER.info("Lads qa keymods: {} shiftIsModifier={} kIsModifier={} shiftDown={}", platform.getClass().getSimpleName(),
-                    platform.isKeyCodeModifier(InputConstants.getKey("key.keyboard.left.shift")), platform.isKeyCodeModifier(InputConstants.getKey("key.keyboard.k")),
-                    net.minecraft.client.gui.screens.Screen.hasShiftDown());
-            }
-            case "keyselect" -> { // the open Lads key binds screen waits for a new key for this binding, as after a click on its button
-                if (!(mc.screen instanceof com.thelads.core.v1_21_1.embedded.controlling.client.NewKeyBindsScreen screen)) throw new IllegalStateException("keyselect: the key binds screen is not open (" + mc.screen + ")");
+            case "keyselect" -> { // the open key binds screen waits for a new key for this binding, as after a click on its button
+                if (!(mc.screen instanceof net.minecraft.client.gui.screens.options.controls.KeyBindsScreen screen)) throw new IllegalStateException("keyselect: the key binds screen is not open (" + mc.screen + ")");
                 screen.selectedKey = java.util.Arrays.stream(mc.options.keyMappings).filter(m -> m.getName().equals(arg(s, 1))).findFirst().orElseThrow();
             }
             case "keylog" -> { // a binding as the game shows it (Forge: "Shift + K")

@@ -103,6 +103,8 @@ public final class Performance1201 {
             ModuleSupport.registerUnavailable("Jasione", "Under Forge the class loader is not Fabric's Knot; the Enum#values() rewrite is not available here.");
         } else if (ModPresence1201.loaded("jasione")) {
             ModuleSupport.registerExternal("Jasione", "Jasione", "jasione", true);
+        } else if (ModPresence1201.loaded("extensibleenums")) {
+            ModuleSupport.registerUnavailable("Jasione", "Disabled while ExtensibleEnums is installed so runtime-extended enums stay valid.");
         } else {
             ModuleSupport.registerBuiltInRestart("Jasione");
         }

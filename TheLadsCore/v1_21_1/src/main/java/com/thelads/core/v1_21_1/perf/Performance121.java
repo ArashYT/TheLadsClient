@@ -78,12 +78,12 @@ public final class Performance121 {
         ModuleSupport.registerExternal("ModernAdvancements", "Modern Advancements", "modern-advancements", ModPresence121.loaded("modern-advancements", "modernadvancements"));
         ModuleSupport.registerExternal("ScalableLux", "ScalableLux", "scalablelux", ModPresence121.loaded("scalablelux"));
         ModuleSupport.registerExternal("Lithium", "Lithium", "lithium", ModPresence121.loaded("lithium"));
-        // The Entity Culling switch is the 1.8.9 Core's own culling; 26.x (and now 1.21.1) cull hidden entities by themselves, with no switch,
-        // unless the original Entity Culling mod is installed (then its status page is shown).
+        // The Entity Culling switch drives the embedded culling (embedded/entityculling), which stands down to the original mod
+        // when that is installed (then its status page is shown).
         if (ModPresence121.loaded("entityculling")) {
             ModuleSupport.registerExternal("EntityCulling", "Entity Culling", "entityculling", true);
         } else {
-            ModuleSupport.registerUnavailable("EntityCulling", "Only for Minecraft 1.8.9: this version already skips drawing hidden entities by itself.");
+            ModuleSupport.registerBuiltIn("EntityCulling");
         }
         // Async ticks entities on the integrated server (26.x only by design: it rewrites 26.x's entity ticking). Not ported:
         // 1.21.1 modpacks run many mods whose entities and block entities are not thread safe.
@@ -103,6 +103,8 @@ public final class Performance121 {
             ModuleSupport.registerUnavailable("Jasione", "Under Forge the class loader is not Fabric's Knot; the Enum#values() rewrite is not available here.");
         } else if (ModPresence121.loaded("jasione")) {
             ModuleSupport.registerExternal("Jasione", "Jasione", "jasione", true);
+        } else if (ModPresence121.loaded("extensibleenums")) {
+            ModuleSupport.registerUnavailable("Jasione", "Disabled while ExtensibleEnums is installed so runtime-extended enums stay valid.");
         } else {
             ModuleSupport.registerBuiltInRestart("Jasione");
         }

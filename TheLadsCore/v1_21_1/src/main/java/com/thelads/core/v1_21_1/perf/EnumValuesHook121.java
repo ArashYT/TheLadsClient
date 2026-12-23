@@ -33,7 +33,8 @@ public final class EnumValuesHook121 {
 
 
     public static void install() {
-        if (ModPresence121.loaded("jasione") || !available() || !ConfigManager.savedEnabled("Jasione", true)) return;
+        if (ModPresence121.loaded("jasione") || ModPresence121.loaded("extensibleenums")
+                || !available() || !ConfigManager.savedEnabled("Jasione", true)) return;
         try {
             ClassLoader knot = EnumValuesHook121.class.getClassLoader();
             Object delegate = field(knot.getClass(), "delegate").get(knot);
