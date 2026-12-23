@@ -174,16 +174,24 @@ public class ExperiencesServiceTests : IDisposable
         Assert.False(ExperiencesService.IsInstalled(_tempDir, "zero-smp-1.20.1"));
     }
 
-    [Fact]
-    public async Task NewerArchive_ReplacesTheExtractedCopy()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task NewerArchive_ReplacesTheExtractedCopy(bool recordLess)
     {
         var archive = ExperiencesService.PackArchivePath(_tempDir, "zero-smp-1.20.1");
         Directory.CreateDirectory(Path.GetDirectoryName(archive)!);
         File.WriteAllBytes(archive, PackZip(("overrides/mods/old.jar", "old")));
-        await ExperiencesService.InstallZeroSmpAsync(_tempDir, null, CancellationToken.None);
+        var first = await ExperiencesService.InstallZeroSmpAsync(_tempDir, null, CancellationToken.None);
+        var mods = Path.Combine(first.GameDirectory, "mods");
+        File.WriteAllText(Path.Combine(mods, "players-own.jar"), "mine");
+        // recordLess: an instance installed before the launcher kept a list of the pack's jars.
+        if (recordLess) File.Delete(Path.Combine(first.Directory, ".lads-pack-mods.txt"));
 
         File.WriteAllBytes(archive, PackZip(("overrides/mods/new.jar", "new"), ("overrides/config/x.toml", "x")));
         var instance = await ExperiencesService.InstallZeroSmpAsync(_tempDir, null, CancellationToken.None);
+        Assert.False(File.Exists(Path.Combine(mods, "old.jar")));
+        Assert.True(File.Exists(Path.Combine(mods, "players-own.jar")));
 
         var source = ExperiencesService.PackSourceDirectory(_tempDir, "zero-smp-1.20.1");
         Assert.False(File.Exists(Path.Combine(source, "overrides", "mods", "old.jar")));

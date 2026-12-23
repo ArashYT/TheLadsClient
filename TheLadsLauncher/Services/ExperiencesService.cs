@@ -321,10 +321,19 @@ public static class ExperiencesService
         var rpDir = Path.Combine(gameDir, "resourcepacks");
 
         status?.Invoke($"Setting up {instanceTitle} instance...");
+        // The jars this pack put into mods/ before, so the ones a newer pack left out can go. An instance without the record
+        // (installed by an older launcher) is read from its extracted source, before a newer archive replaces that.
+        var record = Path.Combine(instDir, PackModsFile);
+        var previous = File.Exists(record) ? File.ReadAllLines(record)
+            : File.Exists(Path.Combine(instDir, "instance.json")) ? PackModNames(PackSourceDirectory(baseDirectory, exp.Id), gameDir)
+            : Array.Empty<string>();
         var source = await EnsurePackSourceAsync(baseDirectory, exp, http, status, token);
+        var current = PackModNames(source, gameDir);
 
         Directory.CreateDirectory(modsDir);
         Directory.CreateDirectory(rpDir);
+        // Recorded before copying: an install that stops halfway must still know both sets.
+        File.WriteAllLines(record, previous.Union(current, StringComparer.OrdinalIgnoreCase));
         status?.Invoke("Installing modpack files and configurations...");
         await Task.Run(() =>
         {
@@ -373,6 +382,15 @@ public static class ExperiencesService
         }
 
         EnsureExperienceServer(gameDir, exp);
+
+        // Only jars the pack itself put there: the player's own mods and the launcher's Core stay.
+        foreach (var name in previous.Except(current, StringComparer.OrdinalIgnoreCase))
+        {
+            if (name != Path.GetFileName(name) || !name.EndsWith(".jar", StringComparison.OrdinalIgnoreCase)
+                || name.Equals(ModpackCoreSync.BundledName, StringComparison.OrdinalIgnoreCase)) continue;
+            File.Delete(Path.Combine(modsDir, name));
+        }
+        File.WriteAllLines(record, current);
 
         var pack = ReadPackInfo(source);
         var defaultVersion = string.Equals(exp.Id, LadsSmpReborn.Id, StringComparison.OrdinalIgnoreCase) ? "0.2.1" : "1.0.0";
@@ -453,6 +471,26 @@ public static class ExperiencesService
             applied++;
         }
         return applied;
+    }
+
+    /// <summary>In the instance folder: the file names of the jars the installed pack put into mods/.</summary>
+    private const string PackModsFile = ".lads-pack-mods.txt";
+
+    private static string[] PackModNames(string source, string gameDir)
+    {
+        var jars = new[] { Path.Combine(source, "overrides", "mods"), Path.Combine(source, "all_mods") }
+            .Where(Directory.Exists).SelectMany(dir => Directory.EnumerateFiles(dir, "*.jar")).Select(f => Path.GetFileName(f));
+        var index = Path.Combine(source, "modrinth.index.json");
+        if (File.Exists(index))
+        {
+            using var stream = File.OpenRead(index);
+            var mods = Path.GetFullPath(Path.Combine(gameDir, "mods"));
+            jars = jars.Concat(Mrpack.ParseIndex(stream).Files.Where(f => !f.ClientUnsupported)
+                .Select(f => Mrpack.SafePath(gameDir, f.Path))
+                .Where(t => t.EndsWith(".jar", StringComparison.OrdinalIgnoreCase) && string.Equals(Path.GetDirectoryName(t), mods, StringComparison.OrdinalIgnoreCase))
+                .Select(t => Path.GetFileName(t))).ToList();
+        }
+        return jars.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
     }
 
     /// <summary>The folder the install copies from: an extracted source, else the archive extracted, else the archive downloaded and
