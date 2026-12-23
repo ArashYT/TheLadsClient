@@ -43,7 +43,8 @@ public class ToggleSprintModule extends Module {
     }
 
     /** The saved toggle states are not settings: the menu leaves them out. */
-    public boolean hidden(Option option) { return option == sprintToggled || option == sneakToggled; }
+    public boolean hidden(Option option) { return option == sprintToggled || option == sneakToggled
+        || option == showOnHud && com.thelads.core.config.PackProfile.active(); }
 
     public boolean isSprintToggled() { return sprintToggled.get(); }
     public boolean isSneakToggled() { return sneakToggled.get(); }

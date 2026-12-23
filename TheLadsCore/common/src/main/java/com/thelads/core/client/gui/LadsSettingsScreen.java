@@ -480,7 +480,7 @@ public final class LadsSettingsScreen {
     /** The live drawer is the layout on screen (the full page and Mods view keep their own). */
     boolean drawerShown() { return MenuLayout.current() == MenuLayout.DRAWER && !modsView && detail == null; }
     private boolean hudDragActive() {
-        return drawerShown() && worldLoaded.getAsBoolean() && drawerRect != null && !moreOpen && !confirm.isOpen() && !colorPicker.isOpen() && !actions.isOpen()
+        return !com.thelads.core.config.PackProfile.active() && drawerShown() && worldLoaded.getAsBoolean() && drawerRect != null && !moreOpen && !confirm.isOpen() && !colorPicker.isOpen() && !actions.isOpen()
             && !particleRates.isOpen() && !clientImport.isOpen() && !networkHub.isOpen() && !fpsDialogOpen && !library.isOpen();
     }
     boolean hudDragActiveNow() { return hudDragActive(); }
@@ -568,7 +568,7 @@ public final class LadsSettingsScreen {
     /** What an empty catalog says, one or two lines. */
     List<String> emptyText() { return favoritesOnly && searchQuery.isEmpty() ? List.of("No favorites yet", "Star a module in its settings") : List.of("Nothing found"); }
     String notice() { return notice; }
-    void moveHud() { leave(onOpenHudEditor); }
+    void moveHud() { if (com.thelads.core.config.PackProfile.active()) notice = com.thelads.core.config.PackProfile.HUD_LOCKED; else leave(onOpenHudEditor); }
     static String iconCredit() { return ICON_CREDIT; }
     // More's actions: a choice that opens something closes More first.
     public void openMore() { if (!finish()) return; moreOpen = true; focusId = ""; tip.dismiss(); }
@@ -591,7 +591,7 @@ public final class LadsSettingsScreen {
     void morePacks() { moreOpen = false; leave(onOpenResourcePacks); }
     void moreVideo() { moreOpen = false; leave(onOpenVideoSettings); }
     void moreNetwork() { moreOpen = false; openNetworkHub(); }
-    void moreImport() { moreOpen = false; clientImport.open(); }
+    void moreImport() { if (com.thelads.core.config.PackProfile.active()) return; moreOpen = false; clientImport.open(); }
     void moreAll() { moreOpen = false; favoritesOnly = false; enabledOnly = false; category(ModuleGroups.ALL); }
     void moreFavorites() { moreOpen = false; favoritesOnly = !favoritesOnly; if (favoritesOnly) searchQuery = ""; invalidate(); }
     boolean hudFpsOpen() { return fpsDialogOpen; }

@@ -69,19 +69,21 @@ final class MoreMenu {
         HudSettings hud = HudSettings.getInstance();
         int chosen = hud.getHudScale(), vanilla = g.guiScale();
         String fps = "HUD FPS: " + (hud.isHudFpsCapEnabled() ? HudSettings.formatFpsLimit(hud.getHudFpsLimit()).replace(" (Recommended)", "") : "Off");
-        String scale = "HUD scale: " + (chosen == 0 ? "Auto" : String.valueOf(com.thelads.core.client.hud.HudScale.of(g)));
+        boolean locked = com.thelads.core.config.PackProfile.active();
+        String scale = locked ? com.thelads.core.config.PackProfile.HUD_LOCKED
+            : "HUD scale: " + (chosen == 0 ? "Auto" : String.valueOf(com.thelads.core.client.hud.HudScale.of(g)));
         groups.add(new Group("Look", List.of(
             new Item("global-colors", "Colors", false, true, s::moreColors),
             new Item("global-backgrounds", ColorPicker.backgroundsLabel(), hud.isBackgrounds(), true, ColorPicker::toggleBackgrounds),
             new Item("global-text-shadow", ColorPicker.textShadowLabel(), hud.isTextShadow(), true, ColorPicker::cycleTextShadow),
             new Item("global-hud-fps", fps, hud.isHudFpsCapEnabled(), true, s::moreHudFps),
-            new Item("cat-hud-scale", scale, chosen != 0, vanilla > 0, () -> s.moreHudScale(vanilla)))));
+            new Item("cat-hud-scale", scale, chosen != 0, vanilla > 0 && !locked, () -> s.moreHudScale(vanilla)))));
         List<Item> open = new ArrayList<>(List.of(
             new Item("installed-mods", "Installed mods", false, true, s::moreMods),
             new Item("packs", "Resource packs", false, true, s::morePacks),
             new Item("video", "Video settings", false, true, s::moreVideo)));
         if (com.thelads.core.client.LadsNetwork.titleButton()) open.add(new Item("lads-network", "Lads Network", false, true, s::moreNetwork));
-        open.add(new Item("client-import", "Import from client", false, true, s::moreImport));
+        open.add(new Item("client-import", locked ? "Import: off in pack" : "Import from client", false, !locked, s::moreImport));
         groups.add(new Group("Open", open));
         groups.add(new Group("Show", List.of(
             new Item("show-all", "All modules", ModuleGroups.ALL.equals(s.tab()) && !s.favoritesOnly(), true, s::moreAll),

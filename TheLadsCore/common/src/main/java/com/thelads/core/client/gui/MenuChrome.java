@@ -3,6 +3,7 @@ package com.thelads.core.client.gui;
 import com.thelads.core.client.bridge.LadsGraphics;
 import com.thelads.core.client.title.TitleScreenTheme;
 import com.thelads.core.config.Module;
+import com.thelads.core.config.PackProfile;
 import java.util.List;
 import static com.thelads.core.client.gui.MenuGraphics.*;
 
@@ -82,6 +83,14 @@ final class MenuChrome {
     }
 
     static int buttonWidth(LadsGraphics g, String label) { return 17 + g.textWidth(label); }
+
+    static int hudButtonWidth(LadsGraphics g) { return PackProfile.active() ? g.textWidth(PackProfile.HUD_LOCKED) : buttonWidth(g, "Move HUD"); }
+
+    /** Move HUD, or where a pack fixes the HUD the words saying so (nothing to press). */
+    static void hudButton(LadsSettingsScreen s, LadsGraphics g, int x, int y, int h, int mx, int my) {
+        if (PackProfile.active()) g.drawText(PackProfile.HUD_LOCKED, x, textY(g, y, h), MUTED);
+        else textButton(s, g, "hud", "Move HUD", "expand", x, y, h, s::moveHud, mx, my, false);
+    }
 
     /** Icon + label link (Move HUD, More). x is where the icon starts. */
     static void textButton(LadsSettingsScreen s, LadsGraphics g, String id, String label, String icon, int x, int y, int h, Runnable action, int mx, int my, boolean selected) {

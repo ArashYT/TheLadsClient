@@ -46,7 +46,7 @@ final class MenuDrawer {
         MenuChrome.search(s, g, 8, 30, dw - 17, 18, mx, my);
         // Footer: Move HUD, and the notice above it.
         int footY = H - 22;
-        MenuChrome.textButton(s, g, "hud", "Move HUD", "expand", 10, footY, 16, s::moveHud, mx, my, false);
+        MenuChrome.hudButton(s, g, 10, footY, 16, mx, my);
         int bottom = footY - 4;
         if (!s.notice().isEmpty()) {
             // Whole reason, not a cut line: the drawer is narrow.

@@ -1,5 +1,6 @@
 package com.thelads.core.config;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -47,16 +48,68 @@ class PackProfileTest {
             ConfigManager.load();
             assertEquals(CloudHeightModule.MAX_VALUE, height.getValue());
             assertFalse(sprintHud.get());
-            assertEquals(null, hud.getPosition("FPS"));
+            assertCorners(hud);
             assertTrue(Files.exists(dir.resolve("thelads_config.json" + PackProfile.DEFAULTS_BACKUP)));
             assertTrue(Files.exists(dir.resolve(PackProfile.DEFAULTS_MARKER)));
 
             height.setValue(152); // the player's own change
             sprintHud.set(true);
             ConfigManager.save();
+            hud.resetToDefaults(); // the next start begins from the shipped layout and groups
             ConfigManager.load();
+            assertCorners(hud);
             assertEquals(152.0, height.getValue());
-            assertTrue(sprintHud.get());
+            assertFalse(sprintHud.get()); // part of the locked HUD
+        } finally {
+            ConfigManager.setTestConfigFile(null);
+            modules.resetToDefaults();
+            hud.resetToDefaults();
+        }
+    }
+
+    /** FPS alone in the top left corner, the minimap on the right edge: saved, and in no group that would pull them away. */
+    private static void assertCorners(HudSettings hud) {
+        assertArrayEquals(new int[] {5, 5}, hud.getPosition("FPS"));
+        assertEquals(null, hud.getAnchor("FPS").to());
+        assertEquals(2, hud.getAnchor("Minimap").h().ref());
+        assertEquals(null, hud.getGroupMembers("FPS"));
+        assertEquals(null, hud.getGroupMembers("Minimap"));
+    }
+
+    @Test void theHudIsPutBackOnEveryStartAndSave(@TempDir Path dir) throws Exception {
+        PackProfile.setForTest("arash-ryleigh");
+        Path config = dir.resolve("thelads_config.json");
+        ConfigManager.setTestConfigFile(config.toFile());
+        ModuleManager modules = ModuleManager.getInstance();
+        HudSettings hud = HudSettings.getInstance();
+        try {
+            // An edited file: FPS off and moved into a group, another HUD element on, a fixed HUD scale.
+            Files.writeString(config, "{\"modules\":{\"FPS\":{\"enabled\":false},\"Toggle Sprint & Sneak\":{\"options\":{\"Show on HUD\":true}}},"
+                + "\"hud\":{\"positions\":{\"FPS\":[300,200]},\"groups\":[[\"FPS\",\"PingHUD\",\"Coordinates\"]],\"hudScale\":3}}");
+            ConfigManager.load();
+            assertCorners(hud);
+            assertTrue(modules.getModule("FPS").isEnabledSetting());
+            assertEquals(0, hud.getHudScale());
+            assertFalse(((BoolOption) modules.getModule(ToggleSprintModule.NAME).getOption(ToggleSprintModule.SHOW_ON_HUD)).get());
+
+            // Changed while playing: moved, switched off, grouped. The next save writes the pack's HUD.
+            hud.setPosition("FPS", 100, 100);
+            modules.getModule("FPS").setEnabled(false);
+            hud.addGroup(java.util.Set.of("FPS", "Coordinates"));
+            ConfigManager.save();
+            assertCorners(hud);
+            assertTrue(modules.getModule("FPS").isEnabledSetting());
+            assertTrue(Files.readString(config).replaceAll("\\s", "").contains("\"FPS\":[5,5]"));
+
+            // A new game's modules: FPS and the minimap cannot be switched off and are not listed; other HUD elements stay off.
+            ModuleManager fresh = new ModuleManager();
+            for (String name : new String[] {"FPS", "Minimap"}) {
+                fresh.getModule(name).setEnabled(false);
+                assertTrue(fresh.getModule(name).isEnabledSetting(), name);
+                assertTrue(fresh.isHiddenModule(name), name);
+            }
+            fresh.getModule("Coordinates").setEnabled(true);
+            assertFalse(fresh.getModule("Coordinates").isEnabled());
         } finally {
             ConfigManager.setTestConfigFile(null);
             modules.resetToDefaults();

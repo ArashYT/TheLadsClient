@@ -755,6 +755,10 @@ public class ModuleManager {
     /** Every registration ends here, so a {@link PackProfile} hides and switches off what it leaves out. */
     private void put(Module module) {
         modules.put(module.getName(), module);
+        if (PackProfile.pinsHud(module.getName())) {
+            module.alwaysOn();
+            hiddenModuleNames.add(module.getName());
+        }
         // Always-on plumbing (narrator off, server permissions) is not a feature a pack list chooses.
         if (!PackProfile.allows(module.getName()) && !module.isAlwaysOn() && !"Server Control".equals(module.getName())) {
             module.lock();
