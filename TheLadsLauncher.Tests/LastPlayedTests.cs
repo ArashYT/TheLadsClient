@@ -47,6 +47,10 @@ public class LastPlayedTests
         Assert.Equal("Installed · v1.2", LastPlayed.ExperienceLine(true, false, false, "1.2", null));
         Assert.Equal("Running", LastPlayed.ExperienceLine(true, true, false, "1.2", null));
         Assert.Equal("Downloading 40%", LastPlayed.ExperienceLine(true, false, true, "1.2", "Downloading 40%"));
+        // A failed Install or Play shows the Experiences page's own error, installed or not.
+        Assert.Equal("Failed: no space", LastPlayed.ExperienceLine(false, false, false, null, "Failed: no space"));
+        Assert.Equal("Reinstall failed: offline", LastPlayed.ExperienceLine(true, false, false, "1.2", "Reinstall failed: offline"));
+        Assert.Equal("Running", LastPlayed.ExperienceLine(true, true, false, "1.2", "Failed: second instance"));
         Assert.Equal("Play", LastPlayed.ButtonLabel(true, true, "x"));
         Assert.Equal("Install", LastPlayed.ButtonLabel(false, true, "x"));
         Assert.Equal("Running", LastPlayed.ButtonLabel(true, false, "Running"));

@@ -612,6 +612,11 @@ public partial class MainWindow : Window
             var st = ExperiencesPage.GetHomeState(exp);
             card.IsVisible = st.Visible;
             status.Text = LastPlayed.ExperienceLine(st.Installed, st.Running, st.Busy, st.PackVersion, st.Message);
+            bool failed = !st.Busy && !st.Running && LastPlayed.IsFailure(st.Message);
+            status.TextWrapping = failed ? TextWrapping.Wrap : TextWrapping.NoWrap;
+            status.MaxLines = failed ? 2 : 1;
+            status.Foreground = Brush.Parse(failed ? "#E88585" : "#B8B9C2");
+            ToolTip.SetTip(status, failed ? status.Text : null);
             button.Content = LastPlayed.ButtonLabel(st.Installed, st.Button.IsEnabled, st.Button.Text);
             button.IsEnabled = st.Button.IsEnabled;
             ToolTip.SetTip(button, st.Button.Hint);

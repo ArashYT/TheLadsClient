@@ -27,9 +27,14 @@ public static class LastPlayed
     {
         if (busy) return string.IsNullOrWhiteSpace(message) ? "Working..." : message.Trim();
         if (running) return "Running";
+        if (IsFailure(message)) return message!.Trim();
         if (!installed) return "Not installed";
         return string.IsNullOrWhiteSpace(packVersion) ? "Installed" : "Installed · v" + packVersion.TrimStart('v', 'V');
     }
+
+    /// <summary>The Experiences page's wording for a Play, Install or Reinstall that failed: the Play page card shows it too.</summary>
+    public static bool IsFailure(string? message) =>
+        message != null && (message.StartsWith("Failed:", StringComparison.Ordinal) || message.StartsWith("Reinstall failed:", StringComparison.Ordinal));
 
     public static string HorizonLine(bool installed, bool enabled) =>
         !installed ? (enabled ? "Not installed · installs on Play" : "Not installed")

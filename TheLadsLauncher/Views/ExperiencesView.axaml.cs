@@ -83,6 +83,13 @@ public partial class ExperiencesView : UserControl
         statusText.IsVisible = !string.IsNullOrWhiteSpace(text);
     }
 
+    // Posted behind the earlier progress reports, then announced so the Play page's card shows the same error.
+    private void ReportFailure(TextBlock statusText, string message) => Dispatcher.UIThread.Post(() =>
+    {
+        SetStatusText(statusText, message);
+        StateChanged?.Invoke();
+    });
+
     private static bool HasRunningProcess(List<RunningInstance> list)
     {
         list.RemoveAll(i =>
@@ -719,7 +726,7 @@ public partial class ExperiencesView : UserControl
         }
         catch (Exception error)
         {
-            Report("Failed: " + error.Message);
+            ReportFailure(card.StatusText, "Failed: " + error.Message);
             host.ModpackLog($"{exp.Title} error: {error}");
         }
         finally
@@ -755,7 +762,7 @@ public partial class ExperiencesView : UserControl
         }
         catch (Exception ex)
         {
-            Report("Reinstall failed: " + ex.Message);
+            ReportFailure(card.StatusText, "Reinstall failed: " + ex.Message);
         }
         finally
         {
@@ -870,7 +877,7 @@ public partial class ExperiencesView : UserControl
         }
         catch (Exception error)
         {
-            Report("Failed: " + error.Message);
+            ReportFailure(ZeroSmpStatusText, "Failed: " + error.Message);
             host.ModpackLog($"Zero SMP error: {error}");
         }
         finally
@@ -929,7 +936,7 @@ public partial class ExperiencesView : UserControl
         }
         catch (Exception ex)
         {
-            Report("Reinstall failed: " + ex.Message);
+            ReportFailure(ZeroSmpStatusText, "Reinstall failed: " + ex.Message);
         }
         finally
         {
