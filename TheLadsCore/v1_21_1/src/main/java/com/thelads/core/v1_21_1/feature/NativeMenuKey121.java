@@ -29,7 +29,7 @@ public final class NativeMenuKey121 {
 
     public static boolean key(int key, int scancode, int action, int modifiers) {
         Minecraft mc = Minecraft.getInstance();
-        if (!mc.isWindowActive()) {
+        if (!QaProbe121.windowActive()) { // a QA game is never the focused window
             CONTROLLER.reset();
             return false;
         }
@@ -57,7 +57,7 @@ public final class NativeMenuKey121 {
 
     public static boolean mouse(int button, int action, int mods) {
         Minecraft mc = Minecraft.getInstance();
-        if (!mc.isWindowActive()) {
+        if (!QaProbe121.windowActive()) { // a QA game is never the focused window
             CONTROLLER.reset();
             return false;
         }
