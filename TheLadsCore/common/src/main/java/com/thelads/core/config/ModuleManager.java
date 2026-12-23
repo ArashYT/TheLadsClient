@@ -752,13 +752,23 @@ public class ModuleManager {
         return INSTANCE;
     }
 
-    public void register(Module module) {
+    /** Every registration ends here, so a {@link PackProfile} hides and switches off what it leaves out. */
+    private void put(Module module) {
         modules.put(module.getName(), module);
+        // Always-on plumbing (narrator off, server permissions) is not a feature a pack list chooses.
+        if (!PackProfile.allows(module.getName()) && !module.isAlwaysOn() && !"Server Control".equals(module.getName())) {
+            module.lock();
+            hiddenModuleNames.add(module.getName());
+        }
+    }
+
+    public void register(Module module) {
+        put(module);
     }
 
     public void register(Module module, Module.Category category) {
         module.setCategory(category);
-        modules.put(module.getName(), module);
+        put(module);
         if ("Server Control".equals(module.getName())) {
             com.thelads.core.client.ladsapi.ServerPolicy.bumpEpoch();
         }
@@ -771,13 +781,13 @@ public class ModuleManager {
     }
 
     private void registerHidden(Module module) {
-        modules.put(module.getName(), module);
+        put(module);
         hiddenModuleNames.add(module.getName());
     }
 
     private void registerHidden(Module module, Module.Category category) {
         module.setCategory(category);
-        modules.put(module.getName(), module);
+        put(module);
         hiddenModuleNames.add(module.getName());
     }
 

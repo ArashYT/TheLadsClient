@@ -23,6 +23,8 @@ public class Module {
     private Category category = Category.ALL;
     /** Set by {@link #alwaysOn()}: setEnabled can no longer switch it off (config, profile, reset and keybind all go through setEnabled). */
     private boolean alwaysOn;
+    /** Left out by the {@link PackProfile}: stays off whatever a config, profile, keybind or server says. */
+    private boolean locked;
 
     public Module(String name, String description) {
         this.name = name;
@@ -92,7 +94,7 @@ public class Module {
     }
 
     private boolean computeEnabled(boolean own) {
-        if (isBlockedByServer()) {
+        if (locked || isBlockedByServer()) {
             return false;
         }
         com.thelads.core.client.ladsapi.ServerPolicy policy = com.thelads.core.client.ladsapi.ServerPolicy.active();
@@ -118,12 +120,20 @@ public class Module {
         return self;
     }
 
+    /** Switches the module off for good, without running its hooks: it has never been on in this game. */
+    void lock() {
+        locked = true;
+        enabled = false;
+        enabledCache = 0L;
+    }
+
     public boolean isAlwaysOn() {
         return alwaysOn;
     }
 
     public void setEnabled(boolean enabled) {
         if (alwaysOn) enabled = true;
+        if (locked) enabled = false;
         if (this.enabled != enabled) {
             this.enabled = enabled;
             this.enabledCache = 0L;

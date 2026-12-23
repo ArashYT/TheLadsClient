@@ -200,6 +200,8 @@ public class ClientPaths {
      * Returns all target files that should be kept in sync when saving a shared Lads config/profile file.
      */
     public static List<File> getMirrorTargetsForSharedFile(String fileName) {
+        // A pack profile keeps to itself (its files are resolved in getConfigFile / getProfilesFile).
+        if (com.thelads.core.config.PackProfile.active()) return new ArrayList<>();
         Set<Path> targets = new LinkedHashSet<>();
         Path globalDir = getGlobalBaseDir().toAbsolutePath().normalize();
         Path sharedDir = globalDir.resolve("shared");
@@ -312,12 +314,26 @@ public class ClientPaths {
         return sharedFile.toFile();
     }
 
+    /** The shared file, or a pack profile's own copy of it, seeded once from the shared one. */
+    private static File resolveOwnOrShared(String fileName) {
+        if (customBaseDir != null || !com.thelads.core.config.PackProfile.active()) return resolveAndSeedSharedFile(fileName);
+        Path own = com.thelads.core.config.PackProfile.file(fileName);
+        if (!Files.exists(own)) {
+            try {
+                Path shared = resolveAndSeedSharedFile(fileName).toPath();
+                Files.createDirectories(own.getParent());
+                if (Files.isRegularFile(shared)) Files.copy(shared, own);
+            } catch (IOException ignored) { } // starts from the shipped defaults instead
+        }
+        return own.toFile();
+    }
+
     public static File getConfigFile() {
         Path cached = cachedConfigFile;
         if (cached != null) {
             return cached.toFile();
         }
-        File resolved = resolveAndSeedSharedFile("thelads_config.json");
+        File resolved = resolveOwnOrShared("thelads_config.json");
         cachedConfigFile = resolved.toPath();
         return resolved;
     }
@@ -327,7 +343,7 @@ public class ClientPaths {
         if (cached != null) {
             return cached.toFile();
         }
-        File resolved = resolveAndSeedSharedFile("thelads_profiles.json");
+        File resolved = resolveOwnOrShared("thelads_profiles.json");
         cachedProfilesFile = resolved.toPath();
         return resolved;
     }

@@ -301,6 +301,9 @@ public static class ModpackLauncher
         LimitBackgroundThreads(instance, options, Environment.ProcessorCount);
         // Lads Core leaves the client-only extras out of a modpack (the title screen's "The Lads Network" button).
         options.ExtraJvmArguments = (options.ExtraJvmArguments ?? Array.Empty<MArgument>()).Append(MArgument.FromCommandLine("-Dlads.modpack=true"));
+        // Arash & Ryleigh has its own Lads profile: separate settings and only the modules on its list (Core's PackProfile).
+        if (ExperiencesService.CanonicalPackId(instance.Id) == ExperiencesService.ArashRyleigh.Id)
+            options.ExtraJvmArguments = options.ExtraJvmArguments.Append(MArgument.FromCommandLine("-Dlads.packProfile=arash-ryleigh"));
         if (own && Guid.TryParseExact(modSyncHost, "D", out _))
             options.ExtraJvmArguments = options.ExtraJvmArguments.Append(new MArgument(ModSyncService.JvmArgument(modSyncHost!)));
         LaunchService.ConfigureCachedNativesDirectory(launcher.MinecraftPath, versionId, options);
