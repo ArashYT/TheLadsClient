@@ -852,7 +852,7 @@ public class ConfigManager {
         try {
             boolean dirty = needsMigrationSave(loaded);
             applyJson(loaded);
-            if (dirty && testConfigFile == null) {
+            if (PackProfile.active() || dirty && testConfigFile == null) { // a pack writes its locked HUD back at once
                 save();
             }
         } catch (RuntimeException e) {

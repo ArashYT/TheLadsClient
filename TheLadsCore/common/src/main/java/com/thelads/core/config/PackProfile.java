@@ -43,7 +43,7 @@ public final class PackProfile {
     public static Set<String> modules() { return ARASH_RYLEIGH_MODULES; }
 
     /** A HUD module the pack keeps on and takes out of the menu. */
-    static boolean pinsHud(String module) { return active() && HUD_ON.contains(module); }
+    public static boolean pinsHud(String module) { return active() && module != null && HUD_ON.contains(module); }
 
     /**
      * The pack's HUD, put back: FPS top left, minimap top right, at the shipped options. Run on every config read and write, so
@@ -105,7 +105,7 @@ public final class PackProfile {
 
     /** {@code side} 0: from the left edge; 2: from the right edge, where {@code x} only has to match the saved position. */
     private static void pin(HudSettings hud, String name, int x, int y, int side) {
-        hud.setPosition(name, x, y);
+        hud.getPositions().put(name, new int[] {x, y}); // setPosition refuses the pinned elements
         hud.setAnchor(name, new HudSettings.Anchor(x, y, null,
             new HudSettings.Axis(side, side, side == 0 ? x : -5, 0), new HudSettings.Axis(0, 0, y, 0)));
     }

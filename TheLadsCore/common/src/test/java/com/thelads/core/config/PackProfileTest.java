@@ -88,12 +88,16 @@ class PackProfileTest {
                 + "\"hud\":{\"positions\":{\"FPS\":[300,200]},\"groups\":[[\"FPS\",\"PingHUD\",\"Coordinates\"]],\"hudScale\":3}}");
             ConfigManager.load();
             assertCorners(hud);
+            assertTrue(Files.readString(config).replaceAll("\\s", "").contains("\"FPS\":[5,5]"), "the edited file is put back on start");
             assertTrue(modules.getModule("FPS").isEnabledSetting());
             assertEquals(0, hud.getHudScale());
             assertFalse(((BoolOption) modules.getModule(ToggleSprintModule.NAME).getOption(ToggleSprintModule.SHOW_ON_HUD)).get());
 
             // Changed while playing: moved, switched off, grouped. The next save writes the pack's HUD.
             hud.setPosition("FPS", 100, 100);
+            hud.setHudScale(3);
+            assertArrayEquals(new int[] {5, 5}, hud.getPosition("FPS"));
+            assertEquals(0, hud.getHudScale());
             modules.getModule("FPS").setEnabled(false);
             hud.addGroup(java.util.Set.of("FPS", "Coordinates"));
             ConfigManager.save();
