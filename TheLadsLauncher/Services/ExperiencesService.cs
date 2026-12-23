@@ -329,9 +329,17 @@ public static class ExperiencesService
         // The jars this pack put into mods/ before, so the ones a newer pack left out can go. An instance without the record
         // (installed by an older launcher) is read from its extracted source, before a newer archive replaces that.
         var record = Path.Combine(instDir, PackModsFile);
-        var previous = File.Exists(record) ? File.ReadAllLines(record)
-            : File.Exists(Path.Combine(instDir, "instance.json")) ? PackModNames(PackSourceDirectory(baseDirectory, exp.Id), gameDir)
-            : Array.Empty<string>();
+        IEnumerable<string> previous;
+        try
+        {
+            previous = File.Exists(record) ? File.ReadAllLines(record)
+                : File.Exists(Path.Combine(instDir, "instance.json")) ? PackModNames(PackSourceDirectory(baseDirectory, exp.Id), gameDir)
+                : Array.Empty<string>();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or InvalidDataException)
+        {
+            previous = Array.Empty<string>(); // an unreadable record or old source: nothing is pruned this time
+        }
         var source = await EnsurePackSourceAsync(baseDirectory, exp, http, status, token);
         var current = PackModNames(source, gameDir);
 
@@ -392,8 +400,14 @@ public static class ExperiencesService
         foreach (var name in previous.Except(current, StringComparer.OrdinalIgnoreCase))
         {
             if (name != Path.GetFileName(name) || !name.EndsWith(".jar", StringComparison.OrdinalIgnoreCase)
+                || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0
                 || name.Equals(ModpackCoreSync.BundledName, StringComparison.OrdinalIgnoreCase)) continue;
-            File.Delete(Path.Combine(modsDir, name));
+            try
+            {
+                File.Delete(Path.Combine(modsDir, name));
+                File.Delete(Path.Combine(modsDir, name + ".disabled"));
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException) { }
         }
         File.WriteAllLines(record, current);
 

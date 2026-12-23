@@ -280,6 +280,12 @@ public partial class ExperiencesView : UserControl
         var names = Host?.GetAccountSummaries().Where(a => a.type == "microsoft").Select(a => a.username).ToList() ?? new List<string>();
         var key = string.Join(",", names.OrderBy(n => n, StringComparer.OrdinalIgnoreCase));
         if (key == _accessKey && DateTime.UtcNow - _accessCheckedUtc < TimeSpan.FromMinutes(1)) return;
+        if (key != _accessKey)
+        {
+            // Other accounts than the ones last checked: hidden until the answer for these is in.
+            foreach (var card in _inviteCards) card.Card.IsVisible = false;
+            StateChanged?.Invoke();
+        }
         _accessKey = key;
         _accessCheckedUtc = DateTime.UtcNow;
         foreach (var card in _inviteCards) CheckAccess(card, key, names);
@@ -627,6 +633,7 @@ public partial class ExperiencesView : UserControl
         var relaunch = card.Relaunch;
         card.Relaunch = null;
         if (Host is not { } host) return;
+        if (!card.Card.IsVisible) return; // not invited, or the check for these accounts is still running
         if (card.Cts != null) return;
         if (HasRunningProcess(card.Running) && !host.ModpackSettings.AllowMultiInstance) return;
 
