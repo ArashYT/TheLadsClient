@@ -274,8 +274,13 @@ public static class ExperiencesService
             cts.CancelAfter(TimeSpan.FromSeconds(10));
             using var doc = JsonDocument.Parse(await (http ?? DefaultHttp).GetStringAsync(url, cts.Token));
             var allowed = doc.RootElement.GetProperty("allowed").GetBoolean();
-            Directory.CreateDirectory(Path.GetDirectoryName(cache)!);
-            File.WriteAllText(cache, JsonSerializer.Serialize(new { names = key, allowed }));
+            // An uninvited player gets no folder for the private pack; a withdrawn invite drops the cached yes.
+            if (allowed)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(cache)!);
+                File.WriteAllText(cache, JsonSerializer.Serialize(new { names = key, allowed }));
+            }
+            else if (File.Exists(cache)) File.Delete(cache);
             return allowed;
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }

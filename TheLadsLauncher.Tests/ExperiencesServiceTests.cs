@@ -650,6 +650,19 @@ public class ExperiencesServiceTests : IDisposable
         var offline = new HttpClient(new RouteHandler()); // every request 404s
         Assert.True(await ExperiencesService.HasAccessAsync(_tempDir, exp, new[] { "alice", "bob" }, offline));
         Assert.False(await ExperiencesService.HasAccessAsync(_tempDir, exp, new[] { "mallory" }, offline));
+
+        // Invite withdrawn: the cached yes goes, and offline stays hidden.
+        var cache = Path.Combine(ExperiencesService.PackRoot(_tempDir, exp.Id), "access.json");
+        var no = new RouteHandler();
+        no.Add(ExperiencesService.AccessEndpoint + exp.Id + "/access?u=alice&u=bob", Encoding.UTF8.GetBytes("{\"allowed\":false}"));
+        Assert.False(await ExperiencesService.HasAccessAsync(_tempDir, exp, new[] { "alice", "bob" }, new HttpClient(no)));
+        Assert.False(File.Exists(cache));
+        Assert.False(await ExperiencesService.HasAccessAsync(_tempDir, exp, new[] { "alice", "bob" }, offline));
+
+        // Never invited: no folder for the pack at all.
+        Directory.Delete(Path.GetDirectoryName(cache)!, true);
+        Assert.False(await ExperiencesService.HasAccessAsync(_tempDir, exp, new[] { "alice", "bob" }, new HttpClient(no)));
+        Assert.False(Directory.Exists(Path.GetDirectoryName(cache)));
     }
 
     [Fact]
