@@ -608,7 +608,7 @@ public class ExperiencesServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task ArashRyleigh_IsListed_InviteOnly_AndNotYetPublished()
+    public async Task ArashRyleigh_IsListed_InviteOnly_AndPublished()
     {
         var exp = ExperiencesService.ArashRyleigh;
         Assert.Contains(exp, ExperiencesService.AllExperiences);
@@ -616,9 +616,13 @@ public class ExperiencesServiceTests : IDisposable
         Assert.Equal("1.21.1", exp.McVersion);
         Assert.Equal("0.20.1", exp.LoaderVersion);
         Assert.True(exp.InviteOnly);
-        Assert.Equal(0, exp.ModCount);
+        Assert.Equal(271, exp.ModCount);
+        Assert.Equal(10240, exp.RecommendedRamMb);
+        Assert.StartsWith("https://bot.arashyt.ca/packs/", exp.PackArchiveUrl);
+        Assert.Matches("^[0-9A-Fa-f]{64}$", exp.PackArchiveSha256);
+        var unpublished = exp with { PackArchiveUrl = "", PackArchiveSha256 = "" };
         var error = await Assert.ThrowsAsync<FileNotFoundException>(() =>
-            ExperiencesService.InstallExperienceAsync(exp, _tempDir, null, CancellationToken.None, new HttpClient(new RouteHandler())));
+            ExperiencesService.InstallExperienceAsync(unpublished, _tempDir, null, CancellationToken.None, new HttpClient(new RouteHandler())));
         Assert.Contains("not available yet", error.Message);
     }
 
