@@ -678,6 +678,26 @@ public class ExperiencesServiceTests : IDisposable
     }
 
     [Fact]
+    public void ArashRyleigh_ServerIsInTheList_AndAnEntryAddedByHandIsNotDoubled()
+    {
+        var exp = ExperiencesService.ArashRyleigh;
+        var gameDir = Path.Combine(_tempDir, "minecraft");
+        Directory.CreateDirectory(gameDir);
+        var serversFile = Path.Combine(gameDir, "servers.dat");
+
+        Assert.True(ExperiencesService.EnsureExperienceServer(gameDir, exp));
+        var entry = Assert.Single(ServerListFile.Read(serversFile).Entries);
+        Assert.Equal(exp.ServerAddress, entry.Ip);
+        Assert.EndsWith(".arashyt.ca", entry.Ip);
+        Assert.False(ExperiencesService.EnsureExperienceServer(gameDir, exp));
+
+        File.Delete(serversFile);
+        ServerListService.EnsureServer(serversFile, "typed by hand", exp.ServerAddress.ToUpperInvariant());
+        ExperiencesService.EnsureExperienceServer(gameDir, exp);
+        Assert.Single(ServerListFile.Read(serversFile).Entries);
+    }
+
+    [Fact]
     public async Task ArashRyleigh_IsListed_InviteOnly_AndPublished()
     {
         var exp = ExperiencesService.ArashRyleigh;

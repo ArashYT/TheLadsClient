@@ -88,7 +88,7 @@ public static class ExperiencesService
         Loader: "fabric",
         LoaderVersion: GameVersionPolicy.DefaultFabricLoader("1.21.1"),
         ModCount: 284,
-        ServerAddress: "",
+        ServerAddress: "mypreciousreighleyissupercuteandlovable.arashyt.ca", // their own server: in the list from the first start
         IconAsset: "avares://TheLadsLauncher/Assets/arash_ryleigh_icon.png",
         RecommendedRamMb: 10240, // 6 GB fails: the pack holds 7.8 GB of live heap
         // A new pack build changes this one line (file name and checksum).
