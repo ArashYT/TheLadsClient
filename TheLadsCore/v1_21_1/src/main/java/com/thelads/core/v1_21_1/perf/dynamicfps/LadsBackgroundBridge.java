@@ -26,7 +26,12 @@ public final class LadsBackgroundBridge {
         if (initialized) return;
         initialized = true;
         // The complete profile is authoritative on startup (including migration of the retired mod's JSON).
+        var unfocused = (SliderOption) module().getOption("Unfocused FPS");
+        var hidden = (SliderOption) module().getOption("Hidden FPS");
+        double savedUnfocused = unfocused.getValue(), savedHidden = hidden.getValue();
         syncQuickSettings();
+        // Saved, or the Lads config keeps the module's own numbers while the profile says otherwise.
+        if (unfocused.getValue() != savedUnfocused || hidden.getValue() != savedHidden) ConfigManager.save();
         DynamicFPSConfig.INSTANCE.setEnabled(module().isEnabled());
         previousEnabled = module().isEnabled();
         previousMode = PerfOptions121.choice("DynamicFPS", "Mode", 0);

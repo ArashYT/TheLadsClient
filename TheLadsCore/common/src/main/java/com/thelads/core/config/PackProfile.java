@@ -1,6 +1,7 @@
 package com.thelads.core.config;
 
 import com.thelads.core.modules.CloudHeightModule;
+import com.thelads.core.modules.OldAnimationsModule;
 import com.thelads.core.modules.ToggleSprintModule;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -23,13 +24,15 @@ public final class PackProfile {
         "Toggle Sprint & Sneak", "Zoom", "AutoReconnect", "ConfirmDisconnect", "KillBanner",
         "Cosmetics", "DiscordRPC", "Lads Badge", "Link Preview", "PingView",
         "Audio Engine", "Flashback Settings", "Schematic Visualizer", "XaeroWorldmap",
-        "FPS", "Minimap");
+        "FPS", "Minimap", OldAnimationsModule.NAME);
     /** The pack's HUD elements that are on: the player cannot switch, move or set them (every other HUD element is left out above). */
     private static final Set<String> HUD_ON = Set.of("FPS", "Minimap");
     /** What the menu says where it would offer the HUD editor. */
     public static final String HUD_LOCKED = "HUD locked in pack";
     /** Beside the pack's config once the defaults below were applied; the player's own changes stick from then on. */
     static final String DEFAULTS_MARKER = "pack-defaults-1", DEFAULTS_BACKUP = ".before-pack-defaults";
+    /** The same for 1.7 Animations, added later: installs that already have the first marker get it too. */
+    static final String ANIMATIONS_MARKER = "pack-defaults-2";
 
     private static volatile String id = System.getProperty("lads.packProfile", "");
 
@@ -82,22 +85,27 @@ public final class PackProfile {
         }
     }
 
-    /** Clouds at the top and a readable FPS plate, once per install: the player's own changes to those stick from then on. */
+    /** Clouds at the top, a readable FPS plate and 1.7 animations, once per install: the player's own changes stick from then on. */
     static void applyDefaultsOnce(Path config) {
         if (!active()) return;
-        Path marker = config.resolveSibling(DEFAULTS_MARKER);
-        if (Files.exists(marker)) return;
+        Path first = config.resolveSibling(DEFAULTS_MARKER), animations = config.resolveSibling(ANIMATIONS_MARKER);
+        boolean needsFirst = !Files.exists(first), needsAnimations = !Files.exists(animations);
+        if (!needsFirst && !needsAnimations) return;
         ModuleManager modules = ModuleManager.getInstance();
-        HudSettings hud = HudSettings.getInstance();
-        modules.resetToDefaults(CloudHeightModule.NAME);
-        modules.getModule(CloudHeightModule.NAME).setEnabled(true);
-        ((SliderOption) modules.getModule(CloudHeightModule.NAME).getOption("Height")).setValue(CloudHeightModule.MAX_VALUE);
-        hud.setBackgrounds(true);
-        hud.setGlobalBackground(0x80000000);
+        if (needsFirst) {
+            HudSettings hud = HudSettings.getInstance();
+            modules.resetToDefaults(CloudHeightModule.NAME);
+            modules.getModule(CloudHeightModule.NAME).setEnabled(true);
+            ((SliderOption) modules.getModule(CloudHeightModule.NAME).getOption("Height")).setValue(CloudHeightModule.MAX_VALUE);
+            hud.setBackgrounds(true);
+            hud.setGlobalBackground(0x80000000);
+        }
+        if (needsAnimations) modules.getModule(OldAnimationsModule.NAME).setEnabled(true);
         ConfigManager.save();
         try {
-            Files.createDirectories(marker.getParent());
-            Files.writeString(marker, "applied\n");
+            Files.createDirectories(first.getParent());
+            if (needsFirst) Files.writeString(first, "applied\n");
+            if (needsAnimations) Files.writeString(animations, "applied\n");
         } catch (IOException e) {
             System.err.println("[Lads] could not mark the pack defaults as applied: " + e);
         }
