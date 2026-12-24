@@ -8,6 +8,12 @@
   },
   "client": [
     "SessionTokenMixin",
+    "StableModelRenderMixin121",
+    "StableModelManagerMixin121",
+    "ItemColorGuardMixin121",
+    "HandHoldingModelGuardMixin121",
+    "HangingSignMaterialMixin121",
+    "AmendmentsSignExtensionMixin121",
     "MinecraftSessionAccessor121",
     "MinecraftSessionAccessor121$Splash",
     "SoundEngineQaAccessor",
