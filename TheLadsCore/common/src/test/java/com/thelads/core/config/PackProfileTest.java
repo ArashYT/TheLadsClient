@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.thelads.core.modules.CloudHeightModule;
+import com.thelads.core.modules.OldAnimationsModule;
 import com.thelads.core.modules.ToggleSprintModule;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -51,6 +52,21 @@ class PackProfileTest {
             assertCorners(hud);
             assertTrue(Files.exists(dir.resolve("thelads_config.json" + PackProfile.DEFAULTS_BACKUP)));
             assertTrue(Files.exists(dir.resolve(PackProfile.DEFAULTS_MARKER)));
+            Module animations = modules.getModule(OldAnimationsModule.NAME);
+            assertTrue(animations.isEnabledSetting());
+
+            // An install from before 1.7 Animations: only its own default is applied, then the player's choice stays.
+            animations.setEnabled(false);
+            height.setValue(100);
+            ConfigManager.save();
+            Files.delete(dir.resolve(PackProfile.ANIMATIONS_MARKER));
+            ConfigManager.load();
+            assertTrue(animations.isEnabledSetting());
+            assertEquals(100.0, height.getValue());
+            animations.setEnabled(false);
+            ConfigManager.save();
+            ConfigManager.load();
+            assertFalse(animations.isEnabledSetting());
 
             height.setValue(152); // the player's own change
             sprintHud.set(true);
