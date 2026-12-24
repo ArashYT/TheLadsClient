@@ -57,12 +57,12 @@ class PackProfileTest {
 
             // An install from before 1.7 Animations: only its own default is applied, then the player's choice stays.
             animations.setEnabled(false);
-            height.setValue(150);
+            height.setValue(100);
             ConfigManager.save();
             Files.delete(dir.resolve(PackProfile.ANIMATIONS_MARKER));
             ConfigManager.load();
             assertTrue(animations.isEnabledSetting());
-            assertEquals(150.0, height.getValue());
+            assertEquals(100.0, height.getValue());
             animations.setEnabled(false);
             ConfigManager.save();
             ConfigManager.load();
