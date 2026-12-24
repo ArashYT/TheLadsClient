@@ -4,7 +4,6 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.thelads.core.client.FrameAnimation;
 import com.thelads.core.v1_21_1.hud.Hud121;
-import com.thelads.core.v1_21_1.hud.Raised121;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
@@ -30,8 +29,5 @@ public abstract class GuiHotbarMixin {
         };
         int moved = (int) Math.round(lads$selection.update(x, speed, System.nanoTime(), Hud121.enabled("SmoothHotbar")));
         original.call(graphics, sprite, moved, y, width, height);
-        // 1.21.1's selection sprite is 23 rows of a 24-row frame (the last one is off screen in vanilla), which shows once the
-        // hotbar leaves the edge: its top row again closes the frame.
-        if (Raised121.hotbar() > 0) graphics.blitSprite(sprite, width, height, 0, 0, moved, y + height, width, 1);
     }
 }

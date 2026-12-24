@@ -19,7 +19,7 @@ public final class PackProfile {
         "Async", "DynamicFPS", "Input Optimizer", "LogPruner", "Low Latency", "Particle Core", "Rentities", "Threads",
         "AppleSkin", "BetterF3", "BetterStats", "Chat", "Crosshair Tweaks", "Instant Hotbar", "TabList", "TitleScreen",
         "TitleTweaker", "ToastControl",
-        "Clumps", "Cloud Height", "1.7 Animations", "Raised", "SkinLayers", "Wavy Capes",
+        "Clumps", "Cloud Height", "Raised", "SkinLayers", "Wavy Capes",
         "Toggle Sprint & Sneak", "Zoom", "AutoReconnect", "ConfirmDisconnect", "KillBanner",
         "Cosmetics", "DiscordRPC", "Lads Badge", "Link Preview", "PingView",
         "Audio Engine", "Flashback Settings", "Schematic Visualizer", "XaeroWorldmap",
@@ -61,7 +61,7 @@ public final class PackProfile {
         ((BoolOption) modules.getModule(ToggleSprintModule.NAME).getOption(ToggleSprintModule.SHOW_ON_HUD)).set(false);
         // Saved outright: a HUD with no saved place gets the shipped one back on the next start (FPS in the left column's group).
         pin(hud, "FPS", 5, 5, 0);
-        pin(hud, "Minimap", 819, 44, 2);
+        pin(hud, "Minimap", 819, 66, 2); // 66: two toasts fit above it at 1080p, GUI scale 2
         hud.replaceGroups(hud.getGroups().stream()
             .map(group -> group.stream().filter(name -> !HUD_ON.contains(name)).toList()).toList());
         hud.setHudScale(0);
