@@ -22,11 +22,8 @@ public class ClientConfig {
     private int configSaveDelay;
 
     public int getHotbarOffset() {
-        var raised = com.thelads.core.modules.RaisedModule.get();
-        if (raised != null) {
-            var mc = Minecraft.getInstance();
-            return raised.hotbarLift(mc != null && mc.screen instanceof net.minecraft.client.gui.screens.ChatScreen);
-        }
+        // Raised lifts the hotbar itself (hud/mixin/GuiPartsMixin, ChatLift): adding its lift here too moved the hotbar twice.
+        if (com.thelads.core.modules.RaisedModule.get() != null) return 0;
         return this.hotbarOffset;
     }
 
