@@ -18,6 +18,8 @@ public class CosmeticsModule extends Module {
     public static final String NAME = "Cosmetics";
     public final BoolOption showOthers = addOption(new BoolOption("Show other players' emotes", true));
     public final BoolOption shareMine = addOption(new BoolOption("Share my emotes", true));
+    /** While you emote, first person shows your whole body (EmoteBody) instead of two floating arms. */
+    public final BoolOption firstPersonBody = addOption(new BoolOption("First-person body while emoting", true));
     /** The wheel's slots, clockwise from the top, as emote ids joined by commas ("" in a slot = empty); "" = the default wheel. */
     public final StringOption wheel = addOption(new StringOption("Wheel", ""));
 

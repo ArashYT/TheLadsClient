@@ -20,6 +20,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class EmoteItemInHandMixin121 {
     @Shadow private float mainHandHeight, oMainHandHeight, offHandHeight, oOffHandHeight;
 
+    /** The first-person body has its own arms and items: vanilla's hands do not draw. */
+    @Inject(method = "renderHandsWithItems", at = @At("HEAD"), cancellable = true)
+    private void lads$bodyInstead(CallbackInfo callback) {
+        if (EmoteAnim121.firstPersonBody()) callback.cancel();
+    }
+
     @Inject(method = "tick", at = @At("TAIL"))
     private void lads$emoteLowersHands(CallbackInfo callback) {
         if (!EmoteAnim121.handsDown(Minecraft.getInstance().player)) return;

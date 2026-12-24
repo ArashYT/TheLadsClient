@@ -124,7 +124,7 @@ public final class SkinLayers1201 {
             float[][] mesh = mesh(hand ? player.getSkinTextureLocation() : renderer.getTextureLocation(player), "slim".equals(player.getModelName()));
             if (mesh == null) return;
             // Under worn armour vanilla's flat layer stays: the armour covers it as before, cuboids would poke through.
-            boolean head = hand || player.getItemBySlot(EquipmentSlot.HEAD).isEmpty();
+            boolean head = hand || player.getItemBySlot(EquipmentSlot.HEAD).isEmpty() && !com.thelads.core.v1_20_1.cosmetics.anim.EmoteAnim1201.body;
             boolean chest = hand || !(player.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof ArmorItem);
             boolean legs = hand || !(player.getItemBySlot(EquipmentSlot.LEGS).getItem() instanceof ArmorItem);
             ModelPart[] parts = parts(renderer.getModel());

@@ -78,216 +78,434 @@ public final class EmoteLibrary {
         return b.build();
     }
 
-    /** Wave: right arm raised high and out to the side, waving side to side, with gentle body sway. */
+    /**
+     * Wave: a big friendly overhead wave at 130 BPM, one swing per beat. The weight is on the left leg with the body leaning away
+     * from the waving arm, the head tilts into it, each end of a swing has a little knee bounce and the free arm swings out for
+     * balance, a moment behind.
+     */
     static Emote wave() {
-        Emote.Builder b = new Emote.Builder(WAVE, "Wave", 100, 4);
-        // Right arm: nearly straight up (a little forward, so first person sees it), swinging out and back twice: a hand waved
-        // overhead, never the forward 45-degree straight arm that reads as a different gesture.
-        b.track(ch(RIGHT_ARM, RX), 0, -160, 1, -162, 2, -160, 3, -162);
-        b.track(ch(RIGHT_ARM, RZ), 0, -12, 1, -42, 2, -12, 3, -42);
-        // Left arm: relaxed down at the side with a slight outward flare.
-        b.track(ch(LEFT_ARM, RZ), 0, -8, 2, -6);
-        // Body: gentle lateral sway balancing the waving arm.
-        b.track(ch(BODY, RZ), 0, -2.5f, 2, 2.5f);
-        b.track(ROOT, 0, -0.4f, 2, 0.4f);
-        // Head: slight tilt and turn toward the wave.
-        b.track(ch(HEAD, RZ), 0, 3, 2, -3);
-        b.track(ch(HEAD, RY), 0, -4, 2, 4);
-        return b.build();
-    }
-
-    /** Clap: both arms forward, hands meeting in front of the chest on every beat with a small head nod. */
-    static Emote clap() {
-        Emote.Builder b = new Emote.Builder(CLAP, "Clap", 115, 4);
-        // Both arms forward; hands meet in center on each beat, open apart on the half-beat.
+        Emote.Builder b = new Emote.Builder(WAVE, "Wave", 130, 4).groundLock().plant();
         for (int k = 0; k < 4; k++) {
-            float beat = k, open = k + 0.5f;
-            b.key(ch(RIGHT_ARM, RX), beat, -82, Ease.OUT).key(ch(RIGHT_ARM, RX), open, -76, Ease.EASE);
-            b.key(ch(LEFT_ARM, RX), beat, -82, Ease.OUT).key(ch(LEFT_ARM, RX), open, -76, Ease.EASE);
-            b.key(ch(RIGHT_ARM, RY), beat, -28, Ease.OUT).key(ch(RIGHT_ARM, RY), open, -12, Ease.EASE);
-            b.key(ch(LEFT_ARM, RY), beat, 28, Ease.OUT).key(ch(LEFT_ARM, RY), open, 12, Ease.EASE);
-            b.key(ch(RIGHT_ARM, RZ), beat, -8, Ease.OUT).key(ch(RIGHT_ARM, RZ), open, -4, Ease.EASE);
-            b.key(ch(LEFT_ARM, RZ), beat, 8, Ease.OUT).key(ch(LEFT_ARM, RZ), open, 4, Ease.EASE);
-            b.key(ch(HEAD, RX), beat, 7, Ease.OUT).key(ch(HEAD, RX), open, -2, Ease.EASE);
-            b.key(ROOT + 1, beat, 0.2f, Ease.OUT).key(ROOT + 1, open, -0.1f, Ease.EASE);
+            float side = k % 2 == 0 ? 1 : -1; // 1: the hand is out to the side, -1: in over the head
+            // The arm: swung from the shoulder, the yaw a quarter beat behind the roll so the hand draws an arc.
+            b.key(ch(RIGHT_ARM, RZ), k, side > 0 ? 108 : 168, Ease.EASE);
+            b.key(ch(RIGHT_ARM, RY), k + .25f, 22 * side, Ease.SMOOTH);
+            b.key(ch(RIGHT_ARM, RX), k + .25f, -16 - 8 * side, Ease.SMOOTH);
+            b.key(ch(LEFT_ARM, RZ), k + .2f, -24 - 12 * side, Ease.SMOOTH);
+            b.key(ch(LEFT_ARM, RX), k + .2f, 4 - 8 * side, Ease.SMOOTH);
+            b.key(ch(BODY, RZ), k + .1f, 7 - 3 * side, Ease.SMOOTH);
+            b.key(ch(BODY, RY), k + .1f, 7 * side, Ease.SMOOTH);
+            b.key(ch(HEAD, RZ), k + .2f, -15 - 2 * side, Ease.SMOOTH);
+            b.key(ch(HEAD, RY), k + .2f, -3 * side, Ease.SMOOTH);
+            b.key(ch(HEAD, RX), k + .2f, -5, Ease.SMOOTH).key(ch(HEAD, RX), k + .7f, 1, Ease.SMOOTH);
+            stand(b, k, Ease.EASE, 1.9f + .7f * side, 1.5f, 6);    // the bounce: down at the end of the swing,
+            stand(b, k + .5f, Ease.EASE, 1.9f, 0, 6);             // up through the middle of it
         }
+        b.track(ch(RIGHT_ARM, X), 0, -1);
+        b.jiggle(ch(RIGHT_ARM, RZ), 4.2f, .18f, .02f, 6, 1.02f, -6, 2.02f, 6, 3.02f, -6);
+        b.nudge(ch(RIGHT_ARM, X), 2, -.4f, .75f); // the raised arm stays clear of the head
+        b.nudge(ch(RIGHT_ARM, X), 0, -.4f, .5f);
         return b.build();
     }
 
     /**
-     * Floss: classic arm swing side to side with hip counter-motion at 120 BPM (4 beats).
-     * On each beat, both arms swing to one side while hips thrust to the opposite side, alternating
-     * which arm passes in front and behind the body with continuous momentum. Feet stay planted on the ground.
+     * Clap: excited applause at 132 BPM, two claps a beat. The hands meet at the middle of the chest, the knees bounce and the body
+     * rocks from foot to foot, the head nods, and every fourth clap is a big one: arms wide, then a lean into it.
+     */
+    static Emote clap() {
+        Emote.Builder b = new Emote.Builder(CLAP, "Clap", 132, 4).groundLock().plant();
+        for (int i = 0; i < 8; i++) {
+            boolean big = i % 4 == 3;
+            float open = .5f * i, hit = open + .25f, rock = (i / 2) % 2 == 0 ? 1 : -1;
+            arms(b, open, Ease.IN, big ? -104 : -80, big ? 28 : 14, big ? 10 : 4);       // apart, gathering speed into the clap
+            arms(b, hit, Ease.OUT, big ? -82 : -84, -28, 0);                          // the hands touch and bounce off
+            b.key(ch(BODY, RX), open, big ? -7 : 1, Ease.IN).key(ch(BODY, RX), hit, big ? 17 : 6, Ease.OUT);
+            b.key(ch(HEAD, RX), open + .06f, big ? -12 : -6, Ease.EASE).key(ch(HEAD, RX), hit + .08f, big ? 6 : 8, Ease.EASE);
+            stand(b, open, Ease.IN, 1.1f * rock * (i % 2 == 0 ? .4f : 1), 0, 7);
+            stand(b, hit, Ease.OUT, 1.1f * rock, big ? 2.2f : 1.3f, 7);
+        }
+        b.track(ch(BODY, RZ), .25f, -5, 1.25f, 5, 2.25f, -5, 3.25f, 5);
+        b.track(ch(HEAD, RZ), .4f, 9, 1.4f, -9, 2.4f, 9, 3.4f, -9);
+        b.jiggle(ch(HEAD, RX), 4.5f, .2f, 1.75f, 9, 3.75f, 9);
+        return b.build();
+    }
+
+    /**
+     * Floss at 150 BPM, 4 swings: the hips snap to one side while both straight arms, down and out, snap to the other, a short
+     * hold, and back. One arm passes in front of the hips and the other behind, and the front arm swaps every second swing.
      */
     static Emote floss() {
-        Emote.Builder b = new Emote.Builder(FLOSS, "Floss", 120, 4).groundLock();
-        // Hips / Torso: decisive, energetic hip swing opposite to arms.
-        b.track(ch(BODY, RZ), 0, 11.0f, 1, -11.0f, 2, 11.0f, 3, -11.0f);
-        b.track(ch(BODY, RY), 0, -8.0f, 1, 8.0f, 2, -8.0f, 3, 8.0f);
-        b.track(ch(BODY, RX), 0, 4.0f, 1, 4.0f, 2, 4.0f, 3, 4.0f);
-        b.track(ROOT, 0, -2.4f, 1, 2.4f, 2, -2.4f, 3, 2.4f);
-        // Subtle vertical dip at center of swing
-        b.track(ROOT + 1, 0, -0.3f, 0.5f, 0.4f, 1, -0.3f, 1.5f, 0.4f, 2, -0.3f, 2.5f, 0.4f, 3, -0.3f, 3.5f, 0.4f);
-
-        // Head: stays upright, looking straight ahead at the viewer.
-        b.track(ch(HEAD, RZ), 0, -8.0f, 1, 8.0f, 2, -8.0f, 3, 8.0f);
-        b.track(ch(HEAD, RY), 0, 7.0f, 1, -7.0f, 2, 7.0f, 3, -7.0f);
-        b.track(ch(HEAD, RX), 0, 2.0f, 1, 2.0f, 2, 2.0f, 3, 2.0f);
-
-        // Arm side-to-side swing (RZ):
-        b.track(ch(RIGHT_ARM, RZ), 0, -50.0f, 1, 36.0f, 2, -50.0f, 3, 36.0f);
-        b.track(ch(LEFT_ARM, RZ),  0, -36.0f, 1, 50.0f, 2, -36.0f, 3, 50.0f);
-
-        // Front vs behind (RX), swapping every beat: the arm that crosses the body passes in front, the other swings out behind.
-        b.track(ch(RIGHT_ARM, RX), 0, -45.0f, 1, 25.0f, 2, -45.0f, 3, 25.0f);
-        b.track(ch(LEFT_ARM, RX),  0, 25.0f, 1, -45.0f, 2, 25.0f, 3, -45.0f);
-
-        // Arm yaw (RY):
-        b.track(ch(RIGHT_ARM, RY), 0, 18.0f, 1, -18.0f, 2, 18.0f, 3, -18.0f);
-        b.track(ch(LEFT_ARM, RY),  0, 18.0f, 1, -18.0f, 2, 18.0f, 3, -18.0f);
-
-        // Legs: wide stance, weight shifting with hip sway.
-        b.track(ch(RIGHT_LEG, RZ), 0, 7.0f, 1, -3.0f, 2, 7.0f, 3, -3.0f);
-        b.track(ch(LEFT_LEG, RZ),  0, 3.0f, 1, -7.0f, 2, 3.0f, 3, -7.0f);
-        b.track(ch(RIGHT_LEG, RX), 0, -8.0f, 1, -2.0f, 2, -8.0f, 3, -2.0f);
-        b.track(ch(LEFT_LEG, RX),  0, -2.0f, 1, -8.0f, 2, -2.0f, 3, -8.0f);
-
-        return b.build();
-    }
-
-    /** Cheer: both arms raised in a V, pumping on every beat, head up cheering, with a bouncy knee dip. */
-    static Emote cheer() {
-        Emote.Builder b = new Emote.Builder(CHEER, "Cheer", 120, 4).groundLock();
-        // Arms in a V: pump high on the beat, pull down slightly between beats.
+        Emote.Builder b = new Emote.Builder(FLOSS, "Floss", 150, 4).groundLock().plant();
         for (int k = 0; k < 4; k++) {
-            float up = k, down = k + 0.5f;
-            b.key(ch(RIGHT_ARM, RX), up, -165, Ease.OUT).key(ch(RIGHT_ARM, RX), down, -132, Ease.EASE);
-            b.key(ch(LEFT_ARM, RX), up, -165, Ease.OUT).key(ch(LEFT_ARM, RX), down, -132, Ease.EASE);
-            b.key(ch(RIGHT_ARM, RZ), up, -30, Ease.OUT).key(ch(RIGHT_ARM, RZ), down, -22, Ease.EASE);
-            b.key(ch(LEFT_ARM, RZ), up, 30, Ease.OUT).key(ch(LEFT_ARM, RZ), down, 22, Ease.EASE);
-            b.key(ch(RIGHT_ARM, RY), up, 10, Ease.OUT).key(ch(RIGHT_ARM, RY), down, 8, Ease.EASE);
-            b.key(ch(LEFT_ARM, RY), up, -10, Ease.OUT).key(ch(LEFT_ARM, RY), down, -8, Ease.EASE);
-            // Legs dip forward on the downbeat, ground lock bounces the body.
-            b.key(ch(RIGHT_LEG, RX), up, 0, Ease.OUT).key(ch(RIGHT_LEG, RX), down, -14, Ease.EASE);
-            b.key(ch(LEFT_LEG, RX), up, 0, Ease.OUT).key(ch(LEFT_LEG, RX), down, -14, Ease.EASE);
-            b.key(ROOT + 1, up, -0.4f, Ease.OUT).key(ROOT + 1, down, 0.6f, Ease.EASE);
+            float to = k % 2 == 0 ? 1 : -1; // the side both fists are on: +1 the player's left
+            float lean = 6 * to;            // the chest follows the fists while the hips snap the other way
+            for (float t : new float[] {k + .02f, k + .66f}) {
+                // Straight arms, 35 degrees off the vertical; the torso's roll is taken off so that is what is seen.
+                b.key(ch(RIGHT_ARM, RZ), t, -35 * to - lean, Ease.EASE).key(ch(LEFT_ARM, RZ), t, -35 * to - lean, Ease.EASE);
+                b.key(ch(BODY, RZ), t, lean, Ease.EASE).key(ch(BODY, RY), t, -4 * to, Ease.EASE);
+                b.key(ch(HEAD, RZ), t, -lean, Ease.EASE).key(ch(HEAD, RY), t, 4 * to, Ease.EASE);
+                stand(b, t, Ease.EASE, -2.6f * to, .9f, 11);
+            }
+            stand(b, k + .83f, Ease.EASE, 0, 1.9f, 11);
         }
-        b.track(ch(HEAD, RX), 0, -20, 0.5f, -16, 1, -20, 1.5f, -16, 2, -20, 2.5f, -16, 3, -20, 3.5f, -16);
+        // One fist passes in front of the hips and the other behind the butt, changing over every second swing. Each arm
+        // changes depth only while it is out on its own side, clear of the body: beat, +1 behind / -1 in front.
+        float[][] right = {{.02f, -1}, {1.55f, -1}, {1.8f, 1}, {3.55f, 1}, {3.8f, -1}};
+        float[][] left = {{.06f, 1}, {1.82f, 1}, {2.08f, -1}, {3.82f, -1}};
+        for (int a = RIGHT_ARM; a <= LEFT_ARM; a++) {
+            for (float[] d : a == RIGHT_ARM ? right : left) {
+                b.key(ch(a, RX), d[0], 22 * d[1], Ease.EASE).key(ch(a, Z), d[0], 3 * d[1], Ease.EASE);
+            }
+            b.key(ch(a, X), 0, a == RIGHT_ARM ? -.5f : .5f, Ease.EASE);
+            b.key(ch(a, Y), 0, 2, Ease.EASE); // long arms: the fists pass at the hips
+        }
+        b.key(ch(BODY, RX), 0, 4, Ease.EASE);
+        b.track(ch(HEAD, RX), Ease.EASE, 0, -2, .5f, 2, 1, -2, 1.5f, 2, 2, -2, 2.5f, 2, 3, -2, 3.5f, 2);
         return b.build();
     }
 
-    /** Bow: a slow polite bow pitching forward 38 degrees with right arm across the waist and left at side. */
+    /**
+     * Cheer at 120 BPM: a jump for joy. Crouch with the arms swung back, spring off the ground with the arms thrown up in a V and
+     * the legs apart, land in a squash, two fist pumps, and down into the next crouch.
+     */
+    static Emote cheer() {
+        Emote.Builder b = new Emote.Builder(CHEER, "Cheer", 120, 4).groundLock().plant();
+        // Arms: rx, roll out from the side (mirrored).
+        arms(b, 0, Ease.EASE, -28, 0, 55);
+        arms(b, .65f, Ease.EASE, 52, 0, 16);           // wound back
+        arms(b, 1.12f, Ease.EASE, -8, 0, 163);         // thrown up, past the V
+        arms(b, 1.4f, Ease.EASE, -6, 0, 142);
+        arms(b, 1.75f, Ease.EASE, -8, 0, 156);
+        arms(b, 2.05f, Ease.EASE, -62, 0, 34);         // landing brings them down in front
+        arms(b, 2.45f, Ease.EASE, -10, 0, 156);        // pump
+        arms(b, 2.85f, Ease.EASE, -45, -14, 100);
+        arms(b, 3.25f, Ease.EASE, -10, 0, 158);        // pump
+        arms(b, 3.55f, Ease.EASE, -20, 0, 132);
+        b.track(ch(BODY, RX), Ease.EASE, 0, 4, .65f, 24, 1, -6, 1.35f, -9, 1.7f, -2, 2, 6, 2.45f, -5, 2.85f, 8, 3.25f, -5, 3.6f, 3);
+        b.track(ch(HEAD, RX), Ease.EASE, 0, 0, .7f, 4, 1.2f, -30, 1.6f, -18, 2.05f, 4, 2.5f, -24, 2.9f, -8, 3.3f, -24, 3.7f, -6);
+        b.track(ch(HEAD, RZ), Ease.EASE, 0, 0, 2.45f, -9, 3.25f, 9);
+        b.track(ch(BODY, RZ), Ease.EASE, 0, 0, 2.45f, -4, 3.25f, 4);
+        // Legs: knees give (shortened and swung), straighten for the leap, star in the air, soak up the landing.
+        float[][] legs = {{0, -8, .5f, 8}, {.65f, -34, 2.4f, 10}, {.95f, 0, 0, 3}, {1.38f, -6, 1, 26}, {1.75f, 0, 0, 8},
+            {2, -34, 3.2f, 13}, {2.45f, -4, 0, 9}, {2.85f, -18, 1.4f, 9}, {3.25f, -4, 0, 9}, {3.65f, -14, 1, 8}};
+        for (float[] l : legs) {
+            stand(b, l[0], Ease.EASE, 0, l[2], l[3]);
+            both(b, ch(RIGHT_LEG, RX), l[0], l[1], Ease.EASE);
+        }
+        // The flight: fast off the ground, hanging at the top, fast down.
+        b.key(ROOT + 1, 0, 0, Ease.LINEAR).key(ROOT + 1, .85f, 0, Ease.OUT).key(ROOT + 1, 1.38f, -9, Ease.IN)
+            .key(ROOT + 1, 1.88f, 0, Ease.LINEAR);
+        b.jiggle(ch(HEAD, RX), 4.5f, .18f, 1.9f, 10);
+        clear(b, false, new float[][] {
+            {ch(RIGHT_ARM, RX), 1.92f, 18.7f, .75f}, {ch(RIGHT_ARM, RZ), 1.92f, -28.9f, .75f},
+            {ch(RIGHT_ARM, RX), 2.26f, 15.9f, .45f}, {ch(RIGHT_ARM, RZ), 2.26f, -13.5f, .45f},
+            {ch(LEFT_ARM, RX), 1.1f, -31, .25f}, {ch(LEFT_ARM, RY), 1.1f, 18.2f, .25f},
+            {ch(LEFT_ARM, RY), 3.24f, -3.4f, .75f}, {ch(LEFT_ARM, X), 3.24f, 1.1f, .75f},
+            {ch(LEFT_ARM, RX), 3.79f, 9.3f, .25f}, {ch(LEFT_ARM, RZ), 3.79f, 16.6f, .25f}});
+        b.nudge(ch(RIGHT_ARM, X), 2.3f, -.7f, .6f);
+        b.nudge(ch(RIGHT_ARM, X), .87f, -.6f, .4f).nudge(ch(LEFT_ARM, X), .87f, .4f, .4f);
+        return b.build();
+    }
+
+    /**
+     * Bow at 100 BPM over 6 beats: a theatrical one. The chest lifts and the right arm sweeps out wide, the right foot goes
+     * back, the body drops as the torso folds deep with that arm coming across and the other held out wide (the head arrives
+     * late), a hold that breathes, then up, a little past upright, and settle.
+     */
     static Emote bow() {
-        Emote.Builder b = new Emote.Builder(BOW, "Bow", 70, 4).groundLock();
-        // Torso: bows down smoothly to 38 degrees at beat 2, pauses, and rises back up.
-        b.key(ch(BODY, RX), 0, 0, Ease.EASE)
-         .key(ch(BODY, RX), 1.5f, 36, Ease.SMOOTH)
-         .key(ch(BODY, RX), 2.0f, 38, Ease.SMOOTH)
-         .key(ch(BODY, RX), 2.5f, 36, Ease.SMOOTH)
-         .key(ch(BODY, RX), 3.5f, 6, Ease.EASE);
-        b.track(ROOT + 2, 0, 0, 2, 1.4f);
-        // Right arm: moves across the waist during the bow, rests there, then returns.
-        b.track(ch(RIGHT_ARM, RX), 0, 0, 1.5f, -32, 2, -35, 2.5f, -32, 3.5f, -5);
-        b.track(ch(RIGHT_ARM, RY), 0, 0, 1.5f, -40, 2, -45, 2.5f, -40, 3.5f, -8);
-        b.track(ch(RIGHT_ARM, RZ), 0, 0, 1.5f, -18, 2, -22, 2.5f, -18, 3.5f, -3);
-        // Left arm: hangs slightly back along the hip.
-        b.track(ch(LEFT_ARM, RX), 0, 0, 2, 8);
-        b.track(ch(LEFT_ARM, RZ), 0, -4, 2, -6);
-        // Head: stays aligned with the spine with a gentle polite nod at the bottom.
-        b.track(ch(HEAD, RX), 0, 0, 2, 6);
+        Emote.Builder b = new Emote.Builder(BOW, "Bow", 100, 6).groundLock().plant();
+        float[][] torso = {{0, 0}, {.8f, -10}, {1.9f, 68}, {2.3f, 61}, {3, 66}, {3.6f, 62}, {4.6f, -10}, {5.2f, 3}};
+        for (float[] t : torso) b.key(ch(BODY, RX), t[0], t[1], Ease.EASE);
+        // Arms as they look (the builder adds the torso's pitch to them, so it is taken off here): beat, torso, rx, ry, rz.
+        // The courtly sweep: the right hand comes round across the waist, the left arm stays flung wide to the side.
+        float[][] right = {{0, 0, 0, 0, 6}, {.85f, -10, -20, 10, 112}, {1.35f, 23, -55, -10, 45}, {1.9f, 68, -35, 0, -30},
+            {2.3f, 61, -32, 0, -26}, {3, 66, -36, 0, -30}, {3.6f, 62, -32, 0, -26}, {4.15f, 26, -25, 0, 45}, {4.6f, -10, -5, 0, 35},
+            {5.2f, 3, 0, 0, 3}};
+        float[][] left = {{0, 0, 0, 0, -6}, {.85f, -10, 10, 0, -45}, {1.35f, 23, 20, 0, -75}, {1.9f, 68, 25, 0, -92},
+            {2.3f, 61, 22, 0, -86}, {3, 66, 25, 0, -94}, {3.6f, 62, 22, 0, -86}, {4.6f, -10, 8, 0, -30}, {5.2f, 3, -3, 0, -3}};
+        for (float[] a : right) pose(b, RIGHT_ARM, a[0], a[2] - a[1], a[3], a[4], Ease.EASE);
+        for (float[] a : left) pose(b, LEFT_ARM, a[0], a[2] - a[1], a[3], a[4], Ease.EASE);
+        // The head trails the torso going down and coming up.
+        b.track(ch(HEAD, RX), Ease.EASE, 0, 0, .95f, -10, 1.6f, -34, 2.25f, 8, 2.7f, -4, 3.15f, 6, 3.9f, 14, 4.85f, -12, 5.45f, 3);
+        b.track(ch(HEAD, RZ), Ease.EASE, 0, 0, .9f, 9, 2, 0);
+        b.track(ch(BODY, RY), Ease.EASE, 0, 0, .85f, 14, 2, -6, 4.2f, -4, 5, 0);
+        // The right foot steps back; the knees soften into the fold.
+        float[][] legs = {{0, 0, 0, 0}, {.85f, 20, -3, .5f}, {1.9f, 42, -10, 2.4f}, {3, 43, -12, 2.9f}, {3.6f, 42, -10, 2.4f},
+            {4.6f, 3, 0, 0}, {5.2f, 0, -5, .7f}};
+        for (float[] l : legs) {
+            b.key(ch(RIGHT_LEG, RX), l[0], l[1], Ease.EASE).key(ch(LEFT_LEG, RX), l[0], l[2], Ease.EASE);
+            stand(b, l[0], Ease.EASE, 0, l[3], 9);
+        }
+        b.jiggle(ch(HEAD, RX), 3.5f, .2f, 4.6f, -6);
+        clear(b, false, new float[][] {
+            {ch(RIGHT_ARM, RX), .58f, 2.1f, .25f}, {ch(RIGHT_ARM, RZ), .58f, -12.8f, .25f},
+            {ch(RIGHT_ARM, RZ), 1.08f, 16.4f, .25f}, {ch(RIGHT_ARM, RX), 1.14f, -10, .25f},
+            {ch(RIGHT_ARM, RY), 1.14f, 3.2f, .25f}, {ch(RIGHT_ARM, RZ), 1.14f, -14.2f, .25f},
+            {ch(RIGHT_ARM, RY), 3.06f, 8.4f, .25f}, {ch(RIGHT_ARM, RZ), 3.06f, 2.8f, .25f},
+            {ch(LEFT_ARM, RX), 1.56f, -17.2f, .45f}, {ch(LEFT_ARM, RZ), 1.56f, 15.9f, .45f}});
         return b.build();
     }
 
-    /** Facepalm: right hand held to the face with shoulders slumped and head slowly shaking in dismay. */
+    /**
+     * Facepalm at 90 BPM over 6 beats: a look to the sky, the hand swings up and slaps the face (the head and torso recoil), then the
+     * slump: a slow shake of the head in the hand, a big sigh, the hand drags down, the arm drops.
+     */
     static Emote facepalm() {
-        Emote.Builder b = new Emote.Builder(FACEPALM, "Facepalm", 75, 4);
-        // Torso: slumped forward.
-        b.track(ch(BODY, RX), 0, 6, 2, 7);
-        b.track(ROOT + 1, 0, 0.4f, 2, 0.5f);
-        // Right arm: folded up in front of the head with hand against forehead.
-        b.track(ch(RIGHT_ARM, RX), 0, -132, 2, -133);
-        b.track(ch(RIGHT_ARM, RY), 0, -35, 2, -36);
-        b.track(ch(RIGHT_ARM, RZ), 0, -28, 2, -29);
-        // Head: tilted down and slowly shaking side to side.
-        b.track(ch(HEAD, RX), 0, 6, 2, 8);
-        b.track(ch(HEAD, RY), 0, 0, 1, -12, 2, 0, 3, 12);
-        b.track(ch(HEAD, RZ), 0, 2, 1, -2, 2, 2, 3, -2);
-        // Left arm: limp at the side.
-        b.track(ch(LEFT_ARM, RX), 0, 6, 2, 8);
-        b.track(ch(LEFT_ARM, RZ), 0, -5, 2, -6);
+        Emote.Builder b = new Emote.Builder(FACEPALM, "Facepalm", 90, 6).groundLock().plant();
+        float[][] torso = {{0, 3}, {.6f, -8}, {1, 2}, {1.3f, -6}, {2, 17}, {3.6f, 19}, {4.15f, 3}, {4.8f, 20}, {5.5f, 8}};
+        for (float[] t : torso) b.key(ch(BODY, RX), t[0], t[1], Ease.EASE);
+        // The right hand: hanging, drawn back, slapped onto the face, riding the shake and the sigh, dragged down. As seen; the
+        // torso's pitch is taken off below. The pivot moves with it so the palm lies on the face wherever the head is.
+        // beat, torso, rx, ry, rz, pivot x, y, z.
+        float[][] hand = {{0, 3, 0, 0, 5, 0, 0, 0}, {.55f, -8, 30, 0, 28, 0, 0, 0}, {.8f, -3, 13, -14, -11, -.4f, 0, 0}, {1, 2, -68, -83, -79, -1.5f, 1.6f, -4.1f},
+            {1.4f, -4.5f, -71, -89, -79, -1.6f, 1.3f, -3.8f}, {2, 17, -61, -59, -67, -1.9f, 1.5f, -3.7f},
+            {2.35f, 17.5f, -52, -59, -67, -1.6f, 1.5f, -3.7f}, {2.95f, 18, -74, -52, -68, -3, 2, -1.4f},
+            {3.5f, 19, -51, -49, -77, -1.9f, 2, -2.7f}, {4.15f, 3, -70, -78, -74, -1.9f, .8f, -3.6f},
+            {4.8f, 20, -67, -55, -54, -2.7f, 2, -3.2f}, {5.35f, 10, -40, -20, 4, 0, 0, 0}};
+        for (float[] a : hand) {
+            Ease in = a[0] == .55f ? Ease.IN : Ease.EASE;
+            b.key(ch(RIGHT_ARM, RX), a[0], a[2] - a[1], in).key(ch(RIGHT_ARM, RY), a[0], a[3], in);
+            b.key(ch(RIGHT_ARM, RZ), a[0], a[4], Ease.EASE).key(ch(RIGHT_ARM, X), a[0], a[5], Ease.EASE);
+            b.key(ch(RIGHT_ARM, Y), a[0], a[6], Ease.EASE).key(ch(RIGHT_ARM, Z), a[0], a[7], Ease.EASE);
+        }
+        b.track(ch(LEFT_ARM, RX), Ease.EASE, 0, -3, .6f, 14, 1.2f, -20, 2.1f, -14, 3, -8, 4.15f, 12, 4.8f, -18, 5.5f, -8);
+        b.track(ch(LEFT_ARM, RZ), Ease.EASE, 0, -5, .6f, -30, 1.3f, -16, 2.2f, -4, 4.15f, -14, 4.8f, -3);
+        b.track(ch(LEFT_ARM, Y), Ease.EASE, 0, 0, 3.6f, .5f, 4.15f, -1.3f, 4.8f, .8f, 5.5f, 0);
+        b.track(ch(HEAD, RX), Ease.EASE, 0, 0, .65f, -22, 1, -2, 1.45f, -6, 2.1f, 20, 3.6f, 20, 4.15f, -4, 4.8f, 27, 5.5f, 8);
+        b.track(ch(HEAD, RY), Ease.EASE, 1.8f, 0, 2.35f, -22, 2.95f, 22, 3.5f, -17, 4, 0);
+        b.track(ch(HEAD, RZ), Ease.EASE, 0, 0, .65f, 10, 1.1f, -6, 2.35f, -7, 2.95f, 7, 3.5f, -5, 4.8f, -4, 5.5f, 0);
+        float[][] knees = {{0, 0}, {.6f, 0}, {1.1f, 1}, {1.4f, .2f}, {2.1f, 1.7f}, {3.6f, 1.9f}, {4.15f, .2f}, {4.8f, 2.3f}, {5.5f, .5f}};
+        for (float[] k : knees) stand(b, k[0], Ease.EASE, k[0] > 1.5f && k[0] < 5 ? 1.1f : 0, k[1], 5);
+        // The slap: the head snaps back and rings, the torso jolts.
+        b.jiggle(ch(HEAD, RX), 4, .17f, 1, -26).jiggle(ch(BODY, RX), 4.6f, .2f, 1, -10).jiggle(ch(HEAD, RZ), 3.5f, .2f, 1, 8);
+        clear(b, false, new float[][] {
+            {ch(RIGHT_ARM, RZ), .85f, 17.2f, .75f}, {ch(RIGHT_ARM, RX), .88f, -5.8f, .75f},
+            {ch(RIGHT_ARM, RZ), .88f, 10.5f, .75f}, {ch(RIGHT_ARM, RY), 1.26f, 4.8f, .25f},
+            {ch(RIGHT_ARM, RY), 3.74f, 7.5f, .25f}, {ch(RIGHT_ARM, RZ), 3.74f, 3.5f, .25f}});
         return b.build();
     }
 
-    /** Salute: crisp military salute with right hand to brow, elbow out, body upright holding breath. */
+    /**
+     * Salute at 100 BPM over 6 beats: at ease with the feet apart, a dip, snap to attention (heels together, up tall) as the hand
+     * whips to the brow and rings, a crisp hold with a breathing chest, the arm cuts down, back to ease.
+     */
     static Emote salute() {
-        Emote.Builder b = new Emote.Builder(SALUTE, "Salute", 80, 4);
-        // Torso: upright at attention with a subtle breathing chest expansion.
-        b.track(ch(BODY, RX), 0, -1.0f, 2, -1.8f);
-        b.track(ROOT + 1, 0, 0, 2, -0.2f);
-        // Right arm: raised with elbow out and hand touching brow.
-        b.track(ch(RIGHT_ARM, RX), 0, -95, 2, -96);
-        b.track(ch(RIGHT_ARM, RY), 0, -55, 2, -56);
-        b.track(ch(RIGHT_ARM, RZ), 0, -45, 2, -46);
-        // Left arm: pinned to the side seam.
-        b.track(ch(LEFT_ARM, RX), 0, 1, 2, 1);
-        b.track(ch(LEFT_ARM, RZ), 0, -3, 2, -3);
-        // Head: held high and proud.
-        b.track(ch(HEAD, RX), 0, -4, 2, -4);
+        Emote.Builder b = new Emote.Builder(SALUTE, "Salute", 100, 6).groundLock().plant();
+        // beat, rx, ry, rz of the saluting arm
+        float[][] right = {{0, 14, 0, 10}, {.6f, 24, 0, 34}, {1.05f, -154, -31, 0}, {1.35f, -144, -30, 0}, {1.7f, -149, -30, 0},
+            {2.7f, -151, -31, 0}, {3.6f, -148, -30, 0}, {4, -156, -31, 0}, {4.35f, 10, 0, 2}, {4.8f, 1, 0, 8}};
+        for (float[] a : right) pose(b, RIGHT_ARM, a[0], a[1], a[2], a[3], a[0] == .6f || a[0] == 4 ? Ease.IN : Ease.EASE);
+        float[][] left = {{0, 14, -10}, {.6f, 24, -28}, {1.05f, -4, 0}, {1.35f, 1, -3}, {4, 1, -3}, {4.35f, -6, -12}, {4.9f, 12, -9}};
+        for (float[] a : left) b.key(ch(LEFT_ARM, RX), a[0], a[1], Ease.EASE).key(ch(LEFT_ARM, RZ), a[0], a[2], Ease.EASE);
+        b.track(ch(BODY, RX), Ease.EASE, 0, 5, .6f, 13, 1.1f, -7, 1.5f, -3, 2.2f, -6, 2.9f, -2.5f, 3.6f, -6, 4, -4, 4.4f, 6, 5.2f, 3);
+        b.track(ch(HEAD, RX), Ease.EASE, 0, 3, .65f, 12, 1.15f, -11, 1.6f, -6, 2.3f, -9, 3, -6, 3.7f, -9, 4.45f, 7, 5.1f, -1);
+        b.track(ch(BODY, RY), Ease.EASE, 0, 0, .6f, -12, 1.1f, 3, 1.6f, 0);
+        b.track(ch(HEAD, RY), Ease.EASE, 0, -9, .7f, 0, 4.35f, 0, 5.2f, 10);
+        for (int a = RIGHT_ARM; a <= LEFT_ARM; a++)    // the shoulders ride the breath
+            b.track(ch(a, Y), Ease.EASE, 0, 0, 1.5f, 0, 2.2f, -.6f, 2.9f, 0, 3.6f, -.6f, 4.2f, 0);
+        float[][] legs = {{0, 1.1f, .3f, 11}, {.6f, 0, 1.9f, 11}, {1.05f, 0, 0, 0}, {4.05f, 0, 0, 0}, {4.4f, 0, 1.3f, 8}, {4.9f, -.6f, 0, 11},
+            {5.4f, .3f, .4f, 11}};
+        for (float[] l : legs) stand(b, l[0], Ease.EASE, l[1], l[2], l[3]);
+        b.jiggle(ch(RIGHT_ARM, RX), 5.5f, .16f, 1.08f, 12, 4.36f, 8).jiggle(ch(HEAD, RX), 4.5f, .2f, 1.1f, -6, 4.36f, 6);
+        clear(b, false, new float[][] {
+            {ch(RIGHT_ARM, RX), 1.02f, 15, .75f}, {ch(RIGHT_ARM, RY), 1.02f, 11.1f, .75f},
+            {ch(RIGHT_ARM, RY), 1.68f, 11.2f, .75f}, {ch(RIGHT_ARM, RZ), 1.68f, -9.3f, .75f},
+            {ch(RIGHT_ARM, RY), 2.22f, 13.3f, .25f}, {ch(RIGHT_ARM, RZ), 2.22f, -2.7f, .25f},
+            {ch(RIGHT_ARM, RY), 2.86f, 6.7f, .75f}, {ch(RIGHT_ARM, RZ), 2.86f, -16.5f, .75f},
+            {ch(RIGHT_ARM, RY), 3.5f, 9.5f, .45f}, {ch(RIGHT_ARM, RZ), 3.5f, -7.5f, .45f},
+            {ch(RIGHT_ARM, RY), 4.12f, 17.2f, .75f}, {ch(RIGHT_ARM, RZ), 4.12f, -6.9f, .75f},
+            {ch(RIGHT_ARM, RX), 4.34f, 1.8f, .25f}, {ch(RIGHT_ARM, RZ), 4.34f, 3.3f, .25f}});
         return b.build();
     }
 
-    /** Shrug: both arms out low to sides palms up, shoulders lifting, and head tilting in a casual shrug. */
+    /**
+     * Shrug at 100 BPM, two of them over 8 beats: a little sink, then shoulders up and hands out wide, weight onto one hip, the head
+     * tilted and shaking "no idea", everything dropped loose; then the same to the other side.
+     */
     static Emote shrug() {
-        Emote.Builder b = new Emote.Builder(SHRUG, "Shrug", 85, 4);
-        // Shoulders lift and drop: arms move out low to sides and lift upward at the peak.
-        b.key(ch(BODY, RX), 0, 0, Ease.EASE)
-         .key(ch(BODY, RX), 1.8f, -2, Ease.SMOOTH)
-         .key(ch(BODY, RX), 3.4f, 0, Ease.EASE);
-        b.track(ROOT + 1, 0, 0, 1.8f, -0.4f, 3.4f, 0);
-        // Arms: lift out to the sides and elevate shoulders.
-        b.key(ch(RIGHT_ARM, RX), 0, -12, Ease.EASE).key(ch(RIGHT_ARM, RX), 1.8f, -25, Ease.SMOOTH).key(ch(RIGHT_ARM, RX), 3.4f, -12, Ease.EASE);
-        b.key(ch(LEFT_ARM, RX), 0, -12, Ease.EASE).key(ch(LEFT_ARM, RX), 1.8f, -25, Ease.SMOOTH).key(ch(LEFT_ARM, RX), 3.4f, -12, Ease.EASE);
-        b.key(ch(RIGHT_ARM, RZ), 0, 12, Ease.EASE).key(ch(RIGHT_ARM, RZ), 1.8f, 42, Ease.SMOOTH).key(ch(RIGHT_ARM, RZ), 3.4f, 12, Ease.EASE);
-        b.key(ch(LEFT_ARM, RZ), 0, -12, Ease.EASE).key(ch(LEFT_ARM, RZ), 1.8f, -42, Ease.SMOOTH).key(ch(LEFT_ARM, RZ), 3.4f, -12, Ease.EASE);
-        b.key(ch(RIGHT_ARM, RY), 0, -8, Ease.EASE).key(ch(RIGHT_ARM, RY), 1.8f, -30, Ease.SMOOTH).key(ch(RIGHT_ARM, RY), 3.4f, -8, Ease.EASE);
-        b.key(ch(LEFT_ARM, RY), 0, 8, Ease.EASE).key(ch(LEFT_ARM, RY), 1.8f, 30, Ease.SMOOTH).key(ch(LEFT_ARM, RY), 3.4f, 8, Ease.EASE);
-        b.key(ch(RIGHT_ARM, Y), 0, 0, Ease.EASE).key(ch(RIGHT_ARM, Y), 1.8f, -2.0f, Ease.SMOOTH).key(ch(RIGHT_ARM, Y), 3.4f, 0, Ease.EASE);
-        b.key(ch(LEFT_ARM, Y), 0, 0, Ease.EASE).key(ch(LEFT_ARM, Y), 1.8f, -2.0f, Ease.SMOOTH).key(ch(LEFT_ARM, Y), 3.4f, 0, Ease.EASE);
-        // Head: tilts sideways with a quizzical expression.
-        b.key(ch(HEAD, RZ), 0, 0, Ease.EASE).key(ch(HEAD, RZ), 1.8f, 16, Ease.SMOOTH).key(ch(HEAD, RZ), 3.4f, 0, Ease.EASE);
-        b.key(ch(HEAD, RX), 0, 0, Ease.EASE).key(ch(HEAD, RX), 1.8f, -3, Ease.SMOOTH).key(ch(HEAD, RX), 3.4f, 0, Ease.EASE);
+        Emote.Builder b = new Emote.Builder(SHRUG, "Shrug", 100, 8).groundLock().plant();
+        for (int n = 0; n < 2; n++) {
+            float at = 4 * n, s = n == 0 ? 1 : -1; // the hip that takes the weight
+            // beat, rx, ry, rz (out from the side), shoulder up, torso pitch, knees
+            float[][] keys = {{0, -4, 0, 9, 0, 1, .2f}, {.55f, -10, -14, 2, 1, 9, 1.7f}, {1.1f, -34, 48, 12, -2, -7, 0},
+                {1.45f, -28, 40, 8, -1.6f, -3, .6f}, {2, -32, 46, 11, -2, -5, .2f}, {2.6f, -28, 42, 8, -1.6f, -3, .7f},
+                {2.95f, -34, 48, 12, -2, -5, .1f}, {3.4f, 8, 0, 4, .8f, 7, 1.6f}};
+            for (float[] k : keys) {
+                float t = at + k[0];
+                arms(b, t, Ease.EASE, k[1], k[2], k[3]);
+                both(b, ch(RIGHT_ARM, Y), t, k[4], Ease.EASE);
+                float apart = Math.max(0, -k[4] * .6f); // the raised shoulders move out, clear of the head
+                b.key(ch(RIGHT_ARM, X), t, -apart, Ease.EASE).key(ch(LEFT_ARM, X), t, apart, Ease.EASE);
+                b.key(ch(HEAD, Y), t, Math.max(0, -k[4] * .35f), Ease.EASE); // the head sinks between the shoulders
+                b.key(ch(BODY, RX), t, k[5], Ease.EASE);
+                float weight = k[0] > 1 && k[0] < 3.2f ? 1 : 0;
+                stand(b, t, Ease.EASE, 2.2f * weight * s, k[6], 7);
+                b.key(ch(BODY, RZ), t, -6 * weight * s, Ease.EASE);
+            }
+            b.track(ch(HEAD, RZ), Ease.EASE, at, 0, at + .6f, -5 * s, at + 1.2f, 23 * s, at + 2.9f, 17 * s, at + 3.55f, -3 * s);
+            b.track(ch(HEAD, RY), Ease.EASE, at + .7f, 0, at + 1.35f, -14 * s, at + 1.8f, 19 * s, at + 2.25f, -19 * s,
+                at + 2.7f, 16 * s, at + 3.3f, 0);
+            b.track(ch(HEAD, RX), Ease.EASE, at, 0, at + .55f, 9, at + 1.15f, -10, at + 2.9f, -5, at + 3.45f, 9);
+        }
+        for (int a = RIGHT_ARM; a <= LEFT_ARM; a++)
+            b.jiggle(ch(a, RZ), 3.6f, .18f, 3.3f, a == RIGHT_ARM ? -8 : 8, 7.3f, a == RIGHT_ARM ? -8 : 8);
+        b.jiggle(ch(HEAD, RX), 4, .2f, 3.35f, 9, 7.35f, 9);
+        for (int n = 0; n < 2; n++) { // the shoulders stay clear of the tilted, shaking head
+            b.nudge(ch(RIGHT_ARM, X), 4 * n + 1.8f, -.7f, .5f).nudge(ch(LEFT_ARM, X), 4 * n + 1.8f, .7f, .5f);
+        }
+        for (int n = 0; n < 2; n++)
+            b.nudge(ch(RIGHT_ARM, X), 4 * n + 2.69f, -.55f, .4f).nudge(ch(LEFT_ARM, X), 4 * n + 2.69f, .55f, .4f);
         return b.build();
     }
 
-    /** Dab: head tucks down-left, left arm angled up and out, right arm folded across face. */
+    /**
+     * Dab at 115 BPM over 8 beats, one to each side: bounce on the beat, wind up the other way, snap (face into one arm, the other
+     * straight out and up along the same line, the body leaning with it), hold a beat while it rings, let go.
+     */
     static Emote dab() {
-        Emote.Builder b = new Emote.Builder(DAB, "Dab", 110, 4);
-        b.key(ch(BODY, RZ), 0, 0, Ease.EASE).key(ch(BODY, RZ), 1.0f, -8, Ease.OUT).key(ch(BODY, RZ), 3.0f, -8, Ease.SMOOTH).key(ch(BODY, RZ), 4.0f, 0, Ease.EASE);
-        b.key(ch(BODY, RY), 0, 0, Ease.EASE).key(ch(BODY, RY), 1.0f, -12, Ease.OUT).key(ch(BODY, RY), 3.0f, -12, Ease.SMOOTH).key(ch(BODY, RY), 4.0f, 0, Ease.EASE);
-        b.key(ch(HEAD, RX), 0, 0, Ease.EASE).key(ch(HEAD, RX), 1.0f, 25, Ease.OUT).key(ch(HEAD, RX), 3.0f, 25, Ease.SMOOTH).key(ch(HEAD, RX), 4.0f, 0, Ease.EASE);
-        b.key(ch(HEAD, RY), 0, 0, Ease.EASE).key(ch(HEAD, RY), 1.0f, -35, Ease.OUT).key(ch(HEAD, RY), 3.0f, -35, Ease.SMOOTH).key(ch(HEAD, RY), 4.0f, 0, Ease.EASE);
-        b.key(ch(HEAD, RZ), 0, 0, Ease.EASE).key(ch(HEAD, RZ), 1.0f, -20, Ease.OUT).key(ch(HEAD, RZ), 3.0f, -20, Ease.SMOOTH).key(ch(HEAD, RZ), 4.0f, 0, Ease.EASE);
-        b.key(ch(RIGHT_ARM, RX), 0, -12, Ease.EASE).key(ch(RIGHT_ARM, RX), 1.0f, -80, Ease.OUT).key(ch(RIGHT_ARM, RX), 3.0f, -80, Ease.SMOOTH).key(ch(RIGHT_ARM, RX), 4.0f, -12, Ease.EASE);
-        b.key(ch(RIGHT_ARM, RY), 0, -8, Ease.EASE).key(ch(RIGHT_ARM, RY), 1.0f, -60, Ease.OUT).key(ch(RIGHT_ARM, RY), 3.0f, -60, Ease.SMOOTH).key(ch(RIGHT_ARM, RY), 4.0f, -8, Ease.EASE);
-        b.key(ch(RIGHT_ARM, RZ), 0, 12, Ease.EASE).key(ch(RIGHT_ARM, RZ), 1.0f, 45, Ease.OUT).key(ch(RIGHT_ARM, RZ), 3.0f, 45, Ease.SMOOTH).key(ch(RIGHT_ARM, RZ), 4.0f, 12, Ease.EASE);
-        b.key(ch(LEFT_ARM, RX), 0, -12, Ease.EASE).key(ch(LEFT_ARM, RX), 1.0f, -70, Ease.OUT).key(ch(LEFT_ARM, RX), 3.0f, -70, Ease.SMOOTH).key(ch(LEFT_ARM, RX), 4.0f, -12, Ease.EASE);
-        b.key(ch(LEFT_ARM, RY), 0, 8, Ease.EASE).key(ch(LEFT_ARM, RY), 1.0f, 20, Ease.OUT).key(ch(LEFT_ARM, RY), 3.0f, 20, Ease.SMOOTH).key(ch(LEFT_ARM, RY), 4.0f, 8, Ease.EASE);
-        b.key(ch(LEFT_ARM, RZ), 0, -12, Ease.EASE).key(ch(LEFT_ARM, RZ), 1.0f, -75, Ease.OUT).key(ch(LEFT_ARM, RZ), 3.0f, -75, Ease.SMOOTH).key(ch(LEFT_ARM, RZ), 4.0f, -12, Ease.EASE);
+        Emote.Builder b = new Emote.Builder(DAB, "Dab", 115, 8).groundLock().plant();
+        for (int n = 0; n < 2; n++) {
+            float at = 4 * n, s = n == 0 ? 1 : -1; // where the dab points: 1 the player's left (+x)
+            int far = n == 0 ? LEFT_ARM : RIGHT_ARM, face = n == 0 ? RIGHT_ARM : LEFT_ARM;
+            // The straight arm and the one across the face: rx, ry, rz as for a dab to the left (yaw and roll mirror with s).
+            float[][] straight = {{0, -10, 0, -12}, {.5f, -32, 0, -2}, {1.15f, -40, 0, 38}, {1.6f, 0, 0, -138},
+                {1.9f, 0, 0, -127}, {2.3f, 0, 0, -134}, {2.85f, 0, 0, -132}, {3.5f, -20, 0, -20}};
+            // The bent arm: also pivot x (mirrors with s), y, z, so the face sinks into its crook instead of into the arm.
+            float[][] across = {{0, -10, 0, 12, 0, 0, 0}, {.5f, -36, -4, 8, 0, 0, 0}, {1.15f, -34, 8, 58, 0, 0, 0},
+                {1.6f, 3, -11, -118, 2.1f, 2.4f, -4}, {1.9f, 0, -24, -125, 2.1f, 2.4f, -4}, {2.3f, -3, -10, -118, 2.1f, 2.4f, -4},
+                {2.85f, -2, -21, -122, 2.1f, 2.4f, -4}, {3.5f, -36, -12, 8, 0, 0, 0}};
+            for (int i = 0; i < straight.length; i++) {
+                float[] f = straight[i], g = across[i];
+                Ease ease = i == 2 ? Ease.IN : Ease.EASE;
+                pose(b, far, at + f[0], f[1], s * f[2], s * f[3], ease);
+                pose(b, face, at + g[0], g[1], s * g[2], s * g[3], ease);
+                b.key(ch(face, X), at + g[0], s * g[4], Ease.EASE).key(ch(face, Y), at + g[0], g[5], Ease.EASE);
+                b.key(ch(face, Z), at + g[0], g[6], Ease.EASE);
+            }
+            // beat, torso lean, twist, pitch, head pitch, yaw, tilt, hips, knees (all towards s)
+            float[][] body = {{0, 0, 0, 2, 0, 0, 0, 0, .2f}, {.5f, -2, 5, 8, 8, 0, 0, -.5f, 1.8f}, {1.15f, -12, 18, 4, -6, 16, -10, 1.6f, .8f},
+                {1.65f, 17, -16, 9, 30, -30, 20, -2.8f, 1.6f}, {2, 13, -12, 7, 23, -26, 17, -2.2f, .6f}, {2.5f, 15, -14, 9, 29, -29, 19, -2.5f, 1.4f},
+                {3, 14, -13, 8, 26, -28, 18, -2.4f, .7f}, {3.5f, 1, 0, 8, 6, -2, 1, 0, 1.8f}};
+            for (float[] k : body) {
+                float t = at + k[0];
+                Ease ease = k[0] == 1.15f ? Ease.IN : Ease.EASE;
+                pose(b, BODY, t, k[3], s * k[2], s * k[1], ease);
+                pose(b, HEAD, t, k[4], s * k[5], s * (k[6] - k[1]), ease);
+                stand(b, t, ease, s * k[7], k[8], 10);
+            }
+        }
+        b.jiggle(ch(LEFT_ARM, RZ), 5, .17f, 1.62f, -12, 5.62f, -7).jiggle(ch(RIGHT_ARM, RZ), 5, .17f, 1.62f, 7, 5.62f, 12);
+        b.jiggle(ch(BODY, RZ), 4.5f, .2f, 1.62f, 5, 5.62f, -5).jiggle(ch(HEAD, RX), 4.5f, .2f, 1.62f, 9, 5.62f, 9);
+        clear(b, true, new float[][] {
+            {ch(RIGHT_ARM, RX), 3.24f, -27.3f, .45f}, {ch(RIGHT_ARM, RY), 3.24f, 2.4f, .45f},
+            {ch(LEFT_ARM, RX), 1.04f, -10.1f, .75f}, {ch(LEFT_ARM, RY), 1.04f, -13.1f, .75f},
+            {ch(LEFT_ARM, RZ), 1.04f, -20.1f, .75f}, {ch(LEFT_ARM, X), 1.04f, .1f, .75f},
+            {ch(LEFT_ARM, RX), 1.56f, -19, .25f}, {ch(LEFT_ARM, RY), 1.56f, -22.1f, .25f},
+            {ch(LEFT_ARM, X), 1.56f, .3f, .25f}, {ch(LEFT_ARM, RX), 2, 1.7f, .75f}, {ch(LEFT_ARM, RY), 2, -26.8f, .75f},
+            {ch(LEFT_ARM, RZ), 2, -9.1f, .75f}, {ch(LEFT_ARM, X), 2, .6f, .75f}, {ch(LEFT_ARM, Y), 2, .2f, .75f},
+            {ch(LEFT_ARM, Z), 2, .2f, .75f}, {ch(LEFT_ARM, RY), 2.62f, -15.2f, .45f}, {ch(LEFT_ARM, Z), 2.62f, .5f, .45f},
+            {ch(LEFT_ARM, RX), 3.11f, -21.2f, .75f}, {ch(LEFT_ARM, RY), 3.11f, -17.5f, .75f},
+            {ch(LEFT_ARM, RZ), 3.11f, 9.6f, .75f}, {ch(LEFT_ARM, Z), 3.11f, 1.1f, .75f}});
         return b.build();
     }
 
-    /** Taunt: hands on hips, mocking sway and head shake. */
+    /**
+     * Taunt at 125 BPM over 8 beats: "nyah nyah" (hands up by the ears flapping, hips wiggling, head lolling), then "come at me"
+     * (arms flung wide with the chest out, two big beckons leaning back).
+     */
     static Emote taunt() {
-        Emote.Builder b = new Emote.Builder(TAUNT, "Taunt", 100, 4);
-        b.key(ch(RIGHT_ARM, RX), 0, -10, Ease.EASE).key(ch(RIGHT_ARM, RX), 0.5f, 18, Ease.OUT).key(ch(RIGHT_ARM, RX), 3.5f, 18, Ease.SMOOTH).key(ch(RIGHT_ARM, RX), 4.0f, -10, Ease.EASE);
-        b.key(ch(RIGHT_ARM, RZ), 0, 10, Ease.EASE).key(ch(RIGHT_ARM, RZ), 0.5f, 38, Ease.OUT).key(ch(RIGHT_ARM, RZ), 3.5f, 38, Ease.SMOOTH).key(ch(RIGHT_ARM, RZ), 4.0f, 10, Ease.EASE);
-        b.key(ch(RIGHT_ARM, RY), 0, -5, Ease.EASE).key(ch(RIGHT_ARM, RY), 0.5f, -22, Ease.OUT).key(ch(RIGHT_ARM, RY), 3.5f, -22, Ease.SMOOTH).key(ch(RIGHT_ARM, RY), 4.0f, -5, Ease.EASE);
-        b.key(ch(LEFT_ARM, RX), 0, -10, Ease.EASE).key(ch(LEFT_ARM, RX), 0.5f, 18, Ease.OUT).key(ch(LEFT_ARM, RX), 3.5f, 18, Ease.SMOOTH).key(ch(LEFT_ARM, RX), 4.0f, -10, Ease.EASE);
-        b.key(ch(LEFT_ARM, RZ), 0, -10, Ease.EASE).key(ch(LEFT_ARM, RZ), 0.5f, -38, Ease.OUT).key(ch(LEFT_ARM, RZ), 3.5f, -38, Ease.SMOOTH).key(ch(LEFT_ARM, RZ), 4.0f, -10, Ease.EASE);
-        b.key(ch(LEFT_ARM, RY), 0, 5, Ease.EASE).key(ch(LEFT_ARM, RY), 0.5f, 22, Ease.OUT).key(ch(LEFT_ARM, RY), 3.5f, 22, Ease.SMOOTH).key(ch(LEFT_ARM, RY), 4.0f, 5, Ease.EASE);
-        b.key(ch(HEAD, RY), 0, 0, Ease.EASE).key(ch(HEAD, RY), 1.0f, 18, Ease.SMOOTH).key(ch(HEAD, RY), 2.0f, -18, Ease.SMOOTH).key(ch(HEAD, RY), 3.0f, 18, Ease.SMOOTH).key(ch(HEAD, RY), 4.0f, 0, Ease.EASE);
-        b.key(ch(BODY, RZ), 0, 0, Ease.EASE).key(ch(BODY, RZ), 1.0f, -4, Ease.SMOOTH).key(ch(BODY, RZ), 2.0f, 4, Ease.SMOOTH).key(ch(BODY, RZ), 3.0f, -4, Ease.SMOOTH).key(ch(BODY, RZ), 4.0f, 0, Ease.EASE);
+        Emote.Builder b = new Emote.Builder(TAUNT, "Taunt", 125, 8).groundLock().plant();
+        // Nyah nyah: a flap and a hip wiggle every half beat.
+        for (int i = 0; i < 7; i++) {
+            float t = .5f + .5f * i, s = i % 2 == 0 ? 1 : -1;
+            arms(b, t, Ease.EASE, -14, 0, i % 2 == 0 ? 150 : 112);
+            b.key(ch(BODY, RZ), t, 9 * s, Ease.EASE).key(ch(BODY, RY), t, -8 * s, Ease.EASE);
+            b.key(ch(BODY, RX), t, 11, Ease.EASE);
+            b.key(ch(HEAD, RZ), t, (i / 2 % 2 == 0 ? 17 : -17) - 9 * s, Ease.EASE);
+            b.key(ch(HEAD, RX), t, -10, Ease.EASE);
+            stand(b, t, Ease.EASE, -2.4f * s, 1.2f, 12);
+            stand(b, t + .25f, Ease.EASE, 0, 2.2f, 12);
+        }
+        // Come at me. beat, rx, ry (out), rz (out), torso pitch, head pitch, head tilt, hips, knees
+        float[][] keys = {{4.1f, -20, 0, 40, 14, 6, 0, 0, 2.4f}, {4.6f, -18, 0, 108, -13, -15, 8, 0, 0},
+            {5, -16, 0, 94, -9, -11, 10, .8f, .8f}, {5.4f, -82, 34, 8, 3, 2, 12, .8f, 1.8f}, {5.75f, -126, 30, 16, -15, -20, 6, 0, 0},
+            {6.15f, -80, 34, 8, 4, 3, -8, -.8f, 1.8f}, {6.5f, -128, 30, 16, -16, -22, -12, -.8f, 0}, {6.9f, -82, 34, 8, 2, 0, -10, 0, 1.6f},
+            {7.35f, -30, 0, 104, -11, -16, 0, 0, .2f}, {0, -20, 0, 40, 6, 0, 0, 0, 1.6f}};
+        for (float[] k : keys) {
+            arms(b, k[0], Ease.EASE, k[1], k[2], k[3]);
+            b.key(ch(BODY, RX), k[0], k[4], Ease.EASE).key(ch(BODY, RZ), k[0], 0, Ease.EASE).key(ch(BODY, RY), k[0], 0, Ease.EASE);
+            b.key(ch(HEAD, RX), k[0], k[5], Ease.EASE).key(ch(HEAD, RZ), k[0], k[6], Ease.EASE);
+            stand(b, k[0], Ease.EASE, k[7], k[8], 12);
+        }
+        b.jiggle(ch(HEAD, RX), 4.2f, .18f, 4.6f, -9, 5.75f, -8, 6.5f, -8);
+        for (int a = RIGHT_ARM; a <= LEFT_ARM; a++)
+            b.jiggle(ch(a, RZ), 4.4f, .18f, 4.62f, a == RIGHT_ARM ? 12 : -12, 7.37f, a == RIGHT_ARM ? 8 : -8);
+        clear(b, false, new float[][] {
+            {ch(RIGHT_ARM, RX), 1.5f, -2.2f, .75f}, {ch(RIGHT_ARM, RY), 1.5f, 15.4f, .75f},
+            {ch(RIGHT_ARM, RZ), 1.5f, -4.5f, .75f}, {ch(RIGHT_ARM, X), 1.5f, -1.1f, .75f},
+            {ch(RIGHT_ARM, Y), 1.5f, .3f, .75f}, {ch(RIGHT_ARM, Z), 1.5f, -.2f, .75f},
+            {ch(RIGHT_ARM, RX), 1.98f, -2.2f, .25f}, {ch(RIGHT_ARM, RY), 1.98f, -12.8f, .25f},
+            {ch(RIGHT_ARM, RZ), 1.98f, 1.9f, .25f}, {ch(RIGHT_ARM, X), 1.98f, -.3f, .25f},
+            {ch(RIGHT_ARM, Y), 1.98f, .4f, .25f}, {ch(RIGHT_ARM, RX), 3.5f, -4.7f, .75f},
+            {ch(RIGHT_ARM, RY), 3.5f, 15, .75f}, {ch(RIGHT_ARM, RZ), 3.5f, -4.5f, .75f},
+            {ch(RIGHT_ARM, X), 3.5f, -1.1f, .75f}, {ch(RIGHT_ARM, Y), 3.5f, .4f, .75f},
+            {ch(RIGHT_ARM, RZ), 3.73f, -15.5f, .25f}, {ch(RIGHT_ARM, RZ), 3.78f, -13.9f, .25f},
+            {ch(RIGHT_ARM, RX), 7.2f, -3.9f, .25f}, {ch(RIGHT_ARM, RY), 7.2f, -5.2f, .25f},
+            {ch(RIGHT_ARM, RZ), 7.2f, -30, .25f}, {ch(RIGHT_ARM, RX), 7.6f, 7.2f, .75f},
+            {ch(RIGHT_ARM, RY), 7.6f, 1.2f, .75f}, {ch(RIGHT_ARM, RZ), 7.6f, -13.5f, .75f},
+            {ch(RIGHT_ARM, X), 7.6f, -.1f, .75f}, {ch(LEFT_ARM, RX), .25f, 6.2f, .75f}, {ch(LEFT_ARM, RZ), .25f, 18, .75f},
+            {ch(LEFT_ARM, RX), .3f, 3.4f, .25f}, {ch(LEFT_ARM, RZ), .3f, 11.4f, .25f}, {ch(LEFT_ARM, RX), .75f, 2.3f, .75f},
+            {ch(LEFT_ARM, X), .75f, .7f, .75f}, {ch(LEFT_ARM, RZ), 1, 33.5f, .75f}, {ch(LEFT_ARM, X), 1, 1.1f, .75f},
+            {ch(LEFT_ARM, RY), 2.58f, 6.5f, .25f}, {ch(LEFT_ARM, RZ), 2.58f, 3.8f, .25f},
+            {ch(LEFT_ARM, X), 2.58f, 1.1f, .25f}, {ch(LEFT_ARM, RX), 3, -6, .45f}, {ch(LEFT_ARM, RY), 3, -13.7f, .45f},
+            {ch(LEFT_ARM, RZ), 3, -24.5f, .45f}, {ch(LEFT_ARM, X), 3, 1.1f, .45f}, {ch(LEFT_ARM, Y), 3, .4f, .45f},
+            {ch(LEFT_ARM, Z), 3, -.3f, .45f}, {ch(LEFT_ARM, RX), 4.75f, 4.1f, .75f}, {ch(LEFT_ARM, RY), 4.75f, 4.4f, .75f},
+            {ch(LEFT_ARM, RZ), 4.75f, 33.4f, .75f}, {ch(LEFT_ARM, RX), 5.1f, 16.5f, .75f},
+            {ch(LEFT_ARM, RY), 5.1f, -2.8f, .75f}, {ch(LEFT_ARM, RZ), 5.1f, 20.7f, .75f}});
+        b.nudge(ch(LEFT_ARM, X), .36f, .4f, .35f);
         return b.build();
+    }
+
+    /**
+     * Small corrections that carry an arm round the head, torso or legs on its way through: channel, beat, amount, half
+     * width in beats. {@code mirrored} repeats each on the other side four beats later.
+     */
+    private static void clear(Emote.Builder b, boolean mirrored, float[][] nudges) {
+        for (float[] n : nudges) {
+            int c = (int) n[0];
+            b.nudge(c, n[1], n[2], n[3]);
+            if (mirrored) {
+                int axis = c % 6, other = c / 6 == RIGHT_ARM ? c + 6 : c - 6;
+                b.nudge(other, n[1] + 4, axis == RY || axis == RZ || axis == X ? -n[2] : n[2], n[3]);
+            }
+        }
+    }
+
+    /** Rotation keys (degrees) of one part. */
+    private static void pose(Emote.Builder b, int part, float beat, float rx, float ry, float rz, Ease ease) {
+        b.key(ch(part, RX), beat, rx, ease).key(ch(part, RY), beat, ry, ease).key(ch(part, RZ), beat, rz, ease);
+    }
+
+    /** Both arms mirrored: {@code out} yaws the right arm towards the player's right, {@code roll} lifts it out from the side. */
+    private static void arms(Emote.Builder b, float beat, Ease ease, float rx, float out, float roll) {
+        pose(b, RIGHT_ARM, beat, rx, out, roll, ease);
+        pose(b, LEFT_ARM, beat, rx, -out, -roll, ease);
+    }
+
+    /** The same key on a right part's channel and on its left twin's. */
+    private static void both(Emote.Builder b, int rightChannel, float beat, float value, Ease ease) {
+        b.key(rightChannel, beat, value, ease).key(rightChannel + 6, beat, value, ease);
+    }
+
+    /**
+     * A key of the stance, for a planted, ground-locked emote: the hips {@code shift} pixels to the player's left, the knees giving
+     * {@code dip} pixels (the legs ride up into the torso and the ground lock lowers the body), each leg {@code splay} degrees out.
+     */
+    private static void stand(Emote.Builder b, float beat, Ease ease, float shift, float dip, float splay) {
+        float lean = (float) Math.toDegrees(Math.asin(shift / 12));
+        b.key(ch(RIGHT_LEG, RZ), beat, lean + splay, ease).key(ch(LEFT_LEG, RZ), beat, lean - splay, ease);
+        both(b, ch(RIGHT_LEG, Y), beat, -dip, ease);
+        both(b, ch(RIGHT_LEG, Z), beat, -.1f, ease); // a hair in front of the torso: no flicker where they overlap
     }
 
     /**

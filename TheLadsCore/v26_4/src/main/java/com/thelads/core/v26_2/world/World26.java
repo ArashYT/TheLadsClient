@@ -4,6 +4,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.thelads.core.client.WavyCape;
+import com.thelads.core.client.cosmetics.anim.Emote;
+import com.thelads.core.client.cosmetics.anim.EmotePose;
+import com.thelads.core.v26_2.cosmetics.anim.EmoteState26;
 import com.thelads.core.config.ModuleSupport;
 import com.thelads.core.modules.TntTimerModule;
 import com.thelads.core.modules.WavyCapesModule;
@@ -64,11 +67,19 @@ public final class World26 {
         Emitter emitter = CAPES.computeIfAbsent(avatar, key -> new Emitter(new WavyCape()));
         emitter.cape.update(settings, avatar.tickCount, avatar.getX() - avatar.xo, avatar.getY() - avatar.yo, avatar.getZ() - avatar.zo,
             avatar.yBodyRotO, 0); // sneaking tilts the body, and the cape with it, below
-        emitter.quads = emitter.cape.build(settings, Math.max(0, Math.min(1, state.ageInTicks - avatar.tickCount)));
+        EmotePose emote = state instanceof EmoteState26 emoting ? emoting.lads$emote() : null;
+        if (emote != null && emote.weight <= 0) emote = null;
+        emitter.quads = emitter.cape.build(settings, Math.max(0, Math.min(1, state.ageInTicks - avatar.tickCount)), emote == null ? null : emote.cape);
         emitter.light = light;
         emitter.overlay = overlay;
         pose.pushPose();
-        if (state.isCrouching) { // the body as HumanoidModel.setupAnim tilts it; the cape hangs from the body (PlayerCapeModel)
+        if (emote != null) { // the body as the emote poses it (EmoteAnim26.apply)
+            float crouch = state.isCrouching ? 1 : 0;
+            pose.translate(emote.pos(Emote.BODY, 0, 0) / 16, emote.pos(Emote.BODY, 1, 3.2f * crouch) / 16, emote.pos(Emote.BODY, 2, 0) / 16);
+            pose.rotate(Axis.ZP, emote.rot(Emote.BODY, Emote.RZ, 0));
+            pose.rotate(Axis.YP, emote.rot(Emote.BODY, Emote.RY, 0));
+            pose.rotate(Axis.XP, emote.rot(Emote.BODY, Emote.RX, 0.5f * crouch));
+        } else if (state.isCrouching) { // the body as HumanoidModel.setupAnim tilts it; the cape hangs from the body (PlayerCapeModel)
             pose.translate(0, 3.2f / 16, 0);
             pose.rotate(Axis.XP, 0.5f);
         }

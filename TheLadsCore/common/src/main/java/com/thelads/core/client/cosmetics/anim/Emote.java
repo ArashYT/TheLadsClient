@@ -31,10 +31,12 @@ public final class Emote {
     private final Ease[][] eases;
     /** Per channel, or null when the emote has none. */
     private final Jiggle[] jiggles;
+    private final float[][] nudges; // channel, time, amount, half width
 
     private Emote(Builder b) {
         id = b.id; name = b.name; periodMs = b.periodMs; groundLock = b.groundLock; plant = b.plant;
         jiggles = b.jiggles;
+        nudges = b.nudges.toArray(new float[0][]);
         times = new float[CHANNELS][]; values = new float[CHANNELS][]; tangents = new float[CHANNELS][]; eases = new Ease[CHANNELS][];
         for (int c = 0; c < CHANNELS; c++) {
             java.util.TreeMap<Float, Object[]> keys = b.keys[c];
@@ -64,6 +66,11 @@ public final class Emote {
         for (int c = 0; c < CHANNELS; c++) out[c] = track(c, t);
         if (jiggles != null) for (int c = 0; c < CHANNELS; c++) if (jiggles[c] != null) out[c] += jiggles[c].at(t);
         parentToBody(out);
+        for (float[] n : nudges) {
+            float d = Math.abs(t - n[1]);
+            d = Math.min(d, periodMs - d); // the loop is a circle
+            if (d < n[3]) out[(int) n[0]] += n[2] * (.5f + .5f * (float) Math.cos(Math.PI * d / n[3]));
+        }
         if (plant) { out[ROOT] -= feet(out, X); out[ROOT + 2] -= feet(out, Z); }
         if (groundLock) out[ROOT + 1] += GROUND - lowestFoot(out);
     }
@@ -152,6 +159,7 @@ public final class Emote {
         private final float periodMs, beatMs;
         private boolean groundLock, plant;
         private Jiggle[] jiggles;
+        private final java.util.List<float[]> nudges = new java.util.ArrayList<>();
         @SuppressWarnings("unchecked")
         private final java.util.TreeMap<Float, Object[]>[] keys = new java.util.TreeMap[CHANNELS];
 
@@ -195,6 +203,18 @@ public final class Emote {
             if (keys[channel] == null) keys[channel] = new java.util.TreeMap<>();
             float t = (beat * beatMs) % periodMs;
             keys[channel].put(t < 0 ? t + periodMs : t, new Object[]{rotation ? (float) Math.toRadians(value) : value, ease});
+            return this;
+        }
+
+        /**
+         * A smooth local correction on top of the finished pose (after the arms followed the body): adds {@code amount}
+         * (degrees for rotations, pixels otherwise) at {@code beat}, fading to nothing {@code halfWidth} beats either side.
+         * It changes one moment without re-keying the track, e.g. to lift an arm around the torso on the way through.
+         */
+        public Builder nudge(int channel, float beat, float amount, float halfWidth) {
+            boolean rotation = channel < ROOT && channel % 6 < 3;
+            float t = (beat * beatMs % periodMs + periodMs) % periodMs;
+            nudges.add(new float[] {channel, t, rotation ? (float) Math.toRadians(amount) : amount, halfWidth * beatMs});
             return this;
         }
 

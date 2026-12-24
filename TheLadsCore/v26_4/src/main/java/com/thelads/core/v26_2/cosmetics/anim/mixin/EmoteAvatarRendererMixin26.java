@@ -1,6 +1,7 @@
 package com.thelads.core.v26_2.cosmetics.anim.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.thelads.core.client.cosmetics.anim.EmoteBody;
 import com.thelads.core.client.cosmetics.anim.EmotePose;
 import com.thelads.core.v26_2.cosmetics.anim.EmoteAnim26;
 import com.thelads.core.v26_2.cosmetics.anim.EmoteState26;
@@ -28,11 +29,13 @@ public abstract class EmoteAvatarRendererMixin26 {
         EmoteState26 es = (EmoteState26) state;
         es.lads$setEmote(EmoteAnim26.pose(entity));
         es.lads$setUuid(entity.getUUID());
+        es.lads$setBody(false); // only the world's first-person extraction sets it (EmoteBodyMixin26)
     }
 
     @Inject(method = "scale(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;)V", at = @At("TAIL"))
     private void lads$emoteRoot(AvatarRenderState state, PoseStack pose, CallbackInfo callback) {
         EmotePose emote = ((EmoteState26) state).lads$emote();
         if (emote != null) pose.translate(emote.root(0) / 16f, emote.root(1) / 16f, emote.root(2) / 16f);
+        if (emote != null && ((EmoteState26) state).lads$body()) pose.translate(0, 0, EmoteBody.shift(emote) / 16f);
     }
 }

@@ -1,5 +1,6 @@
 package com.thelads.core.client;
 
+import com.thelads.core.client.cosmetics.anim.EmoteCape;
 import com.thelads.core.modules.WavyCapesModule;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -120,7 +121,10 @@ public final class WavyCape {
     public float sway(float partial) { return swayO + (sway - swayO) * partial; }
 
     /** Builds the mesh at this partial tick in the module's style; returns the quad count. */
-    public int build(WavyCapesModule settings, float partial) {
+    public int build(WavyCapesModule settings, float partial) { return build(settings, partial, null); }
+
+    /** As {@link #build(WavyCapesModule, float)}, bent for an emoting player's body ({@code emote} null = not emoting). */
+    public int build(WavyCapesModule settings, float partial, EmoteCape emote) {
         int n = segments;
         if (n == 0) return quads = 0; // never updated
         boolean blocky = settings.blocky();
@@ -128,6 +132,8 @@ public final class WavyCape {
             jd[j] = (pd[j] + (d[j] - pd[j]) * partial) * 16;
             jb[j] = (pb[j] + (b[j] - pb[j]) * partial) * 16;
         }
+        float weight = emote == null ? 0 : emote.weight();
+        if (weight > 0) emote.drape(jd, jb, n, weight);
         for (int i = 0; i < n; i++) {
             float dd = jd[i + 1] - jd[i], db = jb[i + 1] - jb[i], length = (float) Math.sqrt(dd * dd + db * db);
             td[i] = length < 1e-6f ? 1 : dd / length;
@@ -141,7 +147,8 @@ public final class WavyCape {
             jnd[j] = length < 1e-6f ? nd[c] : sd / length;
             jnb[j] = length < 1e-6f ? nb[c] : sb / length;
         }
-        float s = sway(partial) * DEG;
+        float s = sway(partial) * (1 - weight) * DEG;
+        if (weight > 0) s += emote.roll(0) * DEG;
         sinS = (float) Math.sin(s);
         cosS = (float) Math.cos(s);
         quads = 0;

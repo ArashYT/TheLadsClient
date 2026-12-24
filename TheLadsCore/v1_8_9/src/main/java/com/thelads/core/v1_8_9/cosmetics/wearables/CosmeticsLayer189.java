@@ -46,6 +46,7 @@ public class CosmeticsLayer189 implements LayerRenderer<AbstractClientPlayer> {
         String glassesId = manager.getEquippedGlasses(uuid);
 
         if (hatId == null && glassesId == null) return;
+        if (com.thelads.core.v1_8_9.cosmetics.anim.EmoteAnim189.body && player == net.minecraft.client.Minecraft.getMinecraft().thePlayer) return; // first person body: no head
 
         GlStateManager.pushMatrix();
         if (player.isSneaking()) {

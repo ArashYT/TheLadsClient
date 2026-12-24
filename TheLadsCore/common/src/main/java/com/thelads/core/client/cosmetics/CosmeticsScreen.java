@@ -43,7 +43,7 @@ public final class CosmeticsScreen {
     private Box tabEmotes, tabWardrobe;
     private Box list, clear, reset, others, share, controls, done;
     private Box slotCape, slotHat, slotGlasses;
-    private Box linkDiscord, visibilityBtn, afkBtn;
+    private Box linkDiscord, visibilityBtn, afkBtn, body;
     private int wheelX, wheelY;
 
     public CosmeticsScreen(Function<String, String> keyLabel, Runnable onControls, Runnable onClose) {
@@ -105,6 +105,7 @@ public final class CosmeticsScreen {
         button(g, others, "Show others: " + (cosmetics.showOthers.get() ? "On" : "Off"), mx, my);
         button(g, share, "Share mine: " + (cosmetics.shareMine.get() ? "On" : "Off"), mx, my);
         button(g, controls, "Key Binds", mx, my);
+        button(g, body, "First-person body while emoting: " + (cosmetics.firstPersonBody.get() ? "On" : "Off"), mx, my);
         button(g, done, "Done", mx, my);
     }
 
@@ -189,6 +190,7 @@ public final class CosmeticsScreen {
             else if (reset.has(x, y)) { cosmetics.wheel.set(""); cosmetics.touch(); refresh(); }
             else if (others.has(x, y)) cosmetics.showOthers.set(!cosmetics.showOthers.get());
             else if (share.has(x, y)) cosmetics.shareMine.set(!cosmetics.shareMine.get());
+            else if (body.has(x, y)) cosmetics.firstPersonBody.set(!cosmetics.firstPersonBody.get());
             else if (controls.has(x, y)) { ConfigManager.save(); onControls.run(); }
             else if (done.has(x, y)) close();
             else return false;
@@ -247,6 +249,9 @@ public final class CosmeticsScreen {
         int tabW = 110, tabH = 16, tabY = 17;
         tabEmotes = new Box(width / 2 - tabW - 4, tabY, tabW, tabH);
         tabWardrobe = new Box(width / 2 + 4, tabY, tabW, tabH);
+
+        // The tabs' row, while there is only the one tab
+        body = new Box(width / 2 - 115, WARDROBE ? 2 : 15, 230, 17);
 
         // Bottom row buttons (Emotes mode)
         others = new Box(left, bottom, quarter, BUTTON);

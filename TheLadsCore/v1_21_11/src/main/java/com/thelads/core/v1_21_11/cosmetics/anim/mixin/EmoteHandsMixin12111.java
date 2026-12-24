@@ -13,6 +13,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Emotes in first person: the dancing arms are drawn with the hands; the normal hand/item lowers while they show (EmoteHandHeightMixin12111). */
 @Mixin(ItemInHandRenderer.class)
 public class EmoteHandsMixin12111 {
+    /** The first-person body has its own arms and items: vanilla's hands do not draw. */
+    @Inject(method = "renderHandsWithItems", at = @At("HEAD"), cancellable = true)
+    private void lads$bodyInstead(CallbackInfo callback) {
+        if (EmoteAnim12111.firstPersonBody()) callback.cancel();
+    }
+
     // Before the submitted nodes are drawn: at TAIL the frame is already flushed.
     @Inject(method = "renderHandsWithItems", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher;renderAllFeatures()V"))

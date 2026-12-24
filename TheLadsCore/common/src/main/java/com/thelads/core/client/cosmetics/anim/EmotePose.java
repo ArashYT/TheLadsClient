@@ -13,6 +13,8 @@ public final class EmotePose {
     private static final float FIRST_PERSON_RAISE = -0.21f;
     public final float[] v = new float[CHANNELS];
     public float weight;
+    /** This player's cape while emoting. */
+    public final EmoteCape cape = new EmoteCape();
     public Emote emote;
 
     /** A part's rotation: the head adds the emote to where the player looks, every other part blends vanilla into the emote. */

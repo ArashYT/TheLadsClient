@@ -1,6 +1,7 @@
 package com.thelads.core.v1_21_1.cosmetics.anim.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.thelads.core.client.cosmetics.anim.EmoteBody;
 import com.thelads.core.client.cosmetics.anim.EmotePose;
 import com.thelads.core.v1_21_1.cosmetics.anim.EmoteAnim121;
 import com.thelads.core.v1_21_1.cosmetics.wearables.CosmeticsWearablesLayer121;
@@ -28,6 +29,7 @@ public abstract class EmotePlayerRendererMixin121 extends LivingEntityRenderer<A
     private void lads$emoteRoot(AbstractClientPlayer player, PoseStack pose, float partialTicks, CallbackInfo callback) {
         EmotePose emote = EmoteAnim121.pose(player);
         if (emote != null) pose.translate(emote.root(0) / 16f, emote.root(1) / 16f, emote.root(2) / 16f);
+        if (emote != null && EmoteAnim121.body) pose.translate(0, 0, EmoteBody.shift(emote) / 16f);
     }
 
     @Inject(method = "renderHand", at = @At("HEAD"))

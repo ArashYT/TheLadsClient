@@ -3,6 +3,7 @@ package com.thelads.core.v1_8_9.cosmetics.anim;
 import com.thelads.core.client.cosmetics.Emotes;
 import com.thelads.core.client.cosmetics.anim.Emote;
 import com.thelads.core.client.cosmetics.anim.EmoteAnimator;
+import com.thelads.core.client.cosmetics.anim.EmoteBody;
 import com.thelads.core.client.cosmetics.anim.EmoteLibrary;
 import com.thelads.core.client.cosmetics.anim.EmotePose;
 import com.thelads.core.client.cosmetics.anim.EmoteKeys;
@@ -48,6 +49,8 @@ public final class EmoteAnim189 {
     private static final float MODEL_SCALE = 0.9375F;
     /** RenderPlayer.renderRightArm/renderLeftArm (the vanilla first-person arm) run setRotationAngles too: no emote there. */
     public static boolean inHand;
+    /** The local player is being drawn in first person while emoting (EmoteBodyMixin189): no head, moved back from the camera. */
+    public static boolean body;
     private static final String VERSION = "1.8.9";
     private static ModelPlayer wideArms, slimArms;
     private static boolean keysChecked;
@@ -62,6 +65,7 @@ public final class EmoteAnim189 {
             ClientRegistry.registerKeyBinding(binding);
         }
         MinecraftForge.EVENT_BUS.register(new EmoteAnim189());
+        if (net.minecraftforge.fml.common.Loader.isModLoaded("firstperson")) EmoteBody.otherMod = EmoteBody.firstPersonModel();
     }
 
     public static KeyBinding key(String id) { return EMOTE_KEYS.get(id); }
@@ -173,6 +177,15 @@ public final class EmoteAnim189 {
         p.rotationPointZ = pose.pos(part, 2, p.rotationPointZ);
     }
 
+    /** First person draws the local player's whole body, emote posed, instead of the floating arms (the option, EmoteBody). */
+    public static boolean firstPersonBody() {
+        Minecraft mc = Minecraft.getMinecraft();
+        EntityPlayerSP self = mc.thePlayer;
+        if (self == null || mc.getRenderViewEntity() != self || mc.gameSettings.thirdPersonView != 0) return false;
+        if (self.isSpectator() || self.isPlayerSleeping() || self.isRiding()) return false;
+        return Emotes.get(self.getUniqueID()) != null && EmoteBody.shows(pose(self));
+    }
+
     /** The normal first-person hand/item stays lowered while the local player's emote moves its arms. */
     public static boolean handsDown() {
         EntityPlayerSP self = Minecraft.getMinecraft().thePlayer;
@@ -190,7 +203,7 @@ public final class EmoteAnim189 {
     public static void firstPersonArms(float partialTicks) {
         Minecraft mc = Minecraft.getMinecraft();
         EntityPlayerSP self = mc.thePlayer;
-        if (self == null || self.isInvisible()) return;
+        if (self == null || self.isInvisible() || EmoteBody.otherMod.getAsBoolean()) return; // the other mod draws the body
         EmotePose emote = pose(self);
         if (emote == null || !emote.firstPersonArms()) return;
         boolean slim = "slim".equals(self.getSkinType());

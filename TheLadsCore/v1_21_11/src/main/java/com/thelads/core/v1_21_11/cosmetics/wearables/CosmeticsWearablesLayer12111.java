@@ -73,7 +73,7 @@ public class CosmeticsWearablesLayer12111 extends RenderLayer<AvatarRenderState,
     public void submit(PoseStack poseStack, SubmitNodeCollector collector, int packedLight,
                        AvatarRenderState state, float yRot, float xRot) {
         UUID uuid = ((EmoteState12111) state).lads$uuid();
-        if (uuid == null) return;
+        if (uuid == null || ((EmoteState12111) state).lads$body()) return; // head wear would sit in the first-person camera
 
         CosmeticsManager manager = CosmeticsManager.get();
         String hatId = manager.getEquippedHat(uuid);
