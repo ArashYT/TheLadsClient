@@ -7,6 +7,10 @@
     "defaultRequire": 1
   },
   "client": [
+    "EmoteBodyArmorMixin121",
+    "EmoteBodyFireMixin121",
+    "EmoteBodyHeadMixin121",
+    "EmoteBodyMixin121",
     "EmoteItemInHandMixin121",
     "EmotePlayerModelMixin121",
     "EmotePlayerRendererMixin121"

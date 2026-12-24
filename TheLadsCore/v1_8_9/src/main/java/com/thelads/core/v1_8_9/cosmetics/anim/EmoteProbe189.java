@@ -65,7 +65,8 @@ public final class EmoteProbe189 {
             LOG.info("Lads emote capture BEGIN: {}", out);
             boolean all = "all".equalsIgnoreCase(System.getenv("LADS_QA_EMOTE"));
             chainAll = !all && System.getenv("LADS_QA_EMOTE_ALL") != null; // LADS_QA_EMOTE_ALL=1: the full plan, then planAll
-            if (all) planAll(mc, 0); else plan(mc);
+            if (System.getenv("LADS_QA_EMOTE_BODY") != null || "body".equalsIgnoreCase(System.getenv("LADS_QA_EMOTE"))) planBody(mc);
+            else if (all) planAll(mc, 0); else plan(mc);
         }
         while (!STEPS.isEmpty() && STEPS.firstKey() <= System.currentTimeMillis() - startedAt) for (Runnable step : STEPS.pollFirstEntry().getValue()) step.run();
         if (walkAt > 0) {
@@ -315,6 +316,118 @@ public final class EmoteProbe189 {
             done = true;
             LOG.info("Lads emote capture END: {} passed, {} failed; frames in {}", passed, failed, out);
         });
+    }
+
+    /**
+     * LADS_QA_EMOTE_BODY=1 (or LADS_QA_EMOTE=body): the cape in twerk and bow from behind and from the side (vanilla, then Wavy Capes), then
+     * first person with "First-person body while emoting" on and off, with armour and held items, and after the emote.
+     */
+    private static void planBody(final Minecraft mc) {
+        final UUID self = mc.thePlayer.getUniqueID();
+        final com.thelads.core.config.Module wavy = com.thelads.core.config.ModuleManager.getInstance().getModule(com.thelads.core.modules.WavyCapesModule.NAME);
+        final boolean wavyWas = wavy.isEnabled(), optionWas = cosmetics().firstPersonBody.get();
+        at(0, () -> {
+            command("time set 6000"); command("weather clear"); command("clear @p"); command("effect @p clear");
+            command("tp @p ~40 ~ ~");
+            command("gamemode 1 @p");
+            hudWas = mc.gameSettings.hideGUI;
+        });
+        at(1200, () -> com.thelads.core.client.cosmetics.wearables.CosmeticsManager.get().setLocalEquipped(com.thelads.core.client.cosmetics.wearables.CosmeticSlot.CAPE, "lads:cape_fire"));
+        long t = 2500;
+        for (final boolean wave : new boolean[]{false, true}) {
+            String cape = wave ? "wavy" : "vanilla";
+            for (final String id : new String[]{"lads:twerk", "lads:bow"}) {
+                Emote e = EmoteLibrary.get(id);
+                String tag = "cape-" + cape + "-" + id.substring(5);
+                at(t, () -> {
+                    wavy.setEnabled(wave);
+                    face(mc);
+                    mc.gameSettings.thirdPersonView = 1;
+                    mc.gameSettings.hideGUI = true;
+                    mc.ingameGUI.getChatGUI().clearChatMessages();
+                    Emotes.playLocal(self, id);
+                });
+                long loop = t + 700;
+                for (int i = 0; i < 6; i++) shot(loop + Math.round(i * e.periodMs / 6), tag + "-back-" + i);
+                long turn = loop + (long) e.periodMs + 100;
+                at(turn, () -> freelook(true, 270, 8));
+                for (int i = 0; i < 6; i++) shot(turn + 300 + Math.round(i * e.periodMs / 6), tag + "-side-" + i);
+                long end = turn + 300 + (long) e.periodMs + 100;
+                at(end, () -> { freelook(false, 0, 0); Emotes.stopLocal(self); });
+                t = end + 500;
+            }
+        }
+        at(t, () -> wavy.setEnabled(wavyWas));
+        for (boolean on : new boolean[]{true, false}) {
+            for (String id : new String[]{"lads:twerk", EmoteLibrary.GROOVE, "lads:bow"}) t = firstPerson(mc, self, t + 100, on, id, "fp-" + (on ? "on" : "off") + "-" + id.substring(5));
+        }
+        // Armour and a held sword: all but what is on the head shows.
+        at(t, () -> {
+            cosmetics().firstPersonBody.set(true);
+            command("replaceitem entity @p slot.armor.head minecraft:diamond_helmet");
+            command("replaceitem entity @p slot.armor.chest minecraft:iron_chestplate");
+            command("replaceitem entity @p slot.armor.legs minecraft:golden_leggings");
+            command("replaceitem entity @p slot.armor.feet minecraft:diamond_boots");
+            command("give @p minecraft:iron_sword");
+        });
+        t = firstPerson(mc, self, t + 500, true, "lads:twerk", "fp-armor-twerk");
+        t = firstPerson(mc, self, t + 100, true, EmoteLibrary.GROOVE, "fp-armor-groove");
+        long after = t + 800;
+        shot(after, "fp-after-stop"); // the vanilla hand and item are back
+        at(after + 300, () -> { mc.gameSettings.thirdPersonView = 2; mc.gameSettings.hideGUI = true; Emotes.playLocal(self, "lads:twerk"); });
+        shot(after + 1100, "3p-front-armor-twerk");
+        at(after + 1400, () -> { mc.gameSettings.thirdPersonView = 0; mc.gameSettings.hideGUI = false; command("gamemode 0 @p"); });
+        at(after + 1800, () -> mc.displayGuiScreen(new GuiInventory(mc.thePlayer)));
+        shot(after + 2200, "inventory-twerk");
+        at(after + 2500, () -> { command("gamemode 1 @p"); mc.displayGuiScreen(new CosmeticsScreen189(null)); });
+        shot(after + 2900, "cosmetics-screen");
+        at(after + 3200, () -> {
+            mc.displayGuiScreen(null);
+            Emotes.stopLocal(self);
+            cosmetics().firstPersonBody.set(optionWas);
+            com.thelads.core.client.cosmetics.wearables.CosmeticsManager.get().setLocalEquipped(com.thelads.core.client.cosmetics.wearables.CosmeticSlot.CAPE, null);
+            command("clear @p");
+            mc.gameSettings.hideGUI = hudWas;
+            done = true;
+            LOG.info("Lads emote capture END: {} passed, {} failed; frames in {}", passed, failed, out);
+        });
+    }
+
+    /** First person during {@code id}: straight ahead and looking 45, 65 and 80 degrees down, three frames each. Returns the next free time. */
+    private static long firstPerson(final Minecraft mc, final UUID self, long start, final boolean on, final String id, final String tag) {
+        Emote e = EmoteLibrary.get(id);
+        at(start, () -> {
+            cosmetics().firstPersonBody.set(on);
+            face(mc);
+            mc.gameSettings.thirdPersonView = 0;
+            mc.gameSettings.hideGUI = false;
+            mc.ingameGUI.getChatGUI().clearChatMessages();
+            Emotes.playLocal(self, id);
+        });
+        long t = start + 700;
+        for (final int pitch : new int[]{0, 45, 65, 80}) {
+            at(t, () -> { mc.thePlayer.rotationPitch = pitch; mc.thePlayer.prevRotationPitch = pitch; mc.ingameGUI.getChatGUI().clearChatMessages(); });
+            for (int i = 0; i < 3; i++) shot(t + 150 + Math.round(i * e.periodMs / 3), tag + "-" + pitch + "-" + i);
+            t += 250 + (long) e.periodMs;
+        }
+        at(t, () -> { check(Emotes.get(self) != null, tag + ": the emote played through the first-person shots"); Emotes.stopLocal(self); mc.thePlayer.rotationPitch = 0; });
+        return t + 500;
+    }
+
+    private static void freelook(boolean on, float yaw, float pitch) {
+        try {
+            Object look = com.thelads.core.modules.FreelookModule.get();
+            Object[][] values = {{"detached", on}, {"yaw", yaw}, {"pitch", pitch}};
+            for (Object[] value : values) {
+                java.lang.reflect.Field field = look.getClass().getDeclaredField((String) value[0]);
+                field.setAccessible(true);
+                field.set(look, value[1]);
+            }
+        } catch (Exception failure) { LOG.warn("Lads emote capture: no side view", failure); }
+    }
+
+    private static void face(Minecraft mc) {
+        mc.thePlayer.rotationYaw = 180; mc.thePlayer.rotationYawHead = 180; mc.thePlayer.renderYawOffset = 180; mc.thePlayer.rotationPitch = 0;
     }
 
     private static void walk(final Minecraft mc, final UUID self, long at, final String name) {

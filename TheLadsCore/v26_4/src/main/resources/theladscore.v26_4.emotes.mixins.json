@@ -9,6 +9,8 @@
   "client": [
     "EmoteAvatarRendererMixin26",
     "EmoteAvatarStateMixin26",
+    "EmoteBodyMixin26",
+    "EmoteCapeMixin26",
     "EmoteHandHeightMixin26",
     "EmoteHandsMixin26",
     "EmotePlayerModelMixin26",

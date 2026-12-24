@@ -35,9 +35,9 @@ class EmoteAnimTest {
             emote.sample(0, a);
             emote.sample(emote.periodMs, b);
             assertArrayEquals(a, b, 1e-4f, emote.id + ": t = 0 and t = period are the same pose");
-            // No jumps anywhere in the loop, the wrap included: at most 0.02 rad (or px) per millisecond on any channel
-            // (0.2 where springs ring: a jiggle is fast, but it never jumps).
-            float step = id.equals(EmoteLibrary.TWERK) ? 0.1f : 0.01f;
+            // No jumps anywhere in the loop, the wrap included: at most 0.2 rad (or px) per millisecond on any channel
+            // (snaps, claps and springs are fast, but they never jump).
+            float step = 0.1f;
             emote.sample(-0.5, a);
             for (double t = 0; t <= emote.periodMs + 1; t += 0.5) {
                 emote.sample(t, b);
@@ -50,6 +50,87 @@ class EmoteAnimTest {
         Emote floss = EmoteLibrary.get(EmoteLibrary.FLOSS);
         assertTrue(floss != null && floss.rightArm && floss.leftArm, "floss swings both arms");
     }
+
+    @Test
+    void newEmotesKeepTheirSpeedOverTheWrap() {
+        float[] before = new float[CHANNELS], at = new float[CHANNELS], after = new float[CHANNELS];
+        for (String id : EmoteLibrary.ids()) {
+            if (id.equals(EmoteLibrary.GROOVE) || id.equals(EmoteLibrary.TWERK)) continue; // twerk is kicked on beat 0
+            Emote emote = EmoteLibrary.get(id);
+            emote.sample(emote.periodMs - 1, before);
+            emote.sample(0, at);
+            emote.sample(1, after);
+            for (int c = 0; c < CHANNELS; c++)
+                assertEquals(at[c] - before[c], after[c] - at[c], 0.005f, id + " channel " + c + " changes speed at the wrap");
+        }
+    }
+
+    @Test
+    void feetNeverGoThroughTheFloorAndCheerJumps() {
+        float[] v = new float[CHANNELS];
+        for (String id : EmoteLibrary.ids()) {
+            if (id.equals(EmoteLibrary.GROOVE)) continue; // not ground-locked
+            Emote emote = EmoteLibrary.get(id);
+            double highest = 24;
+            for (double t = 0; t < emote.periodMs; t += 2) {
+                emote.sample(t, v);
+                double foot = lowestFoot(v);
+                assertTrue(foot < 24.01, id + " puts a foot through the floor at " + t + " ms: " + foot);
+                highest = Math.min(highest, foot);
+            }
+            if (id.equals(EmoteLibrary.CHEER)) assertTrue(highest < 18, "cheer jumps: " + highest);
+            else assertEquals(24, highest, 0.01, id + " stays on the floor");
+        }
+    }
+
+    /** The lowest corner of either sole (model pixels, y down; the floor is 24). */
+    private static double lowestFoot(float[] v) {
+        double lowest = -100;
+        for (int leg = RIGHT_LEG; leg <= LEFT_LEG; leg++) {
+            double rx = v[ch(leg, RX)], ry = v[ch(leg, RY)], rz = v[ch(leg, RZ)];
+            for (int corner = 0; corner < 4; corner++) {
+                double x = (corner & 1) == 0 ? -2 : 2, y = 12, z = (corner & 2) == 0 ? -2 : 2;
+                double y1 = y * Math.cos(rx) - z * Math.sin(rx), z1 = y * Math.sin(rx) + z * Math.cos(rx);
+                double x2 = x * Math.cos(ry) + z1 * Math.sin(ry);
+                double y3 = x2 * Math.sin(rz) + y1 * Math.cos(rz);
+                lowest = Math.max(lowest, y3 + rest(leg, 1) + v[ch(leg, Y)] + v[ROOT + 1]);
+            }
+        }
+        return lowest;
+    }
+
+    /** Groove and Twerking are approved as they are: their poses at 0, 13, 37, 61 and 89 % of the loop. */
+    @Test
+    void grooveAndTwerkAreUnchanged() {
+        assertPoses(EmoteLibrary.GROOVE, GROOVE_POSES);
+        assertPoses(EmoteLibrary.TWERK, TWERK_POSES);
+    }
+
+    private static void assertPoses(String id, float[][] poses) {
+        double[] at = {0, .13, .37, .61, .89};
+        Emote emote = EmoteLibrary.get(id);
+        float[] v = new float[CHANNELS];
+        for (int i = 0; i < at.length; i++) {
+            emote.sample(at[i] * emote.periodMs, v);
+            assertArrayEquals(poses[i], v, 1e-5f, id + " at " + at[i] + " of the loop");
+        }
+    }
+
+    private static final float[][] GROOVE_POSES = {
+        {0.2617994f, 0.05235988f, 0.01745329f, 0.0f, 0.0f, 0.0f, 0.10471976f, 0.13962634f, 0.08726646f, 0.0f, 0.0f, 0.0f, -1.8151424f, -0.13962634f, 0.052359875f, -0.07687092f, -0.44752693f, 0.90288794f, -0.62831855f, 0.27925268f, -0.05235988f, -0.21187305f, 0.41554856f, -0.4888431f, -0.19198622f, 0.0f, 0.10471976f, -0.84058297f, -0.25991917f, 1.5065633f, -0.19198622f, 0.0f, -0.017453292f, -0.8918836f, 0.06804943f, 0.9777056f, -1.1f, 0.6377548f, 0.0f},
+        {-0.042206254f, 0.0540879f, 0.021809638f, 0.0f, 0.0f, 0.0f, 0.026546877f, 0.14045405f, 0.09770717f, 0.0f, 0.0f, 0.0f, -1.2643176f, -0.06479891f, 0.15530023f, -0.114788055f, -0.4924711f, 0.7525283f, -1.7620621f, 0.40426517f, 0.1133118f, -0.2604885f, 0.47344017f, -0.6473988f, -0.035640463f, 0.0f, 0.0631167f, -1.0981475f, -0.24061584f, 0.5813746f, -0.035640463f, 0.0f, 0.018741207f, -1.1535134f, 0.12643051f, 0.049402297f, -1.5045184f, -0.5198327f, 0.0f},
+        {-0.042206265f, -0.008723861f, 8.723838E-4f, 0.0f, 0.0f, 0.0f, 0.026546873f, -0.027043961f, -0.00697909f, 0.0f, 0.0f, 0.0f, -1.7264384f, -0.28666407f, -0.017344948f, 0.014467716f, 0.034138918f, -0.082135215f, -1.335489f, 0.18658209f, -0.05410578f, 0.010567665f, -0.035625815f, 0.18827142f, -0.03564045f, 0.0f, 0.035866097f, 0.07584703f, 0.008794785f, 0.26703134f, -0.03564045f, 0.0f, -0.2928244f, 0.0743649f, -0.017715454f, 0.36978588f, -0.18494065f, -0.4307939f, 0.0f},
+        {-0.031494074f, -0.055689692f, -0.021753773f, 0.0f, 0.0f, 0.0f, 0.029301437f, -0.14531529f, -0.09919725f, 0.0f, 0.0f, 0.0f, -1.4034504f, -0.36726087f, -0.062469956f, 0.26656055f, 0.48010826f, -0.6660451f, -1.6821355f, 0.10941678f, -0.09494145f, 0.11252165f, -0.49980044f, 0.78199893f, -0.04114958f, 0.0f, -0.013927997f, 1.166515f, 0.12710571f, 0.072733134f, -0.04114958f, 0.0f, -0.0654829f, 1.1079799f, -0.24525928f, 0.6229899f, 1.4807233f, -0.4782134f, 0.0f},
+        {-0.03149405f, 0.017403033f, 0.002610458f, 0.0f, 0.0f, 0.0f, 0.029301442f, 0.04959864f, 0.022623945f, 0.0f, 0.0f, 0.0f, -1.7894623f, -0.21776012f, 0.002584774f, -0.03489399f, -0.114275336f, 0.30641398f, -1.1908473f, 0.24653208f, -0.045368504f, -0.04974699f, 0.11166668f, -0.18936911f, -0.04114959f, 0.0f, 0.29659536f, -0.25109994f, -0.0507555f, 0.44533345f, -0.04114959f, 0.0f, -0.0334716f, -0.25674415f, 0.035102844f, 0.25693586f, -0.054841816f, -0.41969588f, 0.0f}
+    };
+
+    private static final float[][] TWERK_POSES = {
+        {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.1159737f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.50490093f, 0.0f, -0.10471976f, 0.0f, -1.121394f, 1.796678f, 0.50490093f, 0.0f, 0.10471976f, 0.0f, -1.121394f, 1.796678f, -0.7721205f, 0.0f, 0.2608083f, 0.027607327f, -6.686181f, 10.807361f, -0.7698264f, 0.0f, -0.2546044f, 0.027607327f, -6.709275f, 10.792355f, -0.004235983f, 8.515879f, -2.437858f},
+        {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.1530974f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.5442006f, 0.0f, -0.10471976f, 0.0f, -1.1886834f, 1.8280497f, 0.5442006f, 0.0f, 0.10471976f, 0.0f, -1.1886834f, 1.8280497f, -0.82778f, 0.0f, 0.19505043f, -0.55202055f, -6.6286316f, 11.532824f, -0.893293f, 0.0f, -0.3191f, -0.55202055f, -6.1023326f, 12.116583f, 0.15883183f, 8.831854f, -2.7312741f},
+        {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.9489375f, 0.0f, -0.09717316f, 0.0f, 0.0f, 0.0f, 0.3861416f, 0.0f, -0.20189291f, 0.13662577f, -0.3553009f, 1.625594f, 0.3861416f, 0.0f, 0.007546596f, 0.089449406f, -1.3255038f, 1.625594f, -0.7278271f, 0.0f, 0.36705312f, 0.48184776f, -4.588812f, 9.936645f, -0.7192648f, 0.0f, -0.119856015f, 0.45590222f, -5.039749f, 9.87557f, 0.5990451f, 6.2665443f, -1.9616237f},
+        {0.0f, 0.5650886f, 0.0f, 0.0f, 0.0f, 0.0f, 0.85938376f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.36574116f, 0.0f, -0.10471976f, 0.0f, -0.69419134f, 1.5148808f, 0.36574116f, 0.0f, 0.10471976f, 0.0f, -0.69419134f, 1.5148808f, -0.6074226f, 0.0f, 0.23124896f, -0.13209215f, -4.404861f, 8.88889f, -0.64313155f, 0.0f, -0.2609326f, -0.13209215f, -4.0682807f, 9.155394f, 0.02261138f, 5.1159f, -1.999398f},
+        {0.0f, 1.2217305f, 0.0f, 0.0f, 0.0f, 0.0f, 1.1910838f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.5525241f, 0.0f, -0.10471976f, 0.0f, -1.258693f, 1.8575424f, 0.5525241f, 0.0f, 0.10471976f, 0.0f, -1.258693f, 1.8575424f, -0.90238047f, 0.0f, 0.2901889f, -0.10840385f, -7.594948f, 11.10105f, -0.9063522f, 0.0f, -0.31454933f, -0.10840385f, -7.563052f, 11.135965f, 0.027727365f, 10.3927145f, -1.6861229f}
+    };
 
     @Test
     void blendsInFromVanillaAndOutIntoIt() {
@@ -184,6 +265,20 @@ class EmoteAnimTest {
         assertNull(wheel.click(60, 0), "clicking an empty slot keeps the wheel open");
         assertEquals("", wheel.click(300, 300), "a click outside closes it");
         assertEquals(EmoteLibrary.GROOVE, wheel.click(0, -60));
+    }
+
+    /** A nudge adds a smooth bump of its height around its beat, nothing outside its half width, and runs over the wrap. */
+    @Test
+    void nudgeBumpsOneChannelAndWraps() {
+        Emote emote = new Emote.Builder("lads:test", "Test", 60, 4).nudge(ch(HEAD, X), 0, 2, 1).nudge(ch(HEAD, RY), 2, 90, .5f).build();
+        float[] v = new float[CHANNELS];
+        double[][] expected = {{0, 2, 0}, {500, 1, 0}, {3500, 1, 0}, {1000, 0, 0}, {2000, 0, Math.PI / 2}, {2250, 0, Math.PI / 4},
+            {2500, 0, 0}};
+        for (double[] e : expected) {
+            emote.sample(e[0], v);
+            assertEquals(e[1], v[ch(HEAD, X)], 1e-4, "pixels at " + e[0] + " ms");
+            assertEquals(e[2], v[ch(HEAD, RY)], 1e-4, "radians at " + e[0] + " ms");
+        }
     }
 
     /** Frames for tools/emote-preview (front, side and first-person drawings of the dance while it is tuned). */

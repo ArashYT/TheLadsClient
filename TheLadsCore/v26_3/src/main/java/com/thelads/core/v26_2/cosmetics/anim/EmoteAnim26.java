@@ -6,6 +6,7 @@ import com.mojang.math.Axis;
 import com.thelads.core.client.cosmetics.Emotes;
 import com.thelads.core.client.cosmetics.anim.Emote;
 import com.thelads.core.client.cosmetics.anim.EmoteAnimator;
+import com.thelads.core.client.cosmetics.anim.EmoteBody;
 import com.thelads.core.client.cosmetics.anim.EmoteLibrary;
 import com.thelads.core.client.cosmetics.anim.EmotePose;
 import com.thelads.core.client.cosmetics.anim.EmoteKeys;
@@ -17,6 +18,10 @@ import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.state.level.LevelRenderState;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
 import net.minecraft.client.Minecraft;
@@ -65,6 +70,7 @@ public final class EmoteAnim26 {
             KeyMappingHelper.registerKeyMapping(mapping);
         }
         ClientTickEvents.END_CLIENT_TICK.register(EmoteAnim26::tick);
+        if (FabricLoader.getInstance().isModLoaded("firstperson")) EmoteBody.otherMod = EmoteBody.firstPersonModel();
     }
 
     public static KeyMapping key(String id) { return EMOTE_KEYS.get(id); }
@@ -154,6 +160,31 @@ public final class EmoteAnim26 {
         p.z = pose.pos(part, 2, p.z);
     }
 
+    /** First person draws the local player's whole body: it is emoting, the option is on and the camera is in its eyes. */
+    public static boolean firstPersonBody() {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer self = mc.player;
+        if (self == null || mc.getCameraEntity() != self || !mc.options.getCameraType().isFirstPerson()) return false;
+        if (self.isSpectator() || self.isSleeping() || self.isPassenger() || self.isFallFlying() || self.isSwimming()) return false;
+        return Emotes.get(self.getUUID()) != null && EmoteBody.shows(pose(self));
+    }
+
+    /** The first-person body's state: nothing on the head, no name, no flames in the face (the overlay shows those). */
+    public static void markFirstPersonBody(LevelRenderState level) {
+        if (!firstPersonBody()) return;
+        int id = Minecraft.getInstance().player.getId();
+        for (EntityRenderState state : level.entityRenderStates) {
+            if (!(state instanceof AvatarRenderState avatar) || avatar.id != id) continue;
+            ((EmoteState26) avatar).lads$setBody(true);
+            avatar.headEquipment = ItemStack.EMPTY;
+            avatar.headItem.clear();
+            avatar.heldOnHead.clear();
+            avatar.wornHeadType = null;
+            avatar.nameTag = null;
+            avatar.displayFireAnimation = false;
+        }
+    }
+
     /** The normal first-person hand/item stays lowered while the local player's emote moves its arms. */
     public static boolean handsDown(LocalPlayer self) {
         Emotes.Playing playing = Emotes.get(self.getUUID());
@@ -172,7 +203,7 @@ public final class EmoteAnim26 {
         AvatarRenderState avatar = player.avatarRenderState;
         if (self == null || avatar == null || avatar.isInvisible) return;
         EmotePose emote = pose(self);
-        if (emote == null || !emote.firstPersonArms()) return;
+        if (emote == null || !emote.firstPersonArms() || EmoteBody.otherMod.getAsBoolean()) return;
         boolean slim = avatar.skin.model() == PlayerModelType.SLIM;
         PlayerModel model = slim ? (slimArms != null ? slimArms : (slimArms = arms(true))) : (wideArms != null ? wideArms : (wideArms = arms(false)));
         pose.pushPose();

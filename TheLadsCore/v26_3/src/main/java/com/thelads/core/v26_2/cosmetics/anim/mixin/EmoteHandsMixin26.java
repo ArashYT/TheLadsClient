@@ -14,6 +14,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Emotes in first person: the dancing arms are drawn with the hands; the normal hand/item lowers while they show (EmoteHandHeightMixin26). */
 @Mixin(FirstPersonHandsAndItemsRenderer.class)
 public class EmoteHandsMixin26 {
+    /** The first-person body has its own arms and items: vanilla's hands do not draw. */
+    @Inject(method = "submitHandsWithItems", at = @At("HEAD"), cancellable = true)
+    private void lads$bodyInstead(CallbackInfo callback) {
+        if (EmoteAnim26.firstPersonBody()) callback.cancel();
+    }
+
     @Inject(method = "submitHandsWithItems", at = @At("TAIL"))
     private void lads$emoteArms(float partialTicks, PoseStack pose, SubmitNodeCollector collector, PlayerRenderState player,
                                 FirstPersonHandsAndItemsRenderState state, CallbackInfo callback) {

@@ -6,7 +6,9 @@ import com.mojang.math.Axis;
 import com.thelads.core.client.cosmetics.Emotes;
 import com.thelads.core.client.cosmetics.anim.Emote;
 import com.thelads.core.client.cosmetics.anim.EmoteAnimator;
+import com.thelads.core.client.cosmetics.anim.EmoteBody;
 import com.thelads.core.client.cosmetics.anim.EmoteLibrary;
+import net.fabricmc.loader.api.FabricLoader;
 import com.thelads.core.client.cosmetics.anim.EmotePose;
 import com.thelads.core.client.cosmetics.anim.EmoteKeys;
 import com.thelads.core.client.cosmetics.anim.EmoteRules;
@@ -51,6 +53,8 @@ public final class EmoteAnim1201 {
     private static final float MODEL_SCALE = 0.9375f;
     /** PlayerRenderer.renderHand (the vanilla first-person arm) runs setupAnim too: no emote there. */
     public static boolean inHand;
+    /** The local player is being drawn in first person while emoting (EmoteBodyMixin1201): no head, moved back from the camera. */
+    public static boolean body;
     private static final String VERSION = "1.20.1";
     private static PlayerModel<AbstractClientPlayer> wideArms, slimArms;
     private static boolean keysChecked;
@@ -71,6 +75,7 @@ public final class EmoteAnim1201 {
             EMOTE_KEYS.put(id, binding);
         }
         ClientTickEvents.END_CLIENT_TICK.register(EmoteAnim1201::tick);
+        if (FabricLoader.getInstance().isModLoaded("firstperson")) EmoteBody.otherMod = EmoteBody.firstPersonModel();
         EmoteCapture1201.register();
     }
 
@@ -173,6 +178,15 @@ public final class EmoteAnim1201 {
         p.z = pose.pos(part, 2, p.z);
     }
 
+    /** First person draws the local player's whole body, emote posed, instead of the floating arms (the option, EmoteBody). */
+    public static boolean firstPersonBody() {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer self = mc.player;
+        if (self == null || mc.getCameraEntity() != self || !mc.options.getCameraType().isFirstPerson()) return false;
+        if (self.isSpectator() || self.isSleeping() || self.isPassenger() || self.isFallFlying() || self.isSwimming()) return false;
+        return Emotes.get(self.getUUID()) != null && EmoteBody.shows(pose(self));
+    }
+
     /** The normal first-person hand/item stays lowered while the local player's emote moves its arms. */
     public static boolean handsDown(LocalPlayer self) {
         Emotes.Playing playing = self == null ? null : Emotes.get(self.getUUID());
@@ -189,7 +203,7 @@ public final class EmoteAnim1201 {
     public static void firstPersonArms(ItemInHandRenderer items, PoseStack pose, MultiBufferSource buffers, LocalPlayer self, int light, float partialTicks) {
         if (self == null || self.isInvisible()) return;
         EmotePose emote = pose(self);
-        if (emote == null || !emote.firstPersonArms()) return;
+        if (emote == null || !emote.firstPersonArms() || EmoteBody.otherMod.getAsBoolean()) return;
         boolean slim = "slim".equals(self.getModelName());
         PlayerModel<AbstractClientPlayer> model = slim ? (slimArms != null ? slimArms : (slimArms = arms(true)))
             : (wideArms != null ? wideArms : (wideArms = arms(false)));

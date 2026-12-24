@@ -43,7 +43,7 @@ public class CosmeticsWearablesLayer1201 extends RenderLayer<AbstractClientPlaye
     @Override
     public void render(PoseStack poseStack, MultiBufferSource buffer, int packedLight, AbstractClientPlayer player,
                        float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
-        if (player.isInvisible()) return;
+        if (player.isInvisible() || com.thelads.core.v1_20_1.cosmetics.anim.EmoteAnim1201.body) return; // head wear would sit in the first-person camera
         CosmeticsManager manager = CosmeticsManager.get();
         UUID uuid = player.getUUID();
 

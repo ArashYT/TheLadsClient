@@ -1,9 +1,11 @@
 package com.thelads.core.v1_8_9.world;
 
 import com.thelads.core.client.WavyCape;
+import com.thelads.core.client.cosmetics.anim.EmotePose;
 import com.thelads.core.config.ModuleSupport;
 import com.thelads.core.modules.TntTimerModule;
 import com.thelads.core.modules.WavyCapesModule;
+import com.thelads.core.v1_8_9.cosmetics.anim.EmoteAnim189;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.AbstractClientPlayer;
 import net.minecraft.client.gui.FontRenderer;
@@ -35,17 +37,34 @@ public final class World189 {
     /** Instead of the cape layer: false leaves it to vanilla. */
     public static boolean cape(AbstractClientPlayer player, float partial, RenderPlayer renderer) {
         WavyCapesModule settings = WavyCapesModule.active(player == Minecraft.getMinecraft().thePlayer);
-        if (settings == null || !player.hasPlayerInfo() || player.isInvisible() || !player.isWearing(EnumPlayerModelParts.CAPE)) return false;
+        EmotePose emote = EmoteAnim189.posed(player);
+        if (emote != null && emote.weight <= 0) emote = null;
+        if (settings == null && emote == null || !player.hasPlayerInfo() || player.isInvisible() || !player.isWearing(EnumPlayerModelParts.CAPE)) return false;
         ResourceLocation texture = player.getLocationCape();
         if (texture == null) return false;
+        if (settings == null) { // emoting: vanilla's rigid cloak on the posed torso, at the angle that clears the body
+            float roll = emote.cape.roll(0);
+            GlStateManager.color(1, 1, 1, 1);
+            renderer.bindTexture(texture);
+            GlStateManager.pushMatrix();
+            renderer.getMainModel().bipedBody.postRender(0.0625F);
+            GlStateManager.translate(0, 0, 0.125F);
+            GlStateManager.rotate(emote.cape.angle(6), 1, 0, 0);
+            GlStateManager.rotate(roll, 0, 0, 1);
+            GlStateManager.rotate(180 - roll, 0, 1, 0);
+            renderer.getMainModel().renderCape(0.0625F);
+            GlStateManager.popMatrix();
+            return true;
+        }
         boolean sneaking = player.isSneaking();
         WavyCape cape = WavyCape.of(player);
         cape.update(settings, player.ticksExisted, player.posX - player.prevPosX, player.posY - player.prevPosY, player.posZ - player.prevPosZ,
             player.prevRenderYawOffset, sneaking ? 25 : 0);
-        int quads = cape.build(settings, partial);
+        int quads = cape.build(settings, partial, emote == null ? null : emote.cape);
         GlStateManager.color(1, 1, 1, 1);
         renderer.bindTexture(texture);
         GlStateManager.pushMatrix();
+        if (emote != null) renderer.getMainModel().bipedBody.postRender(0.0625F);
         GlStateManager.translate(0, 0, 0.125F);
         if (sneaking) GlStateManager.translate(0, 0.125F, 0); // ModelPlayer hangs the cape 2 pixels lower while sneaking
         Tessellator tessellator = Tessellator.getInstance();

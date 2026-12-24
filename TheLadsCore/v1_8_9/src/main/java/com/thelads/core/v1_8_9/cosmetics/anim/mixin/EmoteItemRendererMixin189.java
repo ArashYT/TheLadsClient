@@ -22,6 +22,12 @@ public abstract class EmoteItemRendererMixin189 {
         if (EmoteAnim189.handsDown()) equippedProgress = Math.max(0, prevEquippedProgress - 0.4F);
     }
 
+    /** The whole body is drawn instead (EmoteBodyMixin189): no vanilla hand or item, no floating arms. */
+    @Inject(method = "renderItemInFirstPerson", at = @At("HEAD"), cancellable = true, require = 1)
+    private void ladsEmoteBodyHidesHand(float partialTicks, CallbackInfo ci) {
+        if (EmoteAnim189.firstPersonBody()) ci.cancel();
+    }
+
     @Inject(method = "renderItemInFirstPerson", at = @At("RETURN"), require = 1)
     private void ladsEmoteArms(float partialTicks, CallbackInfo ci) {
         EmoteAnim189.firstPersonArms(partialTicks);

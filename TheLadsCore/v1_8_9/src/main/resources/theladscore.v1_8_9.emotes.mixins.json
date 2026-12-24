@@ -8,6 +8,10 @@
     "defaultRequire": 1
   },
   "client": [
+    "EmoteBodyArmorMixin189",
+    "EmoteBodyHeadMixin189",
+    "EmoteBodyMixin189",
+    "EmoteBodySkinLayersMixin189",
     "EmoteItemRendererMixin189",
     "EmoteModelBipedMixin189",
     "EmoteRenderPlayerMixin189"

@@ -29,6 +29,9 @@ public class EmotePlayerModelMixin1201 {
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("RETURN"))
     private void lads$emote(LivingEntity entity, float a, float b, float c, float d, float e, CallbackInfo callback) {
         if (EmoteAnim1201.inHand) return;
+        PlayerModel<?> model = (PlayerModel<?>) (Object) this;
+        // setModelProperties shows the head again for every draw, so hiding it for the first-person body needs no undoing.
+        if (EmoteAnim1201.body) { model.head.visible = false; model.hat.visible = false; }
         EmotePose pose = EmoteAnim1201.posed(entity);
         if (pose == null) return;
         EmoteAnim1201.apply((PlayerModel<?>) (Object) this, pose);

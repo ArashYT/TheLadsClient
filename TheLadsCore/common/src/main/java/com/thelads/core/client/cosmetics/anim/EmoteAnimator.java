@@ -80,6 +80,7 @@ public final class EmoteAnimator {
             return pose;
         }
         emote.sample(now - p.phaseStart, pose.v);
+        pose.cape.update(pose, now);
         return pose;
     }
 

@@ -11,10 +11,14 @@ import java.util.UUID;
 public class EmoteAvatarStateMixin12111 implements EmoteState12111 {
     @Unique private EmotePose ladsEmote;
     @Unique private UUID ladsUuid;
+    @Unique private boolean ladsBody;
 
     @Override public EmotePose lads$emote() { return ladsEmote; }
     @Override public void lads$setEmote(EmotePose pose) { ladsEmote = pose; }
 
     @Override public UUID lads$uuid() { return ladsUuid; }
     @Override public void lads$setEmoteUuid(UUID uuid) { ladsUuid = uuid; }
+
+    @Override public boolean lads$body() { return ladsBody; }
+    @Override public void lads$setBody(boolean body) { ladsBody = body; }
 }

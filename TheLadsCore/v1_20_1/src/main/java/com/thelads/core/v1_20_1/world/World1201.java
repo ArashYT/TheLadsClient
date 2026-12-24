@@ -2,7 +2,11 @@ package com.thelads.core.v1_20_1.world;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import com.thelads.core.client.WavyCape;
+import com.thelads.core.client.cosmetics.anim.EmotePose;
+import com.thelads.core.v1_20_1.cosmetics.anim.EmoteAnim1201;
+import net.minecraft.client.model.PlayerModel;
 import com.thelads.core.config.ModuleSupport;
 import com.thelads.core.modules.TntTimerModule;
 import com.thelads.core.modules.WavyCapesModule;
@@ -43,16 +47,34 @@ public final class World1201 {
      * In place of renderCloak: false leaves the cape to vanilla. The pose arrives turned by vanilla's cape angles; it is put back to
      * the layer's pose (pop and push, vanilla pops after the call) and turned by the cape's own physics instead.
      */
-    public static boolean cape(AbstractClientPlayer player, float partial, PoseStack pose, VertexConsumer buffer, int light, int overlay) {
+    public static boolean cape(PlayerModel<?> model, AbstractClientPlayer player, float partial, PoseStack pose, VertexConsumer buffer, int light, int overlay) {
         WavyCapesModule settings = external ? null : WavyCapesModule.active(player == Minecraft.getInstance().player);
-        if (settings == null) return false;
+        EmotePose emote = EmoteAnim1201.posed(player);
+        if (emote != null && emote.weight <= 0) emote = null;
+        if (emote != null) { // back to the layer's pose, then on the torso as the emote has it
+            pose.popPose();
+            pose.pushPose();
+            model.body.translateAndRotate(pose);
+        }
+        if (settings == null) {
+            if (emote != null) { // vanilla's rigid cloak, at the angle that clears the body
+                float roll = emote.cape.roll(0);
+                pose.translate(0, 0, 0.125f);
+                pose.mulPose(Axis.XP.rotationDegrees(emote.cape.angle(6)));
+                pose.mulPose(Axis.ZP.rotationDegrees(roll));
+                pose.mulPose(Axis.YP.rotationDegrees(180 - roll));
+            }
+            return false;
+        }
         boolean crouching = player.isCrouching();
         WavyCape cape = WavyCape.of(player);
         cape.update(settings, player.tickCount, player.getX() - player.xo, player.getY() - player.yo, player.getZ() - player.zo,
             player.yBodyRotO, crouching ? 25 : 0);
-        int quads = cape.build(settings, partial);
-        pose.popPose();
-        pose.pushPose();
+        int quads = cape.build(settings, partial, emote == null ? null : emote.cape);
+        if (emote == null) {
+            pose.popPose();
+            pose.pushPose();
+        }
         pose.translate(0, 0, 0.125f);
         // the cloak's pivot as PlayerModel.setupAnim moves it for a chest item and crouching (box pixels; the frame's z is the box's -z)
         boolean armour = !player.getItemBySlot(EquipmentSlot.CHEST).isEmpty();
