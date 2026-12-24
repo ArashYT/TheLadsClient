@@ -61,7 +61,7 @@ public final class PackProfile {
         ((BoolOption) modules.getModule(ToggleSprintModule.NAME).getOption(ToggleSprintModule.SHOW_ON_HUD)).set(false);
         // Saved outright: a HUD with no saved place gets the shipped one back on the next start (FPS in the left column's group).
         pin(hud, "FPS", 5, 5, 0);
-        pin(hud, "Minimap", 819, 66, 2); // 66: two toasts fit above it at 1080p, GUI scale 2
+        pin(hud, "Minimap", 819, 70, 2); // 70: two toasts and a plaque's ribbon fit above it at 1080p
         hud.replaceGroups(hud.getGroups().stream()
             .map(group -> group.stream().filter(name -> !HUD_ON.contains(name)).toList()).toList());
         hud.setHudScale(0);
