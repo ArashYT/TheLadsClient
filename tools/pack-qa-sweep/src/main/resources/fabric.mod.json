@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "ladsqa_sweep",
+  "version": "1.0.0",
+  "name": "Lads QA pack sweep",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["qa.sweep.SweepMod"],
+    "jei_mod_plugin": ["qa.sweep.JeiHook"]
+  },
+  "accessWidener": "ladsqa.accesswidener",
+  "depends": { "minecraft": "1.21.1", "fabric-api": "*" }
+}
