@@ -2,7 +2,7 @@
 package com.thelads.core.v26_2.embedded.cushions.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
-import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.SectionBufferBuilder;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import java.util.ArrayList;
 import java.util.Map;
@@ -26,7 +26,7 @@ import com.thelads.core.v26_2.embedded.cushions.CushionTracker;
 @Mixin(SectionCompiler.class)
 public abstract class SectionCompilerMixin {
     @Shadow
-    protected abstract BufferBuilder getOrBeginLayer(Map<ChunkSectionLayer, BufferBuilder> startedLayers, SectionBufferBuilderPack builders, ChunkSectionLayer layer);
+    protected abstract SectionBufferBuilder getOrBeginLayer(Map<ChunkSectionLayer, SectionBufferBuilder> startedLayers, SectionBufferBuilderPack builders, ChunkSectionLayer layer);
 
     private static final Logger optimizedcushions$LOGGER = LoggerFactory.getLogger("optimizedcushions");
     /**
@@ -49,14 +49,14 @@ public abstract class SectionCompilerMixin {
         final VertexSorting vertexSorting,
         final SectionBufferBuilderPack builders,
         final CallbackInfoReturnable<SectionCompiler.Results> cir,
-        final @Local(name = "startedLayers") Map<ChunkSectionLayer, BufferBuilder> startedLayers
+        final @Local(name = "startedLayers") Map<ChunkSectionLayer, SectionBufferBuilder> startedLayers
     ) {
         Map<Integer, CushionTracker.Snapshot> cushions = CushionTracker.getForSection(sectionPos.asLong());
         if (cushions == null || cushions.isEmpty()) {
             return;
         }
 
-        BufferBuilder builder = getOrBeginLayer(startedLayers, builders, ChunkSectionLayer.CUTOUT);
+        SectionBufferBuilder builder = getOrBeginLayer(startedLayers, builders, ChunkSectionLayer.CUTOUT);
 
         // Snapshot copy: BY_SECTION inner maps are live ConcurrentHashMaps, so a worker
         // iterating values() directly could bake a torn membership set.
