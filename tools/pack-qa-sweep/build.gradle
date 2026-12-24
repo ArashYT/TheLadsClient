@@ -1,0 +1,26 @@
+// QA-only, never shipped. Built with the TheLadsCore wrapper:
+//   TheLadsCore\gradlew.bat -p tools\pack-qa-sweep build -PjeiJar=<jei jar from the pack's mods folder>
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version '1.19.7'
+}
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+loom {
+    accessWidenerPath = file('src/main/resources/ladsqa.accesswidener')
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+}
+
+dependencies {
+    minecraft 'com.mojang:minecraft:1.21.1'
+    mappings loom.officialMojangMappings()
+    modImplementation 'net.fabricmc:fabric-loader:0.16.10'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.116.19+1.21.1'
+    modCompileOnly files(project.property('jeiJar'))
+}
