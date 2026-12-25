@@ -33,6 +33,22 @@ class PackProfileTest {
         assertTrue(zoom.isEnabled());
     }
 
+    @Test void packKillBannerSkinChangesOnlyAfterFiveMinutesWithoutAHit() {
+        PackProfile.setForTest("arash-ryleigh");
+        var banner = new com.thelads.core.modules.KillBannerModule();
+        long idle = com.thelads.core.modules.KillBannerModule.PACK_SKIN_IDLE_NANOS;
+        var first = banner.next(0);
+        banner.hit(idle - 1);
+        banner.death();
+        assertEquals(first, banner.next(2 * idle - 2)); // the hit restarted the wait, a death does not end it
+        var second = banner.next(4 * idle);
+        assertTrue(second.style() != first.style());
+        banner.hit(6 * idle); // a hit after the wait ran out takes the new skin, then holds it
+        var third = banner.next(7 * idle - 1);
+        assertTrue(third.style() != second.style());
+        assertTrue(banner.next(8 * idle).style() != third.style());
+    }
+
     @Test void packDefaultsApplyOnceWithABackup(@TempDir Path dir) throws Exception {
         PackProfile.setForTest("arash-ryleigh");
         Path config = dir.resolve("thelads_config.json");

@@ -94,8 +94,14 @@ public final class NativeKillBanner121 {
             && hit.getEntity() == target && headHit(target, Minecraft.getInstance().player.getEyePosition(), hit.getLocation());
         LivingEntity victim = victim(target);
         if (victim != null && !victim.isDeadOrDying()) {
+            packHit();
             KillBanners.DETECTOR.hitByMe(victim.getId(), names(victim), kind(victim), head, System.nanoTime());
         }
+    }
+
+    private static void packHit() {
+        KillBannerModule module = module();
+        if (module != null) module.hit(System.nanoTime());
     }
 
     /** One of the local player's arrows, coming from {@code from}, crossed {@code target}'s box at {@code at} (KillBannerArrows121). */
@@ -103,6 +109,7 @@ public final class NativeKillBanner121 {
         if (!eligible()) return;
         LivingEntity victim = victim(target);
         if (victim == null || victim.isDeadOrDying()) return;
+        packHit();
         KillBanners.DETECTOR.hitByMe(victim.getId(), names(victim), kind(victim), headHit(target, from, at), System.nanoTime());
     }
 
@@ -148,6 +155,7 @@ public final class NativeKillBanner121 {
         if (causeId == minecraft.player.getId()) {
             LivingEntity victim = victim(minecraft.level.getEntity(entityId));
             if (victim != null) {
+                packHit();
                 KillBanners.DETECTOR.damagedByMe(victim.getId(), names(victim), kind(victim), System.nanoTime());
             }
         } else {
