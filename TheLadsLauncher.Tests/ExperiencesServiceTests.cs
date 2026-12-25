@@ -28,6 +28,18 @@ public class ExperiencesServiceTests : IDisposable
         try { Directory.Delete(_tempDir, true); } catch { }
     }
 
+    /// <summary>The Play button calls these from the window's thread: they must hand it back before doing the work.</summary>
+    [Fact]
+    public async Task Install_DoesNotWorkOnTheCallersThread()
+    {
+        using var gate = new ManualResetEventSlim();
+        bool released = false;
+        var install = ExperiencesService.InstallZeroSmpAsync(_tempDir, _ => released = gate.Wait(TimeSpan.FromSeconds(10)), CancellationToken.None);
+        gate.Set();
+        await Assert.ThrowsAsync<FileNotFoundException>(() => install); // no pack archive here
+        Assert.True(released);
+    }
+
     [Fact]
     public void LadsSmpReborn_Metadata_Is_Valid()
     {
