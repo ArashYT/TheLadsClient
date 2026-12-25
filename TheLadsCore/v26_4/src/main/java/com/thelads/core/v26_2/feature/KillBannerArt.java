@@ -3,6 +3,7 @@ package com.thelads.core.v26_2.feature;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.textures.FilterMode;
+import com.thelads.core.client.killbanner.KillBannerExtras;
 import com.thelads.core.client.killbanner.KillBannerFx;
 import com.thelads.core.client.killbanner.KillBannerPlayer;
 import com.thelads.core.client.killbanner.KillBannerStrip;
@@ -12,6 +13,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import net.minecraft.client.Minecraft;
@@ -141,6 +143,7 @@ final class KillBannerArt {
             float r = style.ring, ey = l.emblemY(), es = l.emblemScale() * (mark ? l.emblemFlick() : 1);
             if (l.shadowAlpha() > 0) centred(g, sprite(SHADOW), 0, 0, r * 3.7f / sprite(SHADOW).width(), argb(0, l.shadowAlpha()));
             if (l.fx() >= 0) fx(g, style, variant, kills, l.fx(), accent);
+            extras(g, KillBannerExtras.behind(style, variant, kills, l));
             if (style.type == KillBannerStyle.Type.BANNER_SWAP) {
                 float s = 1.25f * es;
                 if (l.tier() < 1) centred(g, sprite(style.swapAsset(kills - 1)), 0, ey, s, argb(shade, l.emblemAlpha() * (1 - l.tier())));
@@ -174,15 +177,16 @@ final class KillBannerArt {
                     }
                 }
             }
+            extras(g, KillBannerExtras.front(style, variant, kills, l));
             if (mark && l.markSize() > 0) {
-                float cy = style.markY * es + ey;
+                float cy = style.markY(variant) * es + ey;
                 mark(g, sprite(MARK_THIN), 0, cy, l.markSize(), l.markColor(), l.markThinAlpha());
                 mark(g, sprite(MARK), 0, cy, style.markSize * es, l.markColor(), l.markAlpha());
             }
             if (label && l.labelAlpha() > 0) {
                 if (mark) {
                     Sprite hsMark = sprite(HS_MARK);
-                    quad(g, hsMark, -hsMark.width() / 2f, style.markY * es + ey - hsMark.height() / 2f, 1f,
+                    quad(g, hsMark, -hsMark.width() / 2f, style.markY(variant) * es + ey - hsMark.height() / 2f, 1f,
                         argb(KillBannerPlayer.MARK_RED & 0xFFFFFF, l.labelAlpha()));
                 }
                 label(g, style, variant, 0, style.labelY, l.labelAlpha());
@@ -236,7 +240,7 @@ final class KillBannerArt {
      */
     private static void label(GuiGraphicsExtractor g, KillBannerStyle style, int variant, float cx, float top, float alpha) {
         Sprite box = sprite(LABEL_BOX), text = sprite(HEADSHOT);
-        float w = style.ring * 1.45f, h = w * 27 / 105f;
+        float w = 105f, h = 27f; // one box for every skin, as the game's fixed box
         quad(g, box, cx - w / 2, top, w / box.width(), argb(0, .55f * alpha));
         quad(g, box, cx - w / 2, top, w / box.width(), argb(style.headshotBox(variant), KillBannerStyle.HEADSHOT_BOX_ALPHA * alpha));
         float s = h * .5f / text.height();
@@ -335,7 +339,7 @@ final class KillBannerArt {
                 Sprite pip = sprite(style.pipAsset(variant));
                 quad(g, pip, -pip.width() / 2f, -style.ring - pip.height() / 2f, 1f, -1);
             }
-            mark(g, sprite(MARK), 0, style.markY, style.markSize, KillBannerPlayer.MARK_RED, 1f);
+            mark(g, sprite(MARK), 0, style.markY(variant), style.markSize, KillBannerPlayer.MARK_RED, 1f);
         } finally {
             pose.popMatrix();
         }
@@ -415,6 +419,19 @@ final class KillBannerArt {
 
     private static int multiply(int a, int b) {
         return ((a >> 16 & 255) * (b >> 16 & 255) / 255) << 16 | ((a >> 8 & 255) * (b >> 8 & 255) / 255) << 8 | (a & 255) * (b & 255) / 255;
+    }
+
+    /** The skin's extra sprites (KillBannerExtras), each centred on its place, turned clockwise and tinted. */
+    private static void extras(GuiGraphicsExtractor g, List<KillBannerExtras.Quad> quads) {
+        var pose = g.pose();
+        for (KillBannerExtras.Quad q : quads) {
+            Sprite s = sprite(DIR + q.asset());
+            pose.pushMatrix();
+            pose.translate(q.x(), q.y());
+            if (q.degrees() != 0) pose.rotate((float) Math.toRadians(q.degrees()));
+            centred(g, s, 0, 0, q.size() / s.width(), argb(q.rgb(), q.alpha()));
+            pose.popMatrix();
+        }
     }
 
     private static void quad(GuiGraphicsExtractor g, Sprite s, float x, float y, float scale, int color) {

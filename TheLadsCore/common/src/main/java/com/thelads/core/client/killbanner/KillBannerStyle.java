@@ -162,6 +162,7 @@ public enum KillBannerStyle {
     private final KillBannerStrip[] strips = new KillBannerStrip[5];
     private final Object[] stripLocks = {new Object(), new Object(), new Object(), new Object(), new Object()};
     private int[] accents;
+    private float[] markYs;
     /** asset() paths asked for every frame, built once. */
     private String frameAsset, ringAsset, heartAsset, tintAsset;
     private String[] emblemAssets, pipAssets, swapAssets, pipUpAssets, hsEmblemAssets, frameAssets, ringAssets, soundIds;
@@ -215,6 +216,25 @@ public enum KillBannerStyle {
     public int variantOffset() {
         String into = MERGED.getProperty(id);
         return into == null ? 0 : Integer.parseInt(into.split(",")[1].trim());
+    }
+
+    /**
+     * The headshot mark's height for a variant: a variant folded in from another skin (its own emblem) keeps that skin's,
+     * else this skin's.
+     */
+    public float markY(int variant) {
+        float[] all = markYs;
+        if (all == null) {
+            all = new float[variantNames.length];
+            java.util.Arrays.fill(all, markY);
+            for (KillBannerStyle s : values()) {
+                if (s.mergedInto() != this) continue;
+                int from = s.variantOffset();
+                for (int i = 0; i < s.variantNames.length && from + i < all.length; i++) if (from + i > 0) all[from + i] = s.markY;
+            }
+            markYs = all;
+        }
+        return all[Math.max(0, Math.min(all.length - 1, variant))];
     }
 
     /** True for a skin folded into another: it stays for saved configs but is not offered. */

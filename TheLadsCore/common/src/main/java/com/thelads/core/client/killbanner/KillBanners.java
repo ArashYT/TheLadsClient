@@ -88,7 +88,7 @@ public final class KillBanners {
             KillBannerStyle s = style != null ? style : KillBannerStyle.DEFAULT;
             float k = g.getScaledHeight() * KillBannerStyle.SCREEN_SCALE / 1080f * size * KillBannerStyle.ART_SCALE;
             float cx = g.getScaledWidth() / 2f, cy = g.getScaledHeight() * .794f, half = s.ring * 1.6f * k;
-            float bottom = cy + (s.labelY + s.ring * 1.45f * 27 / 105f) * k;
+            float bottom = cy + (s.labelY + 27f) * k;
             if (bar[0] < cx + half && bar[2] > cx - half && bar[1] < bottom && bar[3] > cy - half)
                 lift = Math.min(bottom - bar[1] + ACTION_BAR_GAP, cy - half); // its top stays on screen
         }
