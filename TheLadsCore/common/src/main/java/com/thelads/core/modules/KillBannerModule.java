@@ -90,10 +90,13 @@ public class KillBannerModule extends Module {
     private KillBannerStyle lastLifeStyle;
     private Pick lastLifePick;
     private long lastKillAt = Long.MIN_VALUE;
-    /** A pack's skin (PackProfile): a random one, kept until this long passes without a hit, then another. */
+    /** A pack's skin (PackProfile): a random one, kept until you die or this long passes without a hit, then another. */
     public static final long PACK_SKIN_IDLE_NANOS = 5 * 60 * 1_000_000_000L;
     private Pick packPick;
     private long packSince;
+    private long deadSeen = Long.MIN_VALUE;
+    /** death() comes every tick while dead, and again for the death message: calls closer than this are one death. */
+    private static final long SAME_DEATH_NANOS = 2_000_000_000L;
 
     /**
      * What one kill shows and plays: {@code style} null is the Base banner, {@code soundStyle} null the plain chime;
@@ -265,7 +268,18 @@ public class KillBannerModule extends Module {
 
     /** The local player died: ends the current life and its skin pick. */
     public void death() {
+        death(System.nanoTime());
+    }
+
+    public void death(long now) {
         resetStreak();
+        if (!packRotates()) return;
+        if (deadSeen == Long.MIN_VALUE || now - deadSeen > SAME_DEATH_NANOS) {
+            packSince = now - PACK_SKIN_IDLE_NANOS; // run out: the next line picks another skin
+            packSkin(now);
+        }
+        deadSeen = now;
+        packSince = now;
     }
 
     /** The kill streak reset (death or timer ran out): next kill will pick a new random skin. */
