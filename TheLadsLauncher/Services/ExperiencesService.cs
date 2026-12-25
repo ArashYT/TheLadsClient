@@ -318,8 +318,12 @@ public static class ExperiencesService
     public sealed class PackUpdateUnavailableException(string message, Exception? inner = null) : Exception(message, inner);
 
     /// <summary>Installs (or reinstalls over) an Experience instance from its pack source. Saves, options and the player's own files stay.
-    /// With <paramref name="update"/>, an override file is copied only when it is missing or the pack changed it, so the player's edits stay.</summary>
-    public static async Task<ModpackInstance> InstallExperienceAsync(ExperienceDefinition exp, string baseDirectory, Action<string>? status, CancellationToken token, HttpClient? http = null, string? instanceIdOverride = null, bool update = false)
+    /// With <paramref name="update"/>, an override file is copied only when it is missing or the pack changed it, so the player's edits stay.
+    /// Runs off the caller's thread (it hashes and copies the whole pack): <paramref name="status"/> must be safe to call from any thread.</summary>
+    public static Task<ModpackInstance> InstallExperienceAsync(ExperienceDefinition exp, string baseDirectory, Action<string>? status, CancellationToken token, HttpClient? http = null, string? instanceIdOverride = null, bool update = false) =>
+        Task.Run(() => InstallExperienceCoreAsync(exp, baseDirectory, status, token, http, instanceIdOverride, update), token);
+
+    private static async Task<ModpackInstance> InstallExperienceCoreAsync(ExperienceDefinition exp, string baseDirectory, Action<string>? status, CancellationToken token, HttpClient? http, string? instanceIdOverride, bool update)
     {
         var devId = DevInstanceId(exp);
         var instanceId = string.IsNullOrWhiteSpace(instanceIdOverride) ? exp.Id : instanceIdOverride;
@@ -536,8 +540,8 @@ public static class ExperiencesService
     /// <paramref name="bundledPatchesDirectory"/>) the instance has not had yet, oldest first, before the game starts. An instance
     /// without a patch record first adopts the patches it already reflects (<see cref="ModpackPatchEngine.AdoptReflectedPatches"/>).
     /// A failing patch stops the run and is retried at the next launch. Returns how many patches were applied.</summary>
-    public static async Task<int> ApplyPendingPatchesAsync(string baseDirectory, string experienceId, HttpClient? http, Action<string>? status, CancellationToken token,
-        string? bundledPatchesDirectory = null)
+    public static Task<int> ApplyPendingPatchesAsync(string baseDirectory, string experienceId, HttpClient? http, Action<string>? status, CancellationToken token,
+        string? bundledPatchesDirectory = null) => Task.Run(async () =>
     {
         var instDir = InstanceDirectory(baseDirectory, experienceId);
         var packId = CanonicalPackId(experienceId);
@@ -558,7 +562,7 @@ public static class ExperiencesService
             applied++;
         }
         return applied;
-    }
+    }, token);
 
     /// <summary>In the instance folder: the file names of the jars the installed pack put into mods/.</summary>
     private const string PackModsFile = ".lads-pack-mods.txt";

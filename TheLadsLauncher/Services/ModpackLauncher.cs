@@ -173,9 +173,11 @@ public static class ModpackLauncher
     /// <summary>Installs what the instance needs and starts it with <paramref name="session"/> and the Java its version needs.
     /// <paramref name="joinServer"/> ("host" or "host:port"): the game joins it as soon as it has loaded; <paramref name="joinWorld"/>
     /// (a saves folder name): it opens that world. <paramref name="modSyncHost"/> (a UUID): the game rejoins that friend (ModSync).</summary>
-    public static async Task<Process> LaunchAsync(string dataDirectory, ModpackInstance instance, MSession session, LauncherSettings settings,
+    /// <summary>Runs off the caller's thread, so the launcher window stays usable while the game is checked and started:
+    /// <paramref name="status"/> must be safe to call from any thread.</summary>
+    public static Task<Process> LaunchAsync(string dataDirectory, ModpackInstance instance, MSession session, LauncherSettings settings,
         IJavaService java, HttpClient http, Action<string>? status, CancellationToken token, string? joinServer = null, string? joinWorld = null,
-        string? modSyncHost = null)
+        string? modSyncHost = null) => Task.Run(async () =>
     {
         var process = await PrepareAsync(dataDirectory, instance, session, settings, java, http, status, token, joinServer, joinWorld, modSyncHost);
         token.ThrowIfCancellationRequested();
@@ -186,7 +188,7 @@ public static class ModpackLauncher
         instance.LastPlayedUtc = DateTime.UtcNow;
         if (!instance.IsExternal) Modpacks.Save(instance);
         return process;
-    }
+    }, token);
 
     private static void SyncLadsConfigToInstance(string dataDirectory, string gameDirectory)
     {
@@ -263,9 +265,14 @@ public static class ModpackLauncher
                     GraphicsRenderer.Preference(instance.GameDirectory, settings.GraphicsRenderer), status, token, renameJars: true);
         }
         var launcher = new MinecraftLauncher(path);
+        long lastProgress = 0;
         launcher.FileProgressChanged += (_, e) =>
         {
-            if (e.TotalTasks > 0) status?.Invoke($"Downloading game files {e.ProgressedTasks}/{e.TotalTasks}...");
+            // One event per file, thousands in a row: passed on 10 times a second, or they crowd out the window's own input.
+            long now = Environment.TickCount64;
+            if (e.TotalTasks <= 0 || (e.ProgressedTasks < e.TotalTasks && now - lastProgress < 100)) return;
+            lastProgress = now;
+            status?.Invoke($"Downloading game files {e.ProgressedTasks}/{e.TotalTasks}...");
         };
 
         status?.Invoke($"Resolving Minecraft {instance.McVersion}...");
