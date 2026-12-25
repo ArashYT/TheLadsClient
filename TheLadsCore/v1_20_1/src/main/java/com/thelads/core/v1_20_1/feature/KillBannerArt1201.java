@@ -3,6 +3,7 @@ package com.thelads.core.v1_20_1.feature;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.math.Axis;
+import com.thelads.core.client.killbanner.KillBannerExtras;
 import com.thelads.core.client.killbanner.KillBannerFx;
 import com.thelads.core.client.killbanner.KillBannerPlayer;
 import com.thelads.core.client.killbanner.KillBannerStrip;
@@ -13,6 +14,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import net.minecraft.client.Minecraft;
@@ -125,6 +127,7 @@ final class KillBannerArt1201 {
             float r = style.ring, ey = l.emblemY(), es = l.emblemScale() * (mark ? l.emblemFlick() : 1);
             if (l.shadowAlpha() > 0) centred(g, sprite(SHADOW), 0, 0, r * 3.7f / sprite(SHADOW).width(), argb(0, l.shadowAlpha()));
             if (l.fx() >= 0) fx(g, style, variant, kills, l.fx(), accent);
+            extras(g, KillBannerExtras.behind(style, variant, kills, l));
             if (style.type == KillBannerStyle.Type.BANNER_SWAP) {
                 float s = 1.25f * es;
                 if (l.tier() < 1) centred(g, sprite(style.swapAsset(kills - 1)), 0, ey, s, argb(shade, l.emblemAlpha() * (1 - l.tier())));
@@ -157,6 +160,7 @@ final class KillBannerArt1201 {
                     }
                 }
             }
+            extras(g, KillBannerExtras.front(style, variant, kills, l));
             if (mark && l.markSize() > 0) {
                 float cy = style.markY * es + ey;
                 mark(g, sprite(MARK_THIN), 0, cy, l.markSize(), l.markColor(), l.markThinAlpha());
@@ -385,6 +389,19 @@ final class KillBannerArt1201 {
 
     private static int multiply(int a, int b) {
         return ((a >> 16 & 255) * (b >> 16 & 255) / 255) << 16 | ((a >> 8 & 255) * (b >> 8 & 255) / 255) << 8 | (a & 255) * (b & 255) / 255;
+    }
+
+    /** The skin's extra sprites (KillBannerExtras), each centred on its place, turned clockwise and tinted. */
+    private static void extras(GuiGraphics g, List<KillBannerExtras.Quad> quads) {
+        var pose = g.pose();
+        for (KillBannerExtras.Quad q : quads) {
+            Sprite s = sprite(DIR + q.asset());
+            pose.pushPose();
+            pose.translate(q.x(), q.y(), 0);
+            if (q.degrees() != 0) pose.mulPose(Axis.ZP.rotation((float) Math.toRadians(q.degrees())));
+            centred(g, s, 0, 0, q.size() / s.width(), argb(q.rgb(), q.alpha()));
+            pose.popPose();
+        }
     }
 
     private static void quad(GuiGraphics g, Sprite s, float x, float y, float scale, int color) {

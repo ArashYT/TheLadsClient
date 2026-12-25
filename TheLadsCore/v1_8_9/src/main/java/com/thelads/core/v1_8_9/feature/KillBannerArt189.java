@@ -1,6 +1,7 @@
 package com.thelads.core.v1_8_9.feature;
 
 import com.thelads.core.client.killbanner.KillBannerFeed;
+import com.thelads.core.client.killbanner.KillBannerExtras;
 import com.thelads.core.client.killbanner.KillBannerFx;
 import com.thelads.core.client.killbanner.KillBannerPlayer;
 import com.thelads.core.client.killbanner.KillBannerStrip;
@@ -15,6 +16,7 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
@@ -178,6 +180,7 @@ final class KillBannerArt189 {
             float r = style.ring, ey = l.emblemY(), es = l.emblemScale() * (mark ? l.emblemFlick() : 1);
             if (l.shadowAlpha() > 0) centred(sprite(SHADOW), 0, 0, r * 3.7f / sprite(SHADOW).width, argb(0, l.shadowAlpha()));
             if (l.fx() >= 0) fx(style, variant, kills, l.fx(), accent);
+            extras(KillBannerExtras.behind(style, variant, kills, l));
             if (style.type == KillBannerStyle.Type.BANNER_SWAP) {
                 float s = 1.25f * es;
                 if (l.tier() < 1) centred(sprite(style.swapAsset(kills - 1)), 0, ey, s, argb(shade, l.emblemAlpha() * (1 - l.tier())));
@@ -211,6 +214,7 @@ final class KillBannerArt189 {
                     }
                 }
             }
+            extras(KillBannerExtras.front(style, variant, kills, l));
             if (mark && l.markSize() > 0) {
                 float cy = style.markY * es + ey;
                 mark(sprite(MARK_THIN), 0, cy, l.markSize(), l.markColor(), l.markThinAlpha());
@@ -564,6 +568,18 @@ final class KillBannerArt189 {
         buffer.pos(x + w, y, 0).tex(1, 0).endVertex();
         buffer.pos(x, y, 0).tex(0, 0).endVertex();
         tessellator.draw();
+    }
+
+    /** The skin's extra sprites (KillBannerExtras), each centred on its place, turned clockwise and tinted. */
+    private static void extras(List<KillBannerExtras.Quad> quads) {
+        for (KillBannerExtras.Quad q : quads) {
+            Sprite s = sprite(DIR + q.asset());
+            GlStateManager.pushMatrix();
+            GlStateManager.translate(q.x(), q.y(), 0.0F);
+            if (q.degrees() != 0) GlStateManager.rotate(q.degrees(), 0.0F, 0.0F, 1.0F);
+            centred(s, 0, 0, q.size() / s.width, argb(q.rgb(), q.alpha()));
+            GlStateManager.popMatrix();
+        }
     }
 
     private static void quad(Sprite s, float x, float y, float scale, int color) {
