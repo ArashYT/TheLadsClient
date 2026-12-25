@@ -87,12 +87,12 @@ public static class ExperiencesService
         McVersion: "1.21.1",
         Loader: "fabric",
         LoaderVersion: GameVersionPolicy.DefaultFabricLoader("1.21.1"),
-        ModCount: 288,
+        ModCount: 287,
         ServerAddress: "mypreciousreighleyissupercuteandlovable.arashyt.ca", // their own server: in the list from the first start
         IconAsset: "avares://TheLadsLauncher/Assets/arash_ryleigh_icon.png",
         RecommendedRamMb: 10240, // 6 GB fails: the pack holds 7.8 GB of live heap
         // A new pack build changes this one line (file name and checksum).
-        PackArchiveUrl: "https://bot.arashyt.ca/packs/arash-ryleigh-1.21.1-1.0.13-183146569b6491d6.zip", PackArchiveSha256: "36939D0DC0695AFB92D944CA75D51AFCF067F505CA298CB48E7718A232FA4B3D",
+        PackArchiveUrl: "https://bot.arashyt.ca/packs/arash-ryleigh-1.21.1-1.0.14-7b7d082db618ce27.zip", PackArchiveSha256: "75B2F6B7094520ECD0B8C52ED3A0B4B64B9E83C76D2FF7B1BAAA95D03967846E",
         InviteOnly: true
     );
 
@@ -314,8 +314,12 @@ public static class ExperiencesService
         return InstallExperienceAsync(exp, baseDirectory, status, token, http, instanceIdOverride);
     }
 
-    /// <summary>Installs (or reinstalls over) an Experience instance from its pack source. Saves, options and the player's own files stay.</summary>
-    public static async Task<ModpackInstance> InstallExperienceAsync(ExperienceDefinition exp, string baseDirectory, Action<string>? status, CancellationToken token, HttpClient? http = null, string? instanceIdOverride = null)
+    /// <summary>An update stopped before it touched the instance: the installed pack can still be played.</summary>
+    public sealed class PackUpdateUnavailableException(string message, Exception? inner = null) : Exception(message, inner);
+
+    /// <summary>Installs (or reinstalls over) an Experience instance from its pack source. Saves, options and the player's own files stay.
+    /// With <paramref name="update"/>, an override file is copied only when it is missing or the pack changed it, so the player's edits stay.</summary>
+    public static async Task<ModpackInstance> InstallExperienceAsync(ExperienceDefinition exp, string baseDirectory, Action<string>? status, CancellationToken token, HttpClient? http = null, string? instanceIdOverride = null, bool update = false)
     {
         var devId = DevInstanceId(exp);
         var instanceId = string.IsNullOrWhiteSpace(instanceIdOverride) ? exp.Id : instanceIdOverride;
@@ -325,7 +329,7 @@ public static class ExperiencesService
         var modsDir = Path.Combine(gameDir, "mods");
         var rpDir = Path.Combine(gameDir, "resourcepacks");
 
-        status?.Invoke($"Setting up {instanceTitle} instance...");
+        status?.Invoke(update ? $"Updating {instanceTitle} to the newest pack..." : $"Setting up {instanceTitle} instance...");
         // The jars this pack put into mods/ before, so the ones a newer pack left out can go. An instance without the record
         // (installed by an older launcher) is read from its extracted source, before a newer archive replaces that.
         var record = Path.Combine(instDir, PackModsFile);
@@ -341,7 +345,23 @@ public static class ExperiencesService
         {
             previous = Array.Empty<string>(); // an unreadable record or old source: nothing is pruned this time
         }
-        var source = await EnsurePackSourceAsync(baseDirectory, exp, http, status, token);
+        // What the installed pack's overrides were. Kept in the instance: the extracted source may already be newer (a stopped update, the other instance).
+        var overridesRecord = Path.Combine(instDir, PackOverridesFile);
+        var installedOverrides = update ? await InstalledOverridesAsync(baseDirectory, exp, instDir, token) : null;
+        string source;
+        try
+        {
+            source = await EnsurePackSourceAsync(baseDirectory, exp, http, status, token, requireArchive: update);
+            // EnsurePackSourceAsync falls back to the cached pack when the download fails: that is no update.
+            var cached = PackArchivePath(baseDirectory, exp.Id);
+            if (update && !string.IsNullOrWhiteSpace(exp.PackArchiveSha256) && File.Exists(cached)
+                && !(await FileSha256Async(cached, token)).Equals(exp.PackArchiveSha256.Trim(), StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("The newest pack could not be downloaded.");
+        }
+        catch (Exception e) when (update && !token.IsCancellationRequested)
+        {
+            throw new PackUpdateUnavailableException(e.Message, e);
+        }
         var current = PackModNames(source, gameDir);
 
         Directory.CreateDirectory(modsDir);
@@ -349,9 +369,11 @@ public static class ExperiencesService
         // Recorded before copying: an install that stops halfway must still know both sets.
         File.WriteAllLines(record, previous.Union(current, StringComparer.OrdinalIgnoreCase));
         status?.Invoke("Installing modpack files and configurations...");
+        Dictionary<string, string> newOverrides = new();
         await Task.Run(() =>
         {
             var overrides = Path.Combine(source, "overrides");
+            newOverrides = HashTree(overrides);
             if (Directory.Exists(overrides))
             {
                 var iconSrc = Path.Combine(overrides, "icon.png");
@@ -361,7 +383,12 @@ public static class ExperiencesService
                 }
 
                 CopyDirectoryContents(overrides, gameDir, skipSubdirs: new[] { "mods", ".mixin.out", "immersive_paintings_cache", "particular_cache" },
-                    skipFilePrefixes: new[] { "hs_err_pid" }, skipFileExtensions: new[] { ".log" }, skipFiles: new[] { "servers.dat" });
+                    skipFilePrefixes: new[] { "hs_err_pid" }, skipFileExtensions: new[] { ".log" }, skipFiles: new[] { "servers.dat" },
+                    wanted: installedOverrides == null ? null : (file, dest) =>
+                    {
+                        var key = Path.GetRelativePath(overrides, file).Replace('\\', '/');
+                        return !File.Exists(dest) || !installedOverrides.TryGetValue(key, out var was) || was != newOverrides[key];
+                    });
 
                 var overridesServers = Path.Combine(overrides, "servers.dat");
                 var destServers = Path.Combine(gameDir, "servers.dat");
@@ -441,6 +468,9 @@ public static class ExperiencesService
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
         }
         ModpackCoreSync.Sync(instance, status: status);
+
+        // Only now: after a stopped install the next update still compares with the pack that was complete.
+        File.WriteAllLines(overridesRecord, newOverrides.Select(f => f.Value + " " + f.Key));
 
         // Last, so only a finished install counts. The hash of the archive really used: after a failed download that is the older one.
         if (!string.IsNullOrWhiteSpace(exp.PackArchiveSha256))
@@ -533,6 +563,46 @@ public static class ExperiencesService
     /// <summary>In the instance folder: the file names of the jars the installed pack put into mods/.</summary>
     private const string PackModsFile = ".lads-pack-mods.txt";
 
+    /// <summary>In the instance folder: "SHA-256 relative/path" of every file in the installed pack's overrides/.</summary>
+    private const string PackOverridesFile = ".lads-pack-overrides.txt";
+
+    private static Dictionary<string, string> HashTree(string root)
+    {
+        var hashes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        if (!Directory.Exists(root)) return hashes;
+        foreach (var file in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories))
+        {
+            using var stream = File.OpenRead(file);
+            hashes[Path.GetRelativePath(root, file).Replace('\\', '/')] = Convert.ToHexString(SHA256.HashData(stream));
+        }
+        return hashes;
+    }
+
+    /// <summary>The recorded overrides of the installed pack. An instance without the record (installed by an older launcher) gets one
+    /// from the extracted source, before a newer archive replaces that. Null when unknown: then every file is copied.</summary>
+    private static async Task<Dictionary<string, string>?> InstalledOverridesAsync(string baseDirectory, ExperienceDefinition exp, string instDir, CancellationToken token)
+    {
+        try
+        {
+            var record = Path.Combine(instDir, PackOverridesFile);
+            if (File.Exists(record))
+                return File.ReadAllLines(record).Select(l => l.Split(' ', 2)).ToDictionary(p => p[1], p => p[0], StringComparer.OrdinalIgnoreCase);
+
+            var overrides = Path.Combine(PackSourceDirectory(baseDirectory, exp.Id), "overrides");
+            if (!Directory.Exists(overrides)) return null;
+            // An archive other than the installed one means the source may not be the installed pack's.
+            var shaFile = Path.Combine(instDir, PackShaFile);
+            var archive = PackArchivePath(baseDirectory, exp.Id);
+            if (File.Exists(shaFile) && File.Exists(archive)
+                && !File.ReadAllText(shaFile).Trim().Equals(await FileSha256Async(archive, token), StringComparison.OrdinalIgnoreCase))
+                return null;
+            var hashes = await Task.Run(() => HashTree(overrides), token);
+            File.WriteAllLines(record, hashes.Select(f => f.Value + " " + f.Key)); // a retry must still find it
+            return hashes;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or IndexOutOfRangeException) { return null; }
+    }
+
     private static string[] PackModNames(string source, string gameDir)
     {
         var jars = new[] { Path.Combine(source, "overrides", "mods"), Path.Combine(source, "all_mods") }
@@ -552,14 +622,15 @@ public static class ExperiencesService
 
     /// <summary>The folder the install copies from: an extracted source, else the archive extracted, else the archive downloaded and
     /// extracted. Throws with the place to put the archive when none of these exists.</summary>
-    public static async Task<string> EnsurePackSourceAsync(string baseDirectory, ExperienceDefinition exp, HttpClient? http, Action<string>? status, CancellationToken token)
+    public static async Task<string> EnsurePackSourceAsync(string baseDirectory, ExperienceDefinition exp, HttpClient? http, Action<string>? status, CancellationToken token, bool requireArchive = false)
     {
         var root = PackRoot(baseDirectory, exp.Id);
         var source = PackSourceDirectory(baseDirectory, exp.Id);
         var archive = PackArchivePath(baseDirectory, exp.Id);
         Directory.CreateDirectory(root);
 
-        if (!File.Exists(archive) && !HasPackFiles(source))
+        // requireArchive (an update): the extracted copy is the old pack, so a missing archive is downloaded again.
+        if (!File.Exists(archive) && (requireArchive || !HasPackFiles(source)))
         {
             if (http == null || !Uri.TryCreate(exp.PackArchiveUrl, UriKind.Absolute, out var url) || url.Scheme != Uri.UriSchemeHttps)
                 throw new FileNotFoundException(
@@ -934,14 +1005,15 @@ public static class ExperiencesService
         catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException) { return new PackInfo(null, Array.Empty<string>()); }
     }
 
-    private static void CopyDirectoryContents(string source, string target, string[] skipSubdirs, string[] skipFilePrefixes, string[] skipFileExtensions, string[]? skipFiles = null)
+    private static void CopyDirectoryContents(string source, string target, string[] skipSubdirs, string[] skipFilePrefixes, string[] skipFileExtensions, string[]? skipFiles = null,
+        Func<string, string, bool>? wanted = null)
     {
         Directory.CreateDirectory(target);
         foreach (var dir in Directory.EnumerateDirectories(source))
         {
             var name = Path.GetFileName(dir);
             if (skipSubdirs.Contains(name, StringComparer.OrdinalIgnoreCase)) continue;
-            CopyDirectoryRecursive(dir, Path.Combine(target, name));
+            CopyDirectoryRecursive(dir, Path.Combine(target, name), wanted);
         }
         foreach (var file in Directory.EnumerateFiles(source))
         {
@@ -950,16 +1022,20 @@ public static class ExperiencesService
             if (skipFiles != null && skipFiles.Contains(name, StringComparer.OrdinalIgnoreCase)) continue;
             if (skipFilePrefixes.Any(p => name.StartsWith(p, StringComparison.OrdinalIgnoreCase))) continue;
             if (skipFileExtensions.Any(e => name.EndsWith(e, StringComparison.OrdinalIgnoreCase))) continue;
-            File.Copy(file, Path.Combine(target, name), overwrite: true);
+            var dest = Path.Combine(target, name);
+            if (wanted?.Invoke(file, dest) != false) File.Copy(file, dest, overwrite: true);
         }
     }
 
-    private static void CopyDirectoryRecursive(string source, string target)
+    private static void CopyDirectoryRecursive(string source, string target, Func<string, string, bool>? wanted)
     {
         Directory.CreateDirectory(target);
         foreach (var dir in Directory.EnumerateDirectories(source))
-            CopyDirectoryRecursive(dir, Path.Combine(target, Path.GetFileName(dir)));
+            CopyDirectoryRecursive(dir, Path.Combine(target, Path.GetFileName(dir)), wanted);
         foreach (var file in Directory.EnumerateFiles(source))
-            File.Copy(file, Path.Combine(target, Path.GetFileName(file)), overwrite: true);
+        {
+            var dest = Path.Combine(target, Path.GetFileName(file));
+            if (wanted?.Invoke(file, dest) != false) File.Copy(file, dest, overwrite: true);
+        }
     }
 }

@@ -617,7 +617,7 @@ public partial class MainWindow : Window
             status.MaxLines = failed ? 2 : 1;
             bool update = !failed && !st.Busy && !st.Running && st.UpdateAvailable;
             status.Foreground = Brush.Parse(failed ? "#E88585" : update ? "#E0A458" : "#B8B9C2");
-            ToolTip.SetTip(status, failed ? status.Text : update ? "Reinstall it on the Experiences page to update." : null);
+            ToolTip.SetTip(status, failed ? status.Text : update ? "Press Play to update. Your worlds and settings stay." : null);
             button.Content = LastPlayed.ButtonLabel(st.Installed, st.Button.IsEnabled, st.Button.Text);
             button.IsEnabled = st.Button.IsEnabled;
             ToolTip.SetTip(button, st.Button.Hint);
