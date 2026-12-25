@@ -238,6 +238,7 @@ public class KillBannerModule extends Module {
         }
         packPick = pool.get(random.nextInt(pool.size()));
         packSince = now;
+        System.out.println("[Lads] pack kill banner skin: " + packPick.style().id + " variant " + packPick.variant());
         return packPick;
     }
 
