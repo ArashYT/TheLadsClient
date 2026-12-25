@@ -2337,6 +2337,7 @@ public final class LadsSettingsScreen {
             .filter(o -> !(module instanceof com.thelads.core.modules.KeystrokesModule keys && keys.hidden(o)))
             .filter(o -> !(module instanceof com.thelads.core.modules.CosmeticsModule cosm && cosm.hidden(o)))
             .filter(o -> !(module instanceof com.thelads.core.modules.PerformanceManagerModule perf && perf.hidden(o)))
+            .filter(o -> !(module instanceof com.thelads.core.modules.TitleScreenModule title && title.hidden(o)))
             .sorted((a, b) -> {
                 if ("Ignore HUD FPS Cap".equals(a.getName())) return 1;
                 if ("Ignore HUD FPS Cap".equals(b.getName())) return -1;

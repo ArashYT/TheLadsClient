@@ -40,7 +40,6 @@ public class TitleScreenModule extends Module {
     }
 
     /** A modpack with its own panoramas offers no choice and no way to turn them off. */
-    @Override
     public boolean hidden(com.thelads.core.config.Option option) {
         return com.thelads.core.config.PackProfile.active()
             && (PANORAMA.equals(option.getName()) || PANORAMA_VERSION.equals(option.getName()));
