@@ -89,4 +89,14 @@ class PanoramaPickerTest {
         javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(size, size, java.awt.image.BufferedImage.TYPE_INT_RGB), "png", out);
         return out.toByteArray();
     }
+
+    @Test void packPanoramaComesFromACompleteFolderOnly(@org.junit.jupiter.api.io.TempDir java.nio.file.Path root) throws Exception {
+        assertNull(PanoramaPicker.packImages(root.resolve("missing")));
+        java.nio.file.Files.createDirectories(root.resolve("half"));
+        java.nio.file.Files.write(root.resolve("half/panorama_0.png"), new byte[] {9});
+        assertNull(PanoramaPicker.packImages(root));
+        java.nio.file.Files.createDirectories(root.resolve("full"));
+        for (int i = 0; i < 6; i++) java.nio.file.Files.write(root.resolve("full/panorama_" + i + ".png"), new byte[] {(byte) i});
+        for (int run = 0; run < 8; run++) assertEquals(5, PanoramaPicker.packImages(root)[5][0]);
+    }
 }

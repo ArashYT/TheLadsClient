@@ -115,6 +115,12 @@ public final class PanoramaPicker {
 
     /** Render thread, every title frame: true when {@link #images()} changed and the panorama textures must be rebuilt. */
     public static boolean update() {
+        if (com.thelads.core.config.PackProfile.active()) { // the pack's own, one per launch: no setting, over any resource pack
+            if (started) return false;
+            started = true;
+            images = packImages(Path.of("config", "lads-panoramas"));
+            return images != null;
+        }
         DropdownOption option = option();
         if (!started) {
             started = true;
@@ -165,6 +171,23 @@ public final class PanoramaPicker {
             finished = new Object[] {wanted, result};
         });
         return false;
+    }
+
+    /** A random folder of six (panorama_0.png to panorama_5.png) under root; null without a complete one. */
+    static byte[][] packImages(Path root) {
+        try (java.util.stream.Stream<Path> dirs = Files.list(root)) {
+            List<Path> complete = new ArrayList<>(dirs.filter(dir -> java.util.stream.IntStream.range(0, 6)
+                .allMatch(i -> Files.isRegularFile(dir.resolve("panorama_" + i + ".png")))).toList());
+            if (complete.isEmpty()) return null;
+            Path picked = complete.get(java.util.concurrent.ThreadLocalRandom.current().nextInt(complete.size()));
+            byte[][] found = new byte[6][];
+            for (int i = 0; i < 6; i++) found[i] = Files.readAllBytes(picked.resolve("panorama_" + i + ".png"));
+            LOG.info("Pack panorama: {}", picked.getFileName());
+            return found;
+        } catch (IOException e) {
+            LOG.warn("No pack panorama: {}", e.toString());
+            return null;
+        }
     }
 
     /** The title screen's Change panorama button: the next release family's panorama, the choice kept like the setting's. */
