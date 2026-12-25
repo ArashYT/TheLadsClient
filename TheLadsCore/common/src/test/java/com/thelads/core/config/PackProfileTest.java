@@ -33,20 +33,28 @@ class PackProfileTest {
         assertTrue(zoom.isEnabled());
     }
 
-    @Test void packKillBannerSkinChangesOnlyAfterFiveMinutesWithoutAHit() {
+    @Test void packKillBannerSkinChangesAfterFiveMinutesWithoutAHitOrOnDeath() {
         PackProfile.setForTest("arash-ryleigh");
         var banner = new com.thelads.core.modules.KillBannerModule();
         long idle = com.thelads.core.modules.KillBannerModule.PACK_SKIN_IDLE_NANOS;
         var first = banner.next(0);
         banner.hit(idle - 1);
-        banner.death();
-        assertEquals(first, banner.next(2 * idle - 2)); // the hit restarted the wait, a death does not end it
+        assertEquals(first, banner.next(2 * idle - 2)); // the hit restarted the wait
         var second = banner.next(4 * idle);
         assertTrue(second.style() != first.style());
         banner.hit(6 * idle); // a hit after the wait ran out takes the new skin, then holds it
         var third = banner.next(7 * idle - 1);
         assertTrue(third.style() != second.style());
         assertTrue(banner.next(8 * idle).style() != third.style());
+
+        var alive = banner.next(10 * idle);
+        banner.death(11 * idle - 1);
+        var reborn = banner.next(11 * idle);
+        assertTrue(reborn.style() != alive.style()); // a death changes it at once
+        banner.death(11 * idle); // the same death, seen again a tick later
+        assertEquals(reborn, banner.next(12 * idle - 1)); // and the five minutes start over at the death
+        banner.death(13 * idle);
+        assertTrue(banner.next(13 * idle).style() != reborn.style());
     }
 
     @Test void packDefaultsApplyOnceWithABackup(@TempDir Path dir) throws Exception {
