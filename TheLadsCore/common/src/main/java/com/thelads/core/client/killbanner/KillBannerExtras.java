@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * The particles some skins add over their layers: Ayakashi's fox tails (one a kill) and blood drops, Bubblegum Deathwish's
- * paint splatter, Champions' glow and shards. Pure maths on the banner's moment ({@link KillBannerPlayer.Layers}); every
+ * paint splatter and kill flash, Champions' glow and shards. Pure maths on the banner's moment ({@link KillBannerPlayer.Layers}); every
  * "random" value is a hash of the particle's index, so particles hold still from frame to frame. The adapters draw it.
  */
 public final class KillBannerExtras {
@@ -45,6 +45,10 @@ public final class KillBannerExtras {
         int k = Math.max(1, Math.min(5, kills));
         switch (style) {
             case AYAKASHI: return tails(style, variant, k, t, fade);
+            case BUBBLEGUMDEATHWISH:
+            case BUBBLEGUMDEATHWISH2:
+            case BUBBLEGUMDEATHWISH3:
+            case BUBBLEGUMDEATHWISH4: return flash(style, variant, t, fade, l);
             case CHAMPIONS2021:
             case CHAMPIONS2022:
             case CHAMPIONS2023:
@@ -105,12 +109,27 @@ public final class KillBannerExtras {
         return out;
     }
 
+    /** The emblem flashing in the skin's colour as the mark lands: up in 0.1 s, gone by 0.3 s. */
+    private static List<Quad> flash(KillBannerStyle style, int variant, float t, float fade, KillBannerPlayer.Layers l) {
+        float a = t < .1f ? t / .1f : 1 - (t - .1f) / .2f;
+        if (a <= 0) return Collections.emptyList();
+        List<Quad> out = new ArrayList<>(2);
+        int pink = KillBannerPlayer.mix(style.accent(variant), 0xFFFFFF, .5f);
+        float scale = l.emblemScale() * l.emblemFlick();
+        String emblem = style.emblemAsset(variant).substring("/assets/theladscore/killbanner/".length());
+        add(out, emblem, 0, l.emblemY(), 180 * scale, 0, pink, .9f * a * fade);
+        add(out, GLOW, 0, l.emblemY(), style.ring * 2 * scale, 0, pink, .45f * a * fade);
+        return out;
+    }
+
     /** A warm glow behind the badge, bigger and brighter each kill, flaring as the mark lands. */
     private static List<Quad> glow(KillBannerStyle style, int variant, int k, float t, float fade) {
         float pulse = t < .08f ? 1.5f * t / .08f : 1.5f - .5f * easeOut((t - .08f) / .42f);
+        // Champions 2024's five-kill art is lit already, and the game shows next to no halo round it.
+        float dim = style == KillBannerStyle.CHAMPIONS2024 && k == 5 ? .35f : 1;
         List<Quad> out = new ArrayList<>(1);
         add(out, GLOW, 0, 0, style.ring * (2.8f + .4f * k), 0,
-            KillBannerPlayer.mix(style.accent(variant), 0xFFE9B0, .6f), (.1f + .08f * k) * pulse * fade);
+            KillBannerPlayer.mix(style.accent(variant), 0xFFE9B0, .6f), (.1f + .08f * k) * dim * pulse * fade);
         return out;
     }
 

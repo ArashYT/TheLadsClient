@@ -40,13 +40,28 @@ class KillBannerExtrasTest {
     void bubblegumSplattersMoreEachKill() {
         assertFalse(behind(KillBannerStyle.BUBBLEGUMDEATHWISH, 1).isEmpty());
         assertTrue(behind(KillBannerStyle.BUBBLEGUMDEATHWISH, 5).size() > behind(KillBannerStyle.BUBBLEGUMDEATHWISH, 1).size());
-        assertTrue(front(KillBannerStyle.BUBBLEGUMDEATHWISH, 5).isEmpty());
+        assertTrue(front(KillBannerStyle.BUBBLEGUMDEATHWISH, 1).isEmpty(), "the flash is over by 0.6 s");
+    }
+
+    @Test
+    void bubblegumFlashesItsEmblemAsTheMarkLands() {
+        for (KillBannerStyle style : new KillBannerStyle[] {KillBannerStyle.BUBBLEGUMDEATHWISH, KillBannerStyle.BUBBLEGUMDEATHWISH2,
+                KillBannerStyle.BUBBLEGUMDEATHWISH3, KillBannerStyle.BUBBLEGUMDEATHWISH4}) {
+            KillBannerPlayer.Layers l = at(style, 1);
+            double mark = 0.6 - l.fx();
+            List<KillBannerExtras.Quad> flash = checked(KillBannerExtras.front(style, 0, 1,
+                KillBannerPlayer.layers(style, 1, mark + 0.1, 3.0, false)));
+            assertEquals(2, flash.size(), style.name());
+            assertTrue(flash.get(0).asset().endsWith("emblem.png") && flash.get(0).alpha() > .5f, flash.toString());
+        }
     }
 
     @Test
     void championsGlowAndThrowShards() {
         assertEquals(1, behind(KillBannerStyle.CHAMPIONS2024, 1).size());
         assertTrue(behind(KillBannerStyle.CHAMPIONS2024, 5).get(0).size() > behind(KillBannerStyle.CHAMPIONS2024, 1).get(0).size());
+        assertTrue(behind(KillBannerStyle.CHAMPIONS2024, 5).get(0).alpha() < behind(KillBannerStyle.CHAMPIONS2024, 4).get(0).alpha(),
+            "no halo stacked on the five-kill art");
         assertFalse(front(KillBannerStyle.CHAMPIONS2024, 1).isEmpty());
         assertTrue(front(KillBannerStyle.CHAMPIONS2024, 5).size() > front(KillBannerStyle.CHAMPIONS2024, 1).size());
     }
