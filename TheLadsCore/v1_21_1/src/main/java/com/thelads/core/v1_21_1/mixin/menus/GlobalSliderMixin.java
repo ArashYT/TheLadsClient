@@ -1,8 +1,10 @@
 package com.thelads.core.v1_21_1.mixin.menus;
 
 import com.thelads.core.client.title.TitleScreenTheme;
+import com.thelads.core.config.PackProfile;
 import com.thelads.core.v1_21_1.adapter.GuiGraphicsLadsAdapter121;
 import com.thelads.core.v1_21_1.gui.MessageIcons;
+import com.thelads.core.v1_21_1.gui.PackWidgetSprites121;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
@@ -30,16 +32,21 @@ public abstract class GlobalSliderMixin {
         boolean active = slider.active;
         float alpha = ((WidgetHeightAccessor) slider).ladsAlpha();
 
-        // 1. Render base track surface matching client button layout
-        adapter.managed(() -> TitleScreenTheme.renderButtonSurface(adapter, x, y, w, h, hovered, focused, active, alpha));
-
-        // 2. Render slider handle knob
         int handleWidth = 8;
         int handleX = x + (int) (this.value * (double) (w - handleWidth));
-        int handleColor = active ? (hovered ? 0xFFC4C4C4 : 0xFF9C9C9C) : 0xFF707070; // dark enough that the white label and icon stay readable over it
-        adapter.fill(handleX, y + 2, handleX + handleWidth, y + h - 2, handleColor);
-        adapter.fill(handleX, y + 1, handleX + handleWidth, y + 2, 0x80000000);
-        adapter.fill(handleX, y + h - 2, handleX + handleWidth, y + h - 1, 0x80000000);
+        if (PackProfile.active()) {
+            PackWidgetSprites121.draw(g, focused ? "slider_highlighted" : "slider", x, y, w, h, alpha);
+            PackWidgetSprites121.draw(g, hovered ? "slider_handle_highlighted" : "slider_handle", handleX, y, handleWidth, h, alpha);
+        } else {
+            // 1. Render base track surface matching client button layout
+            adapter.managed(() -> TitleScreenTheme.renderButtonSurface(adapter, x, y, w, h, hovered, focused, active, alpha));
+
+            // 2. Render slider handle knob
+            int handleColor = active ? (hovered ? 0xFFC4C4C4 : 0xFF9C9C9C) : 0xFF707070; // dark enough that the white label and icon stay readable over it
+            adapter.fill(handleX, y + 2, handleX + handleWidth, y + h - 2, handleColor);
+            adapter.fill(handleX, y + 1, handleX + handleWidth, y + 2, 0x80000000);
+            adapter.fill(handleX, y + h - 2, handleX + handleWidth, y + h - 1, 0x80000000);
+        }
 
         // 3. Draw centered text
         var msg = slider.getMessage();
