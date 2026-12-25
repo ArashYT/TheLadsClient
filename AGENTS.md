@@ -43,3 +43,7 @@ Every patch note shows what changed when it can be seen: a before/after picture,
 - Client releases: make `x.mp4` (60 fps, Discord) plus animated `x.webp` (60 fps, GitHub; GIF cannot do 60 fps). Push both to the `patch-media` branch under `<version>/`, copy the png/mp4 to `C:\Servers\TheLadsBot\releases\images\<version>\`.
 - In `docs/releases/<version>.md` put each on its own line: `![caption](https://raw.githubusercontent.com/ArashYT/TheLadsClient/patch-media/<version>/x.webp)`. GitHub shows it; the bot posts the matching local file (mp4 instead of webp) under the #changelog post. Both must exist BEFORE the note reaches `TheLadsBot\releases\`.
 - Server notes: `![caption](images/<note-stem>/1.png)` as before (mp4 works too).
+
+## Pack name in patch notes (PERMANENT, owner 2026-12-25)
+
+- Patch notes (client, server, GitHub releases, Discord, site) call the 1.21.1 pack **Sunflower MC**. Never "Arash & Ryleigh", and never "private pack" / "private Experience". This includes picture captions and anything readable in the pictures and clips.
