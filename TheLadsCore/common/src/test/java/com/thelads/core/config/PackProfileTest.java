@@ -152,8 +152,8 @@ class PackProfileTest {
                 assertTrue(fresh.getModule(name).isEnabledSetting(), name);
                 assertTrue(fresh.isHiddenModule(name), name);
             }
-            fresh.getModule("Coordinates").setEnabled(true);
-            assertFalse(fresh.getModule("Coordinates").isEnabled());
+            fresh.getModule("PingHUD").setEnabled(true);
+            assertFalse(fresh.getModule("PingHUD").isEnabled());
         } finally {
             ConfigManager.setTestConfigFile(null);
             modules.resetToDefaults();

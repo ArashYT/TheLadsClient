@@ -1,7 +1,9 @@
 package com.thelads.core.config;
 
 import com.thelads.core.modules.CloudHeightModule;
+import com.thelads.core.modules.HudModule;
 import com.thelads.core.modules.OldAnimationsModule;
+import com.thelads.core.modules.RaisedModule;
 import com.thelads.core.modules.ToggleSprintModule;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -24,9 +26,11 @@ public final class PackProfile {
         "Toggle Sprint & Sneak", "Zoom", "AutoReconnect", "ConfirmDisconnect", "KillBanner",
         "Cosmetics", "DiscordRPC", "Lads Badge", "Link Preview", "PingView",
         "Audio Engine", "Flashback Settings", "Schematic Visualizer", "XaeroWorldmap",
-        "FPS", "Minimap", OldAnimationsModule.NAME);
+        "FPS", "Minimap", "Coordinates", OldAnimationsModule.NAME);
     /** The pack's HUD elements that are on: the player cannot switch, move or set them (every other HUD element is left out above). */
-    private static final Set<String> HUD_ON = Set.of("FPS", "Minimap");
+    private static final Set<String> HUD_ON = Set.of("FPS", "Minimap", "Coordinates");
+    /** The pack's purple: HUD text and the accents of game messages in chat. */
+    public static final int PURPLE = 0xFFC79BFF;
     /** What the menu says where it would offer the HUD editor. */
     public static final String HUD_LOCKED = "HUD locked in pack";
     /** Beside the pack's config once the defaults below were applied; the player's own changes stick from then on. */
@@ -35,6 +39,8 @@ public final class PackProfile {
     static final String ANIMATIONS_MARKER = "pack-defaults-2";
     /** Kill Banner volume at 100% for the pack, added later the same way. */
     static final String KILL_BANNER_VOLUME_MARKER = "pack-defaults-3";
+    /** The hotbar raised 10 pixels, added later the same way. */
+    static final String RAISED_MARKER = "pack-defaults-4";
 
     private static volatile String id = System.getProperty("lads.packProfile", "");
 
@@ -51,8 +57,9 @@ public final class PackProfile {
     public static boolean pinsHud(String module) { return active() && module != null && HUD_ON.contains(module); }
 
     /**
-     * The pack's HUD, put back: FPS top left, minimap top right, at the shipped options. Run on every config read and write, so
-     * neither an edited file nor anything in the game changes it.
+     * The pack's HUD, put back: FPS top left, minimap top right with the coordinates under it, at the shipped options, all HUD
+     * text purple with a shadow and drawn at most 60 times a second. Run on every config read and write, so neither an edited
+     * file nor anything in the game changes it.
      */
     static void enforceHud() {
         if (!active()) return;
@@ -63,10 +70,21 @@ public final class PackProfile {
             module.getOptions().forEach(Option::reset);
             module.setEnabled(true);
         }
+        ((BoolOption) modules.getModule("Coordinates").getOption("Show Biome")).set(true);
+        for (Module module : modules.getModules())
+            if (module instanceof HudModule element) element.setUseGlobalColor(true);
+        hud.setGlobalColor(PURPLE);
+        hud.setTextShadow(true);
+        hud.setHudFpsCapEnabled(true);
+        hud.setHudFpsLimit(60);
         ((BoolOption) modules.getModule(ToggleSprintModule.NAME).getOption(ToggleSprintModule.SHOW_ON_HUD)).set(false);
         // Saved outright: a HUD with no saved place gets the shipped one back on the next start (FPS in the left column's group).
         pin(hud, "FPS", 5, 5, 0);
         pin(hud, "Minimap", 819, 70, 2); // 70: two toasts and a plaque's ribbon fit above it at 1080p
+        // Docked to the minimap, right edges level; the saved place only counts without a minimap.
+        hud.getPositions().put("Coordinates", new int[] {819, 190});
+        hud.setAnchor("Coordinates", new HudSettings.Anchor(819, 190, "Minimap",
+            new HudSettings.Axis(2, 2, -3, 0), new HudSettings.Axis(2, 0, 2, 0)));
         hud.replaceGroups(hud.getGroups().stream()
             .map(group -> group.stream().filter(name -> !HUD_ON.contains(name)).toList()).toList());
         hud.setHudScale(0);
@@ -87,13 +105,15 @@ public final class PackProfile {
         }
     }
 
-    /** Clouds at the top, a readable FPS plate and 1.7 animations, once per install: the player's own changes stick from then on. */
+    /** Clouds at the top, a readable FPS plate, 1.7 animations and the raised hotbar, once per install: the player's own changes stick from then on. */
     static void applyDefaultsOnce(Path config) {
         if (!active()) return;
         Path first = config.resolveSibling(DEFAULTS_MARKER), animations = config.resolveSibling(ANIMATIONS_MARKER);
         Path killVolume = config.resolveSibling(KILL_BANNER_VOLUME_MARKER);
         boolean needsFirst = !Files.exists(first), needsAnimations = !Files.exists(animations), needsKillVolume = !Files.exists(killVolume);
-        if (!needsFirst && !needsAnimations && !needsKillVolume) return;
+        Path raised = config.resolveSibling(RAISED_MARKER);
+        boolean needsRaised = !Files.exists(raised);
+        if (!needsFirst && !needsAnimations && !needsKillVolume && !needsRaised) return;
         ModuleManager modules = ModuleManager.getInstance();
         if (needsKillVolume) ((SliderOption) modules.getModule("KillBanner").getOption("Volume")).setValue(1.0);
         if (needsFirst) {
@@ -105,12 +125,17 @@ public final class PackProfile {
             hud.setGlobalBackground(0x80000000);
         }
         if (needsAnimations) modules.getModule(OldAnimationsModule.NAME).setEnabled(true);
+        if (needsRaised) {
+            modules.getModule(RaisedModule.NAME).setEnabled(true);
+            ((SliderOption) modules.getModule(RaisedModule.NAME).getOption("Hotbar")).setValue(10);
+        }
         ConfigManager.save();
         try {
             Files.createDirectories(first.getParent());
             if (needsFirst) Files.writeString(first, "applied\n");
             if (needsAnimations) Files.writeString(animations, "applied\n");
             if (needsKillVolume) Files.writeString(killVolume, "applied\n");
+            if (needsRaised) Files.writeString(raised, "applied\n");
         } catch (IOException e) {
             System.err.println("[Lads] could not mark the pack defaults as applied: " + e);
         }
