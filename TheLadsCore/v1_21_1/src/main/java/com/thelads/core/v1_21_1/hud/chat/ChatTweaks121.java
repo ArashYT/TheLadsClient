@@ -151,8 +151,15 @@ public final class ChatTweaks121 {
         }, Style.EMPTY);
         MutableComponent out = Component.empty();
         ChatTweaks.rewrite(marks, texts, styles, (text, style, mention) ->
-            out.append(Component.literal(text).setStyle(mention ? style.withColor(ChatFormatting.YELLOW).withBold(true) : style)));
+            // The modpack's purple names in system messages stay purple instead of turning mention yellow.
+            out.append(Component.literal(text).setStyle(mention && !packPurple(style)
+                ? style.withColor(ChatFormatting.YELLOW).withBold(true) : style)));
         return out;
+    }
+
+    private static boolean packPurple(Style style) {
+        return com.thelads.core.config.PackProfile.active() && style.getColor() != null
+            && style.getColor().getValue() == com.thelads.core.client.SystemChatColors.PURPLE;
     }
 
     /**

@@ -65,6 +65,7 @@ public final class Minimap121 {
                 map.getClass().getMethod("setActive", Class.forName("xaero.lib.client.config.ClientConfigManager"), boolean.class).invoke(map, manager, enabled);
                 lastEnabled = enabled;
             }
+            if (com.thelads.core.config.PackProfile.active()) XaeroCoordinates121.off(mod);
             // Where the map goes is the Lads HUD layout's (XaeroMinimapHudElement.placed): anchored, docked and scaled like the rest.
         } catch (ReflectiveOperationException failure) {
             LoggerFactory.getLogger("TheLadsCore").warn("Xaero integration failed", failure);

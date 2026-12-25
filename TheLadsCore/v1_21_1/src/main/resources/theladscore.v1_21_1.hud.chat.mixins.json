@@ -21,6 +21,7 @@
     "FontMetricsMixin",
     "NicknameTabMixin",
     "ChatScreenTweaksMixin121",
-    "FuzzyCommandMixin121"
+    "FuzzyCommandMixin121",
+    "SystemChatColorMixin"
   ]
 }
