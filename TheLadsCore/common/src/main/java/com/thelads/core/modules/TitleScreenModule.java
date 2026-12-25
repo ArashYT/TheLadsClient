@@ -39,6 +39,18 @@ public class TitleScreenModule extends Module {
         setEnabled(true);
     }
 
+    /** A modpack with its own panoramas offers no choice and no way to turn them off. */
+    @Override
+    public boolean hidden(com.thelads.core.config.Option option) {
+        return com.thelads.core.config.PackProfile.active()
+            && (PANORAMA.equals(option.getName()) || PANORAMA_VERSION.equals(option.getName()));
+    }
+
+    /** Whether the title screen has its Panorama button. */
+    public static boolean panoramaButton() {
+        return panorama() && !com.thelads.core.config.PackProfile.active();
+    }
+
     @Override
     public boolean isEnabled() {
         return true;
@@ -78,6 +90,7 @@ public class TitleScreenModule extends Module {
 
     /** Whether the new layout renders a rotating 3D panorama (default true); when false, a simple backdrop is drawn. */
     public static boolean panorama() {
+        if (com.thelads.core.config.PackProfile.active()) return true;
         Module module = ModuleManager.getInstance().getModule("TitleScreen");
         return !(module != null && module.getOption(PANORAMA) instanceof BoolOption opt) || opt.get();
     }

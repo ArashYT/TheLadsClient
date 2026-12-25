@@ -250,7 +250,7 @@ public final class TitleScreenTheme {
 
     /** The pre-1.13.3 one-line logo over the legacy layout's narrow menu, the tagline under it or, where only a row fits, beside it. False: the version could not draw it. */
     private static boolean narrowLogo(LadsGraphics g, Layout l) {
-        int left = headerLeft(l.width(), g.textWidth(LAYOUT), com.thelads.core.modules.TitleScreenModule.panorama(), com.thelads.core.client.LauncherUpdate.available() != null);
+        int left = headerLeft(l.width(), g.textWidth(LAYOUT), com.thelads.core.modules.TitleScreenModule.panoramaButton(), com.thelads.core.client.LauncherUpdate.available() != null);
         int text = g.textWidth(TAGLINE);
         int[] b = narrowLogoBox(l.width(), l.height(), l.menuY(), l.menuWidth(), text, com.thelads.core.modules.TitleScreenModule.logoScale(), left);
         int x = b[0], y = b[1], width = b[2], height = b[3];

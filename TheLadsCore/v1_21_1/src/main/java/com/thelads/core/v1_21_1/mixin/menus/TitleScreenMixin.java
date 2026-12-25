@@ -244,7 +244,7 @@ public abstract class TitleScreenMixin extends Screen {
         int panoramaWidth = TitleScreenTheme.panoramaButtonWidth(targetW, font.width(panoramaLabel), ladsLegacy);
         ladsPanoramaButton.setBounds(languageX - 2 * TitleScreenTheme.HEADER_GAP - toggleWidth - panoramaWidth, 6, panoramaWidth, 20);
         ladsPanoramaButton.setTooltip(panoramaWidth <= 20 ? Tooltip.create(panoramaLabel) : null);
-        ladsPanoramaButton.visible = TitleScreenModule.panorama();
+        ladsPanoramaButton.visible = TitleScreenModule.panoramaButton();
         int updateWidth = TitleScreenTheme.panoramaButtonWidth(targetW, font.width(TitleScreenTheme.UPDATE), ladsLegacy);
         ladsUpdateButton.setBounds(TitleScreenTheme.updateButtonX(ladsPanoramaButton.getX(), panoramaWidth, ladsPanoramaButton.visible, updateWidth), 6, updateWidth, 20);
 
@@ -328,6 +328,10 @@ public abstract class TitleScreenMixin extends Screen {
             } catch (java.io.IOException | RuntimeException failure) {
                 textures.register(location, new net.minecraft.client.renderer.texture.SimpleTexture(location));
             }
+        }
+        if (com.thelads.core.config.PackProfile.active() && images != null) { // a resource pack's overlay would cover ours
+            textures.register(net.minecraft.resources.ResourceLocation.withDefaultNamespace("textures/gui/title/background/panorama_overlay.png"),
+                new net.minecraft.client.renderer.texture.DynamicTexture(new com.mojang.blaze3d.platform.NativeImage(1, 1, true)));
         }
     }
 
