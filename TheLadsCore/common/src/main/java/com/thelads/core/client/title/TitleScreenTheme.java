@@ -103,7 +103,7 @@ public final class TitleScreenTheme {
     public static final String PAUSE_SWITCH = "Switch Account";
 
     /** The two-line Blockbench logo for TitleNoir (docs/art/logo), the pre-1.13.3 one-line logo for the legacy layout, and the line under it. */
-    public static final String LOGO = "/assets/theladscore/logo/lads_client_2line.png",
+    public static final String LOGO = com.thelads.core.config.PackProfile.active() ? "/assets/theladscore/logo/lads_client_2line_sunflower.png" : "/assets/theladscore/logo/lads_client_2line.png",
         LEGACY_LOGO = "/assets/theladscore/logo/lads_client_1line.png",
         TAGLINE = "Built for the lads.";
     private static final int LOGO_WIDTH = 934, LOGO_HEIGHT = 584;
@@ -186,7 +186,7 @@ public final class TitleScreenTheme {
         return withSwitch ? new Rect(switchX, h - 25, switchWidth, 16) : null;
     }
 
-    static final String LEGACY_LOGO_GLOW = "/assets/theladscore/logo/lads_client_1line_glow.png", LOGO_GLOW = "/assets/theladscore/logo/lads_client_2line_glow.png";
+    static final String LEGACY_LOGO_GLOW = "/assets/theladscore/logo/lads_client_1line_glow.png", LOGO_GLOW = com.thelads.core.config.PackProfile.active() ? "/assets/theladscore/logo/lads_client_2line_glow_sunflower.png" : "/assets/theladscore/logo/lads_client_2line_glow.png";
     private static final double GLOW_SWEEP = 3.2, GLOW_PERIOD = 8.5; // seconds: one top-left to bottom-right pass, then the pause
 
     /**
