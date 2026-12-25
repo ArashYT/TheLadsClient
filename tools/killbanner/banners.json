@@ -1578,5 +1578,75 @@
     "hasEmblem": true,
     "hasPip": true,
     "soundCount": 5
+  },
+  "popmonz-capybara": {
+    "id": "popmonz-capybara",
+    "name": "POPMONZ - CAPYBARA",
+    "type": "Default",
+    "radius": 82.5,
+    "headshotX": 0.0,
+    "headshotY": -35.0,
+    "variants": [
+      "DEFAULT",
+      "VARIANT 1"
+    ],
+    "hasFrame": true,
+    "hasRing": true,
+    "hasEmblem": true,
+    "hasPip": true,
+    "soundCount": 5
+  },
+  "popmonz-cat": {
+    "id": "popmonz-cat",
+    "name": "POPMONZ - CAT",
+    "type": "Default",
+    "radius": 82.5,
+    "headshotX": 0.0,
+    "headshotY": -20.0,
+    "variants": [
+      "DEFAULT",
+      "VARIANT 1"
+    ],
+    "hasFrame": true,
+    "hasRing": true,
+    "hasEmblem": true,
+    "hasPip": true,
+    "soundCount": 5
+  },
+  "popmonz-squid": {
+    "id": "popmonz-squid",
+    "name": "POPMONZ - SQUID",
+    "type": "Default",
+    "radius": 82.5,
+    "headshotX": 0.0,
+    "headshotY": -25.0,
+    "variants": [
+      "DEFAULT",
+      "VARIANT 1"
+    ],
+    "hasFrame": true,
+    "hasRing": true,
+    "hasEmblem": true,
+    "hasPip": true,
+    "soundCount": 5
+  },
+  "prime-v26": {
+    "id": "prime-v26",
+    "name": "PRIME, V26",
+    "type": "Default",
+    "radius": 72.5,
+    "headshotX": 0.0,
+    "headshotY": -17.0,
+    "variants": [
+      "DEFAULT",
+      "VARIANT 1",
+      "VARIANT 2",
+      "VARIANT 3"
+    ],
+    "hasFrame": true,
+    "hasRing": true,
+    "hasEmblem": true,
+    "hasPip": true,
+    "soundCount": 5
   }
 }
