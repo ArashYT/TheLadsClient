@@ -329,7 +329,7 @@ public static class ExperiencesService
         var modsDir = Path.Combine(gameDir, "mods");
         var rpDir = Path.Combine(gameDir, "resourcepacks");
 
-        status?.Invoke($"Setting up {instanceTitle} instance...");
+        status?.Invoke(update ? $"Updating {instanceTitle} to the newest pack..." : $"Setting up {instanceTitle} instance...");
         // The jars this pack put into mods/ before, so the ones a newer pack left out can go. An instance without the record
         // (installed by an older launcher) is read from its extracted source, before a newer archive replaces that.
         var record = Path.Combine(instDir, PackModsFile);
@@ -351,7 +351,7 @@ public static class ExperiencesService
         string source;
         try
         {
-            source = await EnsurePackSourceAsync(baseDirectory, exp, http, status, token);
+            source = await EnsurePackSourceAsync(baseDirectory, exp, http, status, token, requireArchive: update);
             // EnsurePackSourceAsync falls back to the cached pack when the download fails: that is no update.
             var cached = PackArchivePath(baseDirectory, exp.Id);
             if (update && !string.IsNullOrWhiteSpace(exp.PackArchiveSha256) && File.Exists(cached)
@@ -622,14 +622,15 @@ public static class ExperiencesService
 
     /// <summary>The folder the install copies from: an extracted source, else the archive extracted, else the archive downloaded and
     /// extracted. Throws with the place to put the archive when none of these exists.</summary>
-    public static async Task<string> EnsurePackSourceAsync(string baseDirectory, ExperienceDefinition exp, HttpClient? http, Action<string>? status, CancellationToken token)
+    public static async Task<string> EnsurePackSourceAsync(string baseDirectory, ExperienceDefinition exp, HttpClient? http, Action<string>? status, CancellationToken token, bool requireArchive = false)
     {
         var root = PackRoot(baseDirectory, exp.Id);
         var source = PackSourceDirectory(baseDirectory, exp.Id);
         var archive = PackArchivePath(baseDirectory, exp.Id);
         Directory.CreateDirectory(root);
 
-        if (!File.Exists(archive) && !HasPackFiles(source))
+        // requireArchive (an update): the extracted copy is the old pack, so a missing archive is downloaded again.
+        if (!File.Exists(archive) && (requireArchive || !HasPackFiles(source)))
         {
             if (http == null || !Uri.TryCreate(exp.PackArchiveUrl, UriKind.Absolute, out var url) || url.Scheme != Uri.UriSchemeHttps)
                 throw new FileNotFoundException(

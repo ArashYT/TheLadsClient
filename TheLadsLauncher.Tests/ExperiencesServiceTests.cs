@@ -1052,4 +1052,27 @@ public class ExperiencesServiceTests : IDisposable
         Assert.True(File.Exists(Path.Combine(first.GameDirectory, "mods", "old.jar")));
         Assert.True(ExperiencesService.HasPackUpdate(_tempDir, exp, exp.Id));
     }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Update_WithTheCachedArchiveDeleted_DownloadsTheNewPack(bool online)
+    {
+        var old = DropPack(("overrides/mods/old.jar", "old"));
+        var first = await ExperiencesService.InstallExperienceAsync(old, _tempDir, null, CancellationToken.None);
+        File.Delete(ExperiencesService.PackArchivePath(_tempDir, old.Id)); // the extracted old pack is still there
+        var zip = PackZip(("overrides/mods/new.jar", "new"));
+        var exp = old with { PackArchiveUrl = "https://packs.example.invalid/zero-smp.zip", PackArchiveSha256 = Convert.ToHexString(SHA256.HashData(zip)) };
+        using var http = new HttpClient(online ? new FakeHandler { Body = zip } : new OfflineHandler());
+        var said = new List<string>();
+
+        if (online) await ExperiencesService.InstallExperienceAsync(exp, _tempDir, said.Add, CancellationToken.None, http, update: true);
+        else await Assert.ThrowsAsync<ExperiencesService.PackUpdateUnavailableException>(() =>
+            ExperiencesService.InstallExperienceAsync(exp, _tempDir, said.Add, CancellationToken.None, http, update: true));
+
+        Assert.StartsWith("Updating ", said[0]);
+        Assert.Equal(online, File.Exists(Path.Combine(first.GameDirectory, "mods", "new.jar")));
+        Assert.Equal(!online, File.Exists(Path.Combine(first.GameDirectory, "mods", "old.jar")));
+        Assert.Equal(!online, ExperiencesService.HasPackUpdate(_tempDir, exp, exp.Id));
+    }
 }
