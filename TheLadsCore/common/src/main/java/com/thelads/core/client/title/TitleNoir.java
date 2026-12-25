@@ -20,8 +20,11 @@ import java.util.List;
 public final class TitleNoir {
     /** Colours of ladsclient-site/public/style.css. */
     private static final int BG = 0xFF0B0708, PANEL = 0xFF160D10, PANEL_ALT = 0xFF211217, TEXT = 0xFFFFF8F8, MUTED = 0xFFC6B2B8,
-        RED = 0xFFCC1427, RED_HOVER = 0xFFE01C31, RED_DEEP = 0xFF59050F, RED_TEXT = 0xFFFF5C70, LINE = 0xFF422029,
-        LINE_ACCENT = 0xFFFF2438, EDGE = 0xFF050304, GREEN = 0xFF4ADE80, FOCUS = 0xFFFF8395, BEVEL = 0x73FF8291, DISABLED = 0xFF6F6168;
+        RED = pick(0xFFCC1427, 0xFF9C7FD6), RED_HOVER = pick(0xFFE01C31, 0xFFB39FE6), RED_DEEP = pick(0xFF59050F, 0xFF3D2A6E),
+        RED_TEXT = pick(0xFFFF5C70, 0xFFC8B6F0), LINE = 0xFF422029,
+        LINE_ACCENT = pick(0xFFFF2438, 0xFFB39FE6), EDGE = 0xFF050304, GREEN = 0xFF4ADE80, FOCUS = 0xFFFF8395, BEVEL = 0x73FF8291, DISABLED = 0xFF6F6168;
+    /** The Sunflower MC pack swaps the signature red for purple (#b39fe6 family); everywhere else the red stays. */
+    private static int pick(int red, int purple) { return com.thelads.core.config.PackProfile.active() ? purple : red; }
     private static final int SLAB = 0xF00B0708;
     /** The smallest canvas the layout is made for; smaller windows draw it scaled down. */
     public static final int MIN_WIDTH = 320, MIN_HEIGHT = 240;
