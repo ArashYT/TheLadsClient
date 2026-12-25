@@ -33,6 +33,8 @@ public final class PackProfile {
     static final String DEFAULTS_MARKER = "pack-defaults-1", DEFAULTS_BACKUP = ".before-pack-defaults";
     /** The same for 1.7 Animations, added later: installs that already have the first marker get it too. */
     static final String ANIMATIONS_MARKER = "pack-defaults-2";
+    /** Kill Banner volume at 100% for the pack, added later the same way. */
+    static final String KILL_BANNER_VOLUME_MARKER = "pack-defaults-3";
 
     private static volatile String id = System.getProperty("lads.packProfile", "");
 
@@ -89,9 +91,11 @@ public final class PackProfile {
     static void applyDefaultsOnce(Path config) {
         if (!active()) return;
         Path first = config.resolveSibling(DEFAULTS_MARKER), animations = config.resolveSibling(ANIMATIONS_MARKER);
-        boolean needsFirst = !Files.exists(first), needsAnimations = !Files.exists(animations);
-        if (!needsFirst && !needsAnimations) return;
+        Path killVolume = config.resolveSibling(KILL_BANNER_VOLUME_MARKER);
+        boolean needsFirst = !Files.exists(first), needsAnimations = !Files.exists(animations), needsKillVolume = !Files.exists(killVolume);
+        if (!needsFirst && !needsAnimations && !needsKillVolume) return;
         ModuleManager modules = ModuleManager.getInstance();
+        if (needsKillVolume) ((SliderOption) modules.getModule("KillBanner").getOption("Volume")).setValue(1.0);
         if (needsFirst) {
             HudSettings hud = HudSettings.getInstance();
             modules.resetToDefaults(CloudHeightModule.NAME);
@@ -106,6 +110,7 @@ public final class PackProfile {
             Files.createDirectories(first.getParent());
             if (needsFirst) Files.writeString(first, "applied\n");
             if (needsAnimations) Files.writeString(animations, "applied\n");
+            if (needsKillVolume) Files.writeString(killVolume, "applied\n");
         } catch (IOException e) {
             System.err.println("[Lads] could not mark the pack defaults as applied: " + e);
         }
