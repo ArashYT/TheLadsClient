@@ -216,7 +216,7 @@ final class KillBannerArt1201 {
 
     private static void label(GuiGraphics g, KillBannerStyle style, int variant, float cx, float top, float alpha) {
         Sprite box = sprite(LABEL_BOX), text = sprite(HEADSHOT);
-        float w = style.ring * 1.45f, h = w * 27 / 105f;
+        float w = 105f, h = 27f; // one box for every skin, as the game's fixed box
         quad(g, box, cx - w / 2, top, w / box.width(), argb(0, .55f * alpha));
         quad(g, box, cx - w / 2, top, w / box.width(), argb(style.headshotBox(variant), KillBannerStyle.HEADSHOT_BOX_ALPHA * alpha));
         float s = h * .5f / text.height();
