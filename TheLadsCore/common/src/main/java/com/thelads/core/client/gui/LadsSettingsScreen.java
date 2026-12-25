@@ -828,7 +828,7 @@ public final class LadsSettingsScreen {
 
         if (banner.packRotates()) { // only what to show a banner for is the player's
             g.drawText(fit(g, "The pack picks your skin", w), x, y, ACCENT);
-            g.drawText(fit(g, "New one after 5 minutes without a hit", w), x, y + 13, MUTED);
+            g.drawText(fit(g, "New on death or 5 minutes without a hit", w), x, y + 13, MUTED);
             return y + 30 - start + killBannerKinds(g, banner, x, y + 30, w, mx, my);
         }
 
