@@ -297,10 +297,10 @@
                                         <Grid RowDefinitions="Auto,*,Auto">
                                             <Border Height="48" CornerRadius="3" Background="#191A1E" ClipToBounds="True"><Image Source="avares://TheLadsLauncher/Assets/arash_ryleigh_icon.png" Width="36" Height="36" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
                                             <StackPanel Grid.Row="1" Margin="0,6" Spacing="2" VerticalAlignment="Center">
-                                                <TextBlock Text="Arash &amp; Ryleigh :)" Classes="notranslate" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="Sunflower MC" Classes="notranslate" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" />
                                                 <TextBlock x:Name="HomeArashRyleighStatus" Foreground="#B8B9C2" FontSize="12" TextTrimming="CharacterEllipsis" />
                                             </StackPanel>
-                                            <Button x:Name="HomeArashRyleighBtn" Grid.Row="2" Classes="action" Background="Transparent" Content="Play" HorizontalAlignment="Stretch" Height="32" ToolTip.Tip="Play or install Arash &amp; Ryleigh :)" Click="HomeArashRyleigh_Click" />
+                                            <Button x:Name="HomeArashRyleighBtn" Grid.Row="2" Classes="action" Background="Transparent" Content="Play" HorizontalAlignment="Stretch" Height="32" ToolTip.Tip="Play or install Sunflower MC" Click="HomeArashRyleigh_Click" />
                                         </Grid>
                                     </Border>
                                     <Border x:Name="HomeZeroSmpCard" Grid.Column="3" Background="#1D1E22" BorderBrush="#34353B" BorderThickness="1" CornerRadius="5" Padding="8">

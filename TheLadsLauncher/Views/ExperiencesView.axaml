@@ -115,7 +115,7 @@
           <!-- Title and badges -->
           <StackPanel Grid.Row="0" Grid.Column="1" Spacing="6" VerticalAlignment="Center">
             <StackPanel Orientation="Horizontal" Spacing="8">
-              <TextBlock Text="Arash &amp; Ryleigh :)" Classes="notranslate" Foreground="{DynamicResource LadsAccent}" FontSize="22" FontWeight="Bold" VerticalAlignment="Center" />
+              <TextBlock Text="Sunflower MC" Classes="notranslate" Foreground="{DynamicResource LadsAccent}" FontSize="22" FontWeight="Bold" VerticalAlignment="Center" />
               <Border x:Name="ArashRyleighStatusBadge" Background="#1D2A1F" BorderBrush="#386B42" BorderThickness="1" CornerRadius="4" Padding="8,2" VerticalAlignment="Center">
                 <TextBlock x:Name="ArashRyleighStatusBadgeText" Text="Installed" Foreground="#85E89D" FontSize="10" FontWeight="Bold" />
               </Border>
@@ -173,7 +173,7 @@
               <Button c:Ico.Name="play" x:Name="ArashRyleighPlayBtn" Classes="launch" Content="Play" Height="46" MinWidth="136" Padding="18,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" FontSize="16" FontWeight="Bold" />
               <Button c:Ico.Name="cross" x:Name="ArashRyleighCancelBtn" Classes="action" Content="Cancel" Height="46" Padding="20,0" IsVisible="False" />
 
-              <Button x:Name="ArashRyleighInstancesDropdownBtn" Classes="action" Height="46" Padding="14,0" IsVisible="False" ToolTip.Tip="Manage running Arash &amp; Ryleigh :) instances">
+              <Button x:Name="ArashRyleighInstancesDropdownBtn" Classes="action" Height="46" Padding="14,0" IsVisible="False" ToolTip.Tip="Manage running Sunflower MC instances">
                 <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                   <Ellipse Width="8" Height="8" Fill="#85E89D" VerticalAlignment="Center" />
                   <TextBlock x:Name="ArashRyleighInstancesDropdownText" Text="Instances Open (1)" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" />

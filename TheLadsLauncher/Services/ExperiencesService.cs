@@ -81,7 +81,7 @@ public static class ExperiencesService
 
     public static readonly ExperienceDefinition ArashRyleigh = new(
         Id: "arash-ryleigh-1.21.1",
-        Title: "Arash & Ryleigh :)",
+        Title: "Sunflower MC",
         Subtitle: "Private Modpack",
         Description: "Our own cozy world: Cobblemon, cooking, building and exploring together.",
         McVersion: "1.21.1",
