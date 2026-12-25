@@ -66,6 +66,13 @@ public class ToastMixin121 {
 
     @Inject(method = "addToast(Lnet/minecraft/client/gui/components/toasts/Toast;)V", at = @At("HEAD"), cancellable = true)
     private void lads$hide(Toast toast, CallbackInfo ci) {
+        // The queue is a plain ArrayDeque: a toast added from another thread corrupts it and render() throws an NPE.
+        Minecraft minecraft = Minecraft.getInstance();
+        if (!minecraft.isSameThread()) {
+            ci.cancel();
+            minecraft.execute(() -> ((ToastComponent) (Object) this).addToast(toast));
+            return;
+        }
         int kind = toast instanceof RecipeToast ? ToastControlModule.RECIPE : toast instanceof TutorialToast ? ToastControlModule.TUTORIAL
             : toast instanceof AdvancementToast ? ToastControlModule.ADVANCEMENT : ToastControlModule.OTHER;
         if (HudExtras.TOASTS.hides(kind)) ci.cancel();
