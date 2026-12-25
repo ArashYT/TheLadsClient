@@ -162,14 +162,14 @@ final class KillBannerArt1201 {
             }
             extras(g, KillBannerExtras.front(style, variant, kills, l));
             if (mark && l.markSize() > 0) {
-                float cy = style.markY * es + ey;
+                float cy = style.markY(variant) * es + ey;
                 mark(g, sprite(MARK_THIN), 0, cy, l.markSize(), l.markColor(), l.markThinAlpha());
                 mark(g, sprite(MARK), 0, cy, style.markSize * es, l.markColor(), l.markAlpha());
             }
             if (label && l.labelAlpha() > 0) {
                 if (mark) {
                     Sprite hsMark = sprite(HS_MARK);
-                    quad(g, hsMark, -hsMark.width() / 2f, style.markY * es + ey - hsMark.height() / 2f, 1f,
+                    quad(g, hsMark, -hsMark.width() / 2f, style.markY(variant) * es + ey - hsMark.height() / 2f, 1f,
                         argb(KillBannerPlayer.MARK_RED & 0xFFFFFF, l.labelAlpha()));
                 }
                 label(g, style, variant, 0, style.labelY, l.labelAlpha());
@@ -317,7 +317,7 @@ final class KillBannerArt1201 {
                 Sprite pip = sprite(style.pipAsset(variant));
                 quad(g, pip, -pip.width() / 2f, -style.ring - pip.height() / 2f, 1f, -1);
             }
-            mark(g, sprite(MARK), 0, style.markY, style.markSize, KillBannerPlayer.MARK_RED, 1f);
+            mark(g, sprite(MARK), 0, style.markY(variant), style.markSize, KillBannerPlayer.MARK_RED, 1f);
         } finally {
             pose.popPose();
         }

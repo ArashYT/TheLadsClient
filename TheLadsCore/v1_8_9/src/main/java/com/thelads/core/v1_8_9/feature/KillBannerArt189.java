@@ -216,14 +216,14 @@ final class KillBannerArt189 {
             }
             extras(KillBannerExtras.front(style, variant, kills, l));
             if (mark && l.markSize() > 0) {
-                float cy = style.markY * es + ey;
+                float cy = style.markY(variant) * es + ey;
                 mark(sprite(MARK_THIN), 0, cy, l.markSize(), l.markColor(), l.markThinAlpha());
                 mark(sprite(MARK), 0, cy, style.markSize * es, l.markColor(), l.markAlpha());
             }
             if (label && l.labelAlpha() > 0) {
                 if (mark) {
                     Sprite hsMark = sprite(HS_MARK);
-                    quad(hsMark, -hsMark.width / 2f, style.markY * es + ey - hsMark.height / 2f, 1f,
+                    quad(hsMark, -hsMark.width / 2f, style.markY(variant) * es + ey - hsMark.height / 2f, 1f,
                         argb(KillBannerPlayer.MARK_RED & 0xFFFFFF, l.labelAlpha()));
                 }
                 label(style, variant, 0, style.labelY, l.labelAlpha());
@@ -335,7 +335,7 @@ final class KillBannerArt189 {
                 Sprite pip = sprite(style.pipAsset(variant));
                 quad(pip, -pip.width / 2f, -style.ring - pip.height / 2f, 1f, -1);
             }
-            mark(sprite(MARK), 0, style.markY, style.markSize, KillBannerPlayer.MARK_RED, 1f);
+            mark(sprite(MARK), 0, style.markY(variant), style.markSize, KillBannerPlayer.MARK_RED, 1f);
         } finally {
             GlStateManager.popMatrix();
         }
