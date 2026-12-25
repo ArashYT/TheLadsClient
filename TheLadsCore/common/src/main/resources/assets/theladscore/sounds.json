@@ -2734,5 +2734,125 @@
     "sounds": [
       "minecraft:random/classic_hurt"
     ]
+  },
+  "popmonz-capybara_kill_1": {
+    "category": "player",
+    "sounds": [
+      "theladscore:killbanner/popmonz-capybara-kill-1"
+    ]
+  },
+  "popmonz-capybara_kill_2": {
+    "category": "player",
+    "sounds": [
+      "theladscore:killbanner/popmonz-capybara-kill-2"
+    ]
+  },
+  "popmonz-capybara_kill_3": {
+    "category": "player",
+    "sounds": [
+      "theladscore:killbanner/popmonz-capybara-kill-3"
+    ]
+  },
+  "popmonz-capybara_kill_4": {
+    "category": "player",
+    "sounds": [
+      "theladscore:killbanner/popmonz-capybara-kill-4"
+    ]
+  },
+  "popmonz-capybara_kill_5": {
+    "category": "player",
+    "sounds": [
+      "theladscore:killbanner/popmonz-capybara-kill-5"
+    ]
+  },
+  "popmonz-squid_kill_1": {
+    "category": "player",
+    "sounds": [
+      "theladscore:killbanner/popmonz-capybara-kill-1"
+    ]
+  },
+  "popmonz-squid_kill_2": {
+    "category": "player",
+    "sounds": [
+      "theladscore:killbanner/popmonz-capybara-kill-2"
+    ]
+  },
+  "popmonz-squid_kill_3": {
+    "category": "player",
+    "sounds": [
+      "theladscore:killbanner/popmonz-capybara-kill-3"
+    ]
+  },
+  "popmonz-squid_kill_4": {
+    "category": "player",
+    "sounds": [
+      "theladscore:killbanner/popmonz-capybara-kill-4"
+    ]
+  },
+  "popmonz-squid_kill_5": {
+    "category": "player",
+    "sounds": [
+      "theladscore:killbanner/popmonz-capybara-kill-5"
+    ]
+  },
+  "popmonz-cat_kill_1": {
+    "category": "player",
+    "sounds": [
+      "theladscore:killbanner/popmonz-capybara-kill-1"
+    ]
+  },
+  "popmonz-cat_kill_2": {
+    "category": "player",
+    "sounds": [
+      "theladscore:killbanner/popmonz-capybara-kill-2"
+    ]
+  },
+  "popmonz-cat_kill_3": {
+    "category": "player",
+    "sounds": [
+      "theladscore:killbanner/popmonz-capybara-kill-3"
+    ]
+  },
+  "popmonz-cat_kill_4": {
+    "category": "player",
+    "sounds": [
+      "theladscore:killbanner/popmonz-capybara-kill-4"
+    ]
+  },
+  "popmonz-cat_kill_5": {
+    "category": "player",
+    "sounds": [
+      "theladscore:killbanner/popmonz-capybara-kill-5"
+    ]
+  },
+  "prime-v26_kill_1": {
+    "category": "player",
+    "sounds": [
+      "theladscore:killbanner/prime-kill-1"
+    ]
+  },
+  "prime-v26_kill_2": {
+    "category": "player",
+    "sounds": [
+      "theladscore:killbanner/prime-kill-2"
+    ]
+  },
+  "prime-v26_kill_3": {
+    "category": "player",
+    "sounds": [
+      "theladscore:killbanner/prime-kill-3"
+    ]
+  },
+  "prime-v26_kill_4": {
+    "category": "player",
+    "sounds": [
+      "theladscore:killbanner/prime-kill-4"
+    ]
+  },
+  "prime-v26_kill_5": {
+    "category": "player",
+    "sounds": [
+      "theladscore:killbanner/prime-kill-5"
+    ]
   }
 }
