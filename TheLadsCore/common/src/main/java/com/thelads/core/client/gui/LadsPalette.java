@@ -2,14 +2,16 @@ package com.thelads.core.client.gui;
 
 /** Lads chrome colors; primary states match TheLadsLauncher/MainWindow.axaml. */
 public final class LadsPalette {
+    // PackProfile.active() spelled out: forge_earlywindow compiles a copy of this file without the Core.
+    private static final boolean PACK = "arash-ryleigh".equals(System.getProperty("lads.packProfile"));
     public static final int BACKGROUND = 0xFF070709;
     public static final int PANEL = 0xFF130B10;
     public static final int CARD = 0xFF1B1015;
     public static final int BORDER = 0xFF44202A;
     public static final int HOVER = 0xFF30161E;
-    public static final int PRIMARY = com.thelads.core.config.PackProfile.active() ? 0xFF7A5CC2 : 0xFF8B0000;
-    public static final int PRIMARY_HOVER = com.thelads.core.config.PackProfile.active() ? 0xFFB39FE6 : 0xFFB00000;
-    public static final int PRIMARY_PRESSED = com.thelads.core.config.PackProfile.active() ? 0xFF55408F : 0xFF600000;
+    public static final int PRIMARY = PACK ? 0xFF7A5CC2 : 0xFF8B0000;
+    public static final int PRIMARY_HOVER = PACK ? 0xFFB39FE6 : 0xFFB00000;
+    public static final int PRIMARY_PRESSED = PACK ? 0xFF55408F : 0xFF600000;
     public static final int ACCENT = 0xFFFF6666;
     public static final int TEXT = 0xFFFFF1F1;
     public static final int MUTED = 0xFFC1A6AB;
