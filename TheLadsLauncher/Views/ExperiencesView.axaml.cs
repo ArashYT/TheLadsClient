@@ -370,8 +370,7 @@ public partial class ExperiencesView : UserControl
         cancelBtn.IsEnabled = busy;
         folderBtn.IsEnabled = installed && !busy;
         reinstallBtn.IsEnabled = installed && !busy && !running;
-        reinstallBtn.Content = update ? "Reinstall to update" : "Reinstall";
-        ToolTip.SetTip(reinstallBtn, update ? "A newer pack is out. Reinstall to get it. Your worlds and settings stay." : null);
+        ToolTip.SetTip(statusBadge, update && !running && !busy ? "Press Play to update. Your worlds and settings stay." : null);
 
         UpdateRunningInstancesUi(exp, runningList, busy, statusText, progressBar, instancesDropdownBtn, instancesDropdownText, instancesBar, instancesQuickButtons);
     }
@@ -632,6 +631,23 @@ public partial class ExperiencesView : UserControl
         host.ModpackSettings.Save();
     }
 
+    /// <summary>Play brings an outdated pack up to date first. Null: the new pack could not be fetched, so the installed one starts.</summary>
+    private async Task<ModpackInstance?> UpdatePackAsync(ExperienceDefinition exp, string instanceId, Action<string> report, CancellationToken token)
+    {
+        try
+        {
+            report($"Updating {exp.Title} to the newest pack...");
+            return await ExperiencesService.InstallExperienceAsync(exp, DataDirectory, report, token, Http, instanceId, update: true);
+        }
+        catch (ExperiencesService.PackUpdateUnavailableException error)
+        {
+            Host?.ModpackLog($"{exp.Title} update failed, starting the installed version: {error.InnerException ?? error}");
+            return null;
+        }
+    }
+
+    private const string UpdateLaterNote = " The pack update failed and will be tried again next time.";
+
     private async void PlayInvite(InviteCard card)
     {
         var relaunch = card.Relaunch;
@@ -661,7 +677,13 @@ public partial class ExperiencesView : UserControl
 
         try
         {
-            ModpackInstance? instance;
+            ModpackInstance? instance = null;
+            string updateNote = "";
+            if (installed && !HasRunningProcess(card.Running) && ExperiencesService.HasPackUpdate(DataDirectory, exp, instanceId))
+            {
+                instance = await UpdatePackAsync(exp, instanceId, Report, token);
+                if (instance == null) updateNote = UpdateLaterNote;
+            }
             if (!installed)
             {
                 Report($"Installing {exp.Title} isolated instance...");
@@ -669,7 +691,7 @@ public partial class ExperiencesView : UserControl
             }
             else
             {
-                instance = ExperiencesService.GetInstance(DataDirectory, instanceId)
+                instance ??= ExperiencesService.GetInstance(DataDirectory, instanceId)
                            ?? await ExperiencesService.InstallExperienceAsync(exp, DataDirectory, Report, token, Http, instanceId);
             }
 
@@ -728,7 +750,7 @@ public partial class ExperiencesView : UserControl
                 }
             });
 
-            Report($"{exp.Title} Instance {instNumber} started as {session.Username}!");
+            Report($"{exp.Title} Instance {instNumber} started as {session.Username}!{updateNote}");
             host.ModpackLog($"Started {exp.Title} Instance {instNumber} (Fabric {exp.LoaderVersion}, Minecraft {exp.McVersion}) PID {process.Id}.");
             RefreshState();
         }
@@ -817,7 +839,13 @@ public partial class ExperiencesView : UserControl
 
         try
         {
-            ModpackInstance? instance;
+            ModpackInstance? instance = null;
+            string updateNote = "";
+            if (installed && !HasRunningProcess(_runningZeroSmp) && ExperiencesService.HasPackUpdate(DataDirectory, ExperiencesService.ZeroSmp, instanceId))
+            {
+                instance = await UpdatePackAsync(ExperiencesService.ZeroSmp, instanceId, Report, token);
+                if (instance == null) updateNote = UpdateLaterNote;
+            }
             if (!installed)
             {
                 Report("Installing Zero SMP isolated instance...");
@@ -825,7 +853,7 @@ public partial class ExperiencesView : UserControl
             }
             else
             {
-                instance = ExperiencesService.GetInstance(DataDirectory, instanceId)
+                instance ??= ExperiencesService.GetInstance(DataDirectory, instanceId)
                            ?? await ExperiencesService.InstallZeroSmpAsync(DataDirectory, Report, token, Http, instanceId);
             }
 
@@ -884,7 +912,7 @@ public partial class ExperiencesView : UserControl
                 }
             });
 
-            Report($"Zero SMP Instance {instNumber} started as {session.Username}!");
+            Report($"Zero SMP Instance {instNumber} started as {session.Username}!{updateNote}");
             host.ModpackLog($"Started Zero SMP Instance {instNumber} ({FormatLoader(ExperiencesService.ZeroSmp.Loader)} {ExperiencesService.ZeroSmp.LoaderVersion}, Minecraft {ExperiencesService.ZeroSmp.McVersion}) PID {process.Id}."
                 + (joinServer == null ? "" : $" Auto-join: --quickPlayMultiplayer {ModpackLauncher.QuickPlayServer(process)}."));
             RefreshState();

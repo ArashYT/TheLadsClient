@@ -706,7 +706,7 @@ public class ExperiencesServiceTests : IDisposable
         Assert.Equal("1.21.1", exp.McVersion);
         Assert.Equal("0.20.1", exp.LoaderVersion);
         Assert.True(exp.InviteOnly);
-        Assert.Equal(288, exp.ModCount);
+        Assert.Equal(287, exp.ModCount);
         Assert.Equal(10240, exp.RecommendedRamMb);
         Assert.StartsWith("https://bot.arashyt.ca/packs/", exp.PackArchiveUrl);
         Assert.Matches("^[0-9A-Fa-f]{64}$", exp.PackArchiveSha256);
@@ -995,5 +995,61 @@ public class ExperiencesServiceTests : IDisposable
         var saved = Path.Combine(ExperiencesService.InstanceDirectory(_tempDir, exp.Id), ".lads-pack-sha256");
         Assert.Equal(exp.PackArchiveSha256, File.ReadAllText(saved));
         Assert.False(ExperiencesService.HasPackUpdate(_tempDir, exp, exp.Id));
+    }
+
+    // ── Update on Play ──────────────────────────────────────────────────────
+
+    private ExperienceDefinition DropPack(params (string Name, string Text)[] files)
+    {
+        var archive = ExperiencesService.PackArchivePath(_tempDir, "zero-smp-1.20.1");
+        Directory.CreateDirectory(Path.GetDirectoryName(archive)!);
+        var bytes = PackZip(files);
+        File.WriteAllBytes(archive, bytes);
+        return ExperiencesService.ZeroSmp with { PackArchiveUrl = "", PackArchiveSha256 = Convert.ToHexString(SHA256.HashData(bytes)) };
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)] // installed before the launcher recorded the pack's overrides
+    public async Task Update_KeepsPlayerEdits_AndTakesWhatThePackChanged(bool recordLess)
+    {
+        var old = DropPack(("overrides/config/kept.toml", "a=1"), ("overrides/config/changed.toml", "b=1"), ("overrides/top.txt", "t"), ("overrides/mods/old.jar", "old"));
+        var first = await ExperiencesService.InstallExperienceAsync(old, _tempDir, null, CancellationToken.None);
+        var game = first.GameDirectory;
+        if (recordLess) File.Delete(Path.Combine(first.Directory, ".lads-pack-overrides.txt"));
+        File.WriteAllText(Path.Combine(game, "config", "kept.toml"), "a=mine");
+        File.WriteAllText(Path.Combine(game, "config", "changed.toml"), "b=mine");
+        File.WriteAllText(Path.Combine(game, "top.txt"), "mine");
+
+        // As in the launcher: the old archive is still cached, and the newly pinned one is downloaded by the update.
+        var zip = PackZip(("overrides/config/kept.toml", "a=1"), ("overrides/config/changed.toml", "b=2"), ("overrides/top.txt", "t"),
+            ("overrides/config/added.toml", "c=1"), ("overrides/mods/new.jar", "new"));
+        var exp = old with { PackArchiveUrl = "https://packs.example.invalid/zero-smp.zip", PackArchiveSha256 = Convert.ToHexString(SHA256.HashData(zip)) };
+        using var http = new HttpClient(new FakeHandler { Body = zip });
+        Assert.True(ExperiencesService.HasPackUpdate(_tempDir, exp, exp.Id));
+        await ExperiencesService.InstallExperienceAsync(exp, _tempDir, null, CancellationToken.None, http, update: true);
+
+        Assert.Equal("a=mine", File.ReadAllText(Path.Combine(game, "config", "kept.toml")));
+        Assert.Equal("mine", File.ReadAllText(Path.Combine(game, "top.txt")));
+        Assert.Equal("b=2", File.ReadAllText(Path.Combine(game, "config", "changed.toml")));
+        Assert.Equal("c=1", File.ReadAllText(Path.Combine(game, "config", "added.toml")));
+        Assert.False(File.Exists(Path.Combine(game, "mods", "old.jar")));
+        Assert.True(File.Exists(Path.Combine(game, "mods", "new.jar")));
+        Assert.False(ExperiencesService.HasPackUpdate(_tempDir, exp, exp.Id));
+    }
+
+    [Fact]
+    public async Task Update_WhenTheNewPackCannotBeFetched_LeavesTheInstanceAlone()
+    {
+        var old = DropPack(("overrides/mods/old.jar", "old"));
+        var first = await ExperiencesService.InstallExperienceAsync(old, _tempDir, null, CancellationToken.None);
+        var exp = old with { PackArchiveUrl = "https://packs.example.invalid/zero-smp.zip", PackArchiveSha256 = new string('0', 64) };
+        using var http = new HttpClient(new OfflineHandler());
+
+        await Assert.ThrowsAsync<ExperiencesService.PackUpdateUnavailableException>(() =>
+            ExperiencesService.InstallExperienceAsync(exp, _tempDir, null, CancellationToken.None, http, update: true));
+
+        Assert.True(File.Exists(Path.Combine(first.GameDirectory, "mods", "old.jar")));
+        Assert.True(ExperiencesService.HasPackUpdate(_tempDir, exp, exp.Id));
     }
 }
