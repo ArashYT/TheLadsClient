@@ -9,6 +9,7 @@ import com.thelads.core.config.SliderOption;
 import com.thelads.core.config.Module;
 import com.thelads.core.config.BoolOption;
 import com.thelads.core.config.Option;
+import com.thelads.core.config.PackProfile;
 import com.thelads.core.config.SoundOption;
 import com.thelads.core.config.TextOption;
 import java.util.ArrayList;
@@ -89,6 +90,10 @@ public class KillBannerModule extends Module {
     private KillBannerStyle lastLifeStyle;
     private Pick lastLifePick;
     private long lastKillAt = Long.MIN_VALUE;
+    /** A pack's skin (PackProfile): a random one, kept until this long passes without a hit, then another. */
+    public static final long PACK_SKIN_IDLE_NANOS = 5 * 60 * 1_000_000_000L;
+    private Pick packPick;
+    private long packSince;
 
     /**
      * What one kill shows and plays: {@code style} null is the Base banner, {@code soundStyle} null the plain chime;
@@ -212,8 +217,34 @@ public class KillBannerModule extends Module {
         }
     }
 
+    /** The pack picks the skin and variant itself: the saved choices are ignored and the menu does not offer them. */
+    public boolean packRotates() {
+        return PackProfile.active();
+    }
+
+    /** You hit something: the pack skin's idle wait starts over. */
+    public void hit(long now) {
+        if (!packRotates()) return;
+        packSkin(now); // a wait that already ran out changes the skin first
+        packSince = now;
+    }
+
+    Pick packSkin(long now) {
+        if (packPick != null && now - packSince < PACK_SKIN_IDLE_NANOS) return packPick;
+        List<Pick> pool = new ArrayList<>();
+        for (KillBannerStyle style : KillBannerStyle.shown()) {
+            if (packPick != null && style == packPick.style()) continue;
+            for (int v = 0; v < style.variantNames.length; v++) pool.add(new Pick(style, v, style));
+        }
+        packPick = pool.get(random.nextInt(pool.size()));
+        packSince = now;
+        System.out.println("[Lads] pack kill banner skin: " + packPick.style().id + " variant " + packPick.variant());
+        return packPick;
+    }
+
     /** The banner as set, without randomizing. */
     public Pick chosen() {
+        if (packRotates()) return packSkin(System.nanoTime());
         int index = bannerStyle.getIndex();
         KillBannerStyle style = index == CUSTOM ? visualOrSoundSkin(customVisual.getIndex()) : skin(index);
         KillBannerStyle soundStyle = index == CUSTOM ? visualOrSoundSkin(customSound.getIndex()) : style;
@@ -262,6 +293,7 @@ public class KillBannerModule extends Module {
             resetStreak();
         }
         lastKillAt = now;
+        if (packRotates()) return packSkin(now);
         int mode = randomize.getIndex();
         if (mode == RANDOM_PER_LIFE) {
             if (lifePick != null) return lifePick;

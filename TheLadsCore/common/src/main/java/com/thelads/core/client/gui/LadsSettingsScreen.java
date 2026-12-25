@@ -826,6 +826,12 @@ public final class LadsSettingsScreen {
             }
         }
 
+        if (banner.packRotates()) { // only what to show a banner for is the player's
+            g.drawText(fit(g, "The pack picks your skin", w), x, y, ACCENT);
+            g.drawText(fit(g, "New one after 5 minutes without a hit", w), x, y + 13, MUTED);
+            return y + 30 - start + killBannerKinds(g, banner, x, y + 30, w, mx, my);
+        }
+
         y = kbSection(g, "skins", "SKINS (" + KillBannerStyle.shown().size() + ")", x, y, w, mx, my);
         if (kbOpen.contains("skins")) {
             // Search bar for filtering the 91 skins
@@ -948,6 +954,11 @@ public final class LadsSettingsScreen {
             }
         }
 
+        return y - start + killBannerKinds(g, banner, x, y, w, mx, my);
+    }
+
+    private int killBannerKinds(LadsGraphics g, KillBannerModule banner, int x, int y, int w, int mx, int my) {
+        int start = y, gap = 4;
         y = kbSection(g, "kinds", "SHOW A BANNER FOR", x, y, w, mx, my);
         if (kbOpen.contains("kinds")) {
             BoolOption[] kinds = {banner.players, banner.mobs, banner.bosses};
@@ -1066,10 +1077,10 @@ public final class LadsSettingsScreen {
             if (m instanceof KillBannerModule banner) {
                 KillBannerModule.Pick pick = banner.chosen();
                 // The chosen skin's variants sit under the banner (Custom: its banner skin's), so no scrolling to reach them.
-                KillBannerStyle varSkin = banner.bannerStyle.getIndex() == KillBannerModule.CUSTOM
+                KillBannerStyle varSkin = banner.packRotates() ? pick.style() : banner.bannerStyle.getIndex() == KillBannerModule.CUSTOM
                     ? KillBannerModule.visualOrSoundSkin(banner.customVisual.getIndex()) : pick.style();
                 int varH = 0;
-                if (varSkin != null && varSkin.variantNames.length > 1) {
+                if (!banner.packRotates() && varSkin != null && varSkin.variantNames.length > 1) {
                     int perRow = Math.min(4, varSkin.variantNames.length), tileW = (boxW - 8 - (perRow - 1) * 4) / perRow;
                     varH = 13 + ((varSkin.variantNames.length + perRow - 1) / perRow) * (Math.max(36, Math.min(60, tileW * 3 / 4 + 12)) + 4) + 4;
                 }
@@ -1082,7 +1093,7 @@ public final class LadsSettingsScreen {
                 if (!drawn) g.drawCenteredText("KILL BANNER", centerX, boxY + bannerH / 2 - 4, ACCENT);
                 String caption = pick.style() == null ? "Base" : pick.style().displayName + " · " + pick.style().variantNames[pick.variant()];
                 if (pick.soundStyle() != pick.style()) caption += " · " + (pick.ownSounds() ? "Your" : pick.soundStyle() == null ? "Chime" : pick.soundStyle().displayName) + " sound";
-                if (banner.randomize.getIndex() != KillBannerModule.RANDOM_OFF) caption += " · Randomized";
+                if (banner.packRotates() || banner.randomize.getIndex() != KillBannerModule.RANDOM_OFF) caption += " · Randomized";
                 g.drawCenteredText(fit(g, caption, boxW - 8), centerX, boxY + bannerH - 18, TEXT);
                 if (varH > 0) {
                     g.fill(boxX + 6, boxY + bannerH + 1, boxX + boxW - 6, boxY + bannerH + 2, LadsPalette.BORDER);
