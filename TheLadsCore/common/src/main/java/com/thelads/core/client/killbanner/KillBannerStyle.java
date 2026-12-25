@@ -101,7 +101,11 @@ public enum KillBannerStyle {
     VALIANTHERO("valianthero", "VALIANT HERO", Type.COMPOSITE, 0f, 0f, 78.0f, -22.0f, 38f, 90.0f, false, true, true, true, true, 5, 0, 0, null, new String[] {"DEFAULT", "VARIANT 1", "VARIANT 2", "VARIANT 3"}, null),
     VCT("vct", "VCT", Type.COMPOSITE, 0f, 0f, 83.0f, 0.0f, 38f, 95.0f, false, true, true, true, true, 5, 0, 0, null, new String[] {"Default"}, null),
     VCT2025("vct2025", "VCT 2025", Type.COMPOSITE, 0f, 0f, 83.0f, 0.0f, 38f, 95.0f, false, true, true, true, true, 5, 0, 0, null, new String[] {"Default"}, null),
-    XEROFANG("xerofang", "XERØFANG", Type.COMPOSITE, 0f, 0f, 82.5f, -25.0f, 38f, 94.5f, false, true, true, true, true, 5, 0, 0, null, new String[] {"DEFAULT", "VARIANT 1", "VARIANT 2", "VARIANT 3"}, null);
+    XEROFANG("xerofang", "XERØFANG", Type.COMPOSITE, 0f, 0f, 82.5f, -25.0f, 38f, 94.5f, false, true, true, true, true, 5, 0, 0, null, new String[] {"DEFAULT", "VARIANT 1", "VARIANT 2", "VARIANT 3"}, null),
+    POPMONZ_CAPYBARA("popmonz-capybara", "POPMONZ - CAPYBARA", Type.COMPOSITE, 0f, 0f, 82.5f, -35.0f, 38f, 94.5f, false, true, true, true, true, 5, 0, 0, null, new String[] {"DEFAULT", "VARIANT 1"}, null),
+    POPMONZ_CAT("popmonz-cat", "POPMONZ - CAT", Type.COMPOSITE, 0f, 0f, 82.5f, -20.0f, 38f, 94.5f, false, true, true, true, true, 5, 0, 0, null, new String[] {"DEFAULT", "VARIANT 1"}, null),
+    POPMONZ_SQUID("popmonz-squid", "POPMONZ - SQUID", Type.COMPOSITE, 0f, 0f, 82.5f, -25.0f, 38f, 94.5f, false, true, true, true, true, 5, 0, 0, null, new String[] {"DEFAULT", "VARIANT 1"}, null),
+    PRIME_V26("prime-v26", "PRIME, V26", Type.COMPOSITE, 0f, 0f, 72.5f, -17.0f, 38f, 84.5f, false, true, true, true, true, 5, 0, 0, null, new String[] {"DEFAULT", "VARIANT 1", "VARIANT 2", "VARIANT 3"}, null);
 
     public enum Type {
         ANIMATED_STRIP,
