@@ -94,7 +94,7 @@ def compose(style, strip, f, variant=0, headshot=False, canvas=None):
     # Backdrop: a soft dark disc with the ring.
     shadow_alpha = 0.5 * smooth(m - 8, m, f)
     sh = art['shadow']
-    sh_scale = (s['ring'] * 1.85 * 2) / sh.shape[0]
+    sh_scale = (s['ring'] * 4.5) / sh.shape[0]  # KillBannerStyle.SHADOW_SIZE
     over(canvas, sh, ax - sh.shape[1] * sh_scale / 2, ay - sh.shape[0] * sh_scale / 2, sh_scale, (0, 0, 0), shadow_alpha)
     over(canvas, recolor(frame, style, variant), 0, 0)
     t, dy = f - m, ay - s['anchor'][1]

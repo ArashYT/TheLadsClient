@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * The particles some skins add over their layers: Ayakashi's fox tails (one a kill) and blood drops, Bubblegum Deathwish's
- * paint splatter and kill flash, Champions' glow and shards. Pure maths on the banner's moment ({@link KillBannerPlayer.Layers}); every
+ * paint splatter and kill flash, Champions' shards (and the glow of 2024 and 2025). Pure maths on the banner's moment ({@link KillBannerPlayer.Layers}); every
  * "random" value is a hash of the particle's index, so particles hold still from frame to frame. The adapters draw it.
  */
 public final class KillBannerExtras {
@@ -29,9 +29,6 @@ public final class KillBannerExtras {
             case BUBBLEGUMDEATHWISH2:
             case BUBBLEGUMDEATHWISH3:
             case BUBBLEGUMDEATHWISH4: return splatter(style, variant, k, t, fade);
-            case CHAMPIONS2021:
-            case CHAMPIONS2022:
-            case CHAMPIONS2023:
             case CHAMPIONS2024:
             case CHAMPIONS2025: return glow(style, variant, k, t, fade);
             default: return Collections.emptyList();
