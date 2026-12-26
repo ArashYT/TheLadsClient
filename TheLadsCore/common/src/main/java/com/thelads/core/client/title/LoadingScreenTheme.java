@@ -9,7 +9,8 @@ import com.thelads.core.client.gui.LadsPalette;
  */
 public final class LoadingScreenTheme {
     /** Classpath PNG, read straight from the jar: resource packs are not loaded yet at startup. */
-    private static final boolean PACK = com.thelads.core.config.PackProfile.active();
+    // The property, not PackProfile: the Forge early window compiles this file without the config package.
+    private static final boolean PACK = "arash-ryleigh".equals(System.getProperty("lads.packProfile"));
     public static final String LOGO = PACK ? "/assets/theladscore/logo/lads_client_2line_sunflower.png" : "/assets/theladscore/textures/gui/loading_logo.png";
     public static final int LOGO_WIDTH = PACK ? 934 : 1024, LOGO_HEIGHT = PACK ? 584 : 163;
     public static final int DOTS = 5;
