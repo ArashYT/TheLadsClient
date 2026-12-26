@@ -180,8 +180,9 @@ public static class FabricModMetadata
                     var name = Text(nested, "file") ?? throw new InvalidDataException($"Missing nested jar path in {id}.");
                     // Entries stay in memory; their names are never used as filesystem paths.
                     var matches = zip.Entries.Where(e => e.FullName == name).ToList();
-                    if (matches.Count != 1 || matches[0].Length > budget.Bytes)
-                        throw new InvalidDataException($"Missing, ambiguous or oversized nested jar '{name}' in {id}.");
+                    if (matches.Count == 0) continue; // Fabric Loader skips a listed jar that is not there (porting_lib ships such lists)
+                    if (matches.Count > 1 || matches[0].Length > budget.Bytes)
+                        throw new InvalidDataException($"Ambiguous or oversized nested jar '{name}' in {id}.");
                     budget.Bytes -= matches[0].Length;
                     using var input = matches[0].Open();
                     using var bytes = new MemoryStream();

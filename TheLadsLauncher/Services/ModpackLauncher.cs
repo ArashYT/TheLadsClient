@@ -260,9 +260,12 @@ public static class ModpackLauncher
             await ModSyncService.PrepareLaunchAsync(instance, new ModInventoryService(), AppContext.BaseDirectory,
                 new ContentCatalog(http, settings.ModrinthApiUrl, settings.CurseForgeApiUrl, settings.CurseForgeApiKey), m => status?.Invoke(m), token);
             // As profiles: Vulkan unless the launcher setting or the in-game shader toggle says OpenGL; Iris and its add-ons sit out on Vulkan.
-            if (GraphicsRenderer.SupportsVulkan(instance.McVersion))
+            // An Experience with ShadersOnDemand does the same on its OpenGL-only version.
+            bool shadersOnDemand = exp?.ShadersOnDemand == true;
+            if (GraphicsRenderer.SupportsVulkan(instance.McVersion) || shadersOnDemand)
                 await GraphicsRenderer.PrepareAsync(instance.GameDirectory, instance.McVersion,
-                    GraphicsRenderer.Preference(instance.GameDirectory, settings.GraphicsRenderer), status, token, renameJars: true);
+                    GraphicsRenderer.Preference(instance.GameDirectory, settings.GraphicsRenderer), status, token, renameJars: true,
+                    shadersOnDemand: shadersOnDemand);
         }
         var launcher = new MinecraftLauncher(path);
         long lastProgress = 0;

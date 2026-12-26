@@ -36,8 +36,9 @@ import java.util.WeakHashMap;
 public class ShaderToggleScreen121 extends Screen {
     private static final Logger LOGGER = LoggerFactory.getLogger("TheLadsCore");
     private static final Path DIR = FabricLoader.getInstance().getGameDir();
-    /** Sodium 0.5's and Reese's Sodium Options' replacements of vanilla's video settings. */
-    private static final Set<String> VIDEO_SCREENS = Set.of("me.jellysquid.mods.sodium.client.gui.SodiumOptionsGUI",
+    /** Sodium's (0.6+ and 0.5) and Reese's Sodium Options' replacements of vanilla's video settings. */
+    private static final Set<String> VIDEO_SCREENS = Set.of("net.caffeinemc.mods.sodium.client.gui.VideoSettingsScreen",
+        "me.jellysquid.mods.sodium.client.gui.SodiumOptionsGUI",
         "me.flashyreese.mods.reeses_sodium_options.client.gui.SodiumVideoOptionsScreen");
     private static final int CARD_HEIGHT = 170;
     private static Method irisInstance, irisPackInUse;
