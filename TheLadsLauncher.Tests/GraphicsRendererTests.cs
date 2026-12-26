@@ -269,6 +269,17 @@ public sealed class GraphicsRendererTests : IDisposable
         Assert.Empty(GraphicsRenderer.ReadState(Game)!.SuspendedMods);
     }
 
+    // porting_lib (inside Twilight Forest) lists nested jars it does not ship; Fabric Loader skips them, so a launch must too.
+    [Fact] public async Task AListedNestedJarThatIsMissingDoesNotStopTheLaunch()
+    {
+        WriteShaderMods();
+        using (var file = File.Create(Path.Combine(Game, "mods", "porting.jar")))
+        using (var zip = new ZipArchive(file, ZipArchiveMode.Create))
+        using (var writer = new StreamWriter(zip.CreateEntry("fabric.mod.json").Open()))
+            writer.Write("{\"schemaVersion\":1,\"id\":\"porting\",\"version\":\"1\",\"jars\":[{\"file\":\"META-INF/jars/gone.jar\"}]}");
+        Assert.Equal(new[] { "iris", "iris_search" }, (await PrepareSunflower()).Order());
+    }
+
     [Fact] public async Task ShadersOnDemandKeepsShadersOnForAFolderThatHadAPackOn()
     {
         var jars = WriteShaderMods();
