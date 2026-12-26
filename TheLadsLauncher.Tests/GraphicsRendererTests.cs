@@ -237,6 +237,62 @@ public sealed class GraphicsRendererTests : IDisposable
         Assert.False(File.Exists(Path.Combine(Game, GraphicsRenderer.ChoiceFile)));
     }
 
+    // Sunflower MC (1.21.1): the Experience's flag gives its instance the 1.20.1 switch.
+    private Task<IReadOnlySet<string>> PrepareSunflower(string launcherSetting = "Vulkan") =>
+        GraphicsRenderer.PrepareAsync(Game, "1.21.1", GraphicsRenderer.Preference(Game, launcherSetting), renameJars: true, shadersOnDemand: true);
+
+    private string[] WriteShaderMods()
+    {
+        var mods = Directory.CreateDirectory(Path.Combine(Game, "mods")).FullName;
+        File.WriteAllBytes(Path.Combine(mods, "iris.jar"), FabricJar("iris", "1"));
+        File.WriteAllBytes(Path.Combine(mods, "iris-search.jar"), FabricJar("iris_search", "1", "iris"));
+        File.WriteAllBytes(Path.Combine(mods, "sodium.jar"), FabricJar("sodium", "1"));
+        return new[] { Path.Combine(mods, "iris.jar"), Path.Combine(mods, "iris-search.jar"), Path.Combine(mods, "sodium.jar") };
+    }
+
+    [Fact] public async Task ShadersOnDemandSuspendsIrisByDefaultAndTheChoiceBringsItBack()
+    {
+        var jars = WriteShaderMods();
+        Assert.Equal(new[] { "iris", "iris_search" }, (await PrepareSunflower()).Order());
+        Assert.All(jars[..2], jar => { Assert.False(File.Exists(jar)); Assert.True(File.Exists(jar + ".disabled")); });
+        Assert.True(File.Exists(jars[2]));
+        Assert.Equal(new[] { "iris", "iris_search" }, GraphicsRenderer.ReadState(Game)!.SuspendedMods);
+
+        // A pack update copies its jars in again next to the suspended ones: still one copy of each, and off.
+        WriteShaderMods();
+        await PrepareSunflower();
+        Assert.All(jars[..2], jar => { Assert.False(File.Exists(jar)); Assert.True(File.Exists(jar + ".disabled")); });
+
+        File.WriteAllText(Path.Combine(Game, GraphicsRenderer.ChoiceFile), "{\"renderer\":\"OpenGL\"}");
+        Assert.Empty(await PrepareSunflower());
+        Assert.All(jars, jar => { Assert.True(File.Exists(jar)); Assert.False(File.Exists(jar + ".disabled")); });
+        Assert.Empty(GraphicsRenderer.ReadState(Game)!.SuspendedMods);
+    }
+
+    [Fact] public async Task ShadersOnDemandKeepsShadersOnForAFolderThatHadAPackOn()
+    {
+        var jars = WriteShaderMods();
+        Directory.CreateDirectory(Path.Combine(Game, "config"));
+        File.WriteAllText(Path.Combine(Game, "config", "iris.properties"), "shaderPack=BSL_v8.zip\nenableShaders=true\n");
+        Assert.Empty(await PrepareSunflower());
+        Assert.All(jars, jar => Assert.True(File.Exists(jar)));
+        Assert.Equal("OpenGL", GraphicsRenderer.Preference(Game, "Vulkan"));
+    }
+
+    [Fact] public async Task A1211ModpackWithoutShadersOnDemandIsUntouched()
+    {
+        var jars = WriteShaderMods();
+        Directory.CreateDirectory(Path.Combine(Game, "config"));
+        File.WriteAllText(Path.Combine(Game, "config", "iris.properties"), "shaderPack=BSL_v8.zip\nenableShaders=true\n");
+        Assert.Empty(await GraphicsRenderer.PrepareAsync(Game, "1.21.1", "Vulkan", renameJars: true));
+        Assert.All(jars, jar => Assert.True(File.Exists(jar)));
+        Assert.False(File.Exists(Path.Combine(Game, GraphicsRenderer.ChoiceFile)));
+        Assert.False(File.Exists(Path.Combine(Game, GraphicsRenderer.StateFile)));
+    }
+
+    [Fact] public void OnlySunflowerMcHasShadersOnDemand() =>
+        Assert.Equal(ExperiencesService.ArashRyleigh.Id, Assert.Single(ExperiencesService.AllExperiences.Where(e => e.ShadersOnDemand)).Id);
+
     [Theory] [InlineData("26.4")] [InlineData("26.3")] [InlineData("1.21.11")] [InlineData("1.8.9")]
     public async Task ShaderPackMigrationIsFor1201Only(string version)
     {

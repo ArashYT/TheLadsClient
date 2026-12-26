@@ -13,6 +13,8 @@ namespace TheLadsLauncher.Services;
 
 /// <param name="PackArchiveUrl">Where fresh installs on other PCs download the pack archive (https; empty until it is hosted).
 /// The archive is what tools/modpack-manager/export-pack.ps1 writes. <paramref name="PackArchiveSha256"/> is checked when set.</param>
+/// <param name="ShadersOnDemand">Iris and its add-ons sit out until shaders are turned on in the game's Video settings, as on the
+/// Lads 1.20.1 profiles (<see cref="GraphicsRenderer.PrepareAsync"/>).</param>
 public sealed record ExperienceDefinition(
     string Id,
     string Title,
@@ -27,7 +29,8 @@ public sealed record ExperienceDefinition(
     int RecommendedRamMb,
     string PackArchiveUrl = "",
     string PackArchiveSha256 = "",
-    bool InviteOnly = false
+    bool InviteOnly = false,
+    bool ShadersOnDemand = false
 );
 
 /// <summary>
@@ -93,7 +96,8 @@ public static class ExperiencesService
         RecommendedRamMb: 10240, // 6 GB fails: the pack holds 7.8 GB of live heap
         // A new pack build changes this one line (file name and checksum).
         PackArchiveUrl: "https://bot.arashyt.ca/packs/arash-ryleigh-1.21.1-1.0.20-ad2ef2a0b0cd5444.zip", PackArchiveSha256: "2F646E81E1DB8664DFDB9EA711E50BCDABD53681CF13A56A9B6CD5FF79051DE3",
-        InviteOnly: true
+        InviteOnly: true,
+        ShadersOnDemand: true
     );
 
     public static readonly IReadOnlyList<ExperienceDefinition> AllExperiences = new[] { LadsSmpReborn, ZeroSmp, ArashRyleigh };

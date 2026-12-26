@@ -33,6 +33,8 @@ public static class GraphicsRenderer
     /// <summary>Iris is only loaded while shaders are on. 26.x: shaders on = OpenGL, off = Vulkan. 1.20.1 has no Vulkan (OpenGL always),
     /// so there the same choice only decides whether Iris is suspended.</summary>
     public static bool SupportsShaderToggle(string version) => SupportsVulkan(version) || version == "1.20.1";
+    // An Experience with ShadersOnDemand gets the switch on a version that otherwise has none (Sunflower MC, 1.21.1).
+    private static bool HasShaderToggle(string version, bool shadersOnDemand) => shadersOnDemand || SupportsShaderToggle(version);
     public static string Normalize(string? value) => value == OpenGl ? OpenGl : Vulkan;
     /// <summary>This profile's last launch: whether it used Vulkan and the mods suspended for it.</summary>
     public sealed record State(bool Vulkan, string[] SuspendedMods);
@@ -94,9 +96,9 @@ public static class GraphicsRenderer
     /// <summary>1.20.1 had no shader switch (Iris was simply on). On the first launch under it (no choice and no renderer state yet),
     /// a game folder whose Iris config has a shader pack switched on keeps shaders on: the choice is written once. Every other folder
     /// starts with shaders off. True when it wrote the choice.</summary>
-    public static async Task<bool> MigrateShadersAsync(string game, string version, CancellationToken token = default)
+    public static async Task<bool> MigrateShadersAsync(string game, string version, CancellationToken token = default, bool shadersOnDemand = false)
     {
-        if (SupportsVulkan(version) || !SupportsShaderToggle(version)) return false;
+        if (SupportsVulkan(version) || !HasShaderToggle(version, shadersOnDemand)) return false;
         string choice = Path.Combine(game, ChoiceFile);
         if (File.Exists(choice) || File.Exists(Path.Combine(game, StateFile)) || !ShaderPackOn(Path.Combine(game, "config", "iris.properties"))) return false;
         if (SafeFileOps.IsLink(choice)) return false;
@@ -136,15 +138,17 @@ public static class GraphicsRenderer
 
     /// <param name="renameJars">Modpacks: the suspended jars are renamed here (<c>.jar</c> to <c>.jar.disabled</c> and back). Profiles
     /// leave that to ClientModInstaller, which keeps the choices and also holds back pack mods it has not downloaded yet.</param>
+    /// <param name="shadersOnDemand">The instance's Experience has the shader switch although its version is not in
+    /// <see cref="SupportsShaderToggle"/>.</param>
     public static async Task<IReadOnlySet<string>> PrepareAsync(string game, string version, string? preference,
-        Action<string>? report = null, CancellationToken token = default, bool renameJars = false)
+        Action<string>? report = null, CancellationToken token = default, bool renameJars = false, bool shadersOnDemand = false)
     {
         token.ThrowIfCancellationRequested();
         game = Path.GetFullPath(game);
         Directory.CreateDirectory(game);
         File.Delete(Path.Combine(game, RelaunchFile)); // one left over from an earlier run must not restart this one at its exit
-        if (await MigrateShadersAsync(game, version, token)) preference = OpenGl;
-        var plan = Decide(game, version, preference);
+        if (await MigrateShadersAsync(game, version, token, shadersOnDemand)) preference = OpenGl;
+        var plan = Decide(game, version, preference, shadersOnDemand);
         var mods = Path.Combine(game, "mods");
         var jars = Directory.Exists(mods)
             ? Directory.EnumerateFiles(mods).Where(p => p.EndsWith(".jar", StringComparison.OrdinalIgnoreCase) || p.EndsWith(".jar" + Disabled, StringComparison.OrdinalIgnoreCase))
@@ -158,7 +162,7 @@ public static class GraphicsRenderer
                 .Select(j => j.Info!.Id));
         bool modsChange = !suspended.SetEquals(previous);
         // Always written once: the game takes the file for "the launcher started me" (it restarts the game for the shader toggle).
-        bool writeState = modsChange || (state != null && state.Vulkan != plan.Vulkan) || (state == null && SupportsShaderToggle(version));
+        bool writeState = modsChange || (state != null && state.Vulkan != plan.Vulkan) || (state == null && HasShaderToggle(version, shadersOnDemand));
         bool writeTracking = plan.New != (plan.Old ?? new OptionsState(null, null));
         // Another copy of this profile may be running (Allow launching multiple copies): only a change to what it uses is refused.
         if ((plan.WriteOptions || modsChange) && RunningGameMarker.IsRunning(game))
@@ -196,7 +200,7 @@ public static class GraphicsRenderer
     // options.txt is shared between profiles of every version. The launcher choice is written once after it changes;
     // otherwise Minecraft's own value stays (its crash fallback, an in-game change). A 1.21.x save drops the 26.x-only key:
     // then the value the game last saved comes back, which 1.21.x launches record while the key is still there.
-    private static Plan Decide(string game, string version, string? preference)
+    private static Plan Decide(string game, string version, string? preference, bool shadersOnDemand = false)
     {
         var options = Path.Combine(game, "options.txt");
         var lines = File.Exists(options) ? File.ReadAllLines(options).ToList() : new List<string>();
@@ -207,7 +211,7 @@ public static class GraphicsRenderer
         bool native = SupportsVulkan(version);
         var value = !native ? saved : old?.Applied != choice ? launcher : saved ?? old?.Saved ?? launcher;
         bool vulkan = native && value == "\"vulkan\"";
-        return new(lines, value, native && value != saved, vulkan, native ? vulkan : SupportsShaderToggle(version) && choice == Vulkan, old,
+        return new(lines, value, native && value != saved, vulkan, native ? vulkan : HasShaderToggle(version, shadersOnDemand) && choice == Vulkan, old,
             new OptionsState(native ? choice : old?.Applied, value ?? old?.Saved));
     }
 
