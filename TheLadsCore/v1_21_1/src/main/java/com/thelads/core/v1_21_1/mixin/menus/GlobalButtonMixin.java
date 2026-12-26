@@ -2,6 +2,8 @@ package com.thelads.core.v1_21_1.mixin.menus;
 
 import com.thelads.core.client.title.ButtonLift;
 import com.thelads.core.client.title.TitleScreenTheme;
+import com.thelads.core.config.PackProfile;
+import com.thelads.core.v1_21_1.gui.PackWidgetSprites121;
 import com.thelads.core.v1_21_1.adapter.GuiGraphicsLadsAdapter121;
 import com.thelads.core.v1_21_1.gui.MessageIcons;
 import net.minecraft.client.Minecraft;
@@ -42,8 +44,13 @@ public abstract class GlobalButtonMixin extends AbstractWidget {
     private void ladsButton(GuiGraphics g, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         var adapter = new GuiGraphicsLadsAdapter121(g);
         float lift = ButtonLift.eased(this);
-        adapter.managed(() -> TitleScreenTheme.renderButtonSurface(adapter, getX(), getY(), getWidth(), getHeight(), isHoveredOrFocused(),
+        if (PackProfile.active()) {
+            PackWidgetSprites121.draw(g, !active ? "button_disabled" : isHoveredOrFocused() ? "button_highlighted" : "button",
+                getX(), getY(), getWidth(), getHeight(), alpha);
+        } else {
+            adapter.managed(() -> TitleScreenTheme.renderButtonSurface(adapter, getX(), getY(), getWidth(), getHeight(), isHoveredOrFocused(),
             isFocused(), active, alpha, lift));
+        }
         Font font = Minecraft.getInstance().font;
         int color = (active ? 0xFFFFFF : 0xA0A0A0) | Mth.ceil(alpha * 255.0f) << 24;
         // An icon before the label, the two centred together.
