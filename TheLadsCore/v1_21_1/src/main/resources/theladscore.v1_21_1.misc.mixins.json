@@ -30,6 +30,7 @@
     "FarBlockEntitiesMixin",
     "ItemModelGapsMixin",
     "InventoryTweaksMixin121",
-    "SlotLockGameModeMixin121"
+    "SlotLockGameModeMixin121",
+    "PlayerListAdvancementsAccessor121"
   ]
 }
