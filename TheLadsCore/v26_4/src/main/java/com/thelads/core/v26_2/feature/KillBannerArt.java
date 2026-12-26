@@ -49,7 +49,7 @@ final class KillBannerArt {
         long used;
     }
     private static final String DIR = "/assets/theladscore/killbanner/", SHADOW = DIR + "shadow.png",
-        MARK = DIR + "mark.png", MARK_THIN = DIR + "mark_thin.png", HEADSHOT = DIR + "headshot.png", HS_MARK = DIR + "hs_mark.png",
+        MARK = DIR + "mark.png", MARK_THIN = DIR + "mark_thin.png", HEADSHOT = DIR + "headshot.png",
         LABEL_BOX = DIR + "label_box.png";
     private static final Map<String, Sprite> SPRITES = new HashMap<>();
     private static final Map<KillBannerStyle, Live> LIVE = new EnumMap<>(KillBannerStyle.class);
@@ -74,7 +74,7 @@ final class KillBannerArt {
         still(g, style, variant, kills, l, g.guiWidth() / 2f, g.guiHeight() * .794f, scale(g, size), mark, label);
     }
 
-    /** The Kill Mark option, for the settings preview. */
+    /** The Headshot Mark option, for the settings preview. */
     private static boolean markOn() {
         return !(NativeQualityOfLife.module("KillBanner") instanceof KillBannerModule module) || module.killMark.get();
     }
@@ -184,11 +184,6 @@ final class KillBannerArt {
                 mark(g, sprite(MARK), 0, cy, style.markSize * es, l.markColor(), l.markAlpha());
             }
             if (label && l.labelAlpha() > 0) {
-                if (mark) {
-                    Sprite hsMark = sprite(HS_MARK);
-                    quad(g, hsMark, -hsMark.width() / 2f, style.markY(variant) * es + ey - hsMark.height() / 2f, 1f,
-                        argb(KillBannerPlayer.MARK_RED & 0xFFFFFF, l.labelAlpha()));
-                }
                 label(g, style, variant, 0, style.labelY, l.labelAlpha());
             }
         } finally {
