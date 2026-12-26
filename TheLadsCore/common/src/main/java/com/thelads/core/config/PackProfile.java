@@ -57,7 +57,7 @@ public final class PackProfile {
     public static boolean pinsHud(String module) { return active() && module != null && HUD_ON.contains(module); }
 
     /**
-     * The pack's HUD, put back: FPS top left, minimap top right with the coordinates under it, at the shipped options, all HUD
+     * The pack's HUD, put back: FPS top left with the coordinates under it, minimap top right, at the shipped options, all HUD
      * text purple with a shadow and drawn at most 60 times a second. Run on every config read and write, so neither an edited
      * file nor anything in the game changes it.
      */
@@ -81,10 +81,10 @@ public final class PackProfile {
         // Saved outright: a HUD with no saved place gets the shipped one back on the next start (FPS in the left column's group).
         pin(hud, "FPS", 5, 5, 0);
         pin(hud, "Minimap", 819, 70, 2); // 70: two toasts and a plaque's ribbon fit above it at 1080p
-        // Docked to the minimap, right edges level; the saved place only counts without a minimap.
-        hud.getPositions().put("Coordinates", new int[] {819, 190});
-        hud.setAnchor("Coordinates", new HudSettings.Anchor(819, 190, "Minimap",
-            new HudSettings.Axis(2, 2, -3, 0), new HudSettings.Axis(2, 0, 2, 0)));
+        // Docked under FPS, left edges level.
+        hud.getPositions().put("Coordinates", new int[] {5, 24});
+        hud.setAnchor("Coordinates", new HudSettings.Anchor(5, 24, "FPS",
+            new HudSettings.Axis(0, 0, 0, 0), new HudSettings.Axis(2, 0, 2, 0)));
         hud.replaceGroups(hud.getGroups().stream()
             .map(group -> group.stream().filter(name -> !HUD_ON.contains(name)).toList()).toList());
         hud.setHudScale(0);
