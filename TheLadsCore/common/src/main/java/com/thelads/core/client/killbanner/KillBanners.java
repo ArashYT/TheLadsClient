@@ -69,8 +69,21 @@ public final class KillBanners {
             return null;
         }
         if (pick.soundStyle() == null) return "";
-        int seq = Math.max(1, Math.min(pick.soundStyle().soundCount, TIMELINE.sequence()));
-        return "theladscore:" + pick.soundStyle().soundId(pick.soundStyle() == pick.style() ? pick.variant() : 0) + "_kill_" + seq;
+        return soundEvent(pick.soundStyle(), pick.soundStyle() == pick.style() ? pick.variant() : 0, TIMELINE.sequence(), TIMELINE.headshot());
+    }
+
+    private static final java.util.Map<String, Boolean> HEADSHOT_SOUNDS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * A skin's sound for the nth kill of a streak: "theladscore:&lt;skin&gt;_kill_&lt;n&gt;", or on a headshot
+     * "theladscore:&lt;skin&gt;_headshot_&lt;n&gt;" for a skin that has its own headshot sounds (Holo Meridian).
+     */
+    public static String soundEvent(KillBannerStyle style, int variant, int sequence, boolean headshot) {
+        int seq = Math.max(1, Math.min(style.soundCount, sequence));
+        String id = style.soundId(variant);
+        boolean own = headshot && HEADSHOT_SOUNDS.computeIfAbsent(id, k ->
+            KillBanners.class.getResource("/assets/theladscore/sounds/killbanner/" + k + "-headshot-1.ogg") != null);
+        return "theladscore:" + id + (own ? "_headshot_" : "_kill_") + seq;
     }
 
     /**

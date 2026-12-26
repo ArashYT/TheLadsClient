@@ -105,19 +105,7 @@ public enum KillBannerStyle {
     POPMONZ_CAPYBARA("popmonz-capybara", "POPMONZ - CAPYBARA", Type.COMPOSITE, 0f, 0f, 82.5f, -35.0f, 38f, 94.5f, false, true, true, true, true, 5, 0, 0, null, new String[] {"DEFAULT", "VARIANT 1"}, null),
     POPMONZ_CAT("popmonz-cat", "POPMONZ - CAT", Type.COMPOSITE, 0f, 0f, 82.5f, -20.0f, 38f, 94.5f, false, true, true, true, true, 5, 0, 0, null, new String[] {"DEFAULT", "VARIANT 1"}, null),
     POPMONZ_SQUID("popmonz-squid", "POPMONZ - SQUID", Type.COMPOSITE, 0f, 0f, 82.5f, -25.0f, 38f, 94.5f, false, true, true, true, true, 5, 0, 0, null, new String[] {"DEFAULT", "VARIANT 1"}, null),
-    PRIME_V26("prime-v26", "PRIME, V26", Type.COMPOSITE, 0f, 0f, 72.5f, -17.0f, 38f, 84.5f, false, true, true, true, true, 5, 0, 0, null, new String[] {"DEFAULT", "VARIANT 1", "VARIANT 2", "VARIANT 3"}, null),
-    SANDGOD("sandgod", "SAND GOD", Type.COMPOSITE, 0f, 0f, 82.0f, -20.0f, 38f, 94.0f, false, true, true, true, true, 5, 0, 0, null, new String[] {"DEFAULT", "VARIANT 1", "VARIANT 2"}, null),
-    CELADONDRAGON("celadondragon", "CELADON DRAGON", Type.COMPOSITE, 0f, 0f, 82.0f, -20.0f, 38f, 94.0f, false, true, true, true, true, 5, 0, 0, null, new String[] {"DEFAULT"}, null),
-    CRYSTALOATH("crystaloath", "CRYSTAL OATH", Type.COMPOSITE, 0f, 0f, 90.0f, -20.0f, 38f, 102.0f, false, true, true, true, true, 5, 0, 0, null, new String[] {"DEFAULT"}, null),
-    CRIMSON("crimson", "CRIMSON", Type.COMPOSITE, 0f, 0f, 94.0f, -20.0f, 38f, 106.0f, false, true, true, true, true, 5, 0, 0, null, new String[] {"DEFAULT"}, null),
-    BLAZINGSCALE("blazingscale", "BLAZING SCALE", Type.COMPOSITE, 0f, 0f, 82.0f, -20.0f, 38f, 94.0f, false, true, true, true, true, 5, 0, 0, null, new String[] {"DEFAULT"}, null),
-    NINETAILEDFOX("ninetailedfox", "NINE-TAILED FOX", Type.COMPOSITE, 0f, 0f, 108.0f, -20.0f, 38f, 120.0f, false, true, true, true, true, 5, 0, 0, null, new String[] {"DEFAULT", "VARIANT 1", "VARIANT 2"}, null),
-    INKSTRIKE("inkstrike", "INKSTRIKE", Type.COMPOSITE, 0f, 0f, 100.0f, -20.0f, 38f, 112.0f, false, true, true, true, true, 5, 0, 0, null, new String[] {"DEFAULT", "VARIANT 1", "VARIANT 2", "VARIANT 3"}, null),
-    UNDERWORLDDECREE("underworlddecree", "UNDERWORLD DECREE", Type.COMPOSITE, 0f, 0f, 96.0f, -20.0f, 38f, 108.0f, false, true, true, true, true, 5, 0, 0, null, new String[] {"DEFAULT", "VARIANT 1"}, null),
-    BLAZINGWING("blazingwing", "BLAZING WING", Type.COMPOSITE, 0f, 0f, 102.0f, -20.0f, 38f, 114.0f, false, true, true, true, true, 5, 0, 0, null, new String[] {"DEFAULT"}, null),
-    OVERDRIVEBEYOND("overdrivebeyond", "OVERDRIVE BEYOND", Type.COMPOSITE, 0f, 0f, 70.0f, -20.0f, 38f, 82.0f, false, true, true, true, true, 5, 0, 0, null, new String[] {"DEFAULT"}, null),
-    LIONDANCE("liondance", "LION DANCE", Type.COMPOSITE, 0f, 0f, 82.0f, -20.0f, 38f, 94.0f, false, true, true, true, true, 5, 0, 0, null, new String[] {"DEFAULT"}, null),
-    CELESTIALRADIANCE("celestialradiance", "CELESTIAL RADIANCE", Type.COMPOSITE, 0f, 0f, 86.0f, -20.0f, 38f, 98.0f, false, true, true, true, true, 5, 0, 0, null, new String[] {"DEFAULT"}, null);
+    PRIME_V26("prime-v26", "PRIME, V26", Type.COMPOSITE, 0f, 0f, 72.5f, -17.0f, 38f, 84.5f, false, true, true, true, true, 5, 0, 0, null, new String[] {"DEFAULT", "VARIANT 1", "VARIANT 2", "VARIANT 3"}, null);
 
     public enum Type {
         ANIMATED_STRIP,
@@ -135,6 +123,8 @@ public enum KillBannerStyle {
      * their Reaver and Rogue frames laid over the measured strips match at this scale.
      */
     public static final float ART_SCALE = .76f;
+    /** Width of the soft dark backdrop (shadow.png) behind a banner, in ring radii. */
+    public static final float SHADOW_SIZE = 3.2f;
 
     private static final Map<String, KillBannerStyle> BY_ID = new HashMap<>();
     /** Identical art kept once: "skin/file.png" to the copy shipped (tools/killbanner/dedupe_assets.py). */

@@ -86,7 +86,7 @@ final class KillBannerArt121 {
             pose.translate(-style.anchorX, -style.anchorY, 0);
             if (f.shadowAlpha() > 0) {
                 Sprite shadow = sprite(SHADOW);
-                float d = style.ring * 3.7f;
+                float d = style.ring * KillBannerStyle.SHADOW_SIZE;
                 quad(g, shadow, style.anchorX - d / 2, style.anchorY + f.iconY() - d / 2, d / shadow.width(), argb(0, f.shadowAlpha()));
             }
             if (f.drawnExit()) {
@@ -125,7 +125,7 @@ final class KillBannerArt121 {
             pose.scale(k * KillBannerStyle.ART_SCALE, k * KillBannerStyle.ART_SCALE, 1.0f);
             int accent = style.accent(variant), shade = grey(l.emblemShade());
             float r = style.ring, ey = l.emblemY(), es = l.emblemScale() * (mark ? l.emblemFlick() : 1);
-            if (l.shadowAlpha() > 0) centred(g, sprite(SHADOW), 0, 0, r * 3.7f / sprite(SHADOW).width(), argb(0, l.shadowAlpha()));
+            if (l.shadowAlpha() > 0) centred(g, sprite(SHADOW), 0, 0, r * KillBannerStyle.SHADOW_SIZE / sprite(SHADOW).width(), argb(0, l.shadowAlpha()));
             if (l.fx() >= 0) fx(g, style, variant, kills, l.fx(), accent);
             extras(g, KillBannerExtras.behind(style, variant, kills, l));
             if (style.type == KillBannerStyle.Type.BANNER_SWAP) {

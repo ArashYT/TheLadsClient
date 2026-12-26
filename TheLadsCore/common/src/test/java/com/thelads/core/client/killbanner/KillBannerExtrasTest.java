@@ -64,6 +64,12 @@ class KillBannerExtrasTest {
             "no halo stacked on the five-kill art");
         assertFalse(front(KillBannerStyle.CHAMPIONS2024, 1).isEmpty());
         assertTrue(front(KillBannerStyle.CHAMPIONS2024, 5).size() > front(KillBannerStyle.CHAMPIONS2024, 1).size());
+        assertEquals(1, behind(KillBannerStyle.CHAMPIONS2025, 3).size());
+        for (KillBannerStyle style : new KillBannerStyle[] {KillBannerStyle.CHAMPIONS2021, KillBannerStyle.CHAMPIONS2022,
+                KillBannerStyle.CHAMPIONS2023}) {
+            assertTrue(behind(style, 5).isEmpty(), "no golden glow behind the older Champions badges");
+            assertFalse(front(style, 5).isEmpty(), "they keep their shards");
+        }
     }
 
     @Test

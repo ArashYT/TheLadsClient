@@ -299,6 +299,36 @@
       "theladscore:killbanner/holomeridian-kill-5"
     ]
   },
+  "holomeridian_headshot_1": {
+    "category": "player",
+    "sounds": [
+      "theladscore:killbanner/holomeridian-headshot-1"
+    ]
+  },
+  "holomeridian_headshot_2": {
+    "category": "player",
+    "sounds": [
+      "theladscore:killbanner/holomeridian-headshot-2"
+    ]
+  },
+  "holomeridian_headshot_3": {
+    "category": "player",
+    "sounds": [
+      "theladscore:killbanner/holomeridian-headshot-3"
+    ]
+  },
+  "holomeridian_headshot_4": {
+    "category": "player",
+    "sounds": [
+      "theladscore:killbanner/holomeridian-headshot-4"
+    ]
+  },
+  "holomeridian_headshot_5": {
+    "category": "player",
+    "sounds": [
+      "theladscore:killbanner/holomeridian-headshot-5"
+    ]
+  },
   "champions2025_kill_1": {
     "category": "player",
     "sounds": [
@@ -2853,366 +2883,6 @@
     "category": "player",
     "sounds": [
       "theladscore:killbanner/prime-kill-5"
-    ]
-  },
-  "sandgod_kill_1": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/sovereign-kill-1"
-    ]
-  },
-  "sandgod_kill_2": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/sovereign-kill-2"
-    ]
-  },
-  "sandgod_kill_3": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/sovereign-kill-3"
-    ]
-  },
-  "sandgod_kill_4": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/sovereign-kill-4"
-    ]
-  },
-  "sandgod_kill_5": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/sovereign-kill-5"
-    ]
-  },
-  "celadondragon_kill_1": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/elderflame-kill-1"
-    ]
-  },
-  "celadondragon_kill_2": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/elderflame-kill-2"
-    ]
-  },
-  "celadondragon_kill_3": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/elderflame-kill-3"
-    ]
-  },
-  "celadondragon_kill_4": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/elderflame-kill-4"
-    ]
-  },
-  "celadondragon_kill_5": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/elderflame-kill-5"
-    ]
-  },
-  "crystaloath_kill_1": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/cryostasis-kill-1"
-    ]
-  },
-  "crystaloath_kill_2": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/cryostasis-kill-2"
-    ]
-  },
-  "crystaloath_kill_3": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/cryostasis-kill-3"
-    ]
-  },
-  "crystaloath_kill_4": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/cryostasis-kill-4"
-    ]
-  },
-  "crystaloath_kill_5": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/cryostasis-kill-5"
-    ]
-  },
-  "crimson_kill_1": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/ruination-kill-1"
-    ]
-  },
-  "crimson_kill_2": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/ruination-kill-2"
-    ]
-  },
-  "crimson_kill_3": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/ruination-kill-3"
-    ]
-  },
-  "crimson_kill_4": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/ruination-kill-4"
-    ]
-  },
-  "crimson_kill_5": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/ruination-kill-5"
-    ]
-  },
-  "blazingscale_kill_1": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/imperium-kill-1"
-    ]
-  },
-  "blazingscale_kill_2": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/imperium-kill-2"
-    ]
-  },
-  "blazingscale_kill_3": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/imperium-kill-3"
-    ]
-  },
-  "blazingscale_kill_4": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/imperium-kill-4"
-    ]
-  },
-  "blazingscale_kill_5": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/imperium-kill-5"
-    ]
-  },
-  "ninetailedfox_kill_1": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/ayakashi-kill-1"
-    ]
-  },
-  "ninetailedfox_kill_2": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/ayakashi-kill-2"
-    ]
-  },
-  "ninetailedfox_kill_3": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/ayakashi-kill-3"
-    ]
-  },
-  "ninetailedfox_kill_4": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/ayakashi-kill-4"
-    ]
-  },
-  "ninetailedfox_kill_5": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/ayakashi-kill-5"
-    ]
-  },
-  "inkstrike_kill_1": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/oni-kill-1"
-    ]
-  },
-  "inkstrike_kill_2": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/oni-kill-2"
-    ]
-  },
-  "inkstrike_kill_3": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/oni-kill-3"
-    ]
-  },
-  "inkstrike_kill_4": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/oni-kill-4"
-    ]
-  },
-  "inkstrike_kill_5": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/oni-kill-5"
-    ]
-  },
-  "underworlddecree_kill_1": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/forsaken-kill-1"
-    ]
-  },
-  "underworlddecree_kill_2": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/forsaken-kill-2"
-    ]
-  },
-  "underworlddecree_kill_3": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/forsaken-kill-3"
-    ]
-  },
-  "underworlddecree_kill_4": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/forsaken-kill-4"
-    ]
-  },
-  "underworlddecree_kill_5": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/forsaken-kill-5"
-    ]
-  },
-  "blazingwing_kill_1": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/solarstride-kill-1"
-    ]
-  },
-  "blazingwing_kill_2": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/solarstride-kill-2"
-    ]
-  },
-  "blazingwing_kill_3": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/solarstride-kill-3"
-    ]
-  },
-  "blazingwing_kill_4": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/solarstride-kill-4"
-    ]
-  },
-  "blazingwing_kill_5": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/solarstride-kill-5"
-    ]
-  },
-  "overdrivebeyond_kill_1": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/overdrive-kill-1"
-    ]
-  },
-  "overdrivebeyond_kill_2": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/overdrive-kill-2"
-    ]
-  },
-  "overdrivebeyond_kill_3": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/overdrive-kill-3"
-    ]
-  },
-  "overdrivebeyond_kill_4": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/overdrive-kill-4"
-    ]
-  },
-  "overdrivebeyond_kill_5": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/overdrive-kill-5"
-    ]
-  },
-  "liondance_kill_1": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/valianthero-kill-1"
-    ]
-  },
-  "liondance_kill_2": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/valianthero-kill-2"
-    ]
-  },
-  "liondance_kill_3": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/valianthero-kill-3"
-    ]
-  },
-  "liondance_kill_4": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/valianthero-kill-4"
-    ]
-  },
-  "liondance_kill_5": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/valianthero-kill-5"
-    ]
-  },
-  "celestialradiance_kill_1": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/sentinelsoflight-kill-1"
-    ]
-  },
-  "celestialradiance_kill_2": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/sentinelsoflight-kill-2"
-    ]
-  },
-  "celestialradiance_kill_3": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/sentinelsoflight-kill-3"
-    ]
-  },
-  "celestialradiance_kill_4": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/sentinelsoflight-kill-4"
-    ]
-  },
-  "celestialradiance_kill_5": {
-    "category": "player",
-    "sounds": [
-      "theladscore:killbanner/sentinelsoflight-kill-5"
     ]
   }
 }

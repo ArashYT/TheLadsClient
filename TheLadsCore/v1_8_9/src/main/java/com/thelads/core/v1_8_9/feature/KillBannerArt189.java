@@ -144,7 +144,7 @@ final class KillBannerArt189 {
             GlStateManager.translate(-style.anchorX, -style.anchorY, 0.0F);
             if (f.shadowAlpha() > 0) {
                 Sprite shadow = sprite(SHADOW);
-                float d = style.ring * 3.7f;
+                float d = style.ring * KillBannerStyle.SHADOW_SIZE;
                 quad(shadow, style.anchorX - d / 2, style.anchorY + f.iconY() - d / 2, d / shadow.width, argb(0, f.shadowAlpha()));
             }
             if (f.drawnExit()) {
@@ -178,7 +178,7 @@ final class KillBannerArt189 {
             GlStateManager.scale(k * KillBannerStyle.ART_SCALE, k * KillBannerStyle.ART_SCALE, 1.0F);
             int accent = style.accent(variant), shade = grey(l.emblemShade());
             float r = style.ring, ey = l.emblemY(), es = l.emblemScale() * (mark ? l.emblemFlick() : 1);
-            if (l.shadowAlpha() > 0) centred(sprite(SHADOW), 0, 0, r * 3.7f / sprite(SHADOW).width, argb(0, l.shadowAlpha()));
+            if (l.shadowAlpha() > 0) centred(sprite(SHADOW), 0, 0, r * KillBannerStyle.SHADOW_SIZE / sprite(SHADOW).width, argb(0, l.shadowAlpha()));
             if (l.fx() >= 0) fx(style, variant, kills, l.fx(), accent);
             extras(KillBannerExtras.behind(style, variant, kills, l));
             if (style.type == KillBannerStyle.Type.BANNER_SWAP) {

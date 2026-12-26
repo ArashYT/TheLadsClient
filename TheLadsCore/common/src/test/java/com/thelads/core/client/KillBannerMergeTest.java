@@ -45,6 +45,30 @@ class KillBannerMergeTest {
         assertEquals(KillBannerStyle.ION.ringAsset(), KillBannerStyle.ION.ringAsset(3), "the same line keeps its ring");
     }
 
+    /** Skin picks are saved as indexes. The VALORANT Mobile sets, taken out again, were the 12 after PRIME, V26. */
+    @Test
+    void savedSkinPicksKeepTheirSkinAndARemovedOneLoadsAsTheDefault() {
+        KillBannerModule module = new KillBannerModule();
+        load(module.bannerStyle, 95);
+        load(module.customVisual, 94);
+        load(module.customSound, 17);
+        assertSame(KillBannerStyle.PRIME_V26, KillBannerModule.skin(module.bannerStyle.getIndex()));
+        assertSame(KillBannerStyle.PRIME_V26, KillBannerModule.visualOrSoundSkin(module.customVisual.getIndex()));
+        assertSame(KillBannerStyle.CHAMPIONS2021, KillBannerModule.visualOrSoundSkin(module.customSound.getIndex()));
+        for (int gone = 0; gone < 12; gone++) {
+            load(module.bannerStyle, 96 + gone);
+            load(module.customVisual, 95 + gone);
+            load(module.customSound, 95 + gone);
+            assertSame(KillBannerStyle.DEFAULT, KillBannerModule.skin(module.bannerStyle.getIndex()));
+            assertSame(KillBannerStyle.DEFAULT, KillBannerModule.visualOrSoundSkin(module.customVisual.getIndex()));
+            assertSame(KillBannerStyle.DEFAULT, KillBannerModule.visualOrSoundSkin(module.customSound.getIndex()));
+        }
+    }
+
+    private static void load(com.thelads.core.config.DropdownOption option, int saved) {
+        option.load(new com.google.gson.JsonPrimitive(saved));
+    }
+
     @Test
     void bundlesBecomeOneSkin() {
         assertEquals("ORA BY ONETAP", KillBannerStyle.ORABYONETAP_IGNITION.displayName);
