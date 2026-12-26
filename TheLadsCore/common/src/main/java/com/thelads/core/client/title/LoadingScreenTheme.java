@@ -9,8 +9,10 @@ import com.thelads.core.client.gui.LadsPalette;
  */
 public final class LoadingScreenTheme {
     /** Classpath PNG, read straight from the jar: resource packs are not loaded yet at startup. */
-    public static final String LOGO = "/assets/theladscore/textures/gui/loading_logo.png";
-    public static final int LOGO_WIDTH = 1024, LOGO_HEIGHT = 163;
+    // The property, not PackProfile: the Forge early window compiles this file without the config package.
+    private static final boolean PACK = "arash-ryleigh".equals(System.getProperty("lads.packProfile"));
+    public static final String LOGO = PACK ? "/assets/theladscore/logo/lads_client_2line_sunflower.png" : "/assets/theladscore/textures/gui/loading_logo.png";
+    public static final int LOGO_WIDTH = PACK ? 934 : 1024, LOGO_HEIGHT = PACK ? 584 : 163;
     public static final int DOTS = 5;
     private static final double CYCLE = 5.5, DOT_DELAY = .24;
     // Keyframes of one dot (fraction of the cycle, degrees clockwise from 12 o'clock): a fast start from the bottom, a slow
@@ -56,7 +58,8 @@ public final class LoadingScreenTheme {
         int bg = getBackgroundColor();
         for (int i = 0; i < 32; i++)
             g.fill(0, i * height / 32, width, (i + 1) * height / 32, fade(mix(LadsPalette.BACKGROUND, bg, i / 31f), alpha));
-        int logoWidth = Math.max(1, Math.min(width * 46 / 100, height * 2));
+        // The pack's two-line logo is far taller than the wordmark: narrower, so the dots and the bar keep their room.
+        int logoWidth = Math.max(1, PACK ? Math.min(width * 30 / 100, height * 2 / 3) : Math.min(width * 46 / 100, height * 2));
         int logoHeight = logoWidth * LOGO_HEIGHT / LOGO_WIDTH;
         int cx = width / 2, logoY = height * 2 / 5 - logoHeight / 2;
         // A soft band of light behind the wordmark: rows fading out from its centre line.
