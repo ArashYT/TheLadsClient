@@ -73,8 +73,6 @@ public abstract class PauseScreenMixin extends Screen {
                 } else if (widget instanceof Button btn && btn.getMessage().getString().equals(Component.translatable("menu.shareToLan").getString())) {
                     btn.visible = false;
                     removeWidget(btn);
-                    addRenderableWidget(Button.builder(Component.literal("Multiplayer Options"),
-                        b -> minecraft.setScreen(new HostScreen1201(this))).build());
                     changed = true;
                 }
             }
@@ -205,6 +203,11 @@ public abstract class PauseScreenMixin extends Screen {
             button -> minecraft.setScreen(new CosmeticsScreen1201(this))).width(204).build(), 2);
         ladsPauseRows.addChild(Button.builder(SocialBridge1201.friendsButtonLabel(),
             button -> minecraft.setScreen(new FriendsScreen1201(this))).width(204).build(), 2);
+        // Always there for the world's owner: vanilla leaves "Open to LAN" out once the world is open.
+        if (minecraft.hasSingleplayerServer()) {
+            ladsPauseRows.addChild(Button.builder(Component.literal("Multiplayer Options"),
+                button -> minecraft.setScreen(new HostScreen1201(this))).width(204).build(), 2);
+        }
         if (ReplayScreens1201.available()) {
             ladsPauseRows.addChild(Button.builder(Component.literal("Replays"),
                 button -> ReplayScreens1201.open(this)).width(204).build(), 2);
