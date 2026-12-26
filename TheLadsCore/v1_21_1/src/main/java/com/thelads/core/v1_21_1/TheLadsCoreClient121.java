@@ -48,6 +48,7 @@ public class TheLadsCoreClient121 implements ClientModInitializer {
 
         ExternalModSettings121.register();
         com.thelads.core.v1_21_1.gui.ResourcifyBackStack121.register(); // leak fix: Mod Menu's config probe left every Mods screen on Resourcify's back stack
+        com.thelads.core.v1_21_1.perf.AdvancementCleanup121.register(); // leak fix: fake players' advancement triggers kept every closed world
         com.thelads.core.v1_21_1.gui.ShaderToggleScreen121.register(); // Iris only while shaders are on (the launcher suspends it)
         com.thelads.core.v1_21_1.feature.ebe.BakedBlockEntities121.init();
 
