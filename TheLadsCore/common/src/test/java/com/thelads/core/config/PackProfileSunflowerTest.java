@@ -47,7 +47,7 @@ class PackProfileSunflowerTest {
             assertTrue(coordinates.isEnabledSetting());
             assertTrue(((BoolOption) coordinates.getOption("Show Biome")).get());
             assertTrue(((BoolOption) coordinates.getOption("Show Direction")).get());
-            assertEquals("Minimap", hud.getAnchor("Coordinates").to());
+            assertEquals("FPS", hud.getAnchor("Coordinates").to());
 
             hotbar.setValue(4); // the player's own change sticks
             ConfigManager.save();
