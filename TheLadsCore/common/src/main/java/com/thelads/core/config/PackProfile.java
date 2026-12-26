@@ -19,7 +19,7 @@ public final class PackProfile {
     private static final String ARASH_RYLEIGH = "arash-ryleigh";
 
     private static final Set<String> ARASH_RYLEIGH_MODULES = Set.of(
-        "Async", "DynamicFPS", "Input Optimizer", "LogPruner", "Low Latency", "Particle Core", "Rentities", "Threads",
+        "Async", "DynamicFPS", "EntityCulling", "Input Optimizer", "LogPruner", "Low Latency", "Particle Core", "Rentities", "Threads",
         "AppleSkin", "BetterF3", "BetterStats", "Chat", "Crosshair Tweaks", "Instant Hotbar", "TabList", "TitleScreen",
         "TitleTweaker", "ToastControl",
         "Clumps", "Cloud Height", "Raised", "SkinLayers", "Wavy Capes",
