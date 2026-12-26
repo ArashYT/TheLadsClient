@@ -124,7 +124,7 @@ public enum KillBannerStyle {
      */
     public static final float ART_SCALE = .76f;
     /** Width of the soft dark backdrop (shadow.png) behind a banner, in ring radii. */
-    public static final float SHADOW_SIZE = 4.5f;
+    public static final float SHADOW_SIZE = 3.2f;
 
     private static final Map<String, KillBannerStyle> BY_ID = new HashMap<>();
     /** Identical art kept once: "skin/file.png" to the copy shipped (tools/killbanner/dedupe_assets.py). */
