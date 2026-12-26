@@ -4425,7 +4425,7 @@
           "control": "FULL"
         },
         {
-          "name": "Kill Mark",
+          "name": "Headshot Mark",
           "type": "bool",
           "default": true,
           "control": "FULL"

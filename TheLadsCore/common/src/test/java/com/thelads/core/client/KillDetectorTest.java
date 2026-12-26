@@ -518,7 +518,7 @@ class KillDetectorTest {
     @Test void headshotOptionsStartOn() {
         KillBannerModule module = new KillBannerModule();
         assertTrue(module.headshotBanner.get(), "the HEADSHOT banner shows from the start");
-        assertTrue(module.killMark.get(), "and so does the kill mark");
+        assertTrue(module.killMark.get(), "and so does the headshot mark");
         assertEquals(KillBannerModule.HEADSHOTS_HEAD_HITS, module.headshots.getIndex(), "headshots mean head hits");
     }
 

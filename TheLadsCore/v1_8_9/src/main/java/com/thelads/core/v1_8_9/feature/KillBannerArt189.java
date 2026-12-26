@@ -87,7 +87,7 @@ final class KillBannerArt189 {
         }
     }
     private static final String DIR = "/assets/theladscore/killbanner/", SHADOW = DIR + "shadow.png",
-        MARK = DIR + "mark.png", MARK_THIN = DIR + "mark_thin.png", HEADSHOT = DIR + "headshot.png", HS_MARK = DIR + "hs_mark.png",
+        MARK = DIR + "mark.png", MARK_THIN = DIR + "mark_thin.png", HEADSHOT = DIR + "headshot.png",
         LABEL_BOX = DIR + "label_box.png";
     private static final Map<String, Sprite> SPRITES = new HashMap<>();
     private static final Map<KillBannerStyle, Art> ART = new EnumMap<>(KillBannerStyle.class);
@@ -123,7 +123,7 @@ final class KillBannerArt189 {
         still(style, variant, kills, l, guiWidth / 2f, guiHeight * .794f, guiHeight * KillBannerStyle.SCREEN_SCALE / 1080f * size, mark, label);
     }
 
-    /** The Kill Mark option, for the settings preview. */
+    /** The Headshot Mark option, for the settings preview. */
     /** The Headshot Banner option, for the settings preview. */
     private static boolean labelOn() {
         return !(Options189.module("KillBanner") instanceof KillBannerModule) || ((KillBannerModule) Options189.module("KillBanner")).headshotBanner.get();
@@ -221,11 +221,6 @@ final class KillBannerArt189 {
                 mark(sprite(MARK), 0, cy, style.markSize * es, l.markColor(), l.markAlpha());
             }
             if (label && l.labelAlpha() > 0) {
-                if (mark) {
-                    Sprite hsMark = sprite(HS_MARK);
-                    quad(hsMark, -hsMark.width / 2f, style.markY(variant) * es + ey - hsMark.height / 2f, 1f,
-                        argb(KillBannerPlayer.MARK_RED & 0xFFFFFF, l.labelAlpha()));
-                }
                 label(style, variant, 0, style.labelY, l.labelAlpha());
             }
         } finally {
@@ -411,7 +406,6 @@ final class KillBannerArt189 {
             paths.add(style.tintAsset());
             if (style.heart) paths.add(style.heartAsset());
         } else {
-            paths.add(HS_MARK);
             if (style.type == KillBannerStyle.Type.BANNER_SWAP) {
                 for (int kills = 1; kills <= 5; kills++) paths.add(style.swapAsset(kills));
             } else {

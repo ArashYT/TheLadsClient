@@ -91,8 +91,8 @@ public class KillBannerModule extends Module {
     public final DropdownOption headshots = new DropdownOption("Headshots", HEADSHOTS_HEAD_HITS, "Head hits", "Every kill");
     /** The HEADSHOT banner on a headshot kill: the skin's box under the banner (a new name, so it starts on for everyone). */
     public final BoolOption headshotBanner = new BoolOption("Headshot Banner", true);
-    /** The kill mark: the red X on the emblem and its red strobe as the kill lands. */
-    public final BoolOption killMark = new BoolOption("Kill Mark", true);
+    /** On a headshot kill: the red mark on the emblem's head and its red strobe as the kill lands. */
+    public final BoolOption killMark = new BoolOption("Headshot Mark", true);
     public final ColorOption textColor = new ColorOption("Text Color", false, 0xFFFF0000); // the Base style's label
     public final BoolOption sound = new BoolOption("Sound", true);
     public final SliderOption volume = new SliderOption("Volume", .6, 0, 1, .05);

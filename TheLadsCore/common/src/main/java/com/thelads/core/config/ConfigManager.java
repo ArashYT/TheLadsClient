@@ -235,6 +235,7 @@ public class ConfigManager {
             migrateUnfocusedCap(modulesJson);
             migrateHitIndicatorSize(modulesJson);
             migrateTitleScale(modulesJson);
+            migrateHeadshotMark(modulesJson);
             java.util.Set<String> known = new java.util.HashSet<>();
             for (Module m : ModuleManager.getInstance().getModules()) {
                 known.add(m.getName());
@@ -596,6 +597,13 @@ public class ConfigManager {
     private static boolean changed(JsonObject module) {
         JsonElement time = module.get("lastModified");
         return time != null && time.isJsonPrimitive() && time.getAsJsonPrimitive().isNumber() && time.getAsLong() != 0;
+    }
+
+    /** Kill Banner's "Kill Mark" is now "Headshot Mark": the player's on/off carries over. */
+    static void migrateHeadshotMark(JsonObject modules) {
+        if (modules.get("KillBanner") instanceof JsonObject banner && banner.get("options") instanceof JsonObject options
+                && options.has("Kill Mark") && !options.has("Headshot Mark"))
+            options.add("Headshot Mark", options.remove("Kill Mark"));
     }
 
     /** 1.9.2 grouped the 6 Hypixel modules into "HYPIXEL Mods": each old module's on/off becomes its switch, its options "<module>: <option>". */
