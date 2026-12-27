@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Pack Profiles: a Profiles button under the pack screen's Sort button (PackFilterMixin), top right in the header. */
+/** Pack Profiles: a Profiles button top right in the pack screen header, under the corner Resourcify uses for its icons. */
 @Mixin(PackSelectionScreen.class)
 abstract class PackScreenMixin26 extends Screen {
     @Shadow @Final private PackSelectionModel model;

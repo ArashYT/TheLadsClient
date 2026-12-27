@@ -61,7 +61,8 @@ public abstract class PackFilterMixin extends Screen implements FolderNav26 {
             ladsSort = !ladsSort;
             b.setMessage(Component.literal(ladsSort ? "Sort: name" : "Sort: default"));
             updateFilteredEntries(search.getValue());
-        }).bounds(width - 118, 5, 112, 20).build());
+        // Under the version filter: Resourcify draws its download and add icons in the top right corner.
+        }).bounds(6, 27, 112, 20).build());
     }
 
     /**
