@@ -26,7 +26,8 @@
       "com.thelads.core.v1_21_1.embedded.EmbeddedModsMain"
     ],
     "client": [
-      "com.thelads.core.v1_21_1.TheLadsCoreClient121"
+      "com.thelads.core.v1_21_1.TheLadsCoreClient121",
+      "com.thelads.core.v1_21_1.compat.AnimatedHeartsPack121"
     ]
   },
   "mixins": [
