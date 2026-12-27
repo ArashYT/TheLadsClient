@@ -190,11 +190,25 @@ public final class LadsNetwork {
     private static boolean movingToLatest;
 
     /**
+     * Whether a game that is not the latest client is moved to it on {@code address}. A client profile: anywhere on the network.
+     * A modpack: only at the network's own address, because a pack's own server can sit on a subdomain too (Sunflower MC's does)
+     * and that one needs the pack; moving away from it closed the game on every join.
+     */
+    static boolean movesToLatest(String address, boolean modpack) {
+        if (!isAddress(address)) return false;
+        if (!modpack) return true;
+        String a = address.trim().toLowerCase(Locale.ROOT);
+        int port = a.lastIndexOf(':');
+        String host = (port > 0 ? a.substring(0, port) : a).replaceAll("\\.+$", "");
+        return host.equals(ADDRESS) || host.equals("arashyt.ca");
+    }
+
+    /**
      * On the network in an older version or a modpack: asks the launcher for {@link VersionSwitch#LATEST} with this server and
      * closes the game; the launcher starts it and joins again. Once per session; nothing happens without the launcher's version file.
      */
     private static void moveToLatest(LadsGameBridge bridge) {
-        if (movingToLatest || bridge == null || !bridge.isIngame() || !isConnected(bridge)) return;
+        if (movingToLatest || bridge == null || !bridge.isIngame() || !movesToLatest(bridge.getServerAddress(), !titleButton())) return;
         java.nio.file.Path dir = com.thelads.core.client.util.ClientPaths.getBaseDir();
         if (!VersionSwitch.isOffLatest(dir)) return;
         movingToLatest = true;
