@@ -29,8 +29,9 @@ public class VersionSwitchScreen1201 extends Screen {
         if (pendingVersion == null) {
             // The launcher's versions without the running one (the supported ones when it wrote no list).
             List<String> versions = VersionSwitch.available(RUNNING);
-            int btnY = cardY + 60;
-            int btnHeight = 24;
+            int btnY = cardY + VersionSwitch.LIST_TOP;
+            int rowStep = VersionSwitch.rowStep(versions.size());
+            int btnHeight = Math.min(24, rowStep - 6);
             int btnWidth = cardWidth - 32;
 
             for (String v : versions) {
@@ -39,7 +40,7 @@ public class VersionSwitchScreen1201 extends Screen {
                     this.pendingVersion = ver;
                     rebuildWidgets();
                 }).bounds(cardX + 16, btnY, btnWidth, btnHeight).build());
-                btnY += btnHeight + 8;
+                btnY += rowStep;
             }
 
             addRenderableWidget(Button.builder(Component.literal("Cancel"), b -> onClose())
