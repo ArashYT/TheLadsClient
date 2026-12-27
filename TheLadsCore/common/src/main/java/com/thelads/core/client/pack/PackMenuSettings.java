@@ -85,6 +85,11 @@ public final class PackMenuSettings {
         return new int[]{width - w - 4, height - 25, w};
     }
 
+    /** Top of the 112 wide Profiles button on the versions with a two-row header: level with Sort, or under Resourcify's icons (they end at 30) where it would touch them. */
+    public static int profilesTop(int width) {
+        return width - 118 >= width / 2 + 204 ? 27 : 31;
+    }
+
     private static OldAnimationsModule oldAnimations() {
         Module m = ModuleManager.getInstance().getModule(OldAnimationsModule.NAME);
         return m instanceof OldAnimationsModule o ? o : null;

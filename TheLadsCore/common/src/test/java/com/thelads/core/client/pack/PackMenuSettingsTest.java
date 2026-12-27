@@ -55,5 +55,7 @@ class PackMenuSettingsTest {
         }
         assertEquals(6, PackMenuSettings.profilesButton(640, 360)[1]);
         assertEquals(215, PackMenuSettings.profilesButton(480, 240)[1]);
+        assertEquals(31, PackMenuSettings.profilesTop(472));
+        assertEquals(27, PackMenuSettings.profilesTop(960));
     }
 }
