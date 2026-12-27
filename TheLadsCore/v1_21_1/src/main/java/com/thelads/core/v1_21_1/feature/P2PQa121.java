@@ -55,12 +55,12 @@ public final class P2PQa121 {
             if (!(Minecraft.getInstance().screen instanceof DisconnectedScreen screen)) return null;
             StringBuilder text = new StringBuilder(screen.getTitle().getString());
             for (var field : DisconnectedScreen.class.getDeclaredFields()) {
-                if (!Component.class.isAssignableFrom(field.getType())) continue;
                 try {
                     field.setAccessible(true);
                     Object value = field.get(screen);
                     if (value instanceof Component c) text.append(" | ").append(c.getString());
-                } catch (ReflectiveOperationException ignored) { }
+                    else if (value != null && value.getClass().isRecord()) text.append(" | ").append(value); // DisconnectionDetails
+                } catch (ReflectiveOperationException | RuntimeException ignored) { }
             }
             return text.toString();
         }
