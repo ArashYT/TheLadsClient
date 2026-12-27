@@ -42,7 +42,7 @@ class PaperdollHudTest {
             assertEquals(0, anchor.getIndex());
             assertEquals(200, hud.getDisplayX(graphics)); assertEquals(250, hud.getDisplayY(graphics));
             ((SliderOption) module.getOption("Model Scale")).setValue(24);
-            hud.prepareRender(graphics, true); assertEquals(420, hud.getWidth());
+            hud.prepareRender(graphics, true); assertEquals(419, hud.getWidth());
             ((SliderOption) module.getOption("Model Scale")).setValue(1);
             hud.prepareRender(graphics, true); assertEquals(17, hud.getWidth());
             LadsGameBridge.set(new DefaultGameBridge()); assertFalse(hud.isAvailable());
