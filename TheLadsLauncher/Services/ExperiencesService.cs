@@ -95,7 +95,7 @@ public static class ExperiencesService
         IconAsset: "avares://TheLadsLauncher/Assets/arash_ryleigh_icon.png",
         RecommendedRamMb: 10240, // 6 GB fails: the pack holds 7.8 GB of live heap
         // A new pack build changes this one line (file name and checksum).
-        PackArchiveUrl: "https://bot.arashyt.ca/packs/arash-ryleigh-1.21.1-1.0.44-86c6e544bbb342dd.zip", PackArchiveSha256: "86C6E544BBB342DD730958B213F58164BC44F4ED1489D04B2336D56F86E1AE77",
+        PackArchiveUrl: "https://bot.arashyt.ca/packs/arash-ryleigh-1.21.1-1.0.45-e44ebd9920ce96db.zip", PackArchiveSha256: "780B97FE0703DEC39CF6F8821F14D2356206B92CA9FDEE8B781AE27699599251",
         InviteOnly: true,
         ShadersOnDemand: true
     );
