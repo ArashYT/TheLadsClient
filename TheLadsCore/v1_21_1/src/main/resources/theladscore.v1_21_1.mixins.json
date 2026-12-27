@@ -43,6 +43,7 @@
     "ZetaEventBusSynchronizedMixin",
     "ReceivingLevelScreenFastCloseMixin",
     "ChatScreenInputAccessor",
+    "PackUseDelayGateMixin",
     "CommandSuggestionsMixin",
     "KeepUiOpenCloseMixin",
     "KeepUiOpenScreenMixin",
