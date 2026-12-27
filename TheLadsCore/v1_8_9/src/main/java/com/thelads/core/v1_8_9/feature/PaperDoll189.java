@@ -83,6 +83,9 @@ public final class PaperDoll189 {
         float scale = height * 0.43f; // GUI pixels per block, as on 26.x
         GlStateManager.pushMatrix();
         try {
+            // The last rectangle leaves its own colour behind, and the lit model would take it (black in the settings preview).
+            GlStateManager.resetColor();
+            GlStateManager.color(1, 1, 1, 1);
             GlStateManager.enableColorMaterial();
             GlStateManager.enableDepth();
             GlStateManager.translate(x + width / 2f, y + height / 2f + player.height * scale / 2, 50);
