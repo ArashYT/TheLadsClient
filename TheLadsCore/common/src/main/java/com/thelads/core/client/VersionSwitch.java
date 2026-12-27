@@ -31,7 +31,15 @@ public final class VersionSwitch {
     /** The version the Lads Network wants its players on (the launcher's GameVersionPolicy.DefaultMinecraftVersion). */
     public static final String LATEST = SUPPORTED.get(0);
 
+    /** Where the version list starts and where Cancel starts, from the top of the 220 px card. */
+    public static final int LIST_TOP = 54, CANCEL_TOP = 186;
+
     private VersionSwitch() {}
+
+    /** Distance between two version buttons: 32 px, less when the list would run into Cancel. */
+    public static int rowStep(int versions) {
+        return Math.min(32, (CANCEL_TOP - LIST_TOP) / Math.max(1, versions));
+    }
 
     /** The running version as the launcher names it ("26.3", "Zero SMP"); {@code running} (this adapter's own) when the launcher wrote no file. */
     public static String current(String running) {

@@ -115,7 +115,8 @@ public class ETFConfigScreenSkinTool extends ETFScreenOldCompat {
         if (Minecraft.getInstance().player != null && thisETFPlayerTexture == null) {
             thisETFPlayerTexture = ETFManager.getInstance().PLAYER_TEXTURE_MAP.get(new ETFPlayerTexture.Key(
                     Minecraft.getInstance().player.getUUID(), ETFPlayerTexture.getClientPlayerSkin()));
-            if (thisETFPlayerTexture == null) {
+            // Lads: a default (offline) skin is never a downloaded one, so its entry left no image for the tool; the tool's own constructor reads it
+            if (thisETFPlayerTexture == null || ETFPlayerTexture.clientPlayerOriginalSkinImageForTool == null) {
                 ETFPlayerTexture etfPlayerTexture = new ETFPlayerTexture();
                 ETFManager.getInstance().PLAYER_TEXTURE_MAP.put(etfPlayerTexture.getKey(), etfPlayerTexture);
                 thisETFPlayerTexture = etfPlayerTexture;
@@ -133,6 +134,7 @@ public class ETFConfigScreenSkinTool extends ETFScreenOldCompat {
                 onExit();
                 ETFUtils2.logError("could not load tool as skin could not be loaded");
                 UScreen.setScreen(parent);
+                return; // Lads: onExit cleared thisETFPlayerTexture, which the buttons below read
 
             }
         }

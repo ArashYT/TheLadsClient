@@ -69,10 +69,9 @@ public abstract class GuiScreenResourcePacksMixin extends GuiScreen implements F
             PackMenuSettings.overlayLabel(OldAnimationsModule.Feature.LOW_FIRE));
         fire.enabled = PackMenuSettings.overlayAvailable();
         buttonList.add(fire);
-        // Pack Profiles: top right, beside the search box.
         if (PackMenuSettings.profiles()) {
-            int w = Math.max(50, Math.min(80, width / 2 - 98));
-            buttonList.add(new GuiButton(LADS_PROFILES_BUTTON_ID, width - w - 4, 6, w, 20, "Profiles"));
+            int[] at = PackMenuSettings.profilesButton(width, height);
+            buttonList.add(new GuiButton(LADS_PROFILES_BUTTON_ID, at[0], at[1], at[2], 20, "Profiles"));
         }
 
         // Vanilla lists the packs afresh only while nothing is changed (first open, or a re-init before any move); after a move it

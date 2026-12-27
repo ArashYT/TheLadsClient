@@ -110,7 +110,7 @@ static class QaShared
                 for (int number = 1; number <= EffectiveMaxGames; number++)
                     if (TryClaim(number) is { } slot)
                     {
-                        File.WriteAllText(Path.Combine(Root, ".qa-slot-last"), DateTime.UtcNow.Ticks.ToString());
+                        try { File.WriteAllText(Path.Combine(Root, ".qa-slot-last"), DateTime.UtcNow.Ticks.ToString()); } catch (IOException) { } // another run is writing the same moment: its stamp serves both
                         Console.WriteLine($"QA slot {number} of {MaxGames} claimed for {what}{(PlayingMonitor != null ? " [owner playing: 1 game on " + PlayingMonitor + "]" : "")} (free RAM {free:F1} GB, waited {wait.Elapsed.TotalSeconds:F0} s).");
                         return slot;
                     }

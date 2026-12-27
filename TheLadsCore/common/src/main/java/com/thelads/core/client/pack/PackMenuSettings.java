@@ -74,6 +74,29 @@ public final class PackMenuSettings {
         ConfigManager.saveLater();
     }
 
+    /**
+     * The Profiles button (x, y, width; 20 high) on the versions whose header is one row: top right, beside the search box. Resourcify's
+     * two icons end 204 right of the centre, so on a narrow screen it goes right of the overlay buttons in the bottom row instead.
+     */
+    public static int[] profilesButton(int width, int height) {
+        int w = Math.max(50, Math.min(80, width / 2 - 108));
+        if (width - w - 4 >= width / 2 + 204) return new int[]{width - w - 4, 6, w};
+        w = Math.min(80, width / 2 - 160); // from 2 right of Low Shield to 4 from the edge
+        if (w >= 50) return new int[]{width - w - 4, height - 25, w};
+        w = Math.max(42, Math.min(50, width / 2 - 158)); // 2 from the edge; the label is 41 wide
+        return new int[]{width - w - 2, height - 25, w};
+    }
+
+    /** Top of the 112 wide Profiles button on the versions with a two-row header: level with Sort, or under Resourcify's icons (they end at 30) where it would touch them. */
+    public static int profilesTop(int width) {
+        return width - 118 >= width / 2 + 204 ? 27 : 31;
+    }
+
+    /** Left edge of that Profiles button (it ends 6 from the right edge): narrower where 112 would touch the search box or the Sort button. */
+    public static int profilesLeft(int width) {
+        return Math.max(width - 118, Math.min(width / 2 + 119, width - 41));
+    }
+
     private static OldAnimationsModule oldAnimations() {
         Module m = ModuleManager.getInstance().getModule(OldAnimationsModule.NAME);
         return m instanceof OldAnimationsModule o ? o : null;

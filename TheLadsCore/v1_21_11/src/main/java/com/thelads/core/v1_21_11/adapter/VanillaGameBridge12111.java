@@ -390,6 +390,11 @@ public class VanillaGameBridge12111 implements LadsGameBridge {
             case "SPACE": return mc.options.keyJump.isDown();
             case "LMB": return mc.options.keyAttack.isDown();
             case "RMB": return mc.options.keyUse.isDown();
+            case "SNK":
+            case "SNEAK":
+            case "SHIFT": return mc.options.keyShift.isDown();
+            case "SPR":
+            case "SPRINT": return mc.options.keySprint.isDown();
             default: return false;
         }
     }

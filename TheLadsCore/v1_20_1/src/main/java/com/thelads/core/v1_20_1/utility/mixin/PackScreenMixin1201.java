@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Pack Profiles: a Profiles button in the pack screen's top right corner, beside the pack search box. */
+/** Pack Profiles: a Profiles button in the pack screen, placed by {@link PackMenuSettings#profilesButton}. */
 @Mixin(PackSelectionScreen.class)
 abstract class PackScreenMixin1201 extends Screen {
     @Shadow @Final private PackSelectionModel model;
@@ -24,9 +24,9 @@ abstract class PackScreenMixin1201 extends Screen {
     @Inject(method = "init", at = @At("TAIL"))
     private void lads$profiles(CallbackInfo ci) {
         if (!PackMenuSettings.profiles()) return;
-        int w = Math.max(50, Math.min(80, width / 2 - 108));
+        int[] at = PackMenuSettings.profilesButton(width, height);
         addRenderableWidget(Button.builder(Component.literal("Profiles"),
             b -> minecraft.setScreen(new PackProfilesScreen1201((PackSelectionScreen) (Object) this, (PackModelAccessor1201) model)))
-            .bounds(width - w - 4, 6, w, 20).build());
+            .bounds(at[0], at[1], at[2], 20).build());
     }
 }

@@ -67,7 +67,8 @@ class TunnelCloseTest {
             }, "TunnelCloseTest-KeepAlive");
             keepAlive.setDaemon(true);
             keepAlive.start();
-            Thread.sleep(20);
+            // The tunnel is up (a real host kicks after the login bytes): ended before the proxy accepts, the OS resets the connection
+            host.in(P2PSession.MINECRAFT).readNBytes(64);
 
             // The host bridge when the integrated server kicks and closes its socket: the last bytes, then the session ends at once
             host.out(P2PSession.MINECRAFT).write(last);

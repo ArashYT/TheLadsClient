@@ -128,4 +128,18 @@ public class CosmeticsWearablesTest {
         assertNull(manager.getEquipped(null, CosmeticSlot.HAT));
         assertNull(manager.getEquipped(uuid, null));
     }
+
+    /** x 1-10, y 1-16 of a cape texture is the face other players see; x 12-21 is only the lining. */
+    @Test
+    void capeDesignIsOnTheOutside() throws Exception {
+        for (CosmeticItem cape : CosmeticLibrary.getItems(CosmeticSlot.CAPE)) {
+            try (var in = getClass().getResourceAsStream("/assets/theladscore/" + cape.texture())) {
+                assertNotNull(in, cape.texture());
+                var image = javax.imageio.ImageIO.read(in);
+                assertTrue(java.util.stream.IntStream.range(0, 160)
+                        .map(i -> image.getRGB(1 + i % 10, 1 + i / 10)).distinct().count() > 1,
+                        cape.id() + " is blank on the outside");
+            }
+        }
+    }
 }

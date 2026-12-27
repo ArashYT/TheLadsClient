@@ -10,6 +10,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.FoliageColor;
 import org.slf4j.LoggerFactory;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -42,7 +43,8 @@ public abstract class ItemColorGuardMixin121 {
         try {
             int color = Minecraft.getInstance().getBlockColors()
                     .getColor(block.getBlock().defaultBlockState(), null, null, tintIndex);
-            return color | 0xFF000000;
+            // -1: no colour without a world position. Only leaf-like items end up here, so leaf green, not grey.
+            return (color == -1 ? FoliageColor.getDefaultColor() : color) | 0xFF000000;
         } catch (RuntimeException e) {
             return -1;
         }

@@ -437,7 +437,7 @@ if (setMods || showMods)
 
 // ---- Game run ----
 string stopRequest = Path.Combine(directory, ".lads-qa-stop");
-if (autoWorldVerification && File.Exists(stopRequest)) File.Delete(stopRequest);
+if (File.Exists(stopRequest)) File.Delete(stopRequest); // title-only runs too: the run before left it, and it would stop this game during boot
 string menuCaptureRequest = Path.Combine(directory, ".lads-qa-capture-menu");
 if (autoWorldVerification && File.Exists(menuCaptureRequest)) File.Delete(menuCaptureRequest);
 string hudCaptureRequest = Path.Combine(directory, ".lads-qa-capture-hud");
@@ -1522,6 +1522,7 @@ try
         Require(!nativePortsVerification || requiredTitleProbes.All(passedMarkers.ContainsKey),
             "Required native title probes did not all pass: " + string.Join(", ", requiredTitleProbes.Where(m => !passedMarkers.ContainsKey(m))));
         Require(!renderScaleVerification || renderScaleProbePassed, "Render scale GPU/world probe did not pass. Inspect production-smoke.log.");
+        Require(autoWorldVerification || !scripted || passedMarkers.ContainsKey("Lads qa script END:"), "The script did not finish with 0 failed (Lads qa script END:).");
         Require(!autoWorldVerification || requiredWorldProbes.All(passedMarkers.ContainsKey),
             "Required world probes did not all pass: " + string.Join(", ", requiredWorldProbes.Where(m => !passedMarkers.ContainsKey(m))));
         Require(!menuCaptureVerification || (passedMarkers.ContainsKey("Lads menu capture END:") && passedMarkers.ContainsKey("Lads mods view capture END:")),

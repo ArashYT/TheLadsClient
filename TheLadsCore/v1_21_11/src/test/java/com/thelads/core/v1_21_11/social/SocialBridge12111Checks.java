@@ -3,7 +3,7 @@ package com.thelads.core.v1_21_11.social;
 import com.thelads.core.client.social.SocialBridge;
 import java.util.UUID;
 
-public final class SocialBridge26Checks {
+public final class SocialBridge12111Checks {
     private static int passed;
 
     public static void main(String[] args) {

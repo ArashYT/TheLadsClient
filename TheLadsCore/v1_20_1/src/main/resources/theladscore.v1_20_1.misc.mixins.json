@@ -21,6 +21,7 @@
     "XaeroVersionCheckMixin",
     "MahouClipShaderCloseMixin",
     "TcdcPayloadReleaseMixin",
+    "ViaVersionDataMixin",
     "QuarkBackButtonMixin",
     "MouseTweaksMixin",
     "MouseTweaksScrollMixin",

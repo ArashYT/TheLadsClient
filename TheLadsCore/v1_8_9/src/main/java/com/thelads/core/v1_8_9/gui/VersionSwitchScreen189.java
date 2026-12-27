@@ -33,14 +33,15 @@ public class VersionSwitchScreen189 extends GuiScreen {
         if (pendingVersion == null) {
             // The launcher's versions without the running one (the supported ones when it wrote no list).
             List<String> versions = VersionSwitch.available(RUNNING);
-            int btnY = cardY + 60;
-            int btnHeight = 24;
+            int btnY = cardY + VersionSwitch.LIST_TOP;
+            int rowStep = VersionSwitch.rowStep(versions.size());
+            int btnHeight = Math.min(24, rowStep - 6);
             int btnWidth = cardWidth - 32;
 
             int id = 10;
             for (String v : versions) {
                 buttonList.add(new GuiButton(id++, cardX + 16, btnY, btnWidth, btnHeight, "Lads Client " + v));
-                btnY += btnHeight + 8;
+                btnY += rowStep;
             }
 
             buttonList.add(new GuiButton(0, cardX + 16, cardY + cardHeight - 34, btnWidth, 22, "Cancel"));

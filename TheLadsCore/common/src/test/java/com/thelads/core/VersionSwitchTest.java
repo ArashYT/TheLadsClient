@@ -64,4 +64,13 @@ class VersionSwitchTest {
         Files.write(dir.resolve(VersionSwitch.VERSIONS_FILE), "{\"versions\":".getBytes(StandardCharsets.UTF_8));
         assertEquals(List.of("26.4", "26.3", "1.21.11", "1.21.1", "1.8.9"), VersionSwitch.available(dir, "1.20.1"));
     }
+
+    @Test
+    void theVersionListStaysAboveCancel() {
+        for (int n = 1; n <= VersionSwitch.SUPPORTED.size(); n++) {
+            int step = VersionSwitch.rowStep(n), height = Math.min(24, step - 6);
+            assertTrue(height >= 16, n + " versions");
+            assertTrue(VersionSwitch.LIST_TOP + (n - 1) * step + height <= VersionSwitch.CANCEL_TOP - 4, n + " versions");
+        }
+    }
 }

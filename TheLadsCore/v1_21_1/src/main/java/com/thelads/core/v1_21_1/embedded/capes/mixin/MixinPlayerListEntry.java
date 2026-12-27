@@ -2,6 +2,11 @@
 package com.thelads.core.v1_21_1.embedded.capes.mixin;
 
 import com.mojang.authlib.GameProfile;
+import com.thelads.core.client.cosmetics.wearables.CosmeticItem;
+import com.thelads.core.client.cosmetics.wearables.CosmeticLibrary;
+import com.thelads.core.client.cosmetics.wearables.CosmeticSlot;
+import com.thelads.core.client.cosmetics.wearables.CosmeticsManager;
+import com.thelads.core.v1_21_1.cosmetics.wearables.CosmeticsWearablesLayer121;
 import com.thelads.core.v1_21_1.embedded.capes.CapeConfig;
 import com.thelads.core.v1_21_1.embedded.capes.Capes;
 import com.thelads.core.v1_21_1.embedded.capes.handler.PlayerHandler;
@@ -28,6 +33,18 @@ public class MixinPlayerListEntry {
 
     @Inject(method = "getSkin", at = @At("TAIL"), cancellable = true)
     private void getCapeTexture(CallbackInfoReturnable<PlayerSkin> cir) {
+        // A Lads cape comes first, as on every other version.
+        CosmeticsManager manager = CosmeticsManager.get();
+        if (profile.getId() != null && manager.shouldRender(profile.getId(), CosmeticSlot.CAPE)) {
+            String capeId = manager.getEquippedCape(profile.getId());
+            CosmeticItem item = capeId == null || capeId.isEmpty() || "none".equals(capeId) ? null : CosmeticLibrary.get(capeId);
+            if (item != null && item.texturePath() != null) {
+                PlayerSkin old = cir.getReturnValue();
+                cir.setReturnValue(new PlayerSkin(old.texture(), old.textureUrl(),
+                        CosmeticsWearablesLayer121.getResource(item.texturePath()), old.elytraTexture(), old.model(), old.secure()));
+                return;
+            }
+        }
         PlayerHandler handler = PlayerHandler.fromProfile(profile);
         if (handler.getHasCape()) {
             CapeConfig config = Capes.getConfig();
