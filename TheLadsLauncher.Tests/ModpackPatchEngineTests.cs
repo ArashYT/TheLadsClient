@@ -386,6 +386,94 @@ public class ModpackPatchEngineTests : IDisposable
         Assert.Equal(3, ModpackPatchEngine.AdoptReflectedPatches(_tempDir, pending).Count); // a record exists now: nothing adopted
     }
 
+    [Fact]
+    public void ApplyKeybinds_OnFreshInstall_SeedsFromDefaultOptions()
+    {
+        var gameDir = Path.Combine(_tempDir, "minecraft");
+        var defaultDir = Path.Combine(gameDir, "config", "defaultoptions");
+        Directory.CreateDirectory(defaultDir);
+        File.WriteAllText(Path.Combine(defaultDir, "options.txt"),
+            "fov:0.5\nrenderDistance:12\nresourcePacks:[\"vanilla\",\"fabric\"]\n");
+
+        ModpackPatchEngine.ApplyKeybinds(gameDir, new PatchKeybinds
+        {
+            Force = new Dictionary<string, string>
+            {
+                ["key_key.theladscore.emotes"] = "key.keyboard.b",
+                ["key_gui.xaero_new_waypoint"] = "key.keyboard.unknown"
+            }
+        });
+
+        var options = GameOptionsService.ParseOptions(File.ReadAllText(Path.Combine(gameDir, "options.txt")));
+        Assert.Equal("0.5", options["fov"]);
+        Assert.Equal("12", options["renderDistance"]);
+        Assert.Equal("[\"vanilla\",\"fabric\"]", options["resourcePacks"]);
+        Assert.Equal("key.keyboard.b", options["key_key.theladscore.emotes"]);
+        Assert.Equal("key.keyboard.unknown", options["key_gui.xaero_new_waypoint"]);
+    }
+
+    [Fact]
+    public async Task SunflowerMcPatch10351_ForcesAllKeybinds_AndPreservesOtherOptions()
+    {
+        var patch = BundledPatch("1.0.35.1");
+        Assert.Equal("arash-ryleigh-1.21.1", patch.PackId);
+        Assert.Equal("1.0.35.1", patch.Version);
+        Assert.NotNull(patch.Keybinds?.Force);
+        Assert.True(patch.Keybinds!.Force!.Count >= 255);
+
+        var instDir = ExperiencesService.InstanceDirectory(_tempDir, "arash-ryleigh-1.21.1");
+        var gameDir = Path.Combine(instDir, "minecraft");
+        Directory.CreateDirectory(gameDir);
+        var optionsPath = Path.Combine(gameDir, "options.txt");
+        File.WriteAllText(optionsPath, string.Join("\n", new[]
+        {
+            "version:3955",
+            "fov:0.75",
+            "renderDistance:16",
+            "soundCategory_master:0.42",
+            "key_key.theladscore.emotes:key.keyboard.unknown",
+            "key_gui.xaero_new_waypoint:key.keyboard.b",
+            "key_keybind.sophisticatedbackpacks.open_backpack:key.keyboard.b",
+            "key_key.vividmotion.emote_wheel:key.keyboard.v",
+            "key_key.omniwheel.open_wheel:key.keyboard.r",
+            "key_key.couplesmod.open_gui:key.keyboard.unknown",
+            "key_key.cuddles.hug:key.keyboard.unknown",
+            "key_iris.keybind.reload:key.keyboard.r"
+        }) + "\n");
+
+        int applied = await ExperiencesService.ApplyPendingPatchesAsync(
+            _tempDir, "arash-ryleigh-1.21.1", null, null, default, ExperiencesService.BundledPatchesDirectory);
+
+        Assert.Equal(1, applied);
+        Assert.Contains("1.0.35.1", ModpackPatchEngine.GetAppliedPatches(instDir));
+
+        var after = GameOptionsService.ParseOptions(File.ReadAllText(optionsPath));
+        // Non-keybind settings preserved
+        Assert.Equal("3955", after["version"]);
+        Assert.Equal("0.75", after["fov"]);
+        Assert.Equal("16", after["renderDistance"]);
+        Assert.Equal("0.42", after["soundCategory_master"]);
+        // Forced binds applied cleanly with zero collisions on B/G/V
+        Assert.Equal("key.keyboard.b", after["key_key.theladscore.emotes"]);
+        Assert.Equal("key.keyboard.unknown", after["key_gui.xaero_new_waypoint"]);
+        Assert.Equal("key.keyboard.unknown", after["key_keybind.sophisticatedbackpacks.open_backpack"]);
+        Assert.Equal("key.keyboard.unknown", after["key_key.vividmotion.emote_wheel"]);
+        Assert.Equal("key.keyboard.g", after["key_key.omniwheel.open_wheel"]);
+        Assert.Equal("key.keyboard.v", after["key_key.carry.desc"]);
+        Assert.Equal("key.keyboard.right.bracket", after["key_key.couplesmod.open_gui"]);
+        Assert.Equal("key.keyboard.comma", after["key_key.cuddles.hug"]);
+        Assert.Equal("key.keyboard.unknown", after["key_iris.keybind.reload"]);
+        Assert.Equal("key.keyboard.unknown", after["key_iris.keybind.shaderPackSelection"]);
+        Assert.Equal("key.keyboard.unknown", after["key_iris.keybind.toggleShaders"]);
+        // Older ryleigh-keys files that unbound couples/cuddles are marked applied so first launch does not clobber them
+        Assert.True(File.Exists(Path.Combine(gameDir, "ryleigh-keys-applied", "1.0.7.txt")));
+        Assert.True(File.Exists(Path.Combine(gameDir, "ryleigh-keys-applied", "1.0.11.txt")));
+
+        // Second launch does not re-apply (player customizations afterwards are respected)
+        Assert.Equal(0, await ExperiencesService.ApplyPendingPatchesAsync(
+            _tempDir, "arash-ryleigh-1.21.1", null, null, default, ExperiencesService.BundledPatchesDirectory));
+    }
+
     private static void CopyTree(string from, string to)
     {
         foreach (var file in Directory.GetFiles(from, "*", SearchOption.AllDirectories))
