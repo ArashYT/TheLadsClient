@@ -143,7 +143,12 @@ public static class ModpackPatchEngine
         var optionsFile = Path.Combine(gameDir, "options.txt");
         // Edited line by line (the player's other lines, their order and the line endings stay) and written atomically (a launcher
         // killed mid-write leaves the old file, never a cut-off one): the options map is lossy and File.WriteAllText is not atomic.
-        var options = GameOptionsFile.Parse(File.Exists(optionsFile) ? File.ReadAllText(optionsFile) : null);
+        // On a fresh install with Default Options, seed from config/defaultoptions/options.txt so creating options.txt early does not
+        // make Default Options skip the pack's video, sound and resourcePacks defaults on first launch.
+        var defaultOptionsFile = Path.Combine(gameDir, "config", "defaultoptions", "options.txt");
+        var initialText = File.Exists(optionsFile) ? File.ReadAllText(optionsFile)
+            : File.Exists(defaultOptionsFile) ? File.ReadAllText(defaultOptionsFile) : null;
+        var options = GameOptionsFile.Parse(initialText);
 
         bool changed = false;
 
