@@ -1,6 +1,11 @@
 package com.thelads.core.v26_2.gui;
 
 import com.thelads.core.client.title.ButtonIcons;
+import com.thelads.core.client.title.ButtonLift;
+import com.thelads.core.client.title.TitleScreenTheme;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.SpriteIconButton;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.PlainTextContents;
@@ -12,6 +17,18 @@ import net.minecraft.network.chat.contents.TranslatableContents;
  */
 public final class MessageIcons {
     private MessageIcons() {}
+
+    /**
+     * The icon drawn before a button's label: the one its screen gave it (the pause menu's), else the one its text maps to;
+     * null for none, or for a button too narrow for both.
+     */
+    public static String before(AbstractWidget button) {
+        if (button instanceof SpriteIconButton) return null; // already draws its own sprite beside (or instead of) its label
+        if (packIcon(button.getMessage())) return null; // the resource pack draws its own icon in the label
+        String icon = ButtonLift.icon(button);
+        if (icon == null) icon = of(button.getMessage());
+        return icon != null && TitleScreenTheme.iconFits(button.getWidth(), Minecraft.getInstance().font.width(button.getMessage())) ? icon : null;
+    }
 
     public static String of(Component message) {
         if (message == null || packIcon(message)) return null;
