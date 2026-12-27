@@ -9,22 +9,45 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphics;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Coerce;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * VanillaBackport's locator bar draws its dots (and a second copy of its background) from a HUD event after vanilla's hotbar
- * group, so Raised / Hovering Hotbar lifted the hotbar into them. Lift that pass the same way. The event also draws at depth 0,
- * behind the XP bar layer (HUD layers sit 200 apart), so raise it over that bar and keep it under the level number.
- * The copy it draws inside
- * renderExperienceBar is already lifted, so the background is wrapped at the event's call only.
+ * VanillaBackport's locator bar draws its dots from a HUD event after vanilla's HUD: Raised / Hovering Hotbar lifted the hotbar
+ * into them, and the XP bar's copy of the locator background (inside renderExperienceBar, already lifted) painted over them.
+ * So the dots are also drawn right after every copy of the background, and the event pass is lifted like the hotbar.
  */
 @Pseudo
 @Mixin(targets = "com.blackgear.vanillabackport.client.api.modules.waypoints.LocatorBarRenderer", remap = false)
 public abstract class VanillaBackportLocatorMixin {
+    /** True while the dots are drawn after a background, whose pose is lifted already. */
+    @Unique
+    private static boolean lads$onBar;
+
+    @Shadow
+    public abstract void renderWaypoints(GuiGraphics graphics);
+
+    @Inject(method = "renderBackground", require = 0, at = @At("TAIL"))
+    private void lads$dotsOnBar(GuiGraphics graphics, CallbackInfo ci) {
+        lads$onBar = true;
+        try {
+            renderWaypoints(graphics);
+        } finally {
+            lads$onBar = false;
+        }
+    }
+
     @WrapMethod(method = "renderWaypoints", require = 0)
     private void lads$liftDots(GuiGraphics graphics, Operation<Void> original) {
-        lads$lifted(graphics, 500, () -> original.call(graphics));
+        if (lads$onBar) {
+            original.call(graphics);
+        } else {
+            lads$lifted(graphics, 500, () -> original.call(graphics));
+        }
     }
 
     @WrapOperation(method = "lambda$bootstrap$0", require = 0, at = @At(value = "INVOKE",
