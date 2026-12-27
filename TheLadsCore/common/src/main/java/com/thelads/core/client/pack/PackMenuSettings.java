@@ -90,6 +90,11 @@ public final class PackMenuSettings {
         return width - 118 >= width / 2 + 204 ? 27 : 31;
     }
 
+    /** Left edge of that Profiles button (it ends 6 from the right edge): narrower where 112 would touch the search box or the Sort button. */
+    public static int profilesLeft(int width) {
+        return Math.max(width - 118, Math.min(width / 2 + 119, width - 41));
+    }
+
     private static OldAnimationsModule oldAnimations() {
         Module m = ModuleManager.getInstance().getModule(OldAnimationsModule.NAME);
         return m instanceof OldAnimationsModule o ? o : null;

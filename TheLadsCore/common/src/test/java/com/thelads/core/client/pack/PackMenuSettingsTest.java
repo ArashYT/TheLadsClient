@@ -57,5 +57,8 @@ class PackMenuSettingsTest {
         assertEquals(215, PackMenuSettings.profilesButton(480, 240)[1]);
         assertEquals(31, PackMenuSettings.profilesTop(472));
         assertEquals(27, PackMenuSettings.profilesTop(960));
+        assertEquals(842, PackMenuSettings.profilesLeft(960));
+        assertEquals(319, PackMenuSettings.profilesLeft(400)); // Sort ends at 315
+        assertEquals(279, PackMenuSettings.profilesLeft(320));
     }
 }

@@ -28,12 +28,15 @@ abstract class PackScreenMixin12111 extends Screen {
         if (!PackMenuSettings.profiles()) return;
         lads$profiles = addRenderableWidget(Button.builder(Component.literal("Profiles"),
             b -> minecraft.setScreen(new PackProfilesScreen12111((PackSelectionScreen) (Object) this, (PackModelAccessor12111) model)))
-            .bounds(width - 118, PackMenuSettings.profilesTop(width), 112, 20).build());
+            .bounds(PackMenuSettings.profilesLeft(width), PackMenuSettings.profilesTop(width), width - 6 - PackMenuSettings.profilesLeft(width), 20).build());
     }
 
     /** A resize only repositions this screen's layout, so the button follows the new width here. */
     @Inject(method = "repositionElements", at = @At("TAIL"), require = 1)
     private void lads$placeProfiles(CallbackInfo ci) {
-        if (lads$profiles != null) lads$profiles.setPosition(width - 118, PackMenuSettings.profilesTop(width));
+        if (lads$profiles != null) {
+            lads$profiles.setPosition(PackMenuSettings.profilesLeft(width), PackMenuSettings.profilesTop(width));
+            lads$profiles.setWidth(width - 6 - PackMenuSettings.profilesLeft(width));
+        }
     }
 }
