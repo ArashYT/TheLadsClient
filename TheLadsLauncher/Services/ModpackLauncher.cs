@@ -302,7 +302,7 @@ public static class ModpackLauncher
             Session = session,
             JavaPath = javaPath,
             MaximumRamMb = ram,
-            MinimumRamMb = Math.Clamp(instance.MinRamMb > 0 ? instance.MinRamMb : settings.MinRamMb, 256, ram),
+            MinimumRamMb = StartupHeapMb(instance.MinRamMb, settings.MinRamMb, ram),
             FullScreen = settings.FullscreenOnLaunch
         };
         if (instance.JvmArguments.Count > 0) options.ExtraJvmArguments = new[] { new MArgument(instance.JvmArguments.ToList()) };
@@ -320,6 +320,12 @@ public static class ModpackLauncher
         // Agent check and the security flags always; the Lads GC tuning only when the instance brings no JVM arguments of its own (two
         // collectors on one command line stop the JVM), and no clean-up of stray files in a folder that is not ours.
         LaunchService.EnsureSecurityJvmArguments(options, instance.JvmArguments.Count > 0 ? null : requiredJava, own ? instance.GameDirectory : null, instance.McVersion);
+        if (ShouldUseStartupBoost(instance))
+        {
+            string seedKey = StartupBoostSeedKey(instance);
+            StartupBoost.SeedCache(AppContext.BaseDirectory, dataDirectory, instance.GameDirectory, instance.McVersion, settings, status, seedKey);
+            StartupBoost.Apply(options, settings, instance.GameDirectory, instance.McVersion, status, AppContext.BaseDirectory, dataDirectory, seedKey);
+        }
         var launchSettings = settings.Clone();
         if (!LaunchService.IsValidLoadingScreenColor(launchSettings.LoadingScreenBgColor)) launchSettings.LoadingScreenBgColor = "";
         if (!LaunchService.IsValidLoadingScreenColor(launchSettings.LoadingScreenBarColor)) launchSettings.LoadingScreenBarColor = "";
@@ -378,6 +384,42 @@ public static class ModpackLauncher
     /// <summary>The account switch pipe hands out a token for every saved account with no prompt, so only our own packs (the Experiences)
     /// get it. Any mod in another pack could use it: those games record the choice for the next launch instead.</summary>
     public static bool MaySwitchAccounts(ModpackInstance instance) => !instance.IsExternal && ExperiencesService.IsExperienceInstance(instance.Id);
+
+    /// <summary>
+    /// Initial heap (-Xms) for a modpack launch. Explicit per-instance minimums (external launchers) are respected;
+    /// otherwise start at least at LaunchService's 2 GB floor and, for large modpacks (&gt;= 4 GB max), scale up to
+    /// half the maximum heap (capped at 6 GB unless settings.MinRamMb is higher) so G1GC does not resize repeatedly
+    /// during mod load and world join.
+    /// </summary>
+    public static int StartupHeapMb(int instanceMinMb, int settingsMinMb, int maxMb)
+    {
+        int max = Math.Max(256, maxMb);
+        if (instanceMinMb > 0) return Math.Clamp(instanceMinMb, 256, max);
+        int baseMin = LaunchService.StartupHeapMb(settingsMinMb > 0 ? settingsMinMb : 512, max);
+        int scaled = max >= 4096 ? Math.Min(max / 2, 6144) : baseMin;
+        return Math.Clamp(Math.Max(baseMin, scaled), 256, max);
+    }
+
+    /// <summary>True when TheLadsBoost can safely accelerate this modpack (our own Fabric instances on a supported MC version).</summary>
+    public static bool ShouldUseStartupBoost(ModpackInstance instance) =>
+        !instance.IsExternal
+        && string.Equals(instance.Loader, "fabric", StringComparison.OrdinalIgnoreCase)
+        && StartupBoost.Supports(instance.McVersion);
+
+    /// <summary>Isolated shared-seed directory name for a modpack so large packs do not overwrite plain profile seeds.</summary>
+    public static string StartupBoostSeedKey(ModpackInstance instance)
+    {
+        string raw = ExperiencesService.CanonicalPackId(string.IsNullOrWhiteSpace(instance.Id) ? instance.Name : instance.Id);
+        var sb = new System.Text.StringBuilder(raw.Length);
+        foreach (char c in raw)
+        {
+            if (char.IsAsciiLetterOrDigit(c) || c == '-' || c == '_') sb.Append(char.ToLowerInvariant(c));
+            else sb.Append('-');
+        }
+        string slug = sb.ToString().Trim('-');
+        if (string.IsNullOrEmpty(slug)) slug = "pack";
+        return $"modpack-{slug}-{instance.McVersion}";
+    }
 
     private static async Task<Process> FullInstallAndBuildAsync(MinecraftLauncher launcher, string versionId, MLaunchOption options, string verifiedMarker, CancellationToken token)
     {

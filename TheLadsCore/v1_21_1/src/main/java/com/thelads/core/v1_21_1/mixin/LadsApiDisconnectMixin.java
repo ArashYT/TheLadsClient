@@ -19,6 +19,7 @@ abstract class LadsApiDisconnectMixin {
     private void lads$clearServerState(DisconnectionDetails details, CallbackInfo ci) {
         LadsApiClient.reset();
         com.thelads.core.client.worldedit.WorldEditCUI.clear();
+        com.thelads.core.v1_21_1.perf.JoinSmooth121.onWorldLeave();
         if (!isTransferring) HypixelSafetyManager.clearTransferTarget();
     }
 }

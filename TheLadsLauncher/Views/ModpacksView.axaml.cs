@@ -3542,6 +3542,12 @@ public partial class ModpacksView : UserControl
                 bool stillRunning = _running.ContainsKey(instance.Id);
                 int code = process.ExitCode;
                 host.ModpackLog($"{instance.Name} closed (exit code {code}).{(stillRunning ? " Another game of it is still running." : "")}");
+                if (code == 0 && ModpackLauncher.ShouldUseStartupBoost(instance))
+                {
+                    var boostSettings = host.ModpackSettings;
+                    var seedKey = ModpackLauncher.StartupBoostSeedKey(instance);
+                    _ = Task.Run(() => StartupBoost.PromoteToSharedSeed(DataDirectory, instance.GameDirectory, instance.McVersion, boostSettings, host.ModpackLog, seedKey));
+                }
                 if (_selected == instance)
                 {
                     ManageStatus.Text = stillRunning ? "One game closed; another is still running." : code == 0 ? "Game closed." : $"Minecraft closed with exit code {code}. See minecraft\\logs\\latest.log (and crash-reports) in Open folder.";

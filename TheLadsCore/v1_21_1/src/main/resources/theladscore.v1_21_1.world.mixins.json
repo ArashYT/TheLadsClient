@@ -8,6 +8,7 @@
   },
   "client": [
     "CapeLayerWavyMixin",
+    "ClientLevelLightPollMixin121",
     "MinecartTntTimerMixin",
     "PlayerInfoTexturesAccessor",
     "TntTimerMixin"
