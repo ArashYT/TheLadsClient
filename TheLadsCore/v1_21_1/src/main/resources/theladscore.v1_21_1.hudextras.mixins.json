@@ -14,8 +14,10 @@
     "SubtitleMixin121",
     "TabKeyMixin121",
     "TabMixin121",
+    "TimedToastAccessor121",
     "ToastInstanceMixin121",
     "ToastMixin121",
-    "TotemMixin121"
+    "TotemMixin121",
+    "TutorialMixin121"
   ]
 }
