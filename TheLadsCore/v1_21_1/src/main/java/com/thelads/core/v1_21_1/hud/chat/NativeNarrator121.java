@@ -1,6 +1,7 @@
 package com.thelads.core.v1_21_1.hud.chat;
 
 import com.mojang.text2speech.Narrator;
+import com.thelads.core.config.PackProfile;
 import com.thelads.core.v1_21_1.hud.Hud121;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
@@ -18,13 +19,13 @@ public final class NativeNarrator121 {
 
     /** GameNarrator's speech transport. */
     public static Narrator create() {
-        current = new LazyNarrator(() -> Hud121.enabled("DisableNarrator"), Narrator::getNarrator);
+        current = new LazyNarrator(() -> PackProfile.active() || Hud121.enabled("DisableNarrator"), Narrator::getNarrator);
         return current;
     }
 
     public static void tick() {
         if (current != null) current.synchronizePolicy();
-        boolean disabled = Hud121.enabled("DisableNarrator");
+        boolean disabled = PackProfile.active() || Hud121.enabled("DisableNarrator");
         if (disabled && !wasDisabled) Minecraft.getInstance().getNarrator().clear();
         wasDisabled = disabled;
     }

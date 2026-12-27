@@ -358,9 +358,13 @@ public static class ModpackLauncher
         LaunchToken.Hide(process, instance.GameDirectory, session.AccessToken, MaySwitchAccounts(instance)); // the caller sends it after Start
         if (!own) return process;
         // As for a profile: no options.txt yet = the player's .minecraft one; Vignette and Chunk Fade off once per instance.
-        try { GameOptionsService.ApplyLadsDefaults(instance.GameDirectory, instance.McVersion, SharedContentService.ResolveDefaultRoot(),
-            Path.Combine(CacheRoot(dataDirectory), "versions", instance.McVersion, instance.McVersion + ".jar")); }
+        var clientJar = Path.Combine(CacheRoot(dataDirectory), "versions", instance.McVersion, instance.McVersion + ".jar");
+        try { GameOptionsService.ApplyLadsDefaults(instance.GameDirectory, instance.McVersion, SharedContentService.ResolveDefaultRoot(), clientJar); }
         catch (InvalidOperationException) { } // an unusable LADS_GLOBAL_MINECRAFT_DIR: the launcher refuses to start with one
+        // A modpack patch may have created options.txt before the game ever ran (without a "version:" line); without one, 1.13+
+        // treats the file as pre-1.13, fails to parse modern key names, and resets every option and keybind to default.
+        try { GameOptionsService.EnsureDataVersion(instance.GameDirectory, instance.McVersion, clientJar); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
         if (instance.Loader == "forge" && instance.McVersion == "1.20.1")
             UseEarlyWindow(process, dataDirectory, instance.GameDirectory,
                 Environment.GetEnvironmentVariable(SkipEarlyWindowVariable) == "1" ? null : ModpackCoreSync.FindBundledJar("1.20.1", fileName: EarlyWindowJar), status);

@@ -12,6 +12,7 @@
     "NametagShadowDepthMixin",
     "OverlayGameRendererMixin",
     "OverlayGuiMixin",
+    "PaperDollModSizeMixin",
     "OwnNametagMixin",
     "TabOverlayMixin"
   ]
