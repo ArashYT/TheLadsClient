@@ -465,6 +465,9 @@ public class ModpackPatchEngineTests : IDisposable
         Assert.Equal("key.keyboard.unknown", after["key_iris.keybind.reload"]);
         Assert.Equal("key.keyboard.unknown", after["key_iris.keybind.shaderPackSelection"]);
         Assert.Equal("key.keyboard.unknown", after["key_iris.keybind.toggleShaders"]);
+        Assert.Equal("key.keyboard.unknown", after["key_key.fancytoasts.config_menu"]);
+        Assert.Equal("key.keyboard.unknown", after["key_key.pet_project.roster"]);
+        Assert.Equal("key.keyboard.unknown", after["key_key.pet_project.whistle"]);
         // Older ryleigh-keys files that unbound couples/cuddles are marked applied so first launch does not clobber them
         Assert.True(File.Exists(Path.Combine(gameDir, "ryleigh-keys-applied", "1.0.7.txt")));
         Assert.True(File.Exists(Path.Combine(gameDir, "ryleigh-keys-applied", "1.0.11.txt")));
