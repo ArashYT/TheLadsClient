@@ -14,9 +14,12 @@ import com.thelads.core.client.cosmetics.anim.EmoteKeys;
 import com.thelads.core.client.cosmetics.anim.EmoteRules;
 import com.thelads.core.config.ConfigManager;
 import com.thelads.core.v1_21_1.feature.NativeKeyBindings121;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.KeyMapping;
@@ -60,6 +63,8 @@ public final class EmoteAnim121 {
     private static boolean keysChecked;
     private static Entity lastEntity;
     private static EmotePose lastPose;
+    private static BooleanSupplier fpmRenderingPlayer = () -> false;
+    private static BooleanSupplier fpmBodyActive = () -> false;
 
     private EmoteAnim121() {}
 
@@ -75,7 +80,11 @@ public final class EmoteAnim121 {
             EMOTE_KEYS.put(id, binding);
         }
         ClientTickEvents.END_CLIENT_TICK.register(EmoteAnim121::tick);
-        if (FabricLoader.getInstance().isModLoaded("firstperson")) EmoteBody.otherMod = EmoteBody.firstPersonModel();
+        if (FabricLoader.getInstance().isModLoaded("firstperson")) {
+            EmoteBody.otherMod = EmoteBody.firstPersonModel();
+            fpmRenderingPlayer = fpmRenderingPlayerSupplier();
+            fpmBodyActive = fpmBodyActiveSupplier();
+        }
         EmoteCapture121.register();
     }
 
@@ -176,6 +185,58 @@ public final class EmoteAnim121 {
         p.x = pose.pos(part, 0, p.x);
         p.y = pose.pos(part, 1, p.y);
         p.z = pose.pos(part, 2, p.z);
+    }
+
+    /** Local player is actively playing (or blending out of) a Lads Emote. */
+    public static boolean isLocalEmoting() {
+        LocalPlayer self = Minecraft.getInstance().player;
+        return self != null && Emotes.get(self.getUUID()) != null;
+    }
+
+    /** True while First-Person Model is actively rendering the local player's third-person body (not disabled or suppressed by an ActivationHandler such as exposure:camera). */
+    public static boolean isFpmBodyActive() {
+        return Minecraft.getInstance().player != null && fpmBodyActive.getAsBoolean();
+    }
+
+    /** True while the local player's own body is being drawn in first person (either by Lads Emotes or First-Person Model). */
+    public static boolean isFirstPersonBodyRender() {
+        return body || fpmRenderingPlayer.getAsBoolean();
+    }
+
+    private static BooleanSupplier fpmRenderingPlayerSupplier() {
+        try {
+            Method m = Class.forName("dev.tr7zw.firstperson.api.FirstPersonAPI").getMethod("isRenderingPlayer");
+            return () -> {
+                try {
+                    return Boolean.TRUE.equals(m.invoke(null));
+                } catch (ReflectiveOperationException e) {
+                    return false;
+                }
+            };
+        } catch (ReflectiveOperationException | LinkageError e) {
+            return () -> false;
+        }
+    }
+
+    private static BooleanSupplier fpmBodyActiveSupplier() {
+        try {
+            Class<?> coreClass = Class.forName("dev.tr7zw.firstperson.FirstPersonModelCore");
+            Field instanceField = coreClass.getField("instance");
+            Method getLogicHandler = coreClass.getMethod("getLogicHandler");
+            Method shouldApply = Class.forName("dev.tr7zw.firstperson.LogicHandler").getMethod("shouldApplyThirdPerson", boolean.class);
+            return () -> {
+                try {
+                    Object core = instanceField.get(null);
+                    if (core == null) return false;
+                    Object logic = getLogicHandler.invoke(core);
+                    return logic != null && Boolean.TRUE.equals(shouldApply.invoke(logic, false));
+                } catch (ReflectiveOperationException e) {
+                    return false;
+                }
+            };
+        } catch (ReflectiveOperationException | LinkageError e) {
+            return () -> EmoteBody.otherMod.getAsBoolean();
+        }
     }
 
     /** First person draws the local player's whole body, emote posed, instead of the floating arms (the option, EmoteBody). */

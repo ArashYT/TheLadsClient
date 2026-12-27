@@ -2,6 +2,7 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.thelads.core.v1_21_1.cosmetics.anim.mixin",
+  "plugin": "com.thelads.core.v1_21_1.cosmetics.anim.mixin.EmotesMixinPlugin121",
   "compatibilityLevel": "JAVA_21",
   "injectors": {
     "defaultRequire": 1
@@ -11,6 +12,7 @@
     "EmoteBodyFireMixin121",
     "EmoteBodyHeadMixin121",
     "EmoteBodyMixin121",
+    "EmoteFpmCompatMixin121",
     "EmoteItemInHandMixin121",
     "EmotePlayerModelMixin121",
     "EmotePlayerRendererMixin121"
