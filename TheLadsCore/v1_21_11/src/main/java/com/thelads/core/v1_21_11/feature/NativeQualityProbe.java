@@ -48,6 +48,7 @@ final class NativeQualityProbe {
             borderless();
             passed += NativeKillBannerProbe.run();
             passed += NativeOldAnimationsProbe.run();
+            passed += com.thelads.core.v1_21_11.feature.food.FoodProbe.run();
             LoggerFactory.getLogger("TheLadsCore").info("Lads native feature probe END: {} passed, 0 failed", passed);
         } catch (Throwable failure) {
             LoggerFactory.getLogger("TheLadsCore").error("Lads native feature probe FAILED after {} checks", passed, failure);
