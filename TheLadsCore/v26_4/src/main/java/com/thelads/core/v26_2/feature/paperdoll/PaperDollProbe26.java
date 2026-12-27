@@ -62,6 +62,8 @@ final class PaperDollProbe26 {
             NativeAutohide.PICTURES.clear();
             var opaque = pictures(true);
             check(opaque.length == 1 && !NativeAutohide.PICTURES.containsKey(opaque[0]), "the editor preview stays opaque");
+            var moved = pictures(true, 40, 10, 2)[0];
+            check(moved.x0() == 80 && moved.y0() == 50 && moved.x1() == 220 && moved.y1() == 190, "the doll follows the HUD's position and size");
             LoggerFactory.getLogger("TheLadsCore").info("Lads paper doll probe END: {} passed, 0 failed", passed);
         } catch (Throwable failure) {
             LoggerFactory.getLogger("TheLadsCore").error("Lads paper doll probe FAILED after {} checks", passed, failure);
@@ -75,9 +77,13 @@ final class PaperDollProbe26 {
     }
 
     /** The entity pictures one doll draw adds to a fresh GUI state. */
-    private static GuiEntityRenderState[] pictures(boolean editor) {
+    private static GuiEntityRenderState[] pictures(boolean editor) { return pictures(editor, 0, 0, 1); }
+
+    private static GuiEntityRenderState[] pictures(boolean editor, int moveX, int moveY, float scale) {
         var state = new GuiRenderState();
-        PaperDoll26.render(new GuiGraphicsExtractor(Minecraft.getInstance(), state, 0, 0), 20, 20, 70, 70, editor);
+        var graphics = new GuiGraphicsExtractor(Minecraft.getInstance(), state, 0, 0);
+        graphics.pose().translate(moveX, moveY).scale(scale, scale);
+        PaperDoll26.render(graphics, 20, 20, 70, 70, editor);
         var found = new java.util.ArrayList<GuiEntityRenderState>();
         state.forEachPictureInPicture(picture -> { if (picture instanceof GuiEntityRenderState entity) found.add(entity); });
         return found.toArray(GuiEntityRenderState[]::new);

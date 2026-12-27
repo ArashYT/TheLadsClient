@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Pose;
 import org.joml.Quaternionf;
+import org.joml.Vector2f;
 import org.joml.Vector3f;
 
 /**
@@ -45,6 +46,11 @@ public final class PaperDoll26 {
         var mc = Minecraft.getInstance();
         if (MOD || mc.player == null) return;
         if (!editor && !PaperDoll.INSTANCE.visible(mc.options.getCameraType().isFirstPerson())) return;
+        // The game puts an entity picture at plain screen pixels: take the HUD's position and size (anchor, offsets, scale, preview) along.
+        var pose = graphics.pose();
+        var from = pose.transformPosition(x, y, new Vector2f());
+        var to = pose.transformPosition(x + width, y + height, new Vector2f());
+        x = Math.round(from.x); y = Math.round(from.y); width = Math.round(to.x) - x; height = Math.round(to.y) - y;
         EntityRenderState state = state(mc.getDeltaTracker().getGameTimeDeltaPartialTick(false), x + width / 2 < graphics.guiWidth() / 2);
         // A picture blitted at this opacity (AutohideElementsMixin): the whole doll fades, inside any Autohide fade.
         float scope = NativeAutohide.scopeOpacity;
