@@ -216,7 +216,7 @@ public class HypixelSafetyTest {
         assertEquals(HypixelSafetyManager.Block.BANNED, HypixelSafetyManager.blockOf("StackRefill"));
         assertEquals(HypixelSafetyManager.Block.BANNED, HypixelSafetyManager.blockOf("XaeroWorldMap"));
         for (String trusted : new String[]{"Singleplayer", "10.0.0.7", "172.20.1.1", "192.168.1.20:25565", "my-pc.local",
-                "nikzerosmp.my.pebble.host", "smp.arashyt.ca", "arisesmp.arashyt.ca", "dev.arashyt.ca:25565", "2b2t.org"}) { // Lads SMP Reborn's servers.dat entries
+                "nikzerosmp.my.pebble.host", "smp.arashyt.ca", "arisesmp.arashyt.ca", "dev.arashyt.ca:25565", "arashlaptop.ddns.net:25599", "2b2t.org"}) { // Lads SMP Reborn's servers.dat entries
             bridge.setServer(trusted);
             assertEquals(HypixelSafetyManager.Block.NONE, HypixelSafetyManager.blockOf("StackRefill"), trusted);
             assertTrue(minimap.isEnabled(), trusted);
