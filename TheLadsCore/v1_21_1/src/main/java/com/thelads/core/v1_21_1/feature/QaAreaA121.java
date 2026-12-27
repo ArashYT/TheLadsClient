@@ -17,6 +17,18 @@ final class QaAreaA121 {
 
     private QaAreaA121() {}
 
+    private static <T> int duplicates(net.minecraft.core.Registry<T> registry) {
+        int found = 0;
+        for (int id = 0; id < registry.size(); id++) {
+            T value = registry.byId(id);
+            if (value != null && registry.getId(value) == id) continue;
+            found++;
+            org.slf4j.LoggerFactory.getLogger("lads-qa").info("Lads qa registry duplicate: {} id {} {} = {}", registry.key().location(), id,
+                registry.getHolder(id).map(h -> h.key().location().toString()).orElse("(hole)"), value == null ? "null" : registry.getKey(value));
+        }
+        return found;
+    }
+
     static void step(Minecraft mc, String[] s) throws Exception {
         switch (s[0].toLowerCase(java.util.Locale.ROOT)) {
             case "screenrow" -> { // screenrow <row> <class name>
@@ -34,6 +46,11 @@ final class QaAreaA121 {
                 var style = net.minecraft.network.chat.Style.EMPTY.withClickEvent(new net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.RUN_COMMAND, "/lads:social " + tok));
                 new net.minecraft.client.gui.screens.ChatScreen("").handleComponentClicked(style);
                 QaAreaA.chatLinkResult(s[1], tok, "Screen.handleComponentClicked");
+            }
+            case "regdup" -> { // regdup: registry objects held under two names (Fabric's sync leaves a hole, leaving a friend's world crashes)
+                int found = 0;
+                for (net.minecraft.core.Registry<?> registry : net.minecraft.core.registries.BuiltInRegistries.REGISTRY) found += duplicates(registry);
+                org.slf4j.LoggerFactory.getLogger("lads-qa").info("Lads qa areaA {} registry.duplicates: {} found", found == 0 ? "PASS" : "FAIL", found);
             }
             case "keyrow" -> keyRow(mc, s); // keyrow <row> <suffix after key.theladscore.>
             case "uidlg" -> QaAreaA.uiDialog(s[1], mc.screen, s[2]);

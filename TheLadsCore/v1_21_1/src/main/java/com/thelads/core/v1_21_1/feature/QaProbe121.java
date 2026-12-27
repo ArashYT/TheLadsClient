@@ -449,7 +449,7 @@ public final class QaProbe121 {
                 net.minecraft.client.multiplayer.ServerData data = new net.minecraft.client.multiplayer.ServerData("QA", address, net.minecraft.client.multiplayer.ServerData.Type.OTHER);
                 net.minecraft.client.gui.screens.ConnectScreen.startConnecting(new TitleScreen(), mc, net.minecraft.client.multiplayer.resolver.ServerAddress.parseString(address), data, false, null);
             }
-            case "modrow", "pseudo", "uidlg", "uirow", "screenrow", "screenverify", "hudrow", "hudcheck", "hudoff", "keyrow", "keyverify", "chatlink" -> QaAreaA121.step(mc, s); // weekly-maintenance area A rows
+            case "modrow", "pseudo", "uidlg", "uirow", "screenrow", "screenverify", "hudrow", "hudcheck", "hudoff", "keyrow", "keyverify", "chatlink", "regdup" -> QaAreaA121.step(mc, s); // weekly-maintenance area A rows
             case "srv" -> ServerListQa121.step(mc, s);
             case "friendso" -> friendso(mc);
             case "textui" -> { if ("tab".equals(arg(s, 1))) ((com.thelads.core.v1_21_1.social.FriendsScreen121) mc.screen).ui().setTab(com.thelads.core.client.social.ui.FriendsScreenLogic.Tab.valueOf(arg(s, 2).toUpperCase(Locale.ROOT))); else if (!com.thelads.core.client.qa.SocialQa.step(s, 1)) throw new IllegalArgumentException("textui: " + arg(s, 1)); } // sidebar, best, pin, party

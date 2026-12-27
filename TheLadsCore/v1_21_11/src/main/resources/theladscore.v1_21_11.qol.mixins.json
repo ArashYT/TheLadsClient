@@ -21,6 +21,7 @@
     "OffhandKeyMixin12111",
     "SmoothClientMixin12111",
     "SmoothEntityMixin12111",
-    "SmoothServerMixin12111"
+    "SmoothServerMixin12111",
+    "RegistrySyncHoleMixin12111"
   ]
 }

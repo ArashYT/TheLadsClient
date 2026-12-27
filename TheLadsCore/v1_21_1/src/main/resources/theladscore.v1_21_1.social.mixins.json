@@ -10,7 +10,8 @@
     "ServerConnectionListenerMixin",
     "ServerConnectionListenerAccessor121",
     "PlayerListLoginFilterMixin",
-    "ServerChatMuteMixin"
+    "ServerChatMuteMixin",
+    "RegistrySyncHoleMixin"
   ],
   "client": [
     "IntegratedServerAccessor121",
