@@ -47,3 +47,15 @@ Every patch note shows what changed when it can be seen: a before/after picture,
 ## Pack name in patch notes (PERMANENT, owner 2026-12-25)
 
 - Patch notes (client, server, GitHub releases, Discord, site) call the 1.21.1 pack **Sunflower MC**. Never "Arash & Ryleigh", and never "private pack" / "private Experience". This includes picture captions and anything readable in the pictures and clips.
+
+## Sunflower MC mod changes (PERMANENT, owner 2026-12-26)
+
+Every time a mod is added to or removed from the Sunflower MC pack, all of this happens in the same turn, before release. Everything has to be a polished experience.
+
+- The purple texture pack is expanded to the new mod (generator runs on rebuild; check it in game, fix misses by hand).
+- Anything client-side that needs a server half is added to the server too; removed mods leave both sides.
+- No issues with the mod: dependencies, overlap with mods already in the pack, client and server boot, the old world loads, the feature is seen in game.
+- Key bundles (Omni Wheel on `G`, `ryleigh-keys`) are updated when the mod has keys.
+- No interaction keybind collides with anything, vanilla and other interaction keys included.
+- Loot is balanced (owner 2026-12-26): the pack is long-term, slow and steady progression. Check the mod's chest loot, mob drops, trades, recipes, food effects and advancement rewards; nerf anything overpowered (config, or the `ryleigh-balance` datapack) before it ships.
+- Full checklist: `C:\Users\Administrator\Documents\Lads Client Extras\arash-ryleigh-pack\ADDING_MODS.md`.
