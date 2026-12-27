@@ -57,4 +57,5 @@ Every time a mod is added to or removed from the Sunflower MC pack, all of this 
 - No issues with the mod: dependencies, overlap with mods already in the pack, client and server boot, the old world loads, the feature is seen in game.
 - Key bundles (Omni Wheel on `G`, `ryleigh-keys`) are updated when the mod has keys.
 - No interaction keybind collides with anything, vanilla and other interaction keys included.
+- Loot is balanced (owner 2026-12-26): the pack is long-term, slow and steady progression. Check the mod's chest loot, mob drops, trades, recipes, food effects and advancement rewards; nerf anything overpowered (config, or the `ryleigh-balance` datapack) before it ships.
 - Full checklist: `C:\Users\Administrator\Documents\Lads Client Extras\arash-ryleigh-pack\ADDING_MODS.md`.
