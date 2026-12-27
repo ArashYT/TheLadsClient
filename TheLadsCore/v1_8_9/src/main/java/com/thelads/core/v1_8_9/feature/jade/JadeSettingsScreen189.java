@@ -12,6 +12,7 @@ final class JadeSettingsScreen189 extends GuiScreen implements GuiSlider.ISlider
     private static final String[] ANCHORS = {"Top left", "Top centre", "Top right", "Middle left", "Centre", "Middle right",
         "Bottom left", "Bottom centre", "Bottom right"};
     private static final int W = 130, H = 20, GAP = 4, POSITION = 100, SCALE = 101, OPACITY = 102, OFFSET_X = 103, OFFSET_Y = 104, DONE = 105;
+    private int hintX, hintY;
     private final GuiScreen parent;
     private final Jade189.Config config = Jade189.config();
 
@@ -55,6 +56,14 @@ final class JadeSettingsScreen189 extends GuiScreen implements GuiSlider.ISlider
             button.xPosition = left + (i % columns) * (W + GAP);
             button.yPosition = 28 + (i / columns) * (H + GAP);
         }
+        // On a low window the hint would cover the last row; that row has one control, so the hint goes next to it.
+        int bottom = 28 + (buttonList.size() - 1) / columns * (H + GAP) + H;
+        hintX = width / 2;
+        hintY = height - 40;
+        if (hintY < bottom && columns == 3) {
+            hintX = left + W + GAP + (2 * W + GAP) / 2;
+            hintY = bottom - H + 6;
+        }
         buttonList.add(new GuiButton(DONE, width / 2 - 100, height - 26, 200, H, "Done"));
     }
 
@@ -96,7 +105,7 @@ final class JadeSettingsScreen189 extends GuiScreen implements GuiSlider.ISlider
         drawCenteredString(fontRendererObj, "Jade Settings", width / 2, 12, 0xFFFFFF);
         super.drawScreen(mouseX, mouseY, partialTicks);
         if (!Jade189.drawPreview(width, height)) {
-            drawCenteredString(fontRendererObj, "Look at a block or mob to preview the panel", width / 2, height - 40, 0xA0A0A0);
+            drawCenteredString(fontRendererObj, "Look at a block or mob to preview the panel", hintX, hintY, 0xA0A0A0);
         }
     }
 

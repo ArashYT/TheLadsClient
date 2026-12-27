@@ -97,12 +97,12 @@
       "projectSlug": "euphoria-patches",
       "name": "Euphoria Patches",
       "modId": "euphoria_patcher",
-      "versionId": "RLCsf0fB",
-      "version": "1.11.7-r5.10.1-fabric",
-      "fileName": "EuphoriaPatcher-1.11.7-r5.10.1-fabric.jar",
-      "url": "https://cdn.modrinth.com/data/4H6sumDB/versions/RLCsf0fB/EuphoriaPatcher-1.11.7-r5.10.1-fabric.jar",
-      "sha512": "a7b13a640d19082bc3684e562ce519a2ce9a84e6b67668c775f0aefd77fb0ff049bdd48a6cfea7277a7bc6e7ef4cd7e949fc029a77cdf65ce7532eaad786d8bb",
-      "size": 4196051,
+      "versionId": "EvJ02zHJ",
+      "version": "1.11.8-r5.10.1-fabric",
+      "fileName": "EuphoriaPatcher-1.11.8-r5.10.1-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/4H6sumDB/versions/EvJ02zHJ/EuphoriaPatcher-1.11.8-r5.10.1-fabric.jar",
+      "sha512": "8a1d32b6316a19433252bbe28881b66904a12c25fa11663ef44c4136fdfbd06f899de8a06a4931ca1711f43a7c89c1011cd5c5ec2c9a1b640f49e964aa3d7ada",
+      "size": 4198023,
       "license": "MPL-2.0",
       "sourceUrl": "https://github.com/EuphoriaPatches/EuphoriaPatcher",
       "projectUrl": "https://modrinth.com/mod/euphoria-patches"
@@ -112,12 +112,12 @@
       "projectSlug": "fabric-api",
       "name": "Fabric API",
       "modId": "fabric-api",
-      "versionId": "ePTbzLyF",
-      "version": "0.170.0+26.4.1",
-      "fileName": "fabric-api-0.170.0+26.4.1.jar",
-      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/ePTbzLyF/fabric-api-0.170.0%2B26.4.1.jar",
-      "sha512": "578441b06a128316751ee0747384d63dafac2d9af04d512ddce71fca07d23c704e457203760b9e35401e448f59962ad1899cd5edc580e1c207190e3f27c5baa9",
-      "size": 1846790,
+      "versionId": "PBs6hru1",
+      "version": "0.170.1+26.4.1",
+      "fileName": "fabric-api-0.170.1+26.4.1.jar",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/PBs6hru1/fabric-api-0.170.1%2B26.4.1.jar",
+      "sha512": "376b56e67cd1fba6d07580b5fe905e7a8ae9b624aa19ea5014cee05e077c72153f50a03b6c23dc8f3f28069c86418260149201a787eb21a7aed4c07852d0f5f4",
+      "size": 1846734,
       "license": "Apache-2.0",
       "sourceUrl": "https://github.com/FabricMC/fabric-api",
       "projectUrl": "https://modrinth.com/mod/fabric-api"
@@ -217,12 +217,12 @@
       "projectSlug": "modmenu",
       "name": "Mod Menu",
       "modId": "modmenu",
-      "versionId": "hlDwy5VJ",
-      "version": "22.0.0-rc.1",
-      "fileName": "modmenu-22.0.0-rc.1.jar",
-      "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/hlDwy5VJ/modmenu-22.0.0-rc.1.jar",
-      "sha512": "b22f11533868624e29e2d5127e683b8f0bc85f1692b40a18c7830f230bb9e5ae4fbb6f25339eef5ce55f15628fd25f75faf45c4620ead34cb5dc666d57984763",
-      "size": 897364,
+      "versionId": "YGfRZrvk",
+      "version": "22.0.0-rc.3",
+      "fileName": "modmenu-22.0.0-rc.3.jar",
+      "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/YGfRZrvk/modmenu-22.0.0-rc.3.jar",
+      "sha512": "98e752119c77a9bc2ff455edfff0c011ca7de94f3fc3121fb9cd397addb920d5d5196b64cd2d37f9ee87df4fa59a515b80ae58b7aa1a97e63554ce49b36e9db3",
+      "size": 897775,
       "license": "MIT",
       "sourceUrl": "https://github.com/TerraformersMC/ModMenu",
       "projectUrl": "https://modrinth.com/mod/modmenu"
@@ -416,11 +416,13 @@
       "eae1c7c61e2ebe4cec2c8264acedb1fb0e53884cc673165d7f25a815b7497e6e369e396e16245aa85ce026acdc640fab8cc9a799fcc0bcacc75a788764458a71"
     ],
     "euphoria_patcher": [
-      "25f9fa443b0cce7a7aa967a01c6cdb2e34edd8789ad438f1621244fd7c1f9b6c95017b0c7aed4dd25264605d236c0d51049987d6c996f078d7b93752afbd8608"
+      "25f9fa443b0cce7a7aa967a01c6cdb2e34edd8789ad438f1621244fd7c1f9b6c95017b0c7aed4dd25264605d236c0d51049987d6c996f078d7b93752afbd8608",
+      "a7b13a640d19082bc3684e562ce519a2ce9a84e6b67668c775f0aefd77fb0ff049bdd48a6cfea7277a7bc6e7ef4cd7e949fc029a77cdf65ce7532eaad786d8bb"
     ],
     "fabric-api": [
       "50d2cff72a6ddeae4c29bf627a5725b9215325f375af92d5f8ce6e2fe1a19be5f4b446e40fefb0271f48e16faab28b10cb1504e9c8d4dbf46273512089a27035",
-      "2fedf0a73f9cee4470fd84c3e6b39413f0a04d84d7a490ea47670747fb026d42d58fae04dd45113ce86e4f6f22fa52bf850d999af68e4260d3df8bde6ddc7dbb"
+      "2fedf0a73f9cee4470fd84c3e6b39413f0a04d84d7a490ea47670747fb026d42d58fae04dd45113ce86e4f6f22fa52bf850d999af68e4260d3df8bde6ddc7dbb",
+      "578441b06a128316751ee0747384d63dafac2d9af04d512ddce71fca07d23c704e457203760b9e35401e448f59962ad1899cd5edc580e1c207190e3f27c5baa9"
     ],
     "iris": [
       "e97e70bcd206ae34c3552eec8c85eb8806c42c9edd593ef3b8118e58f3a10ccd5e9e0a14cc439d32c8ddbec5b4f66a203aea750ca9671fceb213cf631550fc32",
@@ -428,6 +430,9 @@
     ],
     "lithium": [
       "1d0913abd81d71841010208f813e9c641a3072ee85a28f2fedc10138ac83d4a395270b624f7157431d31f73bfe2207c367ac82aa436963a62c0e69ed40ede0d6"
+    ],
+    "modmenu": [
+      "b22f11533868624e29e2d5127e683b8f0bc85f1692b40a18c7830f230bb9e5ae4fbb6f25339eef5ce55f15628fd25f75faf45c4620ead34cb5dc666d57984763"
     ],
     "reeses-sodium-options": [
       "06b8ec4814889c692c8b29e8b41215a52a8eba0b8dc24cb2786c067554197d18efbdb2a88744a4e7693c4795556e812a2496e7a08ed7d1347f8a0032b3dec3c9"

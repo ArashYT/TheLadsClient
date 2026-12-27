@@ -7,12 +7,12 @@
       "projectSlug": "architectury-api",
       "name": "Architectury API",
       "modId": "architectury",
-      "versionId": "BqvOgTp1",
-      "version": "22.1.7+fabric",
-      "fileName": "architectury-fabric-22.1.7.jar",
-      "url": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/BqvOgTp1/architectury-fabric-22.1.7.jar",
-      "sha512": "fb3f351c63ce6dea91b71b596a63a540e72c964522d537af1ca0f12ca09e57d06d418f9d89463cc5042ad0f6ec4ca9db07dae9f1225928ebdb1669d7bb902bdb",
-      "size": 652866,
+      "versionId": "YfNEFRMS",
+      "version": "22.1.9+fabric",
+      "fileName": "architectury-fabric-22.1.9.jar",
+      "url": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/YfNEFRMS/architectury-fabric-22.1.9.jar",
+      "sha512": "b998ddb828b1bb8d5f19bdecdf9c6bfa0c7020e2f3b8b69539421f2e5a2bd475fcf573383fbb9090cee67c1c717cda128a9619d0c974e3b819db4ed8597e4778",
+      "size": 653704,
       "license": "LGPL-3.0-only",
       "sourceUrl": "https://github.com/architectury/architectury",
       "projectUrl": "https://modrinth.com/mod/architectury-api"
@@ -52,12 +52,12 @@
       "projectSlug": "better-render-distance",
       "name": "Better Render Distance",
       "modId": "betterrenderdistance",
-      "versionId": "J3aafAmj",
-      "version": "1.2.2",
-      "fileName": "BetterRenderDistance-1.2.2+mc26.3.jar",
-      "url": "https://cdn.modrinth.com/data/iRXmuz7a/versions/J3aafAmj/BetterRenderDistance-1.2.2%2Bmc26.3.jar",
-      "sha512": "05317aa91f04e7b89f245d94024b6e5a490beb11d70eb59532011e6fbbf44033b2c4e1f279b6511676f6908c9541f23a994acfb8225e8489e735e69de74219e5",
-      "size": 74914,
+      "versionId": "p5znnL1u",
+      "version": "1.2.3",
+      "fileName": "BetterRenderDistance-1.2.3+mc26.3.jar",
+      "url": "https://cdn.modrinth.com/data/iRXmuz7a/versions/p5znnL1u/BetterRenderDistance-1.2.3%2Bmc26.3.jar",
+      "sha512": "b09dde2056abce47094ddd9db087fc0bb6354c2dfa6cfdff528b61ed310bc888ad9d0ab8a48936f5dd9b59997c23bd032aa46cc8d42de738058c686769366a9e",
+      "size": 76635,
       "license": "LicenseRef-All-Rights-Reserved",
       "sourceUrl": null,
       "projectUrl": "https://modrinth.com/mod/better-render-distance"
@@ -157,12 +157,12 @@
       "projectSlug": "euphoria-patches",
       "name": "Euphoria Patches",
       "modId": "euphoria_patcher",
-      "versionId": "RLCsf0fB",
-      "version": "1.11.7-r5.10.1-fabric",
-      "fileName": "EuphoriaPatcher-1.11.7-r5.10.1-fabric.jar",
-      "url": "https://cdn.modrinth.com/data/4H6sumDB/versions/RLCsf0fB/EuphoriaPatcher-1.11.7-r5.10.1-fabric.jar",
-      "sha512": "a7b13a640d19082bc3684e562ce519a2ce9a84e6b67668c775f0aefd77fb0ff049bdd48a6cfea7277a7bc6e7ef4cd7e949fc029a77cdf65ce7532eaad786d8bb",
-      "size": 4196051,
+      "versionId": "EvJ02zHJ",
+      "version": "1.11.8-r5.10.1-fabric",
+      "fileName": "EuphoriaPatcher-1.11.8-r5.10.1-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/4H6sumDB/versions/EvJ02zHJ/EuphoriaPatcher-1.11.8-r5.10.1-fabric.jar",
+      "sha512": "8a1d32b6316a19433252bbe28881b66904a12c25fa11663ef44c4136fdfbd06f899de8a06a4931ca1711f43a7c89c1011cd5c5ec2c9a1b640f49e964aa3d7ada",
+      "size": 4198023,
       "license": "MPL-2.0",
       "sourceUrl": "https://github.com/EuphoriaPatches/EuphoriaPatcher",
       "projectUrl": "https://modrinth.com/mod/euphoria-patches"
@@ -307,12 +307,12 @@
       "projectSlug": "jei",
       "name": "Just Enough Items (JEI)",
       "modId": "jei",
-      "versionId": "Zebwcvua",
-      "version": "31.14.0.72",
-      "fileName": "jei-26.3-fabric-31.14.0.72.jar",
-      "url": "https://cdn.modrinth.com/data/u6dRKJwZ/versions/Zebwcvua/jei-26.3-fabric-31.14.0.72.jar",
-      "sha512": "5bbf0499207292d1e47fdc03139adec6dd90302b10648e7b283e4737631524d8c2b17ca9b7263b13f1fcdde9fd3f5867874b0a9c333c02bc55466dbbf8ce8ead",
-      "size": 2410982,
+      "versionId": "s5IfQyC6",
+      "version": "31.24.0.132",
+      "fileName": "jei-26.3-fabric-31.24.0.132.jar",
+      "url": "https://cdn.modrinth.com/data/u6dRKJwZ/versions/s5IfQyC6/jei-26.3-fabric-31.24.0.132.jar",
+      "sha512": "5b23d4d79c29dff1f70bde3d3c71f1adcd9899c7cc5403446ad4af727f17372f3522eb4ee24c475d988a620bd393b8daba32a4d744bcc5522b13be705207f856",
+      "size": 7142239,
       "license": "MIT",
       "sourceUrl": "https://github.com/mezz/JustEnoughItems",
       "projectUrl": "https://modrinth.com/mod/jei"
@@ -337,12 +337,12 @@
       "projectSlug": "mezzconfig",
       "name": "MezzConfig",
       "modId": "mezz_config",
-      "versionId": "kWsxPwbN",
-      "version": "0.6.10",
-      "fileName": "mezz_config-26.3-fabric-0.6.10.jar",
-      "url": "https://cdn.modrinth.com/data/7tEfOcA7/versions/kWsxPwbN/mezz_config-26.3-fabric-0.6.10.jar",
-      "sha512": "2077711375e15d72a442d6c4fb6ca198d6197fc10df577fdcfbbe95606862ce4f353944f63936744a75e36c3fac84109fcd70ac44cfe7cccc6685388ef13552b",
-      "size": 389573,
+      "versionId": "MzGKWwYI",
+      "version": "0.7.6",
+      "fileName": "mezz_config-26.3-fabric-0.7.6.jar",
+      "url": "https://cdn.modrinth.com/data/7tEfOcA7/versions/MzGKWwYI/mezz_config-26.3-fabric-0.7.6.jar",
+      "sha512": "24031025961572a03548f41ad7a0e1b48bb170d9f1b4a90e83876ebee2f5d737c5b7c8f31a5057e3904132d19203ab3c8358455f8e10514088cd816ca9be8e2e",
+      "size": 390536,
       "license": "MIT",
       "sourceUrl": "https://github.com/mezz/MezzConfig",
       "projectUrl": "https://modrinth.com/mod/mezzconfig"
@@ -651,11 +651,15 @@
   "published": {
     "architectury": [
       "0045da94a9e8fd48a9ed6eea8d0d981257fa38188d4b3d54c959349b16cbb13965fe4f9050c166d0cb67c1438409f10a856afa48b05430b92a5022206fffac59",
-      "14c61af2088b80b465f06edd3b3005038fa5be1c95a2161ce712c8da408a358038b7cd7ae4acf3198f6d47c693e4fdf65d646dac7e124f7cdd7f32bbc0dcd0ce"
+      "14c61af2088b80b465f06edd3b3005038fa5be1c95a2161ce712c8da408a358038b7cd7ae4acf3198f6d47c693e4fdf65d646dac7e124f7cdd7f32bbc0dcd0ce",
+      "fb3f351c63ce6dea91b71b596a63a540e72c964522d537af1ca0f12ca09e57d06d418f9d89463cc5042ad0f6ec4ca9db07dae9f1225928ebdb1669d7bb902bdb"
     ],
     "balm": [
       "20932c46420edbb18112410008cab41e52d05598e2dc15837753cd065807f79c69c109eceba5228f1c832bf0230698226e74f098e01f4964750a3f52dc787650",
       "aaf07f5b94f7015c87df7b242f3f45f0729fb3f72d887745ad5c5ceb31eb071e425254009158774101676d6480f31c832dd60860d79da5b661cc10b84241c319"
+    ],
+    "betterrenderdistance": [
+      "05317aa91f04e7b89f245d94024b6e5a490beb11d70eb59532011e6fbbf44033b2c4e1f279b6511676f6908c9541f23a994acfb8225e8489e735e69de74219e5"
     ],
     "betterstats": [
       "7edb8d61555bf5f5bb4aab4316ae30dd0e91816a04e4064f60e81a802f350641d4042a613ab04a9575c28caaca6c474cb72e58bb6f18f0924749a53a9e9537b7",
@@ -681,7 +685,8 @@
     "euphoria_patcher": [
       "683d3b1d4c123247b1b0745683c7788ed0b30daeeb30d2e7f8b4d66193c7c7a0d228813fe47d83138af381423e37a9377dd7fd2e0818803b1e380d30ec4ad2e6",
       "bcc256f7e5f786da0c115be52a54184c752985887993602f8d2a9a5da3cde8a7d7eb7a069e681586850f97ffc10fc6d408b2657f0a4ce390a2ec24056c294522",
-      "25f9fa443b0cce7a7aa967a01c6cdb2e34edd8789ad438f1621244fd7c1f9b6c95017b0c7aed4dd25264605d236c0d51049987d6c996f078d7b93752afbd8608"
+      "25f9fa443b0cce7a7aa967a01c6cdb2e34edd8789ad438f1621244fd7c1f9b6c95017b0c7aed4dd25264605d236c0d51049987d6c996f078d7b93752afbd8608",
+      "a7b13a640d19082bc3684e562ce519a2ce9a84e6b67668c775f0aefd77fb0ff049bdd48a6cfea7277a7bc6e7ef4cd7e949fc029a77cdf65ce7532eaad786d8bb"
     ],
     "fabric-api": [
       "ed6b2586d6fde11fde8472f5a527c51e99b67026e46f94d4bfd85e7e28ce5ee299173ee16ad576ceb51f39f98d30a811086a6deb1a86a524859cc16e12da109d",
@@ -713,7 +718,8 @@
     ],
     "jei": [
       "fa8b2207f39099a317d2f59a940b5d65c56744ceed9e984c8a5d26b620f19fefc941e080e27f0cabbed6874b66bd76a4dbc5504eb2ac7b92f0f2230e96ba0a8f",
-      "2d1d3d436d4123dff057fef8fc65f21f7136d220fd01f8467be2de7b771140c06daf0753c1b9ab15e02d5451a100fc966ff23692600842051ab61efba80dd627"
+      "2d1d3d436d4123dff057fef8fc65f21f7136d220fd01f8467be2de7b771140c06daf0753c1b9ab15e02d5451a100fc966ff23692600842051ab61efba80dd627",
+      "5bbf0499207292d1e47fdc03139adec6dd90302b10648e7b283e4737631524d8c2b17ca9b7263b13f1fcdde9fd3f5867874b0a9c333c02bc55466dbbf8ce8ead"
     ],
     "lithium": [
       "4d7fee66132eedc71feab9390b92c95d7058edbdad0fecfac1d836a2950b97a7ca463afbede61c7ef361ce65e1f927ab9e89dde5bf2e0e0ce486afb5c5dbee40",
@@ -722,7 +728,8 @@
     ],
     "mezz_config": [
       "5b02eae5d29d47051867beffbb4fb72b9c182437b3b2928266cb1c574619be99431ebca4a7045f4aa6d61ce6f5665b17b0059e59cd5fb5d343d9f4f70d1ec1ce",
-      "cf0957c09bd0af1be7627cf68d1ceaad92bcb06c529ab85db5c26ae8a4950b236b7c62e5d096fc1b82c718578519b674b0970f8843c2d2178c14f3e63c28fd06"
+      "cf0957c09bd0af1be7627cf68d1ceaad92bcb06c529ab85db5c26ae8a4950b236b7c62e5d096fc1b82c718578519b674b0970f8843c2d2178c14f3e63c28fd06",
+      "2077711375e15d72a442d6c4fb6ca198d6197fc10df577fdcfbbe95606862ce4f353944f63936744a75e36c3fac84109fcd70ac44cfe7cccc6685388ef13552b"
     ],
     "modernfix": [
       "b586434056107aac4ef86e9351d66170dac65a45a1e5f8bd48fb931b3012ab2431b16476eb9c256773339e2b4c60f6f3e90a4709180f700b2aea59ff607f4243",

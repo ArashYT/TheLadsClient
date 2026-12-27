@@ -19,6 +19,7 @@ final class JadeSettingsScreen121 extends Screen implements com.thelads.core.cli
     private static final String[] ANCHORS = {"Top left", "Top centre", "Top right", "Middle left", "Centre", "Middle right",
         "Bottom left", "Bottom centre", "Bottom right"};
     private static final int W = 130, H = 20, GAP = 4;
+    private int hintX, hintY;
     private final Screen parent;
     private final JadeConfig121 config = JadeConfig121.get();
 
@@ -62,6 +63,14 @@ final class JadeSettingsScreen121 extends Screen implements com.thelads.core.cli
             widget.setPosition(left + (i % columns) * (W + GAP), 28 + (i / columns) * (H + GAP));
             addRenderableWidget(widget);
         }
+        // On a low window the hint would cover the last row; that row has one control, so the hint goes next to it.
+        int bottom = 28 + (widgets.size() - 1) / columns * (H + GAP) + H;
+        hintX = width / 2;
+        hintY = height - 40;
+        if (hintY < bottom && columns == 3) {
+            hintX = left + W + GAP + (2 * W + GAP) / 2;
+            hintY = bottom - H + 6;
+        }
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose()).bounds(width / 2 - 100, height - 26, 200, H).build());
     }
 
@@ -77,7 +86,7 @@ final class JadeSettingsScreen121 extends Screen implements com.thelads.core.cli
         super.render(graphics, mouseX, mouseY, partialTick); // draws the background itself
         graphics.drawCenteredString(font, title, width / 2, 12, 0xFFFFFF);
         if (!JadeFeatures121.drawPreview(graphics)) {
-            graphics.drawCenteredString(font, Component.literal("Look at a block or mob to preview the panel"), width / 2, height - 40, 0xA0A0A0);
+            graphics.drawCenteredString(font, Component.literal("Look at a block or mob to preview the panel"), hintX, hintY, 0xA0A0A0);
         }
     }
 
