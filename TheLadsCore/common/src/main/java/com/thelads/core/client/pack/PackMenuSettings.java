@@ -81,8 +81,10 @@ public final class PackMenuSettings {
     public static int[] profilesButton(int width, int height) {
         int w = Math.max(50, Math.min(80, width / 2 - 108));
         if (width - w - 4 >= width / 2 + 204) return new int[]{width - w - 4, 6, w};
-        w = Math.max(50, Math.min(80, width / 2 - 162));
-        return new int[]{width - w - 4, height - 25, w};
+        w = Math.min(80, width / 2 - 160); // from 2 right of Low Shield to 4 from the edge
+        if (w >= 50) return new int[]{width - w - 4, height - 25, w};
+        w = Math.max(42, Math.min(50, width / 2 - 158)); // 2 from the edge; the label is 41 wide
+        return new int[]{width - w - 2, height - 25, w};
     }
 
     /** Top of the 112 wide Profiles button on the versions with a two-row header: level with Sort, or under Resourcify's icons (they end at 30) where it would touch them. */

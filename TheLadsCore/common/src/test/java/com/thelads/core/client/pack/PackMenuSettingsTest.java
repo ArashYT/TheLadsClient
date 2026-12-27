@@ -47,7 +47,7 @@ class PackMenuSettingsTest {
 
     @Test
     void profilesButtonClearsResourcifyIconsAndTheOverlayButtons() {
-        for (int width = 424; width <= 1280; width++) {
+        for (int width = 400; width <= 1280; width++) {
             int[] b = PackMenuSettings.profilesButton(width, 240);
             assertTrue(b[0] + b[2] <= width, "on screen at " + width);
             if (b[1] == 6) assertTrue(b[0] >= width / 2 + 204, "clear of the icons at " + width);
