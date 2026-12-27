@@ -75,8 +75,9 @@ static class QaWindowGuard
                         continue;
                     }
                     if (IsIconic(window)) ShowWindow(window, SwShowNoActivate); // never left minimized, and never activated
-                    if (firstSeen.ContainsKey(window)) continue;
-                    firstSeen[window] = Environment.TickCount64;
+                    // Seen before: only moved again when a mode change re-centred it on another monitor (1.20.1/1.21.1 after borderless).
+                    if (firstSeen.ContainsKey(window) && !(GetWindowRect(window, out var now) && !CoversScreen(now) && LeftQaMonitor(now, target))) continue;
+                    firstSeen.TryAdd(window, Environment.TickCount64);
                     // A window as big as a screen is fullscreen/borderless under test: leave it where the game put it.
                     if (GetWindowRect(window, out var r) && !CoversScreen(r))
                         SetWindowPos(window, IntPtr.Zero, target.X, target.Y, resize ? target.Width : 0, resize ? target.Height : 0,
@@ -92,6 +93,9 @@ static class QaWindowGuard
         }
         catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception) { } // the game went away mid-check
     }
+
+    private static bool LeftQaMonitor(RectNative r, Rectangle target) => QaShared.QaMonitor != null &&
+        !Screen.FromRectangle(target).Bounds.Contains((r.Left + r.Right) / 2, (r.Top + r.Bottom) / 2);
 
     private static bool CoversScreen(RectNative r) =>
         Screen.AllScreens.Any(s => r.Right - r.Left >= s.Bounds.Width && r.Bottom - r.Top >= s.Bounds.Height);
