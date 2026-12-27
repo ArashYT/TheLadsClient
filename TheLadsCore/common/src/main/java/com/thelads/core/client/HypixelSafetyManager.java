@@ -85,8 +85,8 @@ public final class HypixelSafetyManager {
      * - GommeHD: https://www.gommehd.net/rules-minecraft (Prohibited Client Modifications - Automatic Potion Effects / Fullbright)
      */
     private static final String[] FULLBRIGHT_BANNED_SERVERS = {"gommehd.net"};
-    /** Our own servers (Zero SMP, the arashyt.ca hosts) and 2b2t (anarchy: no rules): everything is allowed there. */
-    private static final String[] TRUSTED_SERVERS = {"nikzerosmp.my.pebble.host", "arashyt.ca", "2b2t.org"};
+    /** Our own servers (Zero SMP, the arashyt.ca hosts, the Sunflower server's DDNS name) and 2b2t (anarchy: no rules): everything is allowed there. */
+    private static final String[] TRUSTED_SERVERS = {"nikzerosmp.my.pebble.host", "arashyt.ca", "arashlaptop.ddns.net", "2b2t.org"};
 
     private static final int HYPIXEL = 1, NO_MINIMAP = 2, NO_AUTOMATION = 4, TRUSTED = 8, MINIMAP_OK = 16, FULLBRIGHT_OK = 32, NO_FULLBRIGHT = 64;
     private static final int QA_HYPIXEL = HYPIXEL | NO_MINIMAP | NO_AUTOMATION | FULLBRIGHT_OK;
