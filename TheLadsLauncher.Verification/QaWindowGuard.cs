@@ -77,11 +77,11 @@ static class QaWindowGuard
                     if (IsIconic(window)) ShowWindow(window, SwShowNoActivate); // never left minimized, and never activated
                     // Seen before: only moved again when a mode change re-centred it on another monitor (1.20.1/1.21.1 after borderless).
                     if (firstSeen.ContainsKey(window) && !(GetWindowRect(window, out var now) && !CoversScreen(now) && LeftQaMonitor(now, target))) continue;
-                    firstSeen.TryAdd(window, Environment.TickCount64);
+                    bool size = firstSeen.TryAdd(window, Environment.TickCount64) && resize; // sized once: a later move must not undo a size the test set
                     // A window as big as a screen is fullscreen/borderless under test: leave it where the game put it.
                     if (GetWindowRect(window, out var r) && !CoversScreen(r))
-                        SetWindowPos(window, IntPtr.Zero, target.X, target.Y, resize ? target.Width : 0, resize ? target.Height : 0,
-                            (resize ? 0u : SwpNoSize) | SwpNoZOrder | SwpNoActivate);
+                        SetWindowPos(window, IntPtr.Zero, target.X, target.Y, size ? target.Width : 0, size ? target.Height : 0,
+                            (size ? 0u : SwpNoSize) | SwpNoZOrder | SwpNoActivate);
                 }
                 IntPtr front = GetForegroundWindow();
                 if (front != IntPtr.Zero && !GameWindow(front)) owners = front;
