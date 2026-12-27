@@ -3,6 +3,10 @@
   "minVersion": "0.8",
   "package": "com.thelads.core.v1_21_1.feature.packs.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["PackSelectionScreenIconMixin121"],
+  "client": [
+    "PackSelectionScreenIconMixin121",
+    "SpriteContentsAccessor121",
+    "SpriteLoaderParallelMipmapMixin121"
+  ],
   "injectors": { "defaultRequire": 1 }
 }
