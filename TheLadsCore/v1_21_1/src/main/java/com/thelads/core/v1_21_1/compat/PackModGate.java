@@ -22,6 +22,7 @@ public final class PackModGate {
             ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
                 if (screen instanceof ChatScreen && !HypixelSafetyManager.isTrustedServer()) {
                     ((ChatScreenInputAccessor) screen).lads$input().setMaxLength(256);
+                    System.out.println("[TheLadsCore] Chat capped at 256 (untrusted server)");
                 }
             });
         }
@@ -33,7 +34,11 @@ public final class PackModGate {
             boolean wanted = enabled.getBoolean(null); // the player's own setting, restored on trusted servers
             ClientTickEvents.START_CLIENT_TICK.register(client -> {
                 try {
-                    enabled.setBoolean(null, wanted && HypixelSafetyManager.isTrustedServer());
+                    boolean on = wanted && HypixelSafetyManager.isTrustedServer();
+                    if (on != enabled.getBoolean(null)) {
+                        enabled.setBoolean(null, on);
+                        System.out.println("[TheLadsCore] Faster Boats " + (on ? "on" : "off (untrusted server)"));
+                    }
                 } catch (IllegalAccessException e) {
                     throw new IllegalStateException(e);
                 }
