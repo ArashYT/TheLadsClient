@@ -157,12 +157,12 @@
       "projectSlug": "euphoria-patches",
       "name": "Euphoria Patches",
       "modId": "euphoria_patcher",
-      "versionId": "RLCsf0fB",
-      "version": "1.11.7-r5.10.1-fabric",
-      "fileName": "EuphoriaPatcher-1.11.7-r5.10.1-fabric.jar",
-      "url": "https://cdn.modrinth.com/data/4H6sumDB/versions/RLCsf0fB/EuphoriaPatcher-1.11.7-r5.10.1-fabric.jar",
-      "sha512": "a7b13a640d19082bc3684e562ce519a2ce9a84e6b67668c775f0aefd77fb0ff049bdd48a6cfea7277a7bc6e7ef4cd7e949fc029a77cdf65ce7532eaad786d8bb",
-      "size": 4196051,
+      "versionId": "EvJ02zHJ",
+      "version": "1.11.8-r5.10.1-fabric",
+      "fileName": "EuphoriaPatcher-1.11.8-r5.10.1-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/4H6sumDB/versions/EvJ02zHJ/EuphoriaPatcher-1.11.8-r5.10.1-fabric.jar",
+      "sha512": "8a1d32b6316a19433252bbe28881b66904a12c25fa11663ef44c4136fdfbd06f899de8a06a4931ca1711f43a7c89c1011cd5c5ec2c9a1b640f49e964aa3d7ada",
+      "size": 4198023,
       "license": "MPL-2.0",
       "sourceUrl": "https://github.com/EuphoriaPatches/EuphoriaPatcher",
       "projectUrl": "https://modrinth.com/mod/euphoria-patches"
@@ -277,12 +277,12 @@
       "projectSlug": "jei",
       "name": "Just Enough Items (JEI)",
       "modId": "jei",
-      "versionId": "YRfUnbXb",
-      "version": "15.56.0.205",
-      "fileName": "jei-1.20.1-fabric-15.56.0.205.jar",
-      "url": "https://cdn.modrinth.com/data/u6dRKJwZ/versions/YRfUnbXb/jei-1.20.1-fabric-15.56.0.205.jar",
-      "sha512": "a97fb79c919bddfb26cae5761431ee6396e949525e8df862fa56b23e5aab3600f556d9419228282cd2b866431d6e0b14e1a596b563feabd1ec60e52679a659f3",
-      "size": 1801469,
+      "versionId": "XgC44Ayp",
+      "version": "15.75.0.244",
+      "fileName": "jei-1.20.1-fabric-15.75.0.244.jar",
+      "url": "https://cdn.modrinth.com/data/u6dRKJwZ/versions/XgC44Ayp/jei-1.20.1-fabric-15.75.0.244.jar",
+      "sha512": "9e377e1bce6b8556deb989952bf1b978846e86272d0e0efb5f971a764f08f1205dbfa20c59f3c6c9c155fe35d726a24d2029ce21087345ea4865978497422392",
+      "size": 6669563,
       "license": "MIT",
       "sourceUrl": "https://github.com/mezz/JustEnoughItems",
       "projectUrl": "https://modrinth.com/mod/jei"
@@ -307,12 +307,12 @@
       "projectSlug": "mezzconfig",
       "name": "MezzConfig",
       "modId": "mezz_config",
-      "versionId": "f1hgxQ9M",
-      "version": "0.6.10",
-      "fileName": "mezz_config-1.20.1-fabric-0.6.10.jar",
-      "url": "https://cdn.modrinth.com/data/7tEfOcA7/versions/f1hgxQ9M/mezz_config-1.20.1-fabric-0.6.10.jar",
-      "sha512": "6bc9bdb0e097ff95f124a09ed33871fab5544a37b0ac905d6b12cc307af41f20f281763da60596819a2e5df98bc8db6b90810967e9586b391d76058e85b40104",
-      "size": 388220,
+      "versionId": "u7YbT4Xy",
+      "version": "0.7.6",
+      "fileName": "mezz_config-1.20.1-fabric-0.7.6.jar",
+      "url": "https://cdn.modrinth.com/data/7tEfOcA7/versions/u7YbT4Xy/mezz_config-1.20.1-fabric-0.7.6.jar",
+      "sha512": "ab2abe6db005be0ba82ad784a19b786386fef2119b0588ffd952b6ce1b94eb20333970755017ffadaff93cb0e1d9d6fa9fb92287f74cafec3779b72f280d4653",
+      "size": 389181,
       "license": "MIT",
       "sourceUrl": "https://github.com/mezz/MezzConfig",
       "projectUrl": "https://modrinth.com/mod/mezzconfig"
@@ -692,7 +692,8 @@
     "euphoria_patcher": [
       "683d3b1d4c123247b1b0745683c7788ed0b30daeeb30d2e7f8b4d66193c7c7a0d228813fe47d83138af381423e37a9377dd7fd2e0818803b1e380d30ec4ad2e6",
       "bcc256f7e5f786da0c115be52a54184c752985887993602f8d2a9a5da3cde8a7d7eb7a069e681586850f97ffc10fc6d408b2657f0a4ce390a2ec24056c294522",
-      "25f9fa443b0cce7a7aa967a01c6cdb2e34edd8789ad438f1621244fd7c1f9b6c95017b0c7aed4dd25264605d236c0d51049987d6c996f078d7b93752afbd8608"
+      "25f9fa443b0cce7a7aa967a01c6cdb2e34edd8789ad438f1621244fd7c1f9b6c95017b0c7aed4dd25264605d236c0d51049987d6c996f078d7b93752afbd8608",
+      "a7b13a640d19082bc3684e562ce519a2ce9a84e6b67668c775f0aefd77fb0ff049bdd48a6cfea7277a7bc6e7ef4cd7e949fc029a77cdf65ce7532eaad786d8bb"
     ],
     "fabric-api": [
       "de9da2344043b3e9ef9fb7dbfff5f2577b06000c4f73f2a37959a80123141169084cece19133bd299b45feaaa4648bdaca2ea085684888cc8c55cc9134a477ca"
@@ -709,8 +710,12 @@
       "00c28f5b718f7a30f5cd46c3fcadb46676fbadd6ad79e3fa7067d0cf6d739120aa99fcd475c2c9de9e1c26039a5487f2dfd16e313afb98030c2ab7bc420b03e8",
       "2940e2b6b686fe0fae591edf8747b2a4f17cd4abfa903a9e393e0e8676a7b3d62869db77a605eba72b8faf8489bb388af4d41d7fb485721eda25fcf2829ad4a9"
     ],
+    "jei": [
+      "a97fb79c919bddfb26cae5761431ee6396e949525e8df862fa56b23e5aab3600f556d9419228282cd2b866431d6e0b14e1a596b563feabd1ec60e52679a659f3"
+    ],
     "mezz_config": [
-      "2739b62fcf4730545c331e7c01ed446ccbe968fff16b77c42da457541685dce6bde56b11730615486aba4f1cb62c7008021d49230ef3c89c6757f85f1cdff302"
+      "2739b62fcf4730545c331e7c01ed446ccbe968fff16b77c42da457541685dce6bde56b11730615486aba4f1cb62c7008021d49230ef3c89c6757f85f1cdff302",
+      "6bc9bdb0e097ff95f124a09ed33871fab5544a37b0ac905d6b12cc307af41f20f281763da60596819a2e5df98bc8db6b90810967e9586b391d76058e85b40104"
     ],
     "no-resource-pack-warnings": [
       "d745582794be5103cd8d5c562f97e0d9001d36bc5421dbfa63b417cbf439d12ec2c0844a47da0c4c06d8c1c9224939d296285fb02216a7e86410765f4b2165ef"

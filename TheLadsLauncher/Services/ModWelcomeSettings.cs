@@ -20,6 +20,8 @@ public static class ModWelcomeSettings
         const string what = "mod welcome screen";
         await UpdateAsync(Path.Combine(config, "fancymenu", "options.txt"), ConfigureFancyMenu, what, warnings, cancellationToken);
         await UpdateAsync(Path.Combine(config, "Modpack Core Essentials", "custom_window.json"), DisableModpackWelcome, what, warnings, cancellationToken);
+        // MCE 2.x reads this file instead.
+        await UpdateAsync(Path.Combine(config, "modpackcoreessentials", "config.json"), DisableModpackWelcome, what, warnings, cancellationToken);
         await UpdateAsync(Path.Combine(config, "forge.cfg"), DisableForgeVersionCheck, what, warnings, cancellationToken);
         await PrepareSkinLayersLodAsync(gameDirectory, config, warnings, cancellationToken);
         return warnings;

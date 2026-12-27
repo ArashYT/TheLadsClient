@@ -16,7 +16,9 @@ public sealed class ModWelcomeSettingsTests
         Assert.Contains("##[tutorial]\nB:show_welcome_screen = 'false';", File.ReadAllText(fancy));
         Assert.Contains("##[customization]\nB:modpack_mode = 'true';", File.ReadAllText(fancy));
         Assert.Equal("NEVER", JsonNode.Parse(File.ReadAllText(mce))!["welcomeMode"]!.GetValue<string>());
-        var paths = new[] { fancy, mce };
+        string mce2 = Path.Combine(dir.Path, "config", "modpackcoreessentials", "config.json");
+        Assert.Equal("NEVER", JsonNode.Parse(File.ReadAllText(mce2))!["welcomeMode"]!.GetValue<string>());
+        var paths = new[] { fancy, mce, mce2 };
         var bytes = paths.Select(File.ReadAllBytes).ToArray();
         var stamp = DateTime.UtcNow.AddDays(-1);
         foreach (var path in paths) File.SetLastWriteTimeUtc(path, stamp);
