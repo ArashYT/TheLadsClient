@@ -128,7 +128,7 @@ class PackProfileTest {
                 + "\"hud\":{\"positions\":{\"FPS\":[300,200]},\"groups\":[[\"FPS\",\"PingHUD\",\"Coordinates\"]],\"hudScale\":3}}");
             ConfigManager.load();
             assertCorners(hud);
-            assertTrue(Files.readString(config).replaceAll("\\s", "").contains("\"FPS\":[5,5]"), "the edited file is put back on start");
+            assertTrue(Files.readString(config).replaceAll("\\s", "").contains("\"FPS\":[5,60]"), "the edited file is put back on start");
             assertTrue(modules.getModule("FPS").isEnabledSetting());
             assertEquals(0, hud.getHudScale());
             assertFalse(((BoolOption) modules.getModule(ToggleSprintModule.NAME).getOption(ToggleSprintModule.SHOW_ON_HUD)).get());
@@ -143,7 +143,7 @@ class PackProfileTest {
             ConfigManager.save();
             assertCorners(hud);
             assertTrue(modules.getModule("FPS").isEnabledSetting());
-            assertTrue(Files.readString(config).replaceAll("\\s", "").contains("\"FPS\":[5,5]"));
+            assertTrue(Files.readString(config).replaceAll("\\s", "").contains("\"FPS\":[5,60]"));
 
             // A new game's modules: FPS and the minimap cannot be switched off and are not listed; other HUD elements stay off.
             ModuleManager fresh = new ModuleManager();
