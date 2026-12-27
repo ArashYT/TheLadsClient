@@ -453,6 +453,8 @@ public class SocialBridge12111 implements SocialBridge {
         Minecraft mc = Minecraft.getInstance();
         mc.execute(() -> { // social threads call this; runs at once on the game thread
             if (mc.level != null) {
+                // 1.21.11's disconnect only waits for the own world's server; closing the connection is what stops it
+                mc.level.disconnect(net.minecraft.client.multiplayer.ClientLevel.DEFAULT_QUIT_MESSAGE);
                 mc.disconnect(new TitleScreen(), false);
             }
             if (then != null) {
