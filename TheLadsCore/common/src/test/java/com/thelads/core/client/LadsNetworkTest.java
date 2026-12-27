@@ -44,6 +44,19 @@ class LadsNetworkTest {
     }
 
     @Test
+    void aModpackOnItsOwnServerIsNotMovedToTheLatestClient() {
+        String packServer = "mypreciousreighleyissupercuteandlovable.arashyt.ca";
+        assertFalse(LadsNetwork.movesToLatest(packServer, true));
+        assertFalse(LadsNetwork.movesToLatest(packServer + ":25565", true));
+        assertTrue(LadsNetwork.movesToLatest("mc.arashyt.ca", true));
+        assertTrue(LadsNetwork.movesToLatest(" MC.ArashYT.ca.:25565 ", true));
+        assertTrue(LadsNetwork.movesToLatest("arashyt.ca", true));
+        assertTrue(LadsNetwork.movesToLatest("lobby.arashyt.ca", false)); // an old client profile: anywhere on the network
+        assertFalse(LadsNetwork.movesToLatest("mc.hypixel.net", false));
+        assertFalse(LadsNetwork.movesToLatest(null, true));
+    }
+
+    @Test
     void addressesWithPortsAndOtherHosts() {
         assertTrue(LadsNetwork.isAddress("mc.arashyt.ca"));
         assertTrue(LadsNetwork.isAddress(" Lobby.ArashYT.ca:25565 "));
