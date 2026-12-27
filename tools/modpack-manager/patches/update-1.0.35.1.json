@@ -261,5 +261,21 @@
       "key_iris.keybind.shaderPackSelection": "key.keyboard.unknown",
       "key_iris.keybind.toggleShaders": "key.keyboard.unknown"
     }
-  }
+  },
+  "configPatches": [
+    {
+      "file": "ryleigh-keys-applied/1.0.7.txt",
+      "format": "cfg",
+      "keyValues": {
+        "applied": "true"
+      }
+    },
+    {
+      "file": "ryleigh-keys-applied/1.0.11.txt",
+      "format": "cfg",
+      "keyValues": {
+        "applied": "true"
+      }
+    }
+  ]
 }
