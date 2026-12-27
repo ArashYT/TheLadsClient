@@ -292,6 +292,7 @@ public final class NativeWorldVerification {
         KillBannerCapture.frame(target, gameDirectory);
         OldAnimationsCapture.frame(target, gameDirectory);
         ZoomCapture.frame(target, gameDirectory);
+        if (P2PCapture12111.busy()) P2PCapture12111.frame(target, gameDirectory);
         if (com.thelads.core.v1_21_11.cosmetics.anim.EmoteCapture12111.busy()) com.thelads.core.v1_21_11.cosmetics.anim.EmoteCapture12111.frame(target, gameDirectory);
         if (!worldReady() || !readyLogged || captureStarted || System.nanoTime() < captureAfter) return;
         captureStarted = true;
