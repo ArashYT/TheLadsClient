@@ -59,3 +59,16 @@ Every time a mod is added to or removed from the Sunflower MC pack, all of this 
 - No interaction keybind collides with anything, vanilla and other interaction keys included.
 - Loot is balanced (owner 2026-12-26): the pack is long-term, slow and steady progression. Check the mod's chest loot, mob drops, trades, recipes, food effects and advancement rewards; nerf anything overpowered (config, or the `ryleigh-balance` datapack) before it ships.
 - Full checklist: `C:\Users\Administrator\Documents\Lads Client Extras\arash-ryleigh-pack\ADDING_MODS.md`.
+
+## No visible QA windows (PERMANENT, owner 2026-12-26)
+
+- Nothing started for QA or builds may put a console / terminal / PowerShell window on the desktop of any of the owner's PCs.
+- Every `Start-Process` for java, cmd, bat, gradlew or python gets `-NoNewWindow` from a hidden parent (`-WindowStyle Hidden` can also hide the game window). Start scripts through `wscript` + `Run "...", 0` or a hidden scheduled task. A hidden PowerShell parent alone is not enough.
+- After a launch check `pc.exe <pc> windows`: no terminal, no `...\LadsQA\...java.exe` title.
+- Backstop on arash-pc and arash-legion: task `LadsQaConsoleHider` (`C:\LadsQA\tools\qa-console-hider.exe`, source `tools/qa-console-hider/`). It is a tool: never delete it in QA cleanups.
+
+## Sunflower MC server: never interrupt play (PERMANENT, owner 2026-12-26)
+
+- `C:\Servers\RyleighPrivate` is never stopped, restarted or changed in a way that needs a restart while a player is online.
+- Every server update is queued through the gate: `C:\Servers\RyleighPrivate\tools\update-gate.ps1 -QueuePack <zip>` (also `-QueueJar <jar>`, `-Queue -Name <n> -Script <ps1>`, `-Status`). It applies at once when the server is empty, otherwise the moment the last player logs off (task `RyleighUpdateGate`).
+- Never run `stop.ps1 -Force` or `sync-server.ps1` by hand to get around it. RCON reloads that kick nobody (`minimotd reload`, `tab reload`) are fine any time.
