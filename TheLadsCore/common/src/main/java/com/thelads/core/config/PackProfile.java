@@ -57,7 +57,7 @@ public final class PackProfile {
     public static boolean pinsHud(String module) { return active() && module != null && HUD_ON.contains(module); }
 
     /**
-     * The pack's HUD, put back: FPS top left with the coordinates under it, minimap top right, at the shipped options, all HUD
+     * The pack's HUD, put back: FPS top left under the Paper Doll with the coordinates under it, minimap top right, at the shipped options, all HUD
      * text purple with a shadow and drawn at most 60 times a second. Run on every config read and write, so neither an edited
      * file nor anything in the game changes it.
      */
@@ -79,11 +79,11 @@ public final class PackProfile {
         hud.setHudFpsLimit(60);
         ((BoolOption) modules.getModule(ToggleSprintModule.NAME).getOption(ToggleSprintModule.SHOW_ON_HUD)).set(false);
         // Saved outright: a HUD with no saved place gets the shipped one back on the next start (FPS in the left column's group).
-        pin(hud, "FPS", 5, 5, 0);
+        pin(hud, "FPS", 5, 74, 0); // 74: under the console-sized Paper Doll in the top-left corner (feet at y 67 at 1080p GUI 2)
         pin(hud, "Minimap", 819, 70, 2); // 70: two toasts and a plaque's ribbon fit above it at 1080p
         // Docked under FPS, left edges level.
-        hud.getPositions().put("Coordinates", new int[] {5, 24});
-        hud.setAnchor("Coordinates", new HudSettings.Anchor(5, 24, "FPS",
+        hud.getPositions().put("Coordinates", new int[] {5, 93});
+        hud.setAnchor("Coordinates", new HudSettings.Anchor(5, 93, "FPS",
             new HudSettings.Axis(0, 0, 0, 0), new HudSettings.Axis(2, 0, 2, 0)));
         hud.replaceGroups(hud.getGroups().stream()
             .map(group -> group.stream().filter(name -> !HUD_ON.contains(name)).toList()).toList());
