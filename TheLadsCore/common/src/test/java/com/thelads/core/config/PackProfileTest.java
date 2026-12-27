@@ -107,9 +107,9 @@ class PackProfileTest {
         }
     }
 
-    /** FPS alone in the top left corner, the minimap on the right edge: saved, and in no group that would pull them away. */
+    /** FPS alone on the left under the Paper Doll, the minimap on the right edge: saved, and in no group that would pull them away. */
     private static void assertCorners(HudSettings hud) {
-        assertArrayEquals(new int[] {5, 5}, hud.getPosition("FPS"));
+        assertArrayEquals(new int[] {5, 60}, hud.getPosition("FPS"));
         assertEquals(null, hud.getAnchor("FPS").to());
         assertEquals(2, hud.getAnchor("Minimap").h().ref());
         assertEquals(null, hud.getGroupMembers("FPS"));
@@ -136,7 +136,7 @@ class PackProfileTest {
             // Changed while playing: moved, switched off, grouped. The next save writes the pack's HUD.
             hud.setPosition("FPS", 100, 100);
             hud.setHudScale(3);
-            assertArrayEquals(new int[] {5, 5}, hud.getPosition("FPS"));
+            assertArrayEquals(new int[] {5, 60}, hud.getPosition("FPS"));
             assertEquals(0, hud.getHudScale());
             modules.getModule("FPS").setEnabled(false);
             hud.addGroup(java.util.Set.of("FPS", "Coordinates"));

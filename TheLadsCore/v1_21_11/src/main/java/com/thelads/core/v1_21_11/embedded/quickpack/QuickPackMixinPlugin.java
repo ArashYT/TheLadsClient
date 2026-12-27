@@ -10,7 +10,9 @@ public final class QuickPackMixinPlugin extends EmbeddedMixinPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        if ("false".equalsIgnoreCase(System.getProperty("lads.quickpack"))) {
+        // Resource Pack Optimizer redirects the same two ZipFile.entries() calls.
+        if ("false".equalsIgnoreCase(System.getProperty("lads.quickpack"))
+                || net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("resource_pack_optimizer")) {
             return false;
         }
         return super.shouldApplyMixin(targetClassName, mixinClassName);
