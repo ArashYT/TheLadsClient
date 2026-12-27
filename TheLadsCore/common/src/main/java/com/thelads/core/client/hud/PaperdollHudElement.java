@@ -50,8 +50,16 @@ public class PaperdollHudElement extends HudElement {
 
     @Override
     public void prepareRender(LadsGraphics g, boolean editor) {
-        width = height = (int) Math.round(number("Model Scale", 4)) * 5 * 7 / 2;
+        width = height = boxSize(g.getScaledHeight(), number("Model Scale", 4));
         screenWidth = g.getScaledWidth(); screenHeight = g.getScaledHeight();
+    }
+
+    /**
+     * Minecraft console edition's size on any screen and GUI Scale (Legacy4J: 18 of 360 GUI pixels per block, a twentieth of the
+     * screen height), at the default Model Scale 4. The adapters draw 0.43 of the box per block.
+     */
+    private static int boxSize(int screenHeight, double modelScale) {
+        return (int) Math.round(screenHeight / 20.0 * modelScale / 4 / 0.43);
     }
 
     private int screenWidth, screenHeight;

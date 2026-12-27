@@ -115,6 +115,7 @@ public class TheLadsCoreClient121 implements ClientModInitializer {
             }
         });
 
+        com.thelads.core.v1_21_1.compat.PackModGate.register();
         com.thelads.core.perf.MemoryGuard.registerDefaults();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             com.thelads.core.perf.MemoryGuard.tick(client.level);
