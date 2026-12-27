@@ -44,4 +44,16 @@ class PackMenuSettingsTest {
             fire.reset();
         }
     }
+
+    @Test
+    void profilesButtonClearsResourcifyIconsAndTheOverlayButtons() {
+        for (int width = 424; width <= 1280; width++) {
+            int[] b = PackMenuSettings.profilesButton(width, 240);
+            assertTrue(b[0] + b[2] <= width, "on screen at " + width);
+            if (b[1] == 6) assertTrue(b[0] >= width / 2 + 204, "clear of the icons at " + width);
+            else assertTrue(b[1] == 215 && b[0] >= width / 2 + 154, "clear of Low Shield at " + width);
+        }
+        assertEquals(6, PackMenuSettings.profilesButton(640, 360)[1]);
+        assertEquals(215, PackMenuSettings.profilesButton(480, 240)[1]);
+    }
 }

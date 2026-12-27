@@ -74,6 +74,17 @@ public final class PackMenuSettings {
         ConfigManager.saveLater();
     }
 
+    /**
+     * The Profiles button (x, y, width; 20 high) on the versions whose header is one row: top right, beside the search box. Resourcify's
+     * two icons end 204 right of the centre, so on a narrow screen it goes right of the overlay buttons in the bottom row instead.
+     */
+    public static int[] profilesButton(int width, int height) {
+        int w = Math.max(50, Math.min(80, width / 2 - 108));
+        if (width - w - 4 >= width / 2 + 204) return new int[]{width - w - 4, 6, w};
+        w = Math.max(50, Math.min(80, width / 2 - 162));
+        return new int[]{width - w - 4, height - 25, w};
+    }
+
     private static OldAnimationsModule oldAnimations() {
         Module m = ModuleManager.getInstance().getModule(OldAnimationsModule.NAME);
         return m instanceof OldAnimationsModule o ? o : null;
