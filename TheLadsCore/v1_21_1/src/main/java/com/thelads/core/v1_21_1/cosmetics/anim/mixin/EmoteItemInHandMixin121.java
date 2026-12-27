@@ -20,10 +20,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class EmoteItemInHandMixin121 {
     @Shadow private float mainHandHeight, oMainHandHeight, offHandHeight, oOffHandHeight;
 
-    /** The first-person body has its own arms and items: vanilla's hands do not draw. */
+    /** The first-person body (ours or First-Person Model while emoting) has its own arms and items: vanilla's hands do not draw. */
     @Inject(method = "renderHandsWithItems", at = @At("HEAD"), cancellable = true)
     private void lads$bodyInstead(CallbackInfo callback) {
-        if (EmoteAnim121.firstPersonBody()) callback.cancel();
+        if (EmoteAnim121.firstPersonBody() || (EmoteAnim121.isLocalEmoting() && EmoteAnim121.isFpmBodyActive())) callback.cancel();
     }
 
     @Inject(method = "tick", at = @At("TAIL"))
