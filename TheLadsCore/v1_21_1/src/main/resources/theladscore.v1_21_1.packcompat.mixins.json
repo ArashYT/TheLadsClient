@@ -1,0 +1,9 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.thelads.core.v1_21_1.packcompat.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "AmendmentsEtchedDiscMixin"
+  ]
+}
