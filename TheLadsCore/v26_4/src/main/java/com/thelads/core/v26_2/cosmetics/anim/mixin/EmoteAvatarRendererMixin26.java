@@ -28,7 +28,7 @@ public abstract class EmoteAvatarRendererMixin26 {
     private void lads$emotePose(Avatar entity, AvatarRenderState state, float partialTicks, CallbackInfo callback) {
         EmoteState26 es = (EmoteState26) state;
         es.lads$setEmote(EmoteAnim26.pose(entity));
-        es.lads$setUuid(entity.getUUID());
+        es.lads$setEmoteUuid(entity.getUUID());
         es.lads$setBody(false); // only the world's first-person extraction sets it (EmoteBodyMixin26)
     }
 

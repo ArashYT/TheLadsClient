@@ -8,8 +8,8 @@ public interface EmoteState26 {
     EmotePose lads$emote();
     void lads$setEmote(EmotePose pose);
 
-    UUID lads$uuid();
-    void lads$setUuid(UUID uuid);
+    UUID lads$emoteUuid();
+    void lads$setEmoteUuid(UUID uuid);
 
     /** The local player drawn in first person while emoting (EmoteBody): no head, moved back from the camera. */
     boolean lads$body();

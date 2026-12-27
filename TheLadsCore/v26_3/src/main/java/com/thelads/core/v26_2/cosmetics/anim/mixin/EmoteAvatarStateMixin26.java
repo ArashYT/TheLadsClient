@@ -16,8 +16,8 @@ public class EmoteAvatarStateMixin26 implements EmoteState26 {
     @Override public EmotePose lads$emote() { return ladsEmote; }
     @Override public void lads$setEmote(EmotePose pose) { ladsEmote = pose; }
 
-    @Override public UUID lads$uuid() { return ladsUuid; }
-    @Override public void lads$setUuid(UUID uuid) { ladsUuid = uuid; }
+    @Override public UUID lads$emoteUuid() { return ladsUuid; }
+    @Override public void lads$setEmoteUuid(UUID uuid) { ladsUuid = uuid; }
 
     @Override public boolean lads$body() { return ladsBody; }
     @Override public void lads$setBody(boolean body) { ladsBody = body; }
