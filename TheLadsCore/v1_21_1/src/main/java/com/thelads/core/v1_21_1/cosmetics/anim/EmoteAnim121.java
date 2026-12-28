@@ -65,6 +65,7 @@ public final class EmoteAnim121 {
     private static EmotePose lastPose;
     private static BooleanSupplier fpmRenderingPlayer = () -> false;
     private static BooleanSupplier fpmBodyActive = () -> false;
+    private static boolean askingFpm;
 
     private EmoteAnim121() {}
 
@@ -195,7 +196,15 @@ public final class EmoteAnim121 {
 
     /** True while First-Person Model is actively rendering the local player's third-person body (not disabled or suppressed by an ActivationHandler such as exposure:camera). */
     public static boolean isFpmBodyActive() {
-        return Minecraft.getInstance().player != null && fpmBodyActive.getAsBoolean();
+        // FPM's own activation handler reads the held items, which comes back through our LogicHandler hooks: answer false
+        // there (plain FPM behaviour), or the check recurses until the game hangs.
+        if (askingFpm || Minecraft.getInstance().player == null) return false;
+        askingFpm = true;
+        try {
+            return fpmBodyActive.getAsBoolean();
+        } finally {
+            askingFpm = false;
+        }
     }
 
     /** True while the local player's own body is being drawn in first person (either by Lads Emotes or First-Person Model). */
