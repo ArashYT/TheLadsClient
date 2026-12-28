@@ -1177,6 +1177,8 @@ public partial class MainWindow : Window
         Log("[Updater] Manual update check triggered.");
         ReportUpdate("Checking for updates...");
         await PollForUpdatesAsync(force: true);
+        // One click: what the check found (or already had) installs now; if something blocks it, the red Update button stays.
+        if (!_windowClosed && _autoUpdater.HasPendingUpdate) UpdateNow_Click(sender, e);
     }
 
     private void MinimizeBtn_Click(object? sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;

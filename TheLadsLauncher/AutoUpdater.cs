@@ -271,9 +271,13 @@ public sealed class AutoUpdater
         finally { _gate.Release(); }
     }
 
+    /// <summary>A verified update is downloaded and waiting to be installed.</summary>
+    public bool HasPendingUpdate => _backend.IsInstalled && _backend.PendingVersion != null;
+
+    /// <param name="force">The user asked: skips the check interval, and waits for a running check instead of doing nothing.</param>
     public async Task PollAsync(Func<bool> isBusy, Action<string> report, bool disabled = false, bool force = false)
     {
-        if (disabled || !await _gate.WaitAsync(0)) return;
+        if (disabled || !await _gate.WaitAsync(force ? Timeout.Infinite : 0)) return;
         try
         {
             if (!_backend.IsInstalled)
