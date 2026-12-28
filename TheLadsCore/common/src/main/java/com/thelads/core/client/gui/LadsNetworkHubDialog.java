@@ -132,7 +132,7 @@ public final class LadsNetworkHubDialog {
         } else {
             line1 = LadsNetwork.NAME + " (" + LadsNetwork.ADDRESS + ")  ·  Official Lads Client Network";
         }
-        g.drawText(fit(g, line1, dw - 36), dx + 18, infoY + 5, LadsPalette.TEXT);
+        g.drawText(fit(g, line1, dw - 36), dx + 18, infoY + 5, LadsPalette.TEXT, true);
         String line2 = connected
             ? "Click any mode below to switch instantly via /server without disconnecting."
             : "Select a destination to join immediately:";

@@ -399,6 +399,17 @@ public class ServerDiscoveryScreen189 extends GuiScreen {
         super.onGuiClosed();
     }
 
+    /**
+     * Vanilla 1.8.9 FontRenderer.drawString(..., dropShadow=true) calls resetStyles() only before the shadow pass,
+     * so a trailing §l/§o/§n/§m/§k leaks into leading spaces of the foreground pass and shifts the text off its shadow.
+     */
+    private static String resetStyleTail(String text) {
+        if (text == null || text.isEmpty()) return text;
+        int trailing = 0;
+        for (int i = text.length() - 1; i >= 0 && text.charAt(i) == '\u00a7'; i--) trailing++;
+        return (trailing & 1) == 1 ? text + "r" : text + "\u00a7r";
+    }
+
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         drawRect(0, 0, width, height, LadsPalette.BACKGROUND);
@@ -471,20 +482,20 @@ public class ServerDiscoveryScreen189 extends GuiScreen {
             if (data != null && data.serverMOTD != null && !data.serverMOTD.isEmpty()) {
                 List<String> lines = fontRendererObj.listFormattedStringToWidth(data.serverMOTD, textMaxW);
                 if (!lines.isEmpty()) {
-                    fontRendererObj.drawString(lines.get(0), textX, itemY + 17, 0xFFE0E0E0);
+                    fontRendererObj.drawStringWithShadow(resetStyleTail(lines.get(0)), textX, itemY + 17, 0xFFE0E0E0);
                 }
                 if (lines.size() > 1) {
-                    fontRendererObj.drawString(lines.get(1), textX, itemY + 29, 0xFFA0A1AA);
+                    fontRendererObj.drawStringWithShadow(resetStyleTail(lines.get(1)), textX, itemY + 29, 0xFFA0A1AA);
                 } else if (!server.description.isEmpty()) {
-                    fontRendererObj.drawString(ServerListEntryUi.clip(server.description, textMaxW, fontRendererObj::getStringWidth), textX, itemY + 29, 0xFF70727D);
+                    fontRendererObj.drawStringWithShadow(ServerListEntryUi.clip(server.description, textMaxW, fontRendererObj::getStringWidth), textX, itemY + 29, 0xFF70727D);
                 }
             } else {
                 if (!server.description.isEmpty()) {
-                    fontRendererObj.drawString(ServerListEntryUi.clip(server.description, textMaxW, fontRendererObj::getStringWidth), textX, itemY + 17, 0xFFA0A1AA);
+                    fontRendererObj.drawStringWithShadow(ServerListEntryUi.clip(server.description, textMaxW, fontRendererObj::getStringWidth), textX, itemY + 17, 0xFFA0A1AA);
                 }
                 long animTick = (System.currentTimeMillis() / 360L) % 4L;
                 String dots = animTick == 0 ? "" : animTick == 1 ? "." : animTick == 2 ? ".." : "...";
-                fontRendererObj.drawString("Pinging server" + dots, textX, itemY + 29, 0xFF7E8B9D);
+                fontRendererObj.drawStringWithShadow("Pinging server" + dots, textX, itemY + 29, 0xFF7E8B9D);
             }
         }
 

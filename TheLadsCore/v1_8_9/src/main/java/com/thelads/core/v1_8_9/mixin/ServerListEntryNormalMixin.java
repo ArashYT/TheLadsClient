@@ -1,6 +1,8 @@
 package com.thelads.core.v1_8_9.mixin;
 
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.thelads.core.client.LadsNetwork;
 import com.thelads.core.client.ServerListDrag;
 import com.thelads.core.client.ServerListEntryUi;
@@ -118,6 +120,24 @@ public abstract class ServerListEntryNormalMixin {
     @ModifyArg(method = "drawEntry", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/FontRenderer;drawString(Ljava/lang/String;III)I", ordinal = 2), index = 0)
     private String ladsCount(String status) {
         return field_148301_e.populationInfo;
+    }
+
+    /**
+     * Vanilla 1.8.9 FontRenderer.drawString(..., dropShadow=true) calls resetStyles() only before the shadow pass,
+     * so a trailing §l/§o/§n/§m/§k leaks into leading spaces of the foreground pass and shifts the text off its shadow.
+     */
+    @Unique
+    private static String lads$resetStyleTail(String text) {
+        if (text == null || text.isEmpty()) return text;
+        int trailing = 0;
+        for (int i = text.length() - 1; i >= 0 && text.charAt(i) == '\u00a7'; i--) trailing++;
+        return (trailing & 1) == 1 ? text + "r" : text + "\u00a7r";
+    }
+
+    /** Always render server list MOTD text with a drop shadow. */
+    @WrapOperation(method = "drawEntry", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/FontRenderer;drawString(Ljava/lang/String;III)I", ordinal = 1))
+    private int ladsMotdShadow(FontRenderer font, String text, int x, int y, int color, Operation<Integer> original) {
+        return font.drawStringWithShadow(lads$resetStyleTail(text), x, y, ServerListDrag.ghost() ? ServerListDrag.GHOST_ALPHA << 24 | color & 0xFFFFFF : color);
     }
 
     @ModifyArg(method = "drawEntry", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/FontRenderer;drawString(Ljava/lang/String;III)I"), index = 3)

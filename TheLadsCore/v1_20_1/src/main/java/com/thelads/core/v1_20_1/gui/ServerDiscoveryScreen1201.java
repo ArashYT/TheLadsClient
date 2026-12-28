@@ -411,20 +411,20 @@ public class ServerDiscoveryScreen1201 extends Screen {
             if (data != null && data.motd != null) {
                 List<FormattedCharSequence> lines = font.split(data.motd, textMaxW);
                 if (!lines.isEmpty()) {
-                    g.drawString(font, lines.get(0), textX, itemY + 17, 0xFFE0E0E0, false);
+                    g.drawString(font, lines.get(0), textX, itemY + 17, 0xFFE0E0E0, true);
                 }
                 if (lines.size() > 1) {
-                    g.drawString(font, lines.get(1), textX, itemY + 29, 0xFFA0A1AA, false);
+                    g.drawString(font, lines.get(1), textX, itemY + 29, 0xFFA0A1AA, true);
                 } else if (!server.description().isEmpty()) {
-                    g.drawString(font, ServerListEntryUi.clip(server.description(), textMaxW, font::width), textX, itemY + 29, 0xFF70727D, false);
+                    g.drawString(font, ServerListEntryUi.clip(server.description(), textMaxW, font::width), textX, itemY + 29, 0xFF70727D, true);
                 }
             } else {
                 if (!server.description().isEmpty()) {
-                    g.drawString(font, ServerListEntryUi.clip(server.description(), textMaxW, font::width), textX, itemY + 17, 0xFFA0A1AA, false);
+                    g.drawString(font, ServerListEntryUi.clip(server.description(), textMaxW, font::width), textX, itemY + 17, 0xFFA0A1AA, true);
                 }
                 long animTick = (System.currentTimeMillis() / 360L) % 4L;
                 String dots = animTick == 0 ? "" : animTick == 1 ? "." : animTick == 2 ? ".." : "...";
-                g.drawString(font, "Pinging server" + dots, textX, itemY + 29, 0xFF7E8B9D, false);
+                g.drawString(font, "Pinging server" + dots, textX, itemY + 29, 0xFF7E8B9D, true);
             }
         }
 
