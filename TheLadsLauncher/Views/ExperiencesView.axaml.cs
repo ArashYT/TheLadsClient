@@ -4,11 +4,14 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Globalization;
 using System.Net.Http;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -43,7 +46,7 @@ public partial class ExperiencesView : UserControl
         public required Border Card, Badge, InstancesBar;
         public required TextBlock BadgeText, StatusText, DropdownText, ModsText;
         public required Button PlayBtn, CancelBtn, FolderBtn, ReinstallBtn, DropdownBtn;
-        public required NumericUpDown RamBox;
+        public required TextBox RamBox;
         public required ProgressBar ProgressBar;
         public required WrapPanel QuickButtons;
         public required ComboBox AccountSelector;
@@ -75,6 +78,20 @@ public partial class ExperiencesView : UserControl
             : Math.Clamp((int)Math.Round(v), 1, 32);
         return gb * 1024;
     }
+
+    private static readonly Regex RamInputRx = new(@"^\s*(\d+(?:[.,]\d+)?)\s*(gb|g|mb|m)?\s*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    /// <summary>Parses what the RAM box accepts: "4.5" or "4.5 GB" (GB), "2048MB" or "2048" (MB; a bare number over 64 is MB). Clamped to 1-32 GB.</summary>
+    public static int? ParseRamMb(string? text)
+    {
+        var m = RamInputRx.Match(text ?? "");
+        if (!m.Success || !double.TryParse(m.Groups[1].Value.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out double v)) return null;
+        bool isMb = m.Groups[2].Success ? char.ToLowerInvariant(m.Groups[2].Value[0]) == 'm' : v > 64;
+        return (int)Math.Clamp(Math.Round(isMb ? v : v * 1024), 1024, 32 * 1024);
+    }
+
+    public static string FormatRamMb(int mb) =>
+        mb >= 1024 ? $"{(mb / 1024.0).ToString("0.##", CultureInfo.InvariantCulture)} GB" : $"{mb} MB";
 
     private static void SetStatusText(TextBlock statusText, string? message)
     {
@@ -121,6 +138,7 @@ public partial class ExperiencesView : UserControl
         ZeroSmpServerText.Text = ExperiencesService.ZeroSmp.ServerAddress; // the one place the address is written down
         ZeroSmpModsText.Text = $"{ExperiencesService.ZeroSmp.ModCount} Mods";
         ToolTip.SetTip(ZeroSmpRamBox, $"{ExperiencesService.ZeroSmp.RecommendedRamMb} MB");
+        WireRamBox(ZeroSmpRamBox, () => CommitRamBox(ZeroSmpRamBox, ZeroSmpInstanceId, ExperiencesService.ZeroSmp.RecommendedRamMb));
         _inviteCards = new[]
         {
             new InviteCard
@@ -151,7 +169,7 @@ public partial class ExperiencesView : UserControl
             card.CancelBtn.Click += (_, _) => Cancel(card.Cts, card.StatusText);
             card.FolderBtn.Click += (_, _) => OpenExperienceFolder(card.InstanceId, card.StatusText);
             card.ReinstallBtn.Click += (_, _) => ReinstallInvite(card);
-            card.RamBox.ValueChanged += (_, _) => OnRamBoxValueChanged(card.RamBox, card.InstanceId, card.Exp.RecommendedRamMb);
+            WireRamBox(card.RamBox, () => CommitRamBox(card.RamBox, card.InstanceId, card.Exp.RecommendedRamMb));
             card.AccountSelector.SelectionChanged += (_, _) => SelectAccount(card.AccountSelector);
         }
         // The Play page's cards mirror these cards; every status message (install steps, launch) reaches them through here.
@@ -311,7 +329,7 @@ public partial class ExperiencesView : UserControl
         Border statusBadge,
         TextBlock statusBadgeText,
         TextBlock statusText,
-        NumericUpDown ramBox,
+        TextBox ramBox,
         Button folderBtn,
         Button reinstallBtn,
         Button instancesDropdownBtn,
@@ -351,9 +369,8 @@ public partial class ExperiencesView : UserControl
             if (instance != null && instance.MaxRamMb > 0)
             {
                 _updatingRam = true;
-                int gb = BinaryMbToRamGb(instance.MaxRamMb);
-                ramBox.Value = gb;
-                ToolTip.SetTip(ramBox, $"{gb * 1024} MB");
+                ramBox.Text = FormatRamMb(instance.MaxRamMb);
+                ToolTip.SetTip(ramBox, $"{instance.MaxRamMb} MB");
                 _updatingRam = false;
             }
         }
@@ -386,21 +403,30 @@ public partial class ExperiencesView : UserControl
 
     private void ZeroSmpCancel_Click(object? sender, RoutedEventArgs e) => Cancel(_zeroSmpCts, ZeroSmpStatusText);
 
-    private void ZeroSmpRamBox_ValueChanged(object? sender, NumericUpDownValueChangedEventArgs e) =>
-        OnRamBoxValueChanged(ZeroSmpRamBox, ZeroSmpInstanceId, ExperiencesService.ZeroSmp.RecommendedRamMb);
-
-    private void OnRamBoxValueChanged(NumericUpDown? ramBox, string instanceId, int fallbackMb)
+    // Enter or leaving the box commits what was typed; anything unreadable snaps back to the saved value.
+    private static void WireRamBox(TextBox box, Action commit)
     {
-        if (_updatingRam || ramBox == null) return;
+        box.LostFocus += (_, _) => commit();
+        box.KeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Enter) return;
+            commit();
+            e.Handled = true;
+        };
+    }
+
+    private void CommitRamBox(TextBox ramBox, string instanceId, int fallbackMb)
+    {
+        if (_updatingRam) return;
         _updatingRam = true;
         try
         {
-            int mb = RamGbToBinaryMb(ramBox.Value, fallbackMb);
-            int gb = BinaryMbToRamGb(mb);
-            if (ramBox.Value != gb) ramBox.Value = gb;
+            var instance = ExperiencesService.GetInstance(DataDirectory, instanceId);
+            int current = instance is { MaxRamMb: > 0 } ? instance.MaxRamMb : fallbackMb;
+            int mb = ParseRamMb(ramBox.Text) ?? current;
+            ramBox.Text = FormatRamMb(mb);
             ToolTip.SetTip(ramBox, $"{mb} MB");
 
-            var instance = ExperiencesService.GetInstance(DataDirectory, instanceId);
             if (instance != null && instance.MaxRamMb != mb)
             {
                 instance.MaxRamMb = mb;
@@ -695,9 +721,9 @@ public partial class ExperiencesView : UserControl
                            ?? await ExperiencesService.InstallExperienceAsync(exp, DataDirectory, Report, token, Http, instanceId);
             }
 
-            if (card.RamBox.Value.HasValue)
+            if (ParseRamMb(card.RamBox.Text) is int cardMb)
             {
-                instance.MaxRamMb = RamGbToBinaryMb(card.RamBox.Value, exp.RecommendedRamMb);
+                instance.MaxRamMb = cardMb;
                 Modpacks.Save(instance);
             }
 
@@ -864,9 +890,9 @@ public partial class ExperiencesView : UserControl
             }
 
             // Save user RAM setting if changed
-            if (ZeroSmpRamBox.Value.HasValue)
+            if (ParseRamMb(ZeroSmpRamBox.Text) is int zeroMb)
             {
-                instance.MaxRamMb = RamGbToBinaryMb(ZeroSmpRamBox.Value, ExperiencesService.ZeroSmp.RecommendedRamMb);
+                instance.MaxRamMb = zeroMb;
                 Modpacks.Save(instance);
             }
 
