@@ -541,6 +541,11 @@ public partial class MainWindow : Window
         };
         Activated += (_, _) => { MemoryTrim.Cancel(); UpdateAnimationTimers(); WatchModFiles(null, EventArgs.Empty); };
         Deactivated += (_, _) => UpdateAnimationTimers();
+        // Any input wakes the Home background again after it went still (ParticleIdleMs without input).
+        AddHandler(PointerMovedEvent, (_, _) => NoteUserInput(), Avalonia.Interactivity.RoutingStrategies.Tunnel, true);
+        AddHandler(PointerPressedEvent, (_, _) => NoteUserInput(), Avalonia.Interactivity.RoutingStrategies.Tunnel, true);
+        AddHandler(PointerWheelChangedEvent, (_, _) => NoteUserInput(), Avalonia.Interactivity.RoutingStrategies.Tunnel, true);
+        AddHandler(KeyDownEvent, (_, _) => NoteUserInput(), Avalonia.Interactivity.RoutingStrategies.Tunnel, true);
 
         // Immediate toggle listener
         ParticleCheckbox.IsCheckedChanged += (s, e) =>
@@ -897,7 +902,7 @@ public partial class MainWindow : Window
         // Particle timer
         if (activeForPulse && HomePage.IsVisible && settings.ShowParticles && !settings.ReducedMotion)
         {
-            if (_particleTimer != null && !_particleTimer.IsEnabled) { _particleClock.Restart(); _particleTimer.Start(); }
+            if (_particleTimer != null && !_particleTimer.IsEnabled && !_particlesIdle) { _particleClock.Restart(); _particleWakeTick = Environment.TickCount64; _particleTimer.Start(); }
         }
         else
         {
@@ -1263,13 +1268,32 @@ public partial class MainWindow : Window
 
     private readonly System.Diagnostics.Stopwatch _particleClock = new();
 
+    // The background drifts only while someone is there: with no input for ParticleIdleMs it slows to a stop
+    // (a still frame costs nothing), and the next pointer move or key eases it back in.
+    private const long ParticleIdleMs = 20_000, ParticleEaseMs = 1_500;
+    private long _lastInputTick = Environment.TickCount64, _particleWakeTick;
+    private bool _particlesIdle;
+
+    private void NoteUserInput()
+    {
+        _lastInputTick = Environment.TickCount64;
+        if (!_particlesIdle) return;
+        _particlesIdle = false;
+        UpdateAnimationTimers();
+    }
+
     private void UpdateParticles(object? sender, EventArgs e)
     {
         if (!settings.ShowParticles || settings.ReducedMotion) return;
 
+        long now = Environment.TickCount64;
+        long left = ParticleIdleMs - (now - _lastInputTick);
+        if (left <= 0) { _particlesIdle = true; _particleTimer.Stop(); return; }
+        double ease = Math.Min(Math.Min(left, now - _particleWakeTick) / (double)ParticleEaseMs, 1.0);
+
         double w = ParticleCanvas.Bounds.Width > 0 ? ParticleCanvas.Bounds.Width : 800;
         double h = ParticleCanvas.Bounds.Height > 0 ? ParticleCanvas.Bounds.Height : 600;
-        double step = Math.Min(_particleClock.Elapsed.TotalMilliseconds, 100) / 33.0;   // speeds are per 33 ms
+        double step = Math.Min(_particleClock.Elapsed.TotalMilliseconds, 100) / 33.0 * ease;   // speeds are per 33 ms
         _particleClock.Restart();
 
         for (int i = 0; i < _particles.Count; i++)
