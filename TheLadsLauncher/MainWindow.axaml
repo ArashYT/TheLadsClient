@@ -269,7 +269,7 @@
                                     <TextBlock Text="JUMP IN" Classes="caption" VerticalAlignment="Center" />
                                     <TextBlock x:Name="StatusText" Grid.Column="1" Text="Ready to play" Foreground="#B8B9C2" FontSize="12" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                 </Grid>
-                                <Grid x:Name="HomeCards" Grid.Row="1" ColumnDefinitions="*,*,*,*,*" ColumnSpacing="8">
+                                <Grid x:Name="HomeCards" Grid.Row="1" ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
                                     <Border x:Name="HomeNetworkCard" Grid.Column="0" Background="#1D1E22" BorderBrush="#34353B" BorderThickness="1" CornerRadius="5" Padding="8">
                                         <Grid RowDefinitions="Auto,*,Auto">
                                             <Border Height="48" CornerRadius="3" Background="#191A1E" ClipToBounds="True"><Image Source="avares://TheLadsLauncher/Assets/logo.png" Width="132" Height="30" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
@@ -311,16 +311,6 @@
                                                 <TextBlock x:Name="HomeZeroSmpStatus" Foreground="#B8B9C2" FontSize="12" TextTrimming="CharacterEllipsis" />
                                             </StackPanel>
                                             <Button x:Name="HomeZeroSmpBtn" Grid.Row="2" Classes="action" Background="Transparent" Content="Play" HorizontalAlignment="Stretch" Height="32" ToolTip.Tip="Play or install Zero SMP" Click="HomeZeroSmp_Click" />
-                                        </Grid>
-                                    </Border>
-                                    <Border x:Name="HomeHorizonCard" Grid.Column="4" Background="#1D1E22" BorderBrush="#34353B" BorderThickness="1" CornerRadius="5" Padding="8">
-                                        <Grid RowDefinitions="Auto,*,Auto">
-                                            <Border Height="48" CornerRadius="3" Background="#191A1E" ClipToBounds="True"><Image Source="avares://TheLadsLauncher/Assets/lads_horizon_icon.png" Width="36" Height="36" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
-                                            <StackPanel Grid.Row="1" Margin="0,6" Spacing="2" VerticalAlignment="Center">
-                                                <TextBlock Text="Lads Horizon" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" />
-                                                <TextBlock x:Name="HomeHorizonStatus" Foreground="#B8B9C2" FontSize="12" TextTrimming="CharacterEllipsis" />
-                                            </StackPanel>
-                                            <Button x:Name="HomeHorizonBtn" Grid.Row="2" Classes="action" Background="Transparent" Content="Open" HorizontalAlignment="Stretch" Height="32" ToolTip.Tip="Open Settings, where Lads Horizon is switched on (experimental)" Click="HomeHorizon_Click" />
                                         </Grid>
                                     </Border>
                                 </Grid>
@@ -478,6 +468,7 @@
                                                     <StackPanel Grid.Column="2" Spacing="12">
                                                         <CheckBox x:Name="AutoFixCrashesCheckbox" IsVisible="False" Content="Auto-Fix issues on crash (Disables broken mods)" IsChecked="True" />
                                                         <CheckBox x:Name="AutoRelaunchOnCrashCheckbox" Content="Auto-relaunch game on crash" IsChecked="False" />
+                                                        <CheckBox x:Name="SunflowerAutoRelaunchCheckbox" Content="Auto-relaunch Sunflower MC on crash" IsChecked="True" />
                                                         <CheckBox x:Name="SendCrashReportsCheckbox" Content="Send crash reports to the Lads team (client only)" IsChecked="True" ToolTip.Tip="When the Lads Client crashes, its crash report and game log go to the Lads team so we can fix it. Your Windows user name and login tokens are removed first. Modpacks and Experiences are never sent." />
                                                         <CheckBox x:Name="SendUsageStatsCheckbox" Content="Send anonymous usage stats" IsChecked="True" ToolTip.Tip="Shares anonymous client version and heartbeat stats with the Lads team to help us prioritize updates and see active player counts. No names, UUIDs, or IP addresses are stored." />
                                                         <CheckBox x:Name="AutoJoinNetworkCheckbox" Content="Auto-join The Lads Network on launch" IsChecked="False" />
@@ -504,13 +495,6 @@
                                                 <CheckBox x:Name="FullscreenOnLaunchCheckbox" Content="Launch game in fullscreen" IsChecked="True" />
                                                 <CheckBox x:Name="QuickLaunchCheckbox" Content="Quick Launch &#8212; skip file verification (faster, disable if game is broken)" IsChecked="False" />
                                                 <CheckBox x:Name="SyncScreenshotsCheckbox" Content="Sync screenshots to global .minecraft folder on game close" IsChecked="True" />
-                                            </StackPanel>
-                                        </Border>
-                                        <Border x:Name="ExperimentalSection" IsVisible="False" Background="#1D1E22" CornerRadius="4" Padding="20" BorderBrush="#8B1E1E" BorderThickness="1">
-                                            <StackPanel Spacing="12">
-                                                <TextBlock Text="EXPERIMENTAL — USE AT YOUR OWN RISK" Foreground="#FF4D4D" FontSize="12" FontWeight="Bold" LetterSpacing="1" />
-                                                <CheckBox x:Name="HorizonCheckbox" Content="Lads Horizon for 26.3 (Minecraft rewritten in Rust)" IsChecked="False" />
-                                                <TextBlock Text="When on, Play on a 26.3 profile starts Lads Horizon instead of the Lads Client: plain Horizon with the Lads title screen: no Lads modules, cosmetics or friends, and its own separate worlds. Joining servers with it can get your account banned. Off by default." TextWrapping="Wrap" Foreground="#A0A1AA" FontSize="12" />
                                             </StackPanel>
                                         </Border>
                                     </StackPanel>
@@ -607,7 +591,7 @@
                             <TabItem Header="Controls">
                                 <views:ControlsSettingsView x:Name="ControlsSettings" Margin="0,16,0,16" />
                             </TabItem>
-                            <TabItem Header="Microsoft sign-in">
+                            <TabItem Header="Microsoft sign-in" IsVisible="False">
                                 <ScrollViewer Margin="0,16,0,16">
                                     <StackPanel Spacing="16">
                                         <Border Background="#1D1E22" CornerRadius="4" Padding="20" BorderBrush="#303137" BorderThickness="1">
@@ -647,6 +631,7 @@
                                             <ComboBoxItem>Disabled</ComboBoxItem>
                                             <ComboBoxItem>Libraries &amp; dependencies</ComboBoxItem>
                                         </ComboBox>
+                                        <CheckBox x:Name="ModFavoritesOnly" Content="Favorites" VerticalAlignment="Center" Margin="0,0,16,8" IsCheckedChanged="ModFavoritesOnly_Changed" />
                                         <Button Classes="action" c:Ico.Name="filter-slash" Content="Reset filters" Height="36" FontSize="13" Padding="12,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Margin="0,0,16,8" ToolTip.Tip="Show the whole inventory (All, no search)" Click="ResetModFilters_Click" />
                                         <Button x:Name="AddModBtn" Classes="action" Height="36" FontSize="13" Padding="12,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Margin="0,0,8,8" ToolTip.Tip="Add a mod from a .jar file or a folder of jars (existing files are never overwritten)">
                                             <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center"><c:Glyph Kind="plus" Size="13" VerticalAlignment="Center" /><TextBlock Text="Add" VerticalAlignment="Center" /><c:Glyph Kind="angle-small-down" Size="13" VerticalAlignment="Center" /></StackPanel>
@@ -680,7 +665,7 @@
                             </TabItem>
                             <TabItem x:Name="ModsBrowseTab" Header="Browse Mods">
                                 <Grid RowDefinitions="Auto,*" Margin="0,12,0,0">
-                                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" Margin="0,0,0,16">
+                                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto,Auto" Margin="0,0,0,16">
                                         <TextBox x:Name="ModSearchBox" PlaceholderText="Search mods (e.g. Sodium, Iris) &#8212; searches as you type" Height="36" FontSize="13" Margin="0,0,8,0" TextChanged="ModSearchBox_TextChanged" />
                                         <ComboBox x:Name="ModSearchProvider" Grid.Column="1" Width="115" Height="36" SelectedIndex="0" Margin="0,0,8,0" SelectionChanged="BrowseFilter_Changed">
                                             <ComboBoxItem Content="Modrinth" />
@@ -702,6 +687,7 @@
                                             <ComboBoxItem Content="Recently updated" />
                                         </ComboBox>
                                         <ComboBox x:Name="ModCategoryBox" Grid.Column="5" MinWidth="130" Height="36" SelectedIndex="0" SelectionChanged="BrowseFilter_Changed" />
+                                        <CheckBox x:Name="BrowseModFavoritesOnly" Grid.Column="6" Content="Favorites" Margin="8,0,0,0" IsCheckedChanged="BrowseModFavoritesOnly_Changed" />
                                     </Grid>
                                     <ScrollViewer Grid.Row="1">
                                         <StackPanel x:Name="BrowseModsList" Spacing="6" />
@@ -715,7 +701,7 @@
                                         <Button Classes="action" c:Ico.Name="folder-open" Content="Open shader packs folder" Tag="shaderpacks" Height="34" Padding="12,0" HorizontalContentAlignment="Center" ToolTip.Tip="The shared shader packs folder (every version)" Click="OpenSharedFolder_Click" />
                                         <Button x:Name="UpdateResourcePacksBtn" Classes="launch" c:Ico.Name="cloud-download" Content="Update resource packs" Height="34" Padding="12,0" HorizontalContentAlignment="Center" ToolTip.Tip="Replace the packs in the shared folder with their newest release for the Minecraft version chosen below (Modrinth, and CurseForge when a key is set); enabled packs stay enabled" Click="UpdateResourcePacks_Click" />
                                     </StackPanel>
-                                    <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto,Auto,Auto" Margin="0,0,0,16">
+                                    <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" Margin="0,0,0,16">
                                         <TextBox x:Name="RpSearchBox" PlaceholderText="Search resource packs &#8212; searches as you type" Height="36" FontSize="13" Margin="0,0,8,0" TextChanged="RpSearchBox_TextChanged" />
                                         <ComboBox x:Name="RpSearchProvider" Grid.Column="1" Width="115" Height="36" SelectedIndex="0" Margin="0,0,8,0" SelectionChanged="BrowseFilter_Changed">
                                             <ComboBoxItem Content="Modrinth" />
@@ -730,6 +716,7 @@
                                             <ComboBoxItem Content="Recently updated" />
                                         </ComboBox>
                                         <ComboBox x:Name="RpCategoryBox" Grid.Column="4" MinWidth="130" Height="36" SelectedIndex="0" SelectionChanged="BrowseFilter_Changed" />
+                                        <CheckBox x:Name="RpFavoritesOnly" Grid.Column="5" Content="Favorites" Margin="8,0,0,0" IsCheckedChanged="RpFavoritesOnly_Changed" />
                                     </Grid>
                                     <ScrollViewer Grid.Row="2">
                                         <StackPanel x:Name="BrowseRpList" Spacing="6" />

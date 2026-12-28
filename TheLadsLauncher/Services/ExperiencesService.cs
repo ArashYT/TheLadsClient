@@ -264,7 +264,7 @@ public static class ExperiencesService
     public static async Task<bool> HasAccessAsync(string baseDirectory, ExperienceDefinition exp, IEnumerable<string> usernames, HttpClient? http = null, CancellationToken token = default) =>
         !exp.InviteOnly || await HasAccessAsync(baseDirectory, exp.Id, usernames, http, token);
 
-    /// <summary>The bot's invite list <paramref name="inviteId"/> (an Experience, or "experimental" for /experimental_invite).</summary>
+    /// <summary>The bot's invite list <paramref name="inviteId"/> (an Experience id or another list name).</summary>
     public static async Task<bool> HasAccessAsync(string baseDirectory, string inviteId, IEnumerable<string> usernames, HttpClient? http = null, CancellationToken token = default)
     {
         var names = usernames.Where(n => !string.IsNullOrWhiteSpace(n)).Select(n => n.Trim().ToLowerInvariant()).Distinct().OrderBy(n => n, StringComparer.Ordinal).ToList();

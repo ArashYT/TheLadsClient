@@ -34,6 +34,7 @@ using XboxAuthNet.Game.Msal;
 using XboxAuthNet.Game.Msal.OAuth;
 using Microsoft.Identity.Client;
 using TheLadsLauncher.Services;
+using TheLadsLauncher.Views;
 
 namespace TheLadsLauncher;
 
@@ -625,10 +626,8 @@ public partial class MainWindow : Window
         Fill(ExperiencesService.LadsSmpReborn, HomeLadsSmpCard, HomeLadsSmpStatus, HomeLadsSmpBtn);
         Fill(ExperiencesService.ArashRyleigh, HomeArashRyleighCard, HomeArashRyleighStatus, HomeArashRyleighBtn);
         Fill(ExperiencesService.ZeroSmp, HomeZeroSmpCard, HomeZeroSmpStatus, HomeZeroSmpBtn);
-        bool horizonReady = HorizonEngine.IsPrepared(_pathService.BaseDirectory);
-        HomeHorizonStatus.Text = LastPlayed.HorizonLine(horizonReady, settings.UseHorizon);
         // Invite-only cards are hidden unless allowed: lay the visible cards out in order.
-        var cards = new[] { HomeNetworkCard, HomeLadsSmpCard, HomeArashRyleighCard, HomeZeroSmpCard, HomeHorizonCard }.Where(c => c.IsVisible).ToList();
+        var cards = new[] { HomeNetworkCard, HomeLadsSmpCard, HomeArashRyleighCard, HomeZeroSmpCard }.Where(c => c.IsVisible).ToList();
         HomeCards.ColumnDefinitions.Clear();
         for (int i = 0; i < cards.Count; i++)
         {
@@ -640,8 +639,6 @@ public partial class MainWindow : Window
     private void HomeLadsSmp_Click(object? sender, RoutedEventArgs e) => ExperiencesPage.StartExperience(ExperiencesService.LadsSmpReborn);
     private void HomeArashRyleigh_Click(object? sender, RoutedEventArgs e) => ExperiencesPage.StartExperience(ExperiencesService.ArashRyleigh);
     private void HomeZeroSmp_Click(object? sender, RoutedEventArgs e) => ExperiencesPage.StartExperience(ExperiencesService.ZeroSmp);
-    // Horizon is not an experience: it is switched on in Settings (opt-in, at own risk), then Play starts it.
-    private void HomeHorizon_Click(object? sender, RoutedEventArgs e) => NavigateTo("Settings");
 
     private void UpdateHeroLastPlayed()
     {
@@ -1083,7 +1080,6 @@ public partial class MainWindow : Window
         AccountsPage.IsVisible = page == "Accounts";
         SkinsPage.IsVisible = page == "Skins";
         SettingsPage.IsVisible = page == "Settings";
-        if (page == "Settings") _ = ExperimentalAllowedAsync();
         ModsPage.IsVisible = page is "Mods" or "Packs";
         if (page is "Mods" or "Packs")
         {
@@ -2770,40 +2766,6 @@ public partial class MainWindow : Window
 
     private static bool IsDevOfflineAllowed => AuthService.IsDevOfflineAllowed;
 
-    /// <summary>Experimental modes (Horizon): every Dev Launcher build, else only Microsoft accounts invited with
-    /// /experimental_invite on Discord. Shows or hides their Settings section; LaunchGame asks again before using one.</summary>
-    private async Task<bool> ExperimentalAllowedAsync()
-    {
-        bool allowed = IsDevOfflineAllowed;
-        if (!allowed)
-        {
-            var names = GetAccountSummaries().Where(a => a.type == "microsoft").Select(a => a.username).ToList();
-            try { allowed = await ExperiencesService.HasAccessAsync(_pathService.BaseDirectory, HorizonEngine.InviteId, names); }
-            catch { allowed = false; }
-        }
-        ExperimentalSection.IsVisible = allowed;
-        return allowed;
-    }
-
-    /// <summary>Experimental, at the player's own risk: Horizon (26.3 in Rust) instead of the Lads Client. Installs the pinned
-    /// release, prepares it once from the profile's vanilla 26.3 files, then starts it with the signed-in account.</summary>
-    private async Task LaunchHorizonAsync(MinecraftLauncher launcher, string gameDirectory, string javaPath, MSession session, bool offline, CancellationToken token)
-    {
-        void Status(string message) => Dispatcher.UIThread.Post(() => GameLaunchStatusText.Text = StatusText.Text = message);
-        Log($"[Horizon] Experimental: starting Horizon {HorizonEngine.Tag} instead of the Lads Client.");
-        string game = await HorizonEngine.InstallAsync(_pathService.BaseDirectory, Status, token);
-        if (!HorizonEngine.IsPrepared(_pathService.BaseDirectory))
-        {
-            Status("Installing the Minecraft 26.3 files Horizon prepares from...");
-            await launcher.GetAllVersionsAsync(token);
-            await launcher.InstallAsync(HorizonEngine.MinecraftVersion, token);
-        }
-        string resources = await HorizonEngine.PrepareAsync(game, gameDirectory, javaPath, Status, token);
-        var process = HorizonEngine.Start(_pathService.BaseDirectory, game, resources, session, offline);
-        Log($"[Horizon] Started (pid {process.Id}) from {process.StartInfo.FileName}. Log: {Path.Combine(HorizonEngine.Home(_pathService.BaseDirectory), "logs", "latest.log")}");
-        StatusText.Text = "Horizon running (experimental).";
-    }
-
     private async void AddOfflineAccount_Click(object? sender, RoutedEventArgs e)
     {
         if (!IsDevOfflineAllowed || _addingAccount || _launching || _authCts != null) return;
@@ -3077,7 +3039,6 @@ public partial class MainWindow : Window
         KeepLauncherOpenCheckbox.IsChecked = settings.KeepLauncherOpen;
         DiscordPresenceCheckbox.IsChecked = settings.DiscordRichPresence;
         KeepClosedOnExitCheckbox.IsChecked = settings.KeepClosedOnExit;
-        HorizonCheckbox.IsChecked = settings.UseHorizon;
         FullscreenOnLaunchCheckbox.IsChecked = settings.FullscreenOnLaunch;
         GraphicsRendererSelector.SelectedIndex = GraphicsRenderer.Normalize(settings.GraphicsRenderer) == GraphicsRenderer.OpenGl ? 1 : 0;
         OptiFinePackRendererSelector.SelectedIndex = Math.Max(0, Array.IndexOf(OptiFinePackRenderers, settings.OptiFinePackRenderer));
@@ -3085,6 +3046,7 @@ public partial class MainWindow : Window
         AutoLaunchCheckbox.IsChecked = settings.AutoLaunch;
         AutoFixCrashesCheckbox.IsChecked = settings.AutoFixCrashes;
         AutoRelaunchOnCrashCheckbox.IsChecked = settings.AutoRelaunchOnCrash;
+        SunflowerAutoRelaunchCheckbox.IsChecked = settings.SunflowerAutoRelaunchOnCrash;
         SendCrashReportsCheckbox.IsChecked = settings.SendCrashReports;
         SendUsageStatsCheckbox.IsChecked = settings.SendAnonymousUsageStats;
         AutoJoinNetworkCheckbox.IsChecked = settings.AutoJoinNetwork;
@@ -3731,10 +3693,10 @@ public partial class MainWindow : Window
         settings.DiscordRichPresence = DiscordPresenceCheckbox.IsChecked ?? true;
         DiscordPresence.Enable(settings.DiscordRichPresence);
         settings.KeepClosedOnExit = KeepClosedOnExitCheckbox.IsChecked ?? false;
-        settings.UseHorizon = HorizonCheckbox.IsChecked == true && !_horizonAsking;
         settings.AutoLaunch = AutoLaunchCheckbox.IsChecked ?? false;
         settings.AutoFixCrashes = AutoFixCrashesCheckbox.IsChecked ?? true;
         settings.AutoRelaunchOnCrash = AutoRelaunchOnCrashCheckbox.IsChecked ?? false;
+        settings.SunflowerAutoRelaunchOnCrash = SunflowerAutoRelaunchCheckbox.IsChecked ?? true;
         settings.SendCrashReports = SendCrashReportsCheckbox.IsChecked ?? true;
         settings.SendAnonymousUsageStats = SendUsageStatsCheckbox.IsChecked ?? true;
         settings.AutoJoinNetwork = AutoJoinNetworkCheckbox.IsChecked ?? false;
@@ -4065,12 +4027,25 @@ public partial class MainWindow : Window
         ModCountText.Text = inventory.Counts.EnabledFiles.ToString();
         ToolTip.SetTip(ModCountText, ModsPageCount.Text);
         var filter = (ModListFilter)Math.Clamp(ModsFilterBox.SelectedIndex, 0, ModInventoryView.FilterLabels.Count - 1);
-        foreach (var row in ModInventoryView.Filter(inventory, filter, ModNameSearchBox.Text))
+        var favorites = ContentFavorites.Shared;
+        bool onlyFavorites = ModFavoritesOnly.IsChecked == true;
+        bool Favorite(ModInventoryEntry e) => IsFavoritable(e) && favorites.IsFavorite(FavoriteOf(e));
+        foreach (var row in ModInventoryView.Filter(inventory, filter, ModNameSearchBox.Text)
+                     .Where(r => !onlyFavorites || Favorite(r.Entry)).OrderByDescending(r => Favorite(r.Entry)))
             ModsList.Children.Add(BuildModRow(inventory, row.Entry, row.Expanded));
         if (_modRows.Count == 0)
-            ModsList.Children.Add(FilesNote("Nothing matches this filter and search. Reset filters to see the whole inventory."));
+            ModsList.Children.Add(FilesNote(onlyFavorites ? "No favorite mods here. Click a star to add one."
+                : "Nothing matches this filter and search. Reset filters to see the whole inventory."));
         _ = LoadModIconsAsync();
     }
+
+    // Lads modules and the platform are not mods a player picks.
+    private static bool IsFavoritable(ModInventoryEntry e) => e.Ownership is not (ModOwnership.Platform or ModOwnership.NativeModule);
+
+    private static FavoriteItem FavoriteOf(ModInventoryEntry e) => FavoriteItem.Installed(ContentKind.Mod, e.FileName ?? "", e.DisplayName,
+        e.ProjectId, modId: e.Id, author: e.Authors.FirstOrDefault());
+
+    private void ModFavoritesOnly_Changed(object? sender, RoutedEventArgs e) => RenderModsInventory();
 
     private static bool IsUserJar(ModInventoryEntry e) => e.Ownership == ModOwnership.User && e.FilePath != null;
 
@@ -4231,6 +4206,7 @@ public partial class MainWindow : Window
         var actionLabels = new List<string>();
         var actions = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 4, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Bottom, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right, Margin = new Thickness(12, 8, 0, 0) };
         void Action(Button button) { actions.Children.Add(button); actionLabels.Add(button.Content?.ToString() ?? ""); }
+        if (IsFavoritable(entry)) actions.Children.Add(FavoriteStar.Create(FavoriteOf(entry)));
         if (entry.ProjectUrl is { } projectUrl) Action(ModActionButton("Project", "action", projectUrl, () => OpenPath(projectUrl)));
         if (IsUpdatableJar(entry)) Action(ModActionButton("Update", "action", "Look for a newer release on Modrinth", () => _ = UpdateUserModsAsync(new[] { entry })));
         var toggle = ModActionButton(on ? "Disable" : "Enable", on ? "danger" : "action", null, () => _ = ToggleModEntryAsync(entry, !on));
@@ -4467,7 +4443,11 @@ public partial class MainWindow : Window
         RenderModsInventory();
     }
 
-    private void ResetModFilters_Click(object? sender, RoutedEventArgs e) => SetModFilters(0, "");
+    private void ResetModFilters_Click(object? sender, RoutedEventArgs e)
+    {
+        ModFavoritesOnly.IsChecked = false;
+        SetModFilters(0, "");
+    }
 
     private async void RestoreDefaultMods_Click(object? sender, RoutedEventArgs e)
     {
@@ -5418,7 +5398,7 @@ public partial class MainWindow : Window
             };
 
             GameLaunchStatusText.Text = "Checking version...";
-            // Awaited once the files are ready (or for Horizon); the silent sign-in started above runs meanwhile.
+            // Awaited once the files are ready; the silent sign-in started above runs meanwhile.
             async Task<MSession> SignInAsync()
             {
                 // The chosen identity was captured before the first asynchronous launch step.
@@ -5536,11 +5516,6 @@ public partial class MainWindow : Window
 
             if (_javaService.GetJavaMajorVersion(launchOpt.JavaPath) != requiredJava)
                 throw new InvalidOperationException($"Select a Java {requiredJava} installation for Minecraft {activeProfile.MinecraftVersion}.");
-            if (settings.UseHorizon && HorizonEngine.Applies(activeProfile.MinecraftVersion) && await ExperimentalAllowedAsync())
-            {
-                await LaunchHorizonAsync(launcher, gameDirectory, launchOpt.JavaPath, await SignInAsync(), isOffline, token);
-                return;
-            }
             Mark("java");
             await RunPackwizInstaller(activeProfile, launchOpt.JavaPath, token);
             await GraphicsRenderer.PrepareAsync(gameDirectory, activeProfile.MinecraftVersion, GraphicsRenderer.Preference(gameDirectory, settings.GraphicsRenderer), message => Dispatcher.UIThread.Post(() => StatusText.Text = message), token);
@@ -5878,6 +5853,7 @@ public partial class MainWindow : Window
                 var inventory = await _modInventoryService.BuildAsync(AppContext.BaseDirectory, gameDirectory, version);
                 var path = await Task.Run(() => UserModFiles.Install(inventory, temp, fileName));
                 Log($"[Installer] Installed {item.Name} as '{path}'");
+                ContentFavorites.Shared.NoteFile(FavoriteItem.Project(ContentKind.Mod, item), path);
                 ModsStatus($"Installed {item.Name} as {Path.GetFileName(path)}.");
             }
             finally { _modsBusy = false; }
@@ -7046,6 +7022,7 @@ public partial class MainWindow : Window
             var shared = SharedContentService.Instance;
             Log($"[Installer] Downloading {item.Name} to {shared.ResourcePacksDirectory} from {file.Url}");
             string final = await catalog.InstallAsync(file, shared.ResourcePacksDirectory, shared, progress);
+            ContentFavorites.Shared.NoteFile(FavoriteItem.Project(ContentKind.ResourcePack, item), final);
             Log($"[Installer] Installed {item.Name} as '{final}'");
             return null;
         }
@@ -7144,7 +7121,11 @@ public partial class MainWindow : Window
 
             // Set Downloads and Provider info
             string authorPart = string.IsNullOrEmpty(item.Author) || item.Author == "CurseForge Creator" ? "" : $"  ·  by {item.Author}";
-            if (downloadsBlock != null) downloadsBlock.Text = $"⬇ {FormatDownloadCount(item.DownloadCount)}  ·  {item.Provider}{authorPart}";
+            // A saved favorite carries no download count, and one starred on an installed file no project either.
+            bool hasProject = item.Id.Length > 0;
+            if (downloadsBlock != null) downloadsBlock.Text = !hasProject ? "Added from an installed file"
+                : item.DownloadCount > 0 ? $"⬇ {FormatDownloadCount(item.DownloadCount)}  ·  {item.Provider}{authorPart}"
+                : item.Provider + authorPart;
 
             // Fetch and set Icon Asynchronously (downscaled, decoded off UI thread, bounded cache)
             if (iconImage != null && !string.IsNullOrEmpty(item.IconUrl))
@@ -7220,6 +7201,9 @@ public partial class MainWindow : Window
                 actionPanel.Children.Clear();
                 actionPanel.Children.Add(installBtn);
                 actionPanel.Children.Add(progressBar);
+                // After the install button: RefreshBrowse(Rp)InstalledStates reads it as the first child.
+                actionPanel.Children.Add(FavoriteStar.Create(FavoriteItem.Project(isResourcePack ? ContentKind.ResourcePack : ContentKind.Mod, item)));
+                if (!hasProject) { actionPanel.Children.Remove(installBtn); actionPanel.Children.Remove(progressBar); }
             }
 
             installBtn.Click += async (s, e) =>
@@ -7260,7 +7244,7 @@ public partial class MainWindow : Window
                 }
             };
 
-            row.Tag = item;
+            row.Tag = hasProject ? item : null; // no button state to refresh without a project
             listPanel.Children.Add(row);
         }
     }

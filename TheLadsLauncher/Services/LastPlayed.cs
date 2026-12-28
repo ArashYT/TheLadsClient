@@ -37,10 +37,6 @@ public static class LastPlayed
     public static bool IsFailure(string? message) =>
         message != null && (message.StartsWith("Failed:", StringComparison.Ordinal) || message.StartsWith("Reinstall failed:", StringComparison.Ordinal));
 
-    public static string HorizonLine(bool installed, bool enabled) =>
-        !installed ? (enabled ? "Not installed · installs on Play" : "Not installed")
-        : enabled ? "Installed · on" : "Installed · off";
-
     /// <summary>"Play" once installed, "Install" before; while the button is disabled (busy, game running) the Experiences page's own wording.</summary>
     public static string ButtonLabel(bool installed, bool enabled, string stateText) =>
         enabled ? (installed ? "Play" : "Install") : stateText;

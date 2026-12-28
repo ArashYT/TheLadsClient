@@ -53,6 +53,7 @@ public partial class ExperiencesView : UserControl
         public readonly List<RunningInstance> Running = new();
         public CancellationTokenSource? Cts;
         public GraphicsRenderer.Relaunch? Relaunch; // the next PlayInvite restarts it for the shader toggle
+        public readonly AutoRelaunchPolicy RelaunchPolicy = new(); // crash loop guard
         public string InstanceId => ExperiencesService.ActiveInstanceId(Exp);
     }
 
@@ -778,6 +779,17 @@ public partial class ExperiencesView : UserControl
                 if (!wasCancelled && GraphicsRenderer.TakeRelaunch(instance.GameDirectory, host.ModpackLog) is { } next)
                 {
                     card.Relaunch = next;
+                    PlayInvite(card);
+                }
+                // A crash: start the same pack again, within the same loop guard as the client profiles.
+                else if (!wasCancelled && AutoRelaunchPolicy.IsEnabledFor(host.ModpackSettings, exp == ExperiencesService.ArashRyleigh))
+                {
+                    var uptime = AutoRelaunchPolicy.CalculateUptime(start);
+                    if (!CrashReporter.IsRealCrash(instance.GameDirectory, code, start?.ToLocalTime() ?? launchedUtc.ToLocalTime(), uptime, TimeSpan.FromSeconds(20))) return;
+                    bool relaunchNow = card.RelaunchPolicy.ShouldRelaunch(uptime, wasCancelled, DateTimeOffset.UtcNow, out var reason);
+                    host.ModpackLog($"{exp.Title} [Crash Detection] {reason}");
+                    if (!relaunchNow) return;
+                    SetStatusText(card.StatusText, $"Instance {instNumber} ({runningInst.Username}) crashed (exit code {code}). Relaunching...");
                     PlayInvite(card);
                 }
             });

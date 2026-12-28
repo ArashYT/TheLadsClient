@@ -46,6 +46,8 @@ public class LauncherSettings
     public bool AutoLaunch { get; set; } = false;
     public bool AutoFixCrashes { get; set; } = true;
     public bool AutoRelaunchOnCrash { get; set; } = false;
+    /// <summary>Relaunch Sunflower MC after a crash even with <see cref="AutoRelaunchOnCrash"/> off.</summary>
+    public bool SunflowerAutoRelaunchOnCrash { get; set; } = true;
     /// <summary>Send a client profile's crash (report, hs_err, log tail) to the Lads team. Never modpacks or Experiences.</summary>
     public bool SendCrashReports { get; set; } = true;
     /// <summary>Send anonymous client version and heartbeat stats to the Lads team to see active player counts. Default true.</summary>
@@ -66,8 +68,6 @@ public class LauncherSettings
     /// <summary>Old: the first-launch import offer (removed in 1.13.24, the launcher never offers by itself); kept so saved settings still read.</summary>
     public bool ClientImportOfferShown { get; set; }
     public bool KeepClosedOnExit { get; set; } = false;   // don't re-open the launcher when the game closes
-    public bool UseHorizon { get; set; } = false;     // experimental, at own risk: 26.3 Play starts Horizon (Dev Launcher or /experimental_invite only)
-    public bool HorizonRiskAccepted { get; set; } = false; // the player pressed "I accept the risk" (UseHorizon needs it: LoadFrom)
     /// <summary>When each profile's game launch last started (UTC), by profile id; the Play page's "Last played". Absent = never played.</summary>
     public Dictionary<string, DateTime> ProfileLastPlayedUtc { get; set; } = new();
 
@@ -152,9 +152,6 @@ public class LauncherSettings
                     var loaded = JsonSerializer.Deserialize<LauncherSettings>(File.ReadAllText(path)) ?? throw new JsonException("empty");
                     // Before 1.4.5 everyone was saved with a flat 4 GB; keep only an amount the user picked.
                     if (!loaded.RamChosenByUser) loaded.MaxRamMb = RecommendedRamMb(TotalMemoryBytes());
-                    // Before 1.12.0 Horizon could be saved on while its red risk question was still open (or never answered): without a
-                    // recorded acceptance it starts off again, so the question comes back the next time it is ticked.
-                    if (loaded.UseHorizon && !loaded.HorizonRiskAccepted) loaded.UseHorizon = false;
                     loaded.ProfileLastPlayedUtc ??= new(); // an older file, or "null" in it
                     loaded.StartupSceneBag ??= new();
                     return loaded;

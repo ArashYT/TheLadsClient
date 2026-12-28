@@ -117,7 +117,12 @@ public partial class PackBrowserView : UserControl
         var packs = PackContentService.Installed(folder);
         InstalledHeader.Text = $"Installed {Noun} ({packs.Count})";
         if (packs.Count == 0) InstalledList.Children.Add(Note($"None yet in '{folder}'. Install one from the list on the right."));
-        foreach (var path in packs)
+        var favorites = ContentFavorites.Shared;
+        var shown = packs.Select(p => (Path: p, Favorite: FavoriteItem.Installed(Kind, System.IO.Path.GetFileName(p), System.IO.Path.GetFileName(p))))
+            .Where(p => InstalledFavoritesOnly.IsChecked != true || favorites.IsFavorite(p.Favorite))
+            .OrderByDescending(p => favorites.IsFavorite(p.Favorite)).ToList();
+        if (packs.Count > 0 && shown.Count == 0) InstalledList.Children.Add(Note("No favorites here. Click a star to add one."));
+        foreach (var (path, favorite) in shown)
         {
             var text = new StackPanel { Spacing = 2 };
             var name = new TextBlock { Text = Path.GetFileName(path), Foreground = Brushes.White, FontSize = 13, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis }.Untranslated();
@@ -129,7 +134,7 @@ public partial class PackBrowserView : UserControl
             Ico.SetName(remove, "trash");
             ToolTip.SetTip(remove, "Move it to the Recycle Bin");
             remove.Click += async (_, _) => await RemoveAsync(path);
-            InstalledList.Children.Add(Card(text, remove));
+            InstalledList.Children.Add(Card(text, Actions(favorite, remove)));
         }
     }
 
@@ -158,6 +163,7 @@ public partial class PackBrowserView : UserControl
     {
         int generation = ++_searchGeneration;
         ResultsList.Children.Clear();
+        if (BrowseFavoritesOnly.IsChecked == true) { ShowFavorites(); return; }
         if (Target is not { } target) { Status.Text = ""; return; }
         Status.Text = $"Searching {Source} for {Noun} for Minecraft {target.MinecraftVersion}…";
         try
@@ -178,6 +184,25 @@ public partial class PackBrowserView : UserControl
         }
     }
 
+    /// <summary>The saved favorites of this kind, from disk only: they are listed for every target and version.</summary>
+    private void ShowFavorites()
+    {
+        string query = (SearchBox.Text ?? "").Trim();
+        var saved = ContentFavorites.Shared.List(Kind)
+            .Where(f => $"{f.Title}\n{f.Author}\n{f.Summary}".Contains(query, StringComparison.OrdinalIgnoreCase)).ToList();
+        foreach (var favorite in saved) ResultsList.Children.Add(ResultRow(favorite.ToSearchItem()));
+        Status.Text = saved.Count > 0 ? $"{saved.Count} favorite {Noun}."
+            : query.Length > 0 ? $"No favorite {Noun} match your search." : $"No favorite {Noun} yet. Click a star to add one.";
+    }
+
+    private static StackPanel Actions(FavoriteItem favorite, Button? action)
+    {
+        var panel = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 8, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
+        panel.Children.Add(FavoriteStar.Create(favorite));
+        if (action != null) panel.Children.Add(action);
+        return panel;
+    }
+
     private Control ResultRow(ModSearchItem item)
     {
         var icon = new Image { Width = 40, Height = 40 };
@@ -193,7 +218,8 @@ public partial class PackBrowserView : UserControl
         Ico.SetName(install, "download");
         install.Click += async (_, _) => await InstallAsync(item, install);
         if (item.IconUrl.Length > 0) _ = LoadIconAsync(icon, item.IconUrl);
-        return Card(body, install);
+        // A favorite saved from an installed file has no project to install from.
+        return Card(body, Actions(FavoriteItem.Project(Kind, item), item.Id.Length > 0 ? install : null));
     }
 
     private async Task InstallAsync(ModSearchItem item, Button button)
@@ -211,6 +237,7 @@ public partial class PackBrowserView : UserControl
             var file = await catalog.LatestFileAsync(item, Kind, target.MinecraftVersion, target.Loader)
                 ?? throw new ContentSourceException($"{item.Name} has no {(Kind == ContentKind.Shader ? "shader pack" : "data pack")} file for Minecraft {target.MinecraftVersion}.");
             var path = await catalog.InstallAsync(file, folder, SharedContentService.Instance);
+            ContentFavorites.Shared.NoteFile(FavoriteItem.Project(Kind, item), path);
             button.Content = "Installed";
             Status.Text = $"Installed {item.Name} {file.VersionName} as '{Path.GetFileName(path)}' in '{folder}'.";
             RenderInstalled();
@@ -255,6 +282,8 @@ public partial class PackBrowserView : UserControl
     private void World_Changed(object? sender, SelectionChangedEventArgs e) { if (!_updating) RenderInstalled(); }
     private async void Source_Changed(object? sender, SelectionChangedEventArgs e) { if (!_updating && Target != null) await SearchAsync(); }
     private async void Filter_Changed(object? sender, SelectionChangedEventArgs e) { if (!_updating && Target != null) await SearchAsync(); }
+    private void InstalledFavoritesOnly_Changed(object? sender, RoutedEventArgs e) => RenderInstalled();
+    private async void BrowseFavoritesOnly_Changed(object? sender, RoutedEventArgs e) => await SearchAsync();
     private void Search_TextChanged(object? sender, TextChangedEventArgs e) { _searchTimer.Stop(); _searchTimer.Start(); }
     private async void Refresh_Click(object? sender, RoutedEventArgs e) => await LoadAsync();
 
