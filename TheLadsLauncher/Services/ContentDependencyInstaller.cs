@@ -50,12 +50,13 @@ public static class ContentDependencyInstaller
                 if (dep.ProjectId.Length == 0 && (present.Contains(Key(dep.Provider, file.ProjectId)) || !visited.Add(Key(dep.Provider, file.ProjectId)))) continue;
                 present.Add(Key(dep.Provider, file.ProjectId));
                 foreach (var next in file.Dependencies) queue.Enqueue(next);
-                if (HasFile(modsDirectory, file)) continue;
+                if (HasFile(modsDirectory, file) || IsKnownDuplicate(modsDirectory, file.FileName)) continue;
                 status?.Invoke($"Installing {file.FileName} (needed by a mod)...");
                 string path = await catalog.InstallAsync(file, modsDirectory, SharedContentService.Instance, null, token);
-                if (ProvidesSameModAsAnotherJar(path, modsDirectory))
+                if (ModId(path) is { } modId && AnotherJarProvides(modsDirectory, modId, path))
                 {
                     File.Delete(path); // another version of it is already installed: two jars of one mod id stop the game
+                    RememberDuplicate(modsDirectory, file.FileName, modId);
                     continue;
                 }
                 installed.Add(Path.GetFileName(path));
@@ -99,14 +100,39 @@ public static class ContentDependencyInstaller
         return result;
     }
 
-    private static bool ProvidesSameModAsAnotherJar(string newJar, string modsDirectory)
+    private static string? ModId(string jar)
+    {
+        try { return FabricModMetadata.ReadJar(jar)?.Id is { Length: > 0 } id ? id : null; }
+        catch (Exception e) when (e is InvalidDataException or IOException) { return null; }
+    }
+
+    private static bool AnotherJarProvides(string modsDirectory, string modId, string? except) =>
+        Directory.EnumerateFiles(modsDirectory, "*.jar").Where(j => !string.Equals(j, except, StringComparison.OrdinalIgnoreCase)).Any(j => ModId(j) == modId);
+
+    // Dependency files that were downloaded once and turned out to be a mod the folder already has in another version ("file name<TAB>mod id").
+    // Kept beside the mods folder, so the same file is not downloaded and deleted again at every launch. It only counts while a jar of that mod id is still there.
+    private static string DuplicatesPath(string modsDirectory) =>
+        Path.Combine(Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(Path.GetFullPath(modsDirectory))) ?? modsDirectory, "lads-dependency-duplicates.txt");
+
+    private static bool IsKnownDuplicate(string modsDirectory, string fileName)
     {
         try
         {
-            if (FabricModMetadata.ReadJar(newJar)?.Id is not { Length: > 0 } id) return false;
-            return Directory.EnumerateFiles(modsDirectory, "*.jar").Where(j => !string.Equals(j, newJar, StringComparison.OrdinalIgnoreCase))
-                .Any(j => { try { return FabricModMetadata.ReadJar(j)?.Id == id; } catch (Exception e) when (e is InvalidDataException or IOException) { return false; } });
+            string path = DuplicatesPath(modsDirectory);
+            if (!File.Exists(path)) return false;
+            foreach (var line in File.ReadLines(path))
+            {
+                var parts = line.Split('\t');
+                if (parts.Length == 2 && string.Equals(parts[0], fileName, StringComparison.OrdinalIgnoreCase)) return AnotherJarProvides(modsDirectory, parts[1], null);
+            }
         }
-        catch (Exception e) when (e is InvalidDataException or IOException) { return false; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        return false;
+    }
+
+    private static void RememberDuplicate(string modsDirectory, string fileName, string modId)
+    {
+        try { File.AppendAllText(DuplicatesPath(modsDirectory), fileName + "\t" + modId + "\n"); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
     }
 }
