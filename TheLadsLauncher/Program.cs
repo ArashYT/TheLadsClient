@@ -200,7 +200,7 @@ class Program
 #if DEBUG
             .LogToTrace()
 #endif
-            .With(new SkiaOptions { MaxGpuResourceSizeBytes = 64 * 1024 * 1024 })
+            .With(new SkiaOptions { MaxGpuResourceSizeBytes = 24 * 1024 * 1024 })   // Avalonia's own default is about 29 MB
             .AfterSetup(_ => Avalonia.Threading.Dispatcher.UIThread.UnhandledException += OnUiThreadException);
 
     /// <summary>
