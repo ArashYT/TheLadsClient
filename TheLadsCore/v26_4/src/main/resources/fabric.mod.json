@@ -79,7 +79,15 @@
     "theladscore.v26_4.pvp3.mixins.json",
     "theladscore.v26_4.hudextras.mixins.json",
     "theladscore.v26_4.utility.mixins.json",
-    "theladscore.v26_4.qol.mixins.json"
+    "theladscore.v26_4.qol.mixins.json",
+    "theladscore.v26_4.mcoptframe.mixins.json",
+    "theladscore.v26_4.mcoptpace.mixins.json",
+    "theladscore.v26_4.mcoptstart.mixins.json",
+    "theladscore.v26_4.mcoptio.mixins.json",
+    "theladscore.v26_4.mcoptsodium.mixins.json",
+    "theladscore.v26_4.mcoptgen.mixins.json",
+    "theladscore.v26_4.mcoptxaero.mixins.json",
+    "theladscore.v26_4.mcoptreflex.mixins.json"
   ],
   "jars": [
     {

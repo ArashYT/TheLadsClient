@@ -1,0 +1,8 @@
+{
+  "required": false,
+  "package": "com.thelads.core.v26_2.mcopt.reflex.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [],
+  "mixins": [],
+  "injectors": { "defaultRequire": 1 }
+}

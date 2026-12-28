@@ -7,6 +7,7 @@ import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.thelads.core.modules.ExtraModules;
 import com.thelads.core.perf.FramePacer;
 import com.thelads.core.perf.LatencyMeter;
+import com.thelads.core.v26_2.mcopt.pace.FrameCap;
 import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,7 +28,7 @@ import org.slf4j.LoggerFactory;
 public final class InputLatency26 {
     private static final Logger LOGGER = LoggerFactory.getLogger("TheLadsCore");
     private static final String[] REFLEX_IDS = {"reflex", "reflexantilag", "reflex_antilag", "antilag"};
-    static final FramePacer PACER = new FramePacer();
+    static final FramePacer PACER = FrameCap.ON ? new FramePacer(System::nanoTime, FrameCap::until) : new FramePacer();
     static boolean reflex;
     private static GpuFence previous, older;
     /** Frame-to-frame time (average of the last ~16) under which pacing steps aside, and over which it comes back. */
@@ -76,6 +77,10 @@ public final class InputLatency26 {
         if (!reflex || qaPaused || fast || Thread.currentThread() != renderThread) return; // fences belong to the submitting thread
         if (!ExtraModules.INPUT_OPTIMIZER.latePoll()) return; // the wait exists to read input later in the frame
         try {
+            if (FrameCap.takeSlept()) { // the cap owned this frame's wait (never true with -Dlads.onePacer=false)
+                PACER.frameCapped();
+                return;
+            }
             PACER.tuner(ExtraModules.LOW_LATENCY.activeTuner()); // the Low Latency module's offset, back-off and cap, when it is on
             PACER.frameStart(() -> done(previous), () -> done(older));
         } catch (Throwable t) {

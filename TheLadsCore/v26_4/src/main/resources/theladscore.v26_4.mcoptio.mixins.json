@@ -1,0 +1,8 @@
+{
+  "required": false,
+  "package": "com.thelads.core.v26_2.mcopt.io.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["DirectoryLockNoSyncMixin", "MinecraftLevelDatOpenMixin"],
+  "mixins": [],
+  "injectors": { "defaultRequire": 1 }
+}
