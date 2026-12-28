@@ -44,6 +44,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(JoinMultiplayerScreen.class)
 public abstract class JoinMultiplayerScreenMixin extends Screen {
+    @Shadow @org.spongepowered.asm.mixin.Final private Screen lastScreen;
     @Shadow protected ServerSelectionList serverSelectionList;
     @Shadow private Button editButton;
     @Shadow private Button deleteButton;
@@ -59,6 +60,14 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
 
     protected JoinMultiplayerScreenMixin() {
         super(Component.empty());
+    }
+
+    /** Sunflower MC: its own server + Friends' Worlds screen replaces this one (no add, edit, delete or discover). */
+    // At TAIL, once every field exists: swapping earlier (HEAD or Minecraft.execute) crashes in removed().
+    @Inject(method = "init()V", at = @At("TAIL"), require = 1)
+    private void ladsSunflowerScreen(CallbackInfo ci) {
+        if (!com.thelads.core.config.PackProfile.active() || minecraft == null) return;
+        minecraft.setScreen(new com.thelads.core.v1_21_1.gui.SunflowerServerScreen121(lastScreen));
     }
 
     @Inject(method = "init()V", at = @At("TAIL"), require = 1)
