@@ -285,11 +285,8 @@ public sealed class AutoUpdater
                 if (force) report($"Launcher is up to date (v{CurrentVersion}).");
                 return;
             }
-            if (DateTimeOffset.UtcNow < _retryAfter)
-            {
-                if (force) report($"Update server busy; try again after {_retryAfter.ToLocalTime():t}.");
-                return;
-            }
+            // The back-off only spares the server from the timer; a click always checks (it used to be refused for the hour, until a relaunch).
+            if (!force && DateTimeOffset.UtcNow < _retryAfter) return;
             if (_backend.PendingVersion == null)
             {
                 if (!force && DateTimeOffset.UtcNow < _nextCheck) return;
@@ -323,7 +320,8 @@ public sealed class AutoUpdater
         catch (Exception ex)
         {
             bool busy = IsRateLimited(ex), rejected = ex is UpdateRejectedException;
-            report(busy ? "Update server is busy; will retry in an hour." : rejected ? $"{ex.Message} Will check again in an hour."
+            report(busy ? force ? "Update server is busy; try again in a moment." : "Update server is busy; will retry in an hour."
+                : rejected ? $"{ex.Message} Will check again in an hour."
                 : $"Automatic update failed; will retry. {ex.Message}");
             // Retrying a rate-limited server every 2 minutes keeps its quota at zero; a refused release changes only when the owner fixes it.
             _nextCheck = DateTimeOffset.UtcNow.AddMinutes(busy || rejected ? 60 : 2);

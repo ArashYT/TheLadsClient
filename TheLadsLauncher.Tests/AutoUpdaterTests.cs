@@ -142,6 +142,29 @@ public class AutoUpdaterTests
         Assert.DoesNotContain(messages, message => message.StartsWith("Automatic update failed"));
     }
 
+    /// <summary>The hour only holds back the timer: clicking Update checks again at once, as a relaunch would.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AClickChecksAgainDuringTheHourLongBackOff(bool rateLimited)
+    {
+        var backend = new Backend
+        {
+            DownloadError = rateLimited ? new HttpRequestException("rate limit", null, HttpStatusCode.TooManyRequests)
+                : new UpdateRejectedException("v1.2.2 is not signed by The Lads yet; it was not downloaded."),
+        };
+        var messages = new List<string>();
+        var updater = new AutoUpdater(backend) { AskBeforeInstall = true };
+        await updater.PollAsync(() => false, messages.Add);
+        await updater.PollAsync(() => false, messages.Add, force: true);   // still failing: tried again, not refused
+        Assert.Equal(2, backend.Downloads);
+        Assert.DoesNotContain(messages, message => message.StartsWith("Update server busy; try again after"));
+        backend.DownloadError = null;
+        await updater.PollAsync(() => false, messages.Add, force: true);
+        Assert.Equal(3, backend.Downloads);
+        Assert.True(updater.HasPendingUpdate);
+    }
+
     [Fact]
     public async Task FailedVerificationNeverAppliesAndRetriesAreThrottled()
     {
