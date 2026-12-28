@@ -14,7 +14,7 @@ class PerformanceManagerModuleTest {
         PerformanceManagerModule.register(PerformanceManagerModule.ASYNC_CHAT);
         assertTrue(ModuleSupport.isBuiltIn(PerformanceManagerModule.NAME));
         assertTrue(ModuleSupport.isSettingsOnly(PerformanceManagerModule.NAME));
-        assertEquals(List.of("Aggressive Memory Cleaner", "Memory Guard", "Packet Flush Batching", "Connection Tuning", "Async Chat"),
+        assertEquals(List.of("Aggressive Memory Cleaner", "Memory Guard", "Packet Flush Batching", "Async Chat"),
             module.getOptions().stream().filter(o -> !module.hidden(o)).map(Option::getName).toList());
         PerformanceManagerModule.register(PerformanceManagerModule.PARALLAX_FIX);
         assertTrue(module.getOptions().stream().filter(o -> !module.hidden(o)).anyMatch(o -> o.getName().equals(PerformanceManagerModule.PARALLAX_FIX)));

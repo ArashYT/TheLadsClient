@@ -42,6 +42,7 @@
     "ZetaRemapperSynchronizedMixin",
     "ZetaEventBusSynchronizedMixin",
     "ReceivingLevelScreenFastCloseMixin",
+    "LevelLoadStatusFastCloseMixin",
     "ChatScreenInputAccessor",
     "ChefPanelLayoutMixin",
     "ChefPanelScreenMixin",
