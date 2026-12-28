@@ -126,6 +126,14 @@ public sealed class ContentDependencyInstallerTests : IDisposable
 
         Assert.Empty(installed);
         Assert.Equal(new[] { "lib-1.jar" }, Directory.EnumerateFiles(_mods).Select(Path.GetFileName));
+
+        // The next launch does not download it again just to delete it again...
+        _requests.Clear();
+        Assert.Empty(await ContentDependencyInstaller.EnsureAsync(Catalog(), _mods, "26.3", "fabric", _status.Add, default, "Modrinth", new[] { Root("R", "LIB") }));
+        Assert.DoesNotContain(_requests, r => r.EndsWith("/lib-2.jar"));
+        // ...but once the other version is gone, the dependency is installed.
+        File.Delete(Path.Combine(_mods, "lib-1.jar"));
+        Assert.Equal(new[] { "lib-2.jar" }, await ContentDependencyInstaller.EnsureAsync(Catalog(), _mods, "26.3", "fabric", _status.Add, default, "Modrinth", new[] { Root("R", "LIB") }));
     }
 
     [Fact]
