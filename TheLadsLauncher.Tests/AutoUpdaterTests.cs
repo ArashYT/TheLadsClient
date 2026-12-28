@@ -329,6 +329,22 @@ public class AutoUpdaterTests
     }
 
     [Fact]
+    public async Task ForcedCheckWaitsForARunningDownloadSoOneClickCanInstallIt()
+    {
+        var backend = new Backend { Wait = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously) };
+        var updater = new AutoUpdater(backend) { AskBeforeInstall = true };
+        var background = updater.PollAsync(() => false, _ => { });
+        var clicked = updater.PollAsync(() => false, _ => { }, force: true);
+        Assert.False(clicked.IsCompleted);
+        backend.Wait.SetResult();
+        await Task.WhenAll(background, clicked);
+        Assert.Equal(1, backend.Downloads);
+        Assert.True(updater.HasPendingUpdate);
+        Assert.True(updater.InstallNow(() => false, _ => { }));
+        Assert.Equal(1, backend.Applies);
+    }
+
+    [Fact]
     public async Task PollAsync_WhenForceOnNonInstalled_ReportsUpToDate()
     {
         var backend = new Backend { IsInstalled = false };
