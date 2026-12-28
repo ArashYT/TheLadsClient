@@ -66,5 +66,34 @@ public final class P2PQa121 {
         }
 
         @Override public void closeScreen() { Minecraft.getInstance().setScreen(null); }
+
+        // The real route: the Multiplayer screen (swapped for the pack's own by the mixin), real clicks on the tab, the row and Join.
+        private int viaStep, viaWait;
+
+        @Override public boolean joinViaServerList(String peerName) throws Exception {
+            Minecraft mc = Minecraft.getInstance();
+            if (viaWait > 0) { viaWait--; return false; }
+            if (!(mc.screen instanceof com.thelads.core.v1_21_1.gui.SunflowerServerScreen121 screen)) {
+                if (viaStep != 0) throw new IllegalStateException("the pack's server list closed before Join: " + mc.screen);
+                mc.setScreen(new net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen(mc.screen));
+                viaWait = 20;
+                return false;
+            }
+            int cx = screen.width / 2;
+            switch (viaStep) {
+                case 0 -> { QaProbe121.shot(mc, "serverlist-server-tab"); screen.mouseClicked(cx + 77, 34, 0); viaStep = 1; viaWait = 20; }
+                case 1 -> {
+                    if (!screen.friendsTabShown()) throw new IllegalStateException("the Friends' Worlds tab did not open");
+                    int row = screen.hostingRow(peerName);
+                    if (row < 0) return false; // presence not in yet; the step timeout reports it
+                    QaProbe121.shot(mc, "serverlist-friends-tab");
+                    screen.mouseClicked(cx, com.thelads.core.v1_21_1.gui.SunflowerServerScreen121.rowY(row), 0);
+                    viaStep = 2; viaWait = 20;
+                }
+                case 2 -> { QaProbe121.shot(mc, "serverlist-friend-selected"); viaStep = 3; viaWait = 10; }
+                default -> { screen.mouseClicked(cx, screen.height - 52, 0); return true; }
+            }
+            return false;
+        }
     };
 }
