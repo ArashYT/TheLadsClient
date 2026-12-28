@@ -666,7 +666,7 @@
                             <TabItem x:Name="ModsBrowseTab" Header="Browse Mods">
                                 <Grid RowDefinitions="Auto,*" Margin="0,12,0,0">
                                     <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto,Auto" Margin="0,0,0,16">
-                                        <TextBox x:Name="ModSearchBox" PlaceholderText="Search mods (e.g. Sodium, Iris) &#8212; searches as you type" Height="36" FontSize="13" Margin="0,0,8,0" TextChanged="ModSearchBox_TextChanged" />
+                                        <TextBox x:Name="ModSearchBox" PlaceholderText="Search mods (e.g. Sodium, Iris)" Height="36" FontSize="13" Margin="0,0,8,0" TextChanged="ModSearchBox_TextChanged" />
                                         <ComboBox x:Name="ModSearchProvider" Grid.Column="1" Width="115" Height="36" SelectedIndex="0" Margin="0,0,8,0" SelectionChanged="BrowseFilter_Changed">
                                             <ComboBoxItem Content="Modrinth" />
                                             <ComboBoxItem Content="CurseForge" />
@@ -702,7 +702,7 @@
                                         <Button x:Name="UpdateResourcePacksBtn" Classes="launch" c:Ico.Name="cloud-download" Content="Update resource packs" Height="34" Padding="12,0" HorizontalContentAlignment="Center" ToolTip.Tip="Replace the packs in the shared folder with their newest release for the Minecraft version chosen below (Modrinth, and CurseForge when a key is set); enabled packs stay enabled" Click="UpdateResourcePacks_Click" />
                                     </StackPanel>
                                     <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" Margin="0,0,0,16">
-                                        <TextBox x:Name="RpSearchBox" PlaceholderText="Search resource packs &#8212; searches as you type" Height="36" FontSize="13" Margin="0,0,8,0" TextChanged="RpSearchBox_TextChanged" />
+                                        <TextBox x:Name="RpSearchBox" PlaceholderText="Search resource packs" Height="36" FontSize="13" Margin="0,0,8,0" TextChanged="RpSearchBox_TextChanged" />
                                         <ComboBox x:Name="RpSearchProvider" Grid.Column="1" Width="115" Height="36" SelectedIndex="0" Margin="0,0,8,0" SelectionChanged="BrowseFilter_Changed">
                                             <ComboBoxItem Content="Modrinth" />
                                             <ComboBoxItem Content="CurseForge" />
