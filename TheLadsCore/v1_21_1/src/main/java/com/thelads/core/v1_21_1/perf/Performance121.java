@@ -66,7 +66,8 @@ public final class Performance121 {
      */
     private static void integrations() {
         com.thelads.core.modules.PerformanceManagerModule.register(com.thelads.core.modules.PerformanceManagerModule.TEXT_WIDTH_CACHING,
-            com.thelads.core.modules.PerformanceManagerModule.ASYNC_CHAT);
+            com.thelads.core.modules.PerformanceManagerModule.ASYNC_CHAT,
+            com.thelads.core.modules.PerformanceManagerModule.CHUNK_PRIORITY);
         ModuleSupport.registerExternal("JEI (Just Enough Items)", "Just Enough Items", "jei", ModPresence121.loaded("jei"));
         ModuleSupport.registerExternal("XaeroWorldmap", "Xaero's World Map", "xaeroworldmap", ModPresence121.loaded("xaeroworldmap"));
         ModuleSupport.registerExternal("FerriteCore", "FerriteCore", "ferritecore", ModPresence121.loaded("ferritecore"));

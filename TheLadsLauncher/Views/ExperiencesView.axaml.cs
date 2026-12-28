@@ -732,6 +732,12 @@ public partial class ExperiencesView : UserControl
                 bool wasCancelled = GameSession.WasCancelled(process);
                 int code = process.ExitCode;
                 host.ModpackLog($"{exp.Title} Instance {instNumber} ({runningInst.Username}) closed (exit code {code}).");
+                if (code == 0 && ModpackLauncher.ShouldUseStartupBoost(instance))
+                {
+                    var boostSettings = host.ModpackSettings;
+                    var seedKey = ModpackLauncher.StartupBoostSeedKey(instance);
+                    _ = Task.Run(() => StartupBoost.PromoteToSharedSeed(DataDirectory, instance.GameDirectory, instance.McVersion, boostSettings, host.ModpackLog, seedKey));
+                }
                 if (!wasCancelled)
                 {
                     SetStatusText(card.StatusText, code == 0

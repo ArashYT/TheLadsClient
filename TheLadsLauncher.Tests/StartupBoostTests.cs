@@ -244,4 +244,72 @@ public class StartupBoostTests
         else
             Assert.DoesNotContain(values, v => v.StartsWith("-javaagent", StringComparison.OrdinalIgnoreCase));
     }
+
+    [Theory]
+    [InlineData(0, 512, 10240, 5120)]
+    [InlineData(0, 512, 8192, 4096)]
+    [InlineData(0, 512, 4096, 2048)]
+    [InlineData(0, 512, 16384, 6144)]
+    [InlineData(0, 512, 1536, 1536)]
+    [InlineData(0, 8192, 10240, 8192)]
+    [InlineData(768, 512, 3072, 768)]
+    public void ModpackStartupHeap_ScalesLargePacksAndRespectsExplicitMin(int instanceMin, int settingsMin, int maxMb, int expected)
+    {
+        Assert.Equal(expected, ModpackLauncher.StartupHeapMb(instanceMin, settingsMin, maxMb));
+    }
+
+    [Fact]
+    public void ModpackStartupBoost_OnlyOwnFabricSupportedVersions_AndCanonicalSeedKey()
+    {
+        var sunflower = new ModpackInstance { Id = "arash-ryleigh", Loader = "fabric", McVersion = "1.21.1" };
+        var sunflowerDev = new ModpackInstance { Id = "arash-ryleigh-dev", Loader = "fabric", McVersion = "1.21.1" };
+        var external = new ModpackInstance { Id = "ext", Loader = "fabric", McVersion = "1.21.1", ExternalGameDirectory = @"C:\ext" };
+        var forge = new ModpackInstance { Id = "zero-smp", Loader = "forge", McVersion = "1.20.1" };
+
+        Assert.True(ModpackLauncher.ShouldUseStartupBoost(sunflower));
+        Assert.True(ModpackLauncher.ShouldUseStartupBoost(sunflowerDev));
+        Assert.False(ModpackLauncher.ShouldUseStartupBoost(external));
+        Assert.False(ModpackLauncher.ShouldUseStartupBoost(forge));
+        Assert.Equal("modpack-arash-ryleigh-1.21.1", ModpackLauncher.StartupBoostSeedKey(sunflower));
+        Assert.Equal(ModpackLauncher.StartupBoostSeedKey(sunflower), ModpackLauncher.StartupBoostSeedKey(sunflowerDev));
+    }
+
+    [Fact]
+    public void SeedKey_IsolatesModpackSharedSeedFromPlainVersionSeed()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "lads-boost-packseed-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var bundleRoot = Path.Combine(root, "bundle");
+            var baseDir = Path.Combine(root, "base");
+            var packGame = Path.Combine(root, "pack");
+            var packGameFresh = Path.Combine(root, "pack-fresh");
+            Directory.CreateDirectory(packGame);
+            Directory.CreateDirectory(packGameFresh);
+
+            // Plain 1.21.1 shared seed exists; fresh modpack falls back to it before pack-specific seed exists
+            var plainShared = StartupBoost.SharedSeedDirectory(baseDir, "1.21.1")!;
+            WriteValidLbc4Cache(plainShared, "cache-plain.dat", 128);
+            const string packKey = "modpack-arash-ryleigh-1.21.1";
+
+            Assert.Equal(plainShared, StartupBoost.ResolveSeedDirectory(bundleRoot, baseDir, "1.21.1", packKey));
+
+            // Promote modpack local cache under isolated seedKey; plain 1.21.1 seed must stay untouched
+            WriteValidLbc4Cache(Path.Combine(packGame, ".lads-boost"), "cache-pack.dat", 512);
+            Assert.True(StartupBoost.PromoteToSharedSeed(baseDir, packGame, "1.21.1", new LauncherSettings(), seedKey: packKey));
+
+            Assert.True(StartupBoost.IsValidCacheDir(plainShared, out var plainFile, out _));
+            Assert.Equal("cache-plain.dat", plainFile);
+
+            var packShared = StartupBoost.SharedSeedDirectory(baseDir, packKey)!;
+            Assert.Equal(packShared, StartupBoost.ResolveSeedDirectory(bundleRoot, baseDir, "1.21.1", packKey));
+            Assert.True(StartupBoost.SeedCache(bundleRoot, baseDir, packGameFresh, "1.21.1", new LauncherSettings(), seedKey: packKey));
+            Assert.True(StartupBoost.IsValidCacheDir(Path.Combine(packGameFresh, ".lads-boost"), out var freshFile, out _));
+            Assert.Equal("cache-pack.dat", freshFile);
+        }
+        finally
+        {
+            if (Directory.Exists(root)) Directory.Delete(root, true);
+        }
+    }
 }

@@ -5,7 +5,8 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "FuelCacheMixin121",
-    "FuelRegistryMixin121"
+    "FuelRegistryMixin121",
+    "PlayerChunkSenderMixin121"
   ],
   "client": [
     "CameraEyeAccessor",
@@ -15,8 +16,13 @@
     "AsyncChatMixin121",
     "WrapComponentsMixin121",
     "JoinMultiplayerInvoker",
+    "JoinSmoothPacketMixin121",
+    "JoinSoundSmoothMixin121",
     "PacketDecodeGuardMixin",
+    "RenderSectionPriorityMixin121",
+    "SectionDispatcherMixin121",
     "SkyColorMixin",
+    "XaeroMinimapPaceMixin",
     "XaeroWorldMapPaceMixin"
   ],
   "injectors": {

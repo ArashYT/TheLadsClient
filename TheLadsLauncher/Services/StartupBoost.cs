@@ -49,16 +49,21 @@ public static class StartupBoost
             ? null
             : Path.Combine(bundleRoot, "boost", "seed", minecraftVersion);
 
-    /// <summary>Per-machine shared seed cache folder populated from clean exits for a given Minecraft version.</summary>
-    public static string? SharedSeedDirectory(string? baseDirectory, string? minecraftVersion) =>
-        string.IsNullOrEmpty(baseDirectory) || string.IsNullOrEmpty(minecraftVersion)
+    /// <summary>Per-machine shared seed cache folder populated from clean exits for a given Minecraft version or isolated pack seed key.</summary>
+    public static string? SharedSeedDirectory(string? baseDirectory, string? seedKey) =>
+        string.IsNullOrEmpty(baseDirectory) || string.IsNullOrEmpty(seedKey)
             ? null
-            : Path.Combine(baseDirectory, "boost-seeds", minecraftVersion);
+            : Path.Combine(baseDirectory, "boost-seeds", seedKey);
 
-    /// <summary>Returns the first valid LBC5 seed directory (bundled first, then shared local seed), or null if none.</summary>
-    public static string? ResolveSeedDirectory(string? bundleRoot, string? baseDirectory, string? minecraftVersion)
+    /// <summary>Returns the first valid LBC5 seed directory (pack-specific shared seed if distinct, then bundled, then version shared seed), or null if none.</summary>
+    public static string? ResolveSeedDirectory(string? bundleRoot, string? baseDirectory, string? minecraftVersion, string? seedKey = null)
     {
         if (!SeedingEnabled() || !Supports(minecraftVersion)) return null;
+        if (!string.IsNullOrEmpty(seedKey) && !string.Equals(seedKey, minecraftVersion, StringComparison.OrdinalIgnoreCase))
+        {
+            var packShared = SharedSeedDirectory(baseDirectory, seedKey);
+            if (packShared != null && IsValidCacheDir(packShared, out _, out _)) return packShared;
+        }
         var bundled = BundledSeedDirectory(bundleRoot, minecraftVersion);
         if (bundled != null && IsValidCacheDir(bundled, out _, out _)) return bundled;
         var shared = SharedSeedDirectory(baseDirectory, minecraftVersion);
@@ -117,7 +122,7 @@ public static class StartupBoost
     /// Returns true if a seed was copied into place.
     /// </summary>
     public static bool SeedCache(string? bundleRoot, string? baseDirectory, string? gameDirectory,
-        string? minecraftVersion, LauncherSettings settings, Action<string>? log = null)
+        string? minecraftVersion, LauncherSettings settings, Action<string>? log = null, string? seedKey = null)
     {
         if (!Enabled(settings) || !SeedingEnabled() || !Supports(minecraftVersion) || string.IsNullOrEmpty(gameDirectory))
             return false;
@@ -126,7 +131,7 @@ public static class StartupBoost
         if (File.Exists(Path.Combine(targetDir, "pending"))) return false; // let the agent's crash guard clear it once
         if (IsValidCacheDir(targetDir, out _, out _)) return false;
 
-        var seedDir = ResolveSeedDirectory(bundleRoot, baseDirectory, minecraftVersion);
+        var seedDir = ResolveSeedDirectory(bundleRoot, baseDirectory, minecraftVersion, seedKey);
         if (seedDir == null || !IsValidCacheDir(seedDir, out var dataFile, out _) || dataFile == null)
             return false;
         if (string.Equals(Path.GetFullPath(seedDir), Path.GetFullPath(targetDir), StringComparison.OrdinalIgnoreCase))
@@ -150,14 +155,15 @@ public static class StartupBoost
     /// so subsequent fresh profiles or post-update launches start warm.
     /// </summary>
     public static bool PromoteToSharedSeed(string? baseDirectory, string? gameDirectory,
-        string? minecraftVersion, LauncherSettings settings, Action<string>? log = null)
+        string? minecraftVersion, LauncherSettings settings, Action<string>? log = null, string? seedKey = null)
     {
         if (!Enabled(settings) || !SeedingEnabled() || !Supports(minecraftVersion)
             || string.IsNullOrEmpty(baseDirectory) || string.IsNullOrEmpty(gameDirectory))
             return false;
         var srcDir = Path.Combine(gameDirectory, ".lads-boost");
         if (!IsValidCacheDir(srcDir, out var dataFile, out _) || dataFile == null) return false;
-        var dstDir = SharedSeedDirectory(baseDirectory, minecraftVersion);
+        var effectiveKey = string.IsNullOrWhiteSpace(seedKey) ? minecraftVersion : seedKey;
+        var dstDir = SharedSeedDirectory(baseDirectory, effectiveKey);
         if (string.IsNullOrEmpty(dstDir)) return false;
         if (string.Equals(Path.GetFullPath(srcDir), Path.GetFullPath(dstDir), StringComparison.OrdinalIgnoreCase))
             return false;
@@ -251,13 +257,13 @@ public static class StartupBoost
 
     /// <summary>Call right after <see cref="LaunchService.EnsureSecurityJvmArguments"/>.</summary>
     public static void Apply(MLaunchOption options, LauncherSettings settings, string? gameDirectory,
-        string? minecraftVersion, Action<string>? log = null, string? bundleRoot = null, string? baseDirectory = null)
+        string? minecraftVersion, Action<string>? log = null, string? bundleRoot = null, string? baseDirectory = null, string? seedKey = null)
     {
         string[] args;
         string? skipped;
         try
         {
-            string? seedDir = ResolveSeedDirectory(bundleRoot ?? AppContext.BaseDirectory, baseDirectory, minecraftVersion);
+            string? seedDir = ResolveSeedDirectory(bundleRoot ?? AppContext.BaseDirectory, baseDirectory, minecraftVersion, seedKey);
             args = Arguments(settings, gameDirectory, minecraftVersion, JarPath, seedDir, out skipped);
         }
         catch (Exception ex) { args = Array.Empty<string>(); skipped = ex.Message; }
