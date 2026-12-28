@@ -27,8 +27,8 @@ import org.lwjgl.glfw.GLFW;
 public class SunflowerServerScreen121 extends Screen {
     public static final String NAME = "Sunflower MC";
     public static final String ADDRESS = "mypreciousreighleyissupercuteandlovable.arashyt.ca";
-    private static final long PING_EVERY_MS = 5000;
-    private static final long PING_STALE_MS = 15000, PING_GIVE_UP_MS = 8000;
+    private static final long PING_EVERY_MS = 10000;
+    private static final long PING_STALE_MS = 25000, PING_GIVE_UP_MS = 8000;
     private static final int ROW_H = 30, ROWS_TOP = 76, MAX_ROWS = 6;
 
     private final Screen parent;
@@ -36,7 +36,8 @@ public class SunflowerServerScreen121 extends Screen {
     private final ServerStatusPinger pinger = new ServerStatusPinger();
     private final FaviconTexture favicon;
     private boolean friendsTab;
-    private boolean iconUploaded;
+    private byte[] uploadedIcon;
+    private boolean refreshing; // Refresh was clicked and no answer has come since
     private long lastPing, firstPing;
     // The last answer, kept here: every new ping blanks the entry's own text until the server answers again
     private volatile long lastPong;
@@ -62,7 +63,8 @@ public class SunflowerServerScreen121 extends Screen {
         addRenderableWidget(Button.builder(Component.literal(NAME), b -> showTab(false)).bounds(cx - 152, 24, 150, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Friends' Worlds"), b -> showTab(true)).bounds(cx + 2, 24, 150, 20).build());
         join = addRenderableWidget(Button.builder(Component.literal("Join"), b -> onJoin()).bounds(cx - 130, height - 62, 260, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Back"), b -> onClose()).bounds(cx - 100, height - 36, 200, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Refresh"), b -> refresh()).bounds(cx - 130, height - 36, 128, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Back"), b -> onClose()).bounds(cx + 2, height - 36, 128, 20).build());
         refreshFriends();
         updateJoin();
     }
@@ -70,6 +72,16 @@ public class SunflowerServerScreen121 extends Screen {
     private void showTab(boolean friends) {
         friendsTab = friends;
         selected = null;
+        refreshFriends();
+        updateJoin();
+    }
+
+    /** Pings on the next tick; the last MOTD and icon stay up until the answer replaces them. */
+    private void refresh() {
+        pinger.removeAll();
+        lastPing = firstPing = 0;
+        pingFailed = false;
+        refreshing = true;
         refreshFriends();
         updateJoin();
     }
@@ -160,6 +172,7 @@ public class SunflowerServerScreen121 extends Screen {
         var count = server.players;
         players = count != null ? count.online() + " of " + count.max() + " online" : "Online";
         pingFailed = false;
+        refreshing = false;
         lastPong = System.currentTimeMillis();
         try {
             motd = motdLines(server.motd);
@@ -190,7 +203,8 @@ public class SunflowerServerScreen121 extends Screen {
                 List<Component> lines = motd;
                 for (int i = 0; i < lines.size() && i < 2; i++, y += 10) g.drawCenteredString(font, lines.get(i), cx, y, LadsPalette.MUTED);
             }
-            String status = online ? players + (pongSeen ? " · " + server.ping + " ms" : "")
+            if (refreshing && (pingFailed || now - firstPing > PING_GIVE_UP_MS && firstPing != 0)) { refreshing = false; lastPong = 0; }
+            String status = refreshing ? "Checking…" : online ? players + (pongSeen ? " · " + server.ping + " ms" : "")
                 : pingFailed || lastPong != 0 || (firstPing != 0 && now - firstPing > PING_GIVE_UP_MS) ? "Server is asleep. Join still tries." : "Checking…";
             g.drawCenteredString(font, status, cx, Math.min(y + 2, height - 74), LadsPalette.TEXT);
         } else if (hosting.isEmpty()) {
@@ -247,11 +261,11 @@ public class SunflowerServerScreen121 extends Screen {
 
     private void uploadFavicon() {
         byte[] bytes = server.getIconBytes();
-        if (bytes == null || iconUploaded) return;
+        if (bytes == null || bytes == uploadedIcon) return;
         try (NativeImage img = NativeImage.read(new ByteArrayInputStream(bytes))) {
             if (img.getWidth() == 64 && img.getHeight() == 64) {
                 favicon.upload(img);
-                iconUploaded = true;
+                uploadedIcon = bytes;
             }
         } catch (Exception ignored) {}
     }
