@@ -42,13 +42,13 @@
       <Button Grid.Column="10" Classes="icon tool" Click="Refresh" ToolTip.Tip="Refresh" c:Ico.Name="refresh" />
     </Grid>
 
-    <TextBlock x:Name="Status" Grid.Row="2" Classes="muted" Foreground="#D9A35C" TextWrapping="Wrap" Margin="0,10,0,0" IsVisible="False" />
+    <TextBlock x:Name="Status" Grid.Row="2" Classes="muted reveal fade" Foreground="#D9A35C" TextWrapping="Wrap" Margin="0,10,0,0" IsVisible="False" />
 
     <Panel Grid.Row="3" Margin="0,14,0,0">
-      <ScrollViewer x:Name="Scroller" Margin="0,0,-18,0" SizeChanged="ScrollerSizeChanged" HorizontalScrollBarVisibility="Disabled">
+      <ScrollViewer x:Name="Scroller" Classes="reveal" Margin="0,0,-18,0" SizeChanged="ScrollerSizeChanged" HorizontalScrollBarVisibility="Disabled">
         <StackPanel x:Name="Cards" Spacing="12" VerticalAlignment="Top" Margin="0,0,18,8" />
       </ScrollViewer>
-      <StackPanel x:Name="Empty" IsVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10" MaxWidth="420" Margin="0,0,0,40">
+      <StackPanel x:Name="Empty" Classes="reveal fade" IsVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10" MaxWidth="420" Margin="0,0,0,40">
         <Border Width="56" Height="56" CornerRadius="14" Background="#1B1C20" BorderBrush="#2A2B31" BorderThickness="1" HorizontalAlignment="Center">
           <c:Glyph Kind="globe" Size="26" Foreground="#8F919C" HorizontalAlignment="Center" VerticalAlignment="Center" />
         </Border>

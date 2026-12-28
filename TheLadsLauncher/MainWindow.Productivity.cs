@@ -26,7 +26,7 @@ public partial class MainWindow
 
     private void InitializeProductivity()
     {
-        Classes.Set("motion", !settings.ReducedMotion);
+        Classes.Set("motion", Controls.Motion.Enabled = !settings.ReducedMotion);
         ProfileVersionFilter.ItemsSource = ProfileTools.FilterVersions;
         ProfileVersionFilter.SelectedIndex = 0;
         ProfileSearch.TextChanged += (_, _) => LoadProfilesUI();
@@ -36,9 +36,8 @@ public partial class MainWindow
         {
             settings.ReducedMotion = ReducedMotionCheck.IsChecked == true;
             settings.Save();
-            Classes.Set("motion", !settings.ReducedMotion);
-            foreach (var page in ProductivityPages()) { page.Transitions = null; page.Opacity = 1; }
-            if (_actionNotice != null) { _actionNotice.Transitions = null; _actionNotice.Opacity = 1; }
+            Classes.Set("motion", Controls.Motion.Enabled = !settings.ReducedMotion);
+            foreach (var page in ProductivityPages()) Controls.Motion.Cancel(page);
             if (settings.ReducedMotion) { _particleTimer?.Stop(); ParticleCanvas.IsVisible = false; }
             else
             {
@@ -46,7 +45,7 @@ public partial class MainWindow
                 if (settings.ShowParticles)
                 {
                     if (!_meshControlAdded && _meshControl != null) { ParticleCanvas.Children.Add(_meshControl); _meshControlAdded = true; }
-                    _particleTimer?.Start();
+                    UpdateAnimationTimers();
                 }
             }
         };
@@ -54,21 +53,17 @@ public partial class MainWindow
         {
             if (e.Key == Key.K && e.KeyModifiers.HasFlag(KeyModifiers.Control)) { e.Handled = true; _ = OpenCommandPaletteAsync(); }
         }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
-        _noticeTimer.Tick += (_, _) => { _noticeTimer.Stop(); if (_actionNotice != null) _actionNotice.IsVisible = false; };
+        _noticeTimer.Tick += (_, _) => { _noticeTimer.Stop(); HideActionNotice(); };
         Closed += (_, _) => _noticeTimer.Stop();
     }
 
-    private Control[] ProductivityPages() => new Control[] { HomePage, WorldsPage, ServersPage, FriendsPage, ModpacksPage, ProfilesPage, AccountsPage, SkinsPage, SettingsPage, ModsPage, FilesPage, GalleryPage, LogsPage };
+    private Control[] ProductivityPages() => new Control[] { HomePage, WorldsPage, ServersPage, FriendsPage, ModpacksPage, ProfilesPage, AccountsPage, SkinsPage, SettingsPage, ModsPage, FilesPage, GalleryPage, LogsPage, ExperiencesPage };
 
     private void AnimateNavigation()
     {
         var page = ProductivityPages().FirstOrDefault(p => p.IsVisible);
         if (page == null) return;
-        page.Transitions = null;
-        if (settings.ReducedMotion) { page.Opacity = 1; return; }
-        page.Opacity = .25;
-        page.Transitions = new Transitions { new DoubleTransition { Property = OpacityProperty, Duration = TimeSpan.FromMilliseconds(160) } };
-        Dispatcher.UIThread.Post(() => page.Opacity = 1, DispatcherPriority.Render);
+        Controls.Motion.Reveal(page);
     }
 
     private void ShowActionNotice(string text, bool error = false)
@@ -82,17 +77,14 @@ public partial class MainWindow
         row.Children.Add(close);
         row.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center });
         _actionNotice = new Border { Child = row, Background = Brush.Parse(error ? "#4A2528" : "#252B30"), BorderBrush = Brush.Parse(error ? "#D45B63" : "#555D66"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(16), Margin = new Thickness(24), MaxWidth = 440, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom };
-        close.Click += (_, _) => { _noticeTimer.Stop(); if (_actionNotice != null) _actionNotice.IsVisible = false; };
+        close.Click += (_, _) => { _noticeTimer.Stop(); HideActionNotice(); };
         RootGrid.Children.Add(_actionNotice);
-        if (!settings.ReducedMotion)
-        {
-            _actionNotice.Opacity = 0;
-            _actionNotice.Transitions = new Transitions { new DoubleTransition { Property = OpacityProperty, Duration = TimeSpan.FromMilliseconds(160) } };
-            var notice = _actionNotice;
-            Dispatcher.UIThread.Post(() => notice.Opacity = 1, DispatcherPriority.Render);
-        }
+        Controls.Motion.Reveal(_actionNotice);
         if (!error) _noticeTimer.Start();
     }
+
+    // Fades out, then hides; a newer notice is a new control, so it is never hidden by the old fade.
+    private void HideActionNotice() { if (_actionNotice != null) Controls.Motion.FadeOut(_actionNotice); }
 
     private Button ProfileActions(LauncherProfile profile)
     {

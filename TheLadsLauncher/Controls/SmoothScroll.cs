@@ -66,7 +66,7 @@ public static class SmoothScroll
             if (control is not ScrollViewer viewer) continue;
             var step = new Vector(-delta.X * NotchPixels, -delta.Y * NotchPixels);
             if (!CanMove(viewer, step)) continue;
-            Scroll(viewer, step, IsPrecise(delta));
+            Scroll(viewer, step, IsPrecise(delta) || !Motion.Enabled); // reduced motion: no glide
             e.Handled = true;
             return;
         }

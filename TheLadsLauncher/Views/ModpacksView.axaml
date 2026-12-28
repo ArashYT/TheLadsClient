@@ -44,7 +44,7 @@
   </UserControl.Styles>
   <Grid>
     <!-- My Modpacks, External Instances and Browse: header, sub-tabs and toolbar laid out as Profiles and Servers. -->
-    <Grid x:Name="LibraryPanel" RowDefinitions="Auto,Auto,Auto,*" Margin="28,24,28,12">
+    <Grid x:Name="LibraryPanel" Classes="reveal" RowDefinitions="Auto,Auto,Auto,*" Margin="28,24,28,12">
       <StackPanel Spacing="4">
         <TextBlock Classes="pageTitle" Text="Modpacks" />
         <TextBlock Classes="pageSubtitle" Text="Each modpack is its own instance with its own mods, worlds and settings; your Lads profiles stay as they are. The Lads Core is added wherever it is supported." />
@@ -55,21 +55,21 @@
         <TabItem x:Name="BrowseTab" Header="Browse" />
       </TabControl>
       <Grid Grid.Row="2" Margin="0,12,0,12">
-        <Grid x:Name="MineToolbar" ColumnDefinitions="*,160,140,Auto,Auto">
+        <Grid x:Name="MineToolbar" Classes="reveal" ColumnDefinitions="*,160,140,Auto,Auto">
           <TextBox x:Name="MineSearch" Height="34" PlaceholderText="Search my modpacks…" VerticalContentAlignment="Center" Margin="0,0,8,0" TextChanged="MineFilter_Changed" />
           <ComboBox x:Name="MineSort" Grid.Column="1" Height="34" HorizontalAlignment="Stretch" Margin="0,0,8,0" SelectionChanged="MineFilter_Changed" />
           <ComboBox x:Name="MineLoader" Grid.Column="2" Height="34" HorizontalAlignment="Stretch" Margin="0,0,8,0" SelectionChanged="MineFilter_Changed" />
           <Button c:Ico.Name="file-import" Grid.Column="3" Classes="action" Content="Import…" ToolTip.Tip="Import a Modrinth .mrpack or CurseForge .zip" Height="34" Margin="0,0,8,0" Click="Import_Click" />
           <Button c:Ico.Name="plus" Grid.Column="4" Classes="launch" Content="New Modpack" Height="34" Padding="16,0" Foreground="White" FontWeight="Bold" Click="Create_Click" />
         </Grid>
-        <Grid x:Name="ExternalToolbar" ColumnDefinitions="*,160,160,Auto,Auto" IsVisible="False">
+        <Grid x:Name="ExternalToolbar" Classes="reveal" ColumnDefinitions="*,160,160,Auto,Auto" IsVisible="False">
           <TextBox x:Name="ExternalSearch" Height="34" PlaceholderText="Search instances from other launchers…" VerticalContentAlignment="Center" Margin="0,0,8,0" TextChanged="ExternalFilter_Changed" />
           <ComboBox x:Name="ExternalLauncherFilter" Grid.Column="1" Height="34" HorizontalAlignment="Stretch" Margin="0,0,8,0" SelectionChanged="ExternalFilter_Changed" />
           <ComboBox x:Name="ExternalSort" Grid.Column="2" Height="34" HorizontalAlignment="Stretch" Margin="0,0,8,0" SelectionChanged="ExternalFilter_Changed" />
           <Button c:Ico.Name="refresh" Grid.Column="3" Classes="action" Content="Rescan" Height="34" Margin="0,0,8,0" Click="RescanExternal_Click" />
           <Button c:Ico.Name="add-folder" Grid.Column="4" Classes="action" Content="Add folder" Height="34" Click="AddExternalFolder_Click" />
         </Grid>
-        <Grid x:Name="BrowseToolbar" ColumnDefinitions="*,240,130,150,Auto" IsVisible="False">
+        <Grid x:Name="BrowseToolbar" Classes="reveal" ColumnDefinitions="*,240,130,150,Auto" IsVisible="False">
           <TextBox x:Name="BrowseSearch" Height="34" PlaceholderText="Search Modrinth modpacks…" VerticalContentAlignment="Center" Margin="0,0,8,0" KeyDown="BrowseSearch_KeyDown" />
           <Grid Grid.Column="1" ColumnDefinitions="100,*" Margin="0,0,8,0">
             <TextBox x:Name="BrowseVersionSearch" Height="34" VerticalContentAlignment="Center" PlaceholderText="e.g. 1.20" Margin="0,0,4,0" TextChanged="BrowseVersionSearch_Changed" KeyDown="BrowseVersionSearch_KeyDown" ToolTip.Tip="Search versions" AutomationProperties.Name="Search Minecraft versions" />
@@ -82,11 +82,11 @@
       </Grid>
       <Grid Grid.Row="3" RowDefinitions="Auto,*">
         <TextBlock x:Name="Status" Foreground="#A0A1AA" TextWrapping="Wrap" Margin="0,0,0,10" />
-        <ScrollViewer x:Name="MineScroll" Grid.Row="1"><StackPanel x:Name="Cards" Spacing="8" /></ScrollViewer>
-        <ScrollViewer x:Name="ExternalScroll" Grid.Row="1" IsVisible="False">
+        <ScrollViewer x:Name="MineScroll" Classes="reveal" Grid.Row="1"><StackPanel x:Name="Cards" Spacing="8" /></ScrollViewer>
+        <ScrollViewer x:Name="ExternalScroll" Classes="reveal" Grid.Row="1" IsVisible="False">
           <WrapPanel x:Name="ExternalCards" />
         </ScrollViewer>
-        <ScrollViewer x:Name="BrowseScroll" Grid.Row="1" IsVisible="False">
+        <ScrollViewer x:Name="BrowseScroll" Classes="reveal" Grid.Row="1" IsVisible="False">
           <StackPanel>
             <StackPanel x:Name="Results" Spacing="8" />
             <Button c:Ico.Name="arrow-small-down" x:Name="MoreButton" Classes="action" Content="Load more" HorizontalAlignment="Center" Margin="0,10" IsVisible="False" Click="More_Click" />
@@ -96,7 +96,7 @@
     </Grid>
 
     <!-- One instance -->
-    <Grid x:Name="ManagePanel" IsVisible="False" RowDefinitions="Auto,Auto,*" Margin="24,18,24,12">
+    <Grid x:Name="ManagePanel" Classes="reveal" IsVisible="False" RowDefinitions="Auto,Auto,*" Margin="24,18,24,12">
       <!-- Top Header Area -->
       <Grid RowDefinitions="Auto,Auto" Margin="0,0,0,4">
         <!-- Top bar: Back button + Title actions -->
@@ -160,7 +160,7 @@
         <!-- Main Tab Contents -->
         <Grid Grid.Row="1">
           <!-- 1. Overview Tab -->
-          <ScrollViewer x:Name="OverviewPanel" IsVisible="True" Margin="0,8,0,0">
+          <ScrollViewer x:Name="OverviewPanel" Classes="reveal" IsVisible="True" Margin="0,8,0,0">
             <StackPanel Spacing="16" MaxWidth="740" HorizontalAlignment="Left">
               <!-- Memory Allocation Card -->
               <Border Classes="card">
@@ -209,7 +209,7 @@
                     <StackPanel Spacing="2">
                       <TextBlock Text="Lads Core" FontWeight="SemiBold" FontSize="13" Foreground="White" />
                       <TextBlock Classes="muted" Text="Adds The Lads Client mod (HUD, modules, performance) to this modpack" TextWrapping="Wrap" />
-                      <TextBlock x:Name="LadsCoreUnsupportedReason" Classes="muted" Foreground="#E06C75" FontSize="11" IsVisible="False" TextWrapping="Wrap" Margin="0,2,0,0" />
+                      <TextBlock x:Name="LadsCoreUnsupportedReason" Classes="muted reveal fade" Foreground="#E06C75" FontSize="11" IsVisible="False" TextWrapping="Wrap" Margin="0,2,0,0" />
                     </StackPanel>
                     <ToggleSwitch x:Name="LadsCoreToggle" Grid.Column="1" Classes="cfSwitch" VerticalAlignment="Center" Margin="14,0,0,0" />
                   </Grid>
@@ -236,7 +236,7 @@
           </ScrollViewer>
 
           <!-- 2. Content Tab (CurseForge sub-tabs and table) -->
-          <Grid x:Name="ContentPanel" IsVisible="False" RowDefinitions="Auto,Auto,*" Margin="0,6,0,0">
+          <Grid x:Name="ContentPanel" Classes="reveal" IsVisible="False" RowDefinitions="Auto,Auto,*" Margin="0,6,0,0">
             <!-- Secondary Subtabs (Mods, Data Packs, Resource Packs, Shaders, Worlds) -->
             <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,0,10">
               <Button c:Ico.Name="puzzle-piece" x:Name="SubTabModsBtn" Classes="action" Content="Mods (0)" Height="30" Padding="12,0" FontWeight="SemiBold" Click="SubTab_Click" Tag="mods" />
@@ -252,7 +252,7 @@
               <Button x:Name="UpdateAllButton" Classes="action" Height="32" Padding="10,0" VerticalAlignment="Center" Click="UpdateAll_Click">
                 <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                   <c:Glyph Kind="refresh" Size="13" VerticalAlignment="Center" /><TextBlock Text="Update all" VerticalAlignment="Center" />
-                  <Border x:Name="UpdateAllBadge" Background="{DynamicResource LadsAccent}" CornerRadius="10" MinWidth="18" Height="18" Padding="5,0" VerticalAlignment="Center" IsVisible="False">
+                  <Border x:Name="UpdateAllBadge" Classes="reveal pop" Background="{DynamicResource LadsAccent}" CornerRadius="10" MinWidth="18" Height="18" Padding="5,0" VerticalAlignment="Center" IsVisible="False">
                     <TextBlock x:Name="UpdateAllBadgeText" Text="1" FontSize="11" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
                   </Border>
                 </StackPanel>
@@ -306,15 +306,15 @@
               <ScrollViewer Grid.Row="1">
                 <StackPanel>
                   <!-- Mods Table List -->
-                  <StackPanel x:Name="ModsList" Spacing="4" />
+                  <StackPanel x:Name="ModsList" Classes="reveal" Spacing="4" />
                   <!-- Data Packs List -->
-                  <StackPanel x:Name="DatapacksList" Spacing="4" IsVisible="False" />
+                  <StackPanel x:Name="DatapacksList" Classes="reveal" Spacing="4" IsVisible="False" />
                   <!-- Resource Packs List -->
-                  <StackPanel x:Name="ResourcePacksList" Spacing="4" IsVisible="False" />
+                  <StackPanel x:Name="ResourcePacksList" Classes="reveal" Spacing="4" IsVisible="False" />
                   <!-- Shaders List -->
-                  <StackPanel x:Name="ShadersList" Spacing="4" IsVisible="False" />
+                  <StackPanel x:Name="ShadersList" Classes="reveal" Spacing="4" IsVisible="False" />
                   <!-- Worlds List -->
-                  <StackPanel x:Name="WorldsList" Spacing="4" IsVisible="False" />
+                  <StackPanel x:Name="WorldsList" Classes="reveal" Spacing="4" IsVisible="False" />
 
                   <!-- Compatibility hidden elements for existing code -->
                   <TextBlock x:Name="ModsHeader" IsVisible="False" />
@@ -331,7 +331,7 @@
           </Grid>
 
           <!-- 3. Logs Tab -->
-          <Grid x:Name="LogsPanel" IsVisible="False" RowDefinitions="Auto,*" Margin="0,8,0,0">
+          <Grid x:Name="LogsPanel" Classes="reveal" IsVisible="False" RowDefinitions="Auto,*" Margin="0,8,0,0">
             <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" Margin="0,0,0,10">
               <TextBlock Text="latest.log" FontWeight="SemiBold" FontSize="13" Foreground="#C5C7D0" VerticalAlignment="Center" />
               <TextBox x:Name="LogsFilterBox" Grid.Column="1" Width="200" Height="30" PlaceholderText="Filter log..." Margin="8,0,0,0" TextChanged="LogsFilter_Changed" />
@@ -347,7 +347,7 @@
           </Grid>
 
           <!-- 4. Screenshots Tab -->
-          <Grid x:Name="ScreenshotsPanel" IsVisible="False" RowDefinitions="Auto,*" Margin="0,8,0,0">
+          <Grid x:Name="ScreenshotsPanel" Classes="reveal" IsVisible="False" RowDefinitions="Auto,*" Margin="0,8,0,0">
             <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
               <TextBlock x:Name="ScreenshotsHeader" Text="SCREENSHOTS" FontWeight="SemiBold" FontSize="13" Foreground="#C5C7D0" VerticalAlignment="Center" />
               <Button c:Ico.Name="folder-open" Grid.Column="1" Classes="action" Content="Open screenshots folder" Height="30" Click="OpenScreenshotsFolder_Click" />
@@ -361,7 +361,7 @@
     </Grid>
 
     <!-- + Create Modal -->
-    <Border x:Name="CreatePanel" IsVisible="False" Background="#CC000000" PointerPressed="CreateBackdrop_PointerPressed">
+    <Border x:Name="CreatePanel" Classes="reveal modal" IsVisible="False" Background="#CC000000" PointerPressed="CreateBackdrop_PointerPressed">
       <Border x:Name="CreateCard" Background="#17181B" BorderBrush="#303137" BorderThickness="1" CornerRadius="12" Width="500" HorizontalAlignment="Center" VerticalAlignment="Center" KeyDown="CreateCard_KeyDown">
         <Grid RowDefinitions="Auto,Auto,Auto">
           <!-- Header: live preview of the pack's art, title, close -->
@@ -378,12 +378,12 @@
           <StackPanel Grid.Row="1" Spacing="6" Margin="22,20,22,0">
             <TextBlock Classes="caption" Text="NAME" />
             <TextBox x:Name="CreateName" Height="36" VerticalContentAlignment="Center" PlaceholderText="e.g. Survival with friends" MaxLength="64" TextChanged="CreateInput_Changed" AutomationProperties.Name="Modpack name" />
-            <TextBlock x:Name="CreateNameError" Foreground="#E06C75" FontSize="11.5" IsVisible="False" Text="Give the modpack a name." />
+            <TextBlock x:Name="CreateNameError" Classes="reveal fade" Foreground="#E06C75" FontSize="11.5" IsVisible="False" Text="Give the modpack a name." />
 
             <TextBlock Classes="caption" Text="MINECRAFT VERSION" Margin="0,10,0,0" />
             <TextBox x:Name="CreateVersionSearch" Height="36" VerticalContentAlignment="Center" PlaceholderText="Search versions, e.g. 1.20" TextChanged="CreateVersionSearch_Changed" KeyDown="CreateVersionSearch_KeyDown" AutomationProperties.Name="Search Minecraft versions" />
             <ComboBox x:Name="CreateVersion" Height="36" HorizontalAlignment="Stretch" SelectionChanged="CreateInput_Changed" AutomationProperties.Name="Minecraft version" />
-            <TextBlock x:Name="CreateVersionNoMatch" Foreground="#9CA0AB" FontSize="11.5" IsVisible="False" Text="No version matches" />
+            <TextBlock x:Name="CreateVersionNoMatch" Classes="reveal fade" Foreground="#9CA0AB" FontSize="11.5" IsVisible="False" Text="No version matches" />
 
             <TextBlock Classes="caption" Text="MOD LOADER" Margin="0,10,0,0" />
             <UniformGrid x:Name="CreateLoaderChips" Rows="1" />
@@ -398,7 +398,7 @@
               <StackPanel Spacing="3" VerticalAlignment="Center" Margin="0,0,12,0">
                 <TextBlock x:Name="CreateSummary" Foreground="#E6E7EC" FontSize="12.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                 <TextBlock x:Name="CreateCoreNote" FontSize="11.5" TextTrimming="CharacterEllipsis" />
-                <TextBlock x:Name="CreateStatus" Foreground="#FFC07D" FontSize="11.5" TextWrapping="Wrap" IsVisible="False" />
+                <TextBlock x:Name="CreateStatus" Classes="reveal fade" Foreground="#FFC07D" FontSize="11.5" TextWrapping="Wrap" IsVisible="False" />
               </StackPanel>
               <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                 <Button Classes="action" Content="Cancel" Height="36" Padding="16,0" Click="CreateCancel_Click" />
@@ -411,7 +411,7 @@
     </Border>
 
     <!-- Add Content Modal (CurseForge style browser - Screenshot 2) -->
-    <Border x:Name="AddContentPanel" IsVisible="False" Background="#FF0D0E11">
+    <Border x:Name="AddContentPanel" Classes="reveal" IsVisible="False" Background="#FF0D0E11">
       <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="32,20,32,18">
         <!-- Top bar: Instance header + close X button -->
         <Grid ColumnDefinitions="Auto,*,Auto">
@@ -491,7 +491,7 @@
     </Border>
 
     <!-- Mod Details & Version Picker Modal (CurseForge style - Screenshot 1) -->
-    <Border x:Name="ModDetailsPanel" IsVisible="False" Background="#FF0D0E11">
+    <Border x:Name="ModDetailsPanel" Classes="reveal" IsVisible="False" Background="#FF0D0E11">
       <Grid RowDefinitions="Auto,Auto,*" Margin="32,20,32,18">
         <!-- Top breadcrumb bar -->
         <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,14">
@@ -527,14 +527,14 @@
 
           <Grid Grid.Row="1">
             <!-- Overview Body / Description -->
-            <ScrollViewer x:Name="ModDetailsOverviewView" IsVisible="True">
+            <ScrollViewer x:Name="ModDetailsOverviewView" Classes="reveal" IsVisible="True">
               <Border Background="#16171B" BorderBrush="#26272E" BorderThickness="1" CornerRadius="8" Padding="18">
                 <SelectableTextBlock x:Name="ModDetailsBody" Foreground="#D5D7E0" FontSize="12.5" TextWrapping="Wrap" />
               </Border>
             </ScrollViewer>
 
             <!-- Versions Table View (Screenshot 1) -->
-            <Grid x:Name="ModDetailsVersionsView" IsVisible="False" RowDefinitions="Auto,Auto,*">
+            <Grid x:Name="ModDetailsVersionsView" Classes="reveal" IsVisible="False" RowDefinitions="Auto,Auto,*">
               <!-- Filter / Controls row -->
               <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,8">
                 <TextBlock x:Name="ModDetailsVersionsStatus" Foreground="#8F919C" FontSize="12" VerticalAlignment="Center" />

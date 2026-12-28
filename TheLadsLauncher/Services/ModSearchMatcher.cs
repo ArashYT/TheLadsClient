@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -169,12 +170,18 @@ public static class ModSearchMatcher
     /// </summary>
     public static bool MatchesResourcePack(ModSearchItem item, string targetFolder)
     {
-        if (item == null || !Directory.Exists(targetFolder)) return false;
+        return item != null && Directory.Exists(targetFolder) && MatchesResourcePack(item, Directory.EnumerateFileSystemEntries(targetFolder));
+    }
+
+    /// <summary>The same, against a listing of that folder taken once.</summary>
+    public static bool MatchesResourcePack(ModSearchItem item, IEnumerable<string> entries)
+    {
+        if (item == null) return false;
 
         string normName = NormalizeKey(item.Name);
         string normSlug = NormalizeKey(item.ProjectSlug);
 
-        foreach (var entry in Directory.EnumerateFileSystemEntries(targetFolder))
+        foreach (var entry in entries)
         {
             string cleanFile = NormalizeKey(Path.GetFileNameWithoutExtension(entry));
             if (cleanFile.Length == 0) continue;

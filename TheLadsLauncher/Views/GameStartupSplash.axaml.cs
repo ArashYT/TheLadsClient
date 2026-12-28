@@ -8,7 +8,7 @@ namespace TheLadsLauncher.Views;
 
 /// <summary>
 /// Remains visible from process launch until the launcher detects the game window.
-/// Motion follows Avalonia's display animation clock, without a 30 FPS UI timer.
+/// Motion follows Avalonia's display animation clock, redrawn at 30 fps at most; static with Reduce motion.
 /// </summary>
 public partial class GameStartupSplash : Window
 {
@@ -17,6 +17,11 @@ public partial class GameStartupSplash : Window
     private bool _animating;
     private int _lastSecond = -1;
     private SplashFrameCadence? _previewCadence;
+    private double _lastDraw = double.NegativeInfinity;
+    private volatile bool _closed;
+
+    /// <summary>Reduce motion: the splash holds still and only its clock text moves. Set before Show.</summary>
+    public bool ReducedMotion { get; set; }
 
     public GameStartupSplash()
     {
@@ -26,11 +31,14 @@ public partial class GameStartupSplash : Window
         {
             _animating = true;
             _elapsed.Restart();
-            RequestAnimationFrame(_animateFrame);
+            if (ReducedMotion) HoldStill();
+            else RequestAnimationFrame(_animateFrame);
         };
         Closed += (_, _) =>
         {
             _animating = false;
+            _closed = true;
+            _still?.Stop();
             _elapsed.Stop();
             _previewCadence?.WriteReport();
         };
@@ -90,7 +98,7 @@ public partial class GameStartupSplash : Window
 
     public void ReportOutputLine(string? rawLine)
     {
-        if (string.IsNullOrWhiteSpace(rawLine)) return;
+        if (_closed || string.IsNullOrWhiteSpace(rawLine)) return;
         string clean = CleanLogPrefix(rawLine);
         if (string.IsNullOrWhiteSpace(clean)) return;
 
@@ -119,6 +127,8 @@ public partial class GameStartupSplash : Window
         }
     }
 
+    private string? _fallbackShown;
+
     public void UpdateElapsedFallback(double elapsedSeconds)
     {
         if (_hasObservedLogActivity) return;
@@ -145,6 +155,8 @@ public partial class GameStartupSplash : Window
             detail = "Initializing game registries and graphics subsystem...";
         }
 
+        if (status == _fallbackShown) return;
+        _fallbackShown = status;
         Dispatcher.UIThread.Post(() =>
         {
             if (_hasObservedLogActivity) return;
@@ -241,6 +253,9 @@ public partial class GameStartupSplash : Window
     {
         if (!_animating) return;
         double seconds = _elapsed.Elapsed.TotalSeconds;
+        // 30 fps: every value below comes from the clock, so skipped frames do not slow it. 28 ms lands on every 2nd frame at 60 Hz.
+        if (seconds - _lastDraw < 0.028) { RequestAnimationFrame(_animateFrame); return; }
+        _lastDraw = seconds;
         _previewCadence?.Sample(seconds);
 
         // Animate only render transforms and opacity; no per-frame layout/Width changes.
@@ -260,12 +275,29 @@ public partial class GameStartupSplash : Window
             artwork.Y = Math.Sin(seconds * Math.PI / 2.4) * 2;
         ActivityDot.Opacity = 0.6 + 0.4 * (0.5 + 0.5 * Math.Sin(seconds * Math.PI));
 
-        int second = (int)seconds;
+        ShowElapsed();
+        RequestAnimationFrame(_animateFrame);
+    }
+
+    private DispatcherTimer? _still;
+
+    private void HoldStill()
+    {
+        SplashContent.Opacity = 1;
+        if (SplashContent.RenderTransform is TranslateTransform content) content.Y = 0;
+        if (SweepFill.RenderTransform is TranslateTransform sweep) sweep.X = 0;
+        _still = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        _still.Tick += (_, _) => ShowElapsed();
+        _still.Start();
+    }
+
+    private void ShowElapsed()
+    {
+        int second = (int)_elapsed.Elapsed.TotalSeconds;
         if (second != _lastSecond)
         {
             _lastSecond = second;
             ElapsedText.Text = $"{second / 60}:{second % 60:00}";
         }
-        RequestAnimationFrame(_animateFrame);
     }
 }

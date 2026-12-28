@@ -183,6 +183,7 @@ public static class ModpackLauncher
         token.ThrowIfCancellationRequested();
         process.EnableRaisingEvents = true;
         if (!instance.IsExternal) process.Exited += (_, _) => SyncLadsConfigFromInstance(instance.GameDirectory, dataDirectory);
+        ProcessPriority.SetEfficiencyMode(false);
         process.Start();
         LaunchToken.Send(process);
         instance.LastPlayedUtc = DateTime.UtcNow;

@@ -17,6 +17,10 @@ class Program
     // SynchronizationContext-reliant code before AppMain is called: things aren't initialized
     // yet and stuff might break.
     [STAThread]
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static void ShowFatal(string problem) =>
+        System.Windows.Forms.MessageBox.Show(problem, "The Lads Client", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Error);
+
     public static void Main(string[] args)
     {
         // First of all: whatever nothing catches is written to the log before the process goes (it used to just disappear).
@@ -102,7 +106,7 @@ class Program
                 Environment.GetEnvironmentVariable(TheLadsLauncher.Services.SharedContentService.RootEnvironmentVariable)) is { } problem)
         {
             Console.Error.WriteLine(problem);
-            System.Windows.Forms.MessageBox.Show(problem, "The Lads Client", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Error);
+            ShowFatal(problem);   // own method: keeps Windows Forms from loading on every normal start
             Environment.Exit(2);
             return;
         }
@@ -193,7 +197,10 @@ class Program
         => AppBuilder.Configure<App>()
             .UsePlatformDetect()
             .WithInterFont()
+#if DEBUG
             .LogToTrace()
+#endif
+            .With(new SkiaOptions { MaxGpuResourceSizeBytes = 24 * 1024 * 1024 })   // Avalonia's own default is about 29 MB
             .AfterSetup(_ => Avalonia.Threading.Dispatcher.UIThread.UnhandledException += OnUiThreadException);
 
     /// <summary>
