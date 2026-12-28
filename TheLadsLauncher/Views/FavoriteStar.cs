@@ -39,7 +39,7 @@ internal static class FavoriteStar
         Show();
         button.AttachedToVisualTree += (_, _) => { store.Changed += Show; Show(); };
         button.DetachedFromVisualTree += (_, _) => store.Changed -= Show;
-        button.Click += (_, e) => { e.Handled = true; store.Toggle(item); Show(); };
+        button.Click += (_, e) => { e.Handled = true; store.Toggle(item); Show(); Controls.Motion.Pop(star); };
         return button;
     }
 }

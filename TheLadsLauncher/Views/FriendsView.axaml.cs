@@ -41,6 +41,9 @@ public partial class FriendsView : UserControl
     private FriendsChat? _chat;
     private bool _gameRunning;
     private (string?, int, int) _chatShown;
+    private const int MaxBubbles = 200;
+    private List<FriendsService.Message> _bubbled = new();   // the messages ChatList shows right now
+    private string? _bubbledSelf;                            // who "me" was when they were drawn
     /// <summary>The chat sits at its newest message: pictures that load later keep it there.</summary>
     private bool _atBottom = true;
 
@@ -302,11 +305,18 @@ public partial class FriendsView : UserControl
         bool newFriend = _chatShown.Item1 != f.Uuid;
         _chatShown = key;
         if (newFriend) _ = SetHead(ChatHead, f.Uuid);
-        ChatList.Children.Clear();
+        var latest = messages.Skip(Math.Max(0, messages.Count - MaxBubbles)).ToList();
+        // Only new messages at the end: keep the bubbles (and their pictures) and add the rest.
+        bool append = !newFriend && _bubbled.Count > 0 && _bubbledSelf == _snap.Self
+            && latest.Count >= _bubbled.Count && latest.Take(_bubbled.Count).SequenceEqual(_bubbled);
+        int from = append ? _bubbled.Count : 0;
+        if (!append) ChatList.Children.Clear();
+        _bubbled = latest;
+        _bubbledSelf = _snap.Self;
         if (messages.Count == 0)
             ChatList.Children.Add(new TextBlock { Text = $"No messages with {f.Shown} yet. Say hi!", Foreground = Muted, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 20) });
-        long lastTs = 0;
-        foreach (var m in messages)
+        long lastTs = from > 0 ? latest[from - 1].Ts : 0;
+        foreach (var m in latest.Skip(from))
         {
             if (m.Ts - lastTs > 15 * 60_000)
                 ChatList.Children.Add(new TextBlock { Text = When(m.Ts), Foreground = Muted, FontSize = 11, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 8, 0, 2) });
@@ -367,9 +377,22 @@ public partial class FriendsView : UserControl
             image.Source = media.Frames[frame];
             timer.Interval = TimeSpan.FromMilliseconds(media.Delays[frame]);
         };
-        image.DetachedFromVisualTree += (_, _) => timer.Stop();
-        if (TopLevel.GetTopLevel(image) != null) timer.Start();
-        image.AttachedToVisualTree += (_, _) => timer.Start();
+        image.DetachedFromVisualTree += (_, _) => { _gifs.Remove(timer); timer.Stop(); };
+        image.AttachedToVisualTree += (_, _) => { _gifs.Add(timer); if (_playGifs) timer.Start(); };
+        if (TopLevel.GetTopLevel(image) != null) { _gifs.Add(timer); if (_playGifs) timer.Start(); }
+    }
+
+    private readonly HashSet<DispatcherTimer> _gifs = new();
+    private bool _playGifs = true;
+
+    /// <summary>The window pauses the GIFs while they cannot be seen.</summary>
+    public void PlayGifs(bool play)
+    {
+        if (_playGifs == play) return;
+        _playGifs = play;
+        foreach (var timer in _gifs)
+            if (play) timer.Start();
+            else timer.Stop();
     }
 
     private static void Open(string target)

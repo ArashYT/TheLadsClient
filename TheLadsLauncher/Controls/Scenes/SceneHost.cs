@@ -13,6 +13,7 @@ public sealed class SceneHost : Control
 {
     private readonly DispatcherTimer _watchdog = new() { Interval = TimeSpan.FromMilliseconds(250) };
     private readonly Stopwatch _sinceFrame = Stopwatch.StartNew();
+    private readonly Stopwatch _sincePaint = Stopwatch.StartNew();
     private double? _frozen;
     private double _progress;
     private bool _running;
@@ -21,7 +22,7 @@ public sealed class SceneHost : Control
     public SceneHost()
     {
         ClipToBounds = true;
-        _watchdog.Tick += (_, _) => { if (_running && _sinceFrame.ElapsedMilliseconds > 300) StartLoop(); };
+        _watchdog.Tick += (_, _) => { if (_running && _sinceFrame.ElapsedMilliseconds > 300 && OnScreen) StartLoop(); };
     }
 
     public StartupScene Scene { get; set; } = SceneRegistry.All[0];
@@ -69,15 +70,18 @@ public sealed class SceneHost : Control
         StartLoop();
     }
 
+    private bool OnScreen => IsEffectivelyVisible && TopLevel.GetTopLevel(this) is not Window { WindowState: WindowState.Minimized };
+
     // A frame request can be dropped (window minimised or hidden, a surface being recreated); the watchdog restarts the chain then.
     private void StartLoop()
     {
         int loop = ++_loop;
         void Frame(TimeSpan _)
         {
-            if (!_running || loop != _loop) return;
+            if (!_running || loop != _loop || !OnScreen) return; // off screen: the watchdog resumes it
             _sinceFrame.Restart();
-            InvalidateVisual();
+            // 30 fps: the scene reads the wall clock, so fewer frames do not slow it. 28 ms so a 60 Hz clock lands on every 2nd frame.
+            if (_sincePaint.ElapsedMilliseconds >= 28) { _sincePaint.Restart(); InvalidateVisual(); }
             TopLevel.GetTopLevel(this)?.RequestAnimationFrame(Frame);
         }
         TopLevel.GetTopLevel(this)?.RequestAnimationFrame(Frame);

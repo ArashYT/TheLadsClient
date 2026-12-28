@@ -58,6 +58,9 @@ public sealed class SkinRasterizer
         }
     }
 
+    /// <summary>Drops the buffers; the next <see cref="Resize"/> allocates them again.</summary>
+    public void Release() { Pixels = Array.Empty<uint>(); _depth = Array.Empty<float>(); Width = Height = 0; }
+
     /// <summary>Pixels per skin pixel at the player's centre, for the floor shadow and tests.</summary>
     public float Scale => _focal / Distance;
 

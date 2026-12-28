@@ -72,14 +72,21 @@
   <Style Selector="Window.motion Button">
     <Setter Property="Opacity" Value="0.92" />
     <Setter Property="Transitions">
-      <Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.15" Easing="CubicEaseOut" /></Transitions>
+      <Transitions>
+        <DoubleTransition Property="Opacity" Duration="0:0:0.15" Easing="CubicEaseOut" />
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.12" Easing="CubicEaseOut" />
+      </Transitions>
     </Setter>
+  </Style>
+  <Style Selector="Window.motion Button:disabled">
+    <Setter Property="Opacity" Value="0.8" />
   </Style>
   <Style Selector="Window.motion Button:pointerover, Window.motion Button:focus-visible">
     <Setter Property="Opacity" Value="1" />
   </Style>
   <Style Selector="Window.motion Button:pressed">
     <Setter Property="Opacity" Value="0.72" />
+    <Setter Property="RenderTransform" Value="scale(0.98)" />
   </Style>
   <Style Selector="Button.action:pointerover /template/ ContentPresenter">
     <Setter Property="Background" Value="#303136"/>
@@ -94,11 +101,6 @@
     <Setter Property="BorderThickness" Value="0"/>
     <Setter Property="CornerRadius" Value="6"/>
     <Setter Property="RenderTransform" Value="scale(1)"/>
-    <Setter Property="Transitions">
-      <Transitions>
-        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.15" Easing="CubicEaseOut"/>
-      </Transitions>
-    </Setter>
   </Style>
   <Style Selector="Button.launch /template/ ContentPresenter">
     <Setter Property="TextBlock.Foreground" Value="White"/>
@@ -107,7 +109,7 @@
     <Setter Property="Background" Value="{DynamicResource LadsAccentHover}"/>
     <Setter Property="Foreground" Value="White"/>
   </Style>
-  <Style Selector="Button.launch:pressed">
+  <Style Selector="Window.motion Button.launch:pressed">
     <Setter Property="RenderTransform" Value="scale(0.97)"/>
   </Style>
   <Style Selector="Button.launch:pressed /template/ ContentPresenter">
@@ -334,7 +336,7 @@
             <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}"
                               HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}"/>
             <Border Name="PART_PillBar" Height="2" Width="18" CornerRadius="1" Background="{DynamicResource LadsAccent}"
-                    HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,4" IsVisible="False"/>
+                    HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,4" Opacity="0"/>
           </Panel>
         </Border>
       </ControlTemplate>
@@ -349,7 +351,7 @@
     <Setter Property="Foreground" Value="#FFFFFF"/>
   </Style>
   <Style Selector="TabControl.pills > TabItem:selected /template/ Border#PART_PillBar">
-    <Setter Property="IsVisible" Value="True"/>
+    <Setter Property="Opacity" Value="1"/>
   </Style>
   <Style Selector="TabControl.pills > TabItem:selected /template/ Border#PART_LayoutRoot">
     <Setter Property="BoxShadow" Value="0 1 4 0 #50000000"/>
@@ -395,8 +397,12 @@
       <Transitions>
         <BrushTransition Property="BorderBrush" Duration="0:0:0.15" Easing="CubicEaseOut"/>
         <BrushTransition Property="Background" Duration="0:0:0.15" Easing="CubicEaseOut"/>
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.15" Easing="CubicEaseOut"/>
       </Transitions>
     </Setter>
+  </Style>
+  <Style Selector="Window.motion Border.card.interactive:pointerover">
+    <Setter Property="RenderTransform" Value="translateY(-2px)"/>
   </Style>
   <Style Selector="Border.card.interactive:pointerover">
     <Setter Property="Background" Value="#202127"/>
@@ -459,6 +465,8 @@
   <!-- Title-bar logo: zooms in on hover. -->
   <Style Selector="Image.titleLogo">
     <Setter Property="RenderTransform" Value="scale(1)"/>
+  </Style>
+  <Style Selector="Window.motion Image.titleLogo">
     <Setter Property="Transitions">
       <Transitions>
         <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2" Easing="CubicEaseOut"/>
@@ -496,11 +504,6 @@
     <Setter Property="CornerRadius" Value="6"/>
     <Setter Property="Padding" Value="24,8"/>
     <Setter Property="FontSize" Value="14"/>
-    <Setter Property="Transitions">
-      <Transitions>
-        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18" Easing="CubicEaseOut"/>
-      </Transitions>
-    </Setter>
   </Style>
   <Style Selector="Button.cfPlay:pointerover /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource LadsAccentHover}"/>
@@ -561,5 +564,60 @@
   <Style Selector="ToggleSwitch.cfSwitch:checked:pointerover /template/ Border#SwitchKnobBounds">
     <Setter Property="Background" Value="{DynamicResource LadsAccentHover}"/>
     <Setter Property="BorderBrush" Value="{DynamicResource LadsAccentHover}"/>
+  </Style>
+
+  <!-- Motion: short one-shot transitions, only without Reduce motion (class "motion"). A control has one Transitions
+       collection, so each style lists everything it animates. Enter animations are in Controls/Motion.cs. -->
+  <Style Selector="Window.motion Button.launch, Window.motion Button.cfPlay">
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Opacity" Duration="0:0:0.15" Easing="CubicEaseOut"/>
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.15" Easing="CubicEaseOut"/>
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Window.motion Button.cfPlay:pressed">
+    <Setter Property="RenderTransform" Value="scale(0.97)"/>
+  </Style>
+  <!-- Wide rows and the title-bar buttons do not shrink when pressed. -->
+  <Style Selector="Window.motion Button.nav:pressed, Window.motion Button.shortcut:pressed, Window.motion Button.window:pressed, Window.motion Button.credit:pressed">
+    <Setter Property="RenderTransform" Value="none"/>
+  </Style>
+  <Style Selector="Window.motion Button.nav /template/ ContentPresenter, Window.motion Button.action /template/ ContentPresenter, Window.motion Button.danger /template/ ContentPresenter, Window.motion Button.icon /template/ ContentPresenter, Window.motion Button.cfInstall /template/ ContentPresenter, Window.motion Button.cfUpdate /template/ ContentPresenter, Window.motion Button.shortcut /template/ ContentPresenter, Window.motion Button.credit /template/ ContentPresenter, Window.motion Button.updateNow /template/ ContentPresenter, Window.motion ListBoxItem /template/ ContentPresenter">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.15" Easing="CubicEaseOut"/>
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.15" Easing="CubicEaseOut"/>
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Window.motion TabItem /template/ Border#PART_LayoutRoot, Window.motion TextBox /template/ Border#PART_BorderElement">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.15" Easing="CubicEaseOut"/>
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.15" Easing="CubicEaseOut"/>
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Window.motion TabControl.pills > TabItem /template/ Border#PART_PillBar">
+    <Setter Property="Transitions">
+      <Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.15" Easing="CubicEaseOut"/></Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Window.motion CheckBox, Window.motion RadioButton">
+    <Setter Property="Transitions">
+      <Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.12" Easing="CubicEaseOut"/></Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Window.motion CheckBox:pressed, Window.motion RadioButton:pressed">
+    <Setter Property="Opacity" Value="0.75"/>
+  </Style>
+  <Style Selector="Window.motion Slider /template/ Thumb">
+    <Setter Property="Transitions">
+      <Transitions><TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.12" Easing="CubicEaseOut"/></Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Window.motion Slider:pointerover /template/ Thumb">
+    <Setter Property="RenderTransform" Value="scale(1.15)"/>
   </Style>
 </Styles>

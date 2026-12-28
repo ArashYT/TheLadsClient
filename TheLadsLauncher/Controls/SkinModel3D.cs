@@ -130,10 +130,12 @@ public sealed class SkinModel3D : Control
     private void OnFrame()
     {
         _frameRequested = false;
-        if (!IsEffectivelyVisible || VisualRoot == null) return; // hidden or detached: stop until Wake
+        if (!IsEffectivelyVisible || VisualRoot == null) { ReleaseBuffers(); return; } // hidden or detached: stop until Wake
         double now = Now;
         bool interactive = _dragging || _resetting || MathF.Abs(_yawSpeed) > 0.5f || MathF.Abs(_pitchSpeed) > 0.5f;
-        if (!interactive && (now - _lastFrame) < 0.033)
+        bool spinning = MathF.Abs(_spin) > 0.05f || (_autoRotate && now - _lastInteraction > 3);
+        // Drag and inertia run at full rate, auto-rotate at 30 fps, breathing alone at 15 fps (limits sit just under 2 and 4 frames at 60 Hz).
+        if (!interactive && (now - _lastFrame) < (spinning ? 0.030 : 0.063))
         {
             if (Animating) RequestFrame();
             return;
@@ -180,8 +182,16 @@ public sealed class SkinModel3D : Control
     {
         if (TopLevel.GetTopLevel(this) is Window w) w.Activated -= WindowActivated;
         base.OnDetachedFromVisualTree(e);
+        ReleaseBuffers();
+    }
+
+    // Recreated by the next render.
+    private void ReleaseBuffers()
+    {
         _bitmap?.Dispose();
         _bitmap = null;
+        _resolved = Array.Empty<uint>();
+        _raster.Release();
     }
 
     private void WindowActivated(object? sender, EventArgs e) => Wake();

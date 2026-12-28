@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 
 namespace TheLadsLauncher;
 
@@ -36,6 +37,31 @@ public static class ProcessPriority
         try { process.PriorityClass = priority; }
         catch (Exception ex) when (ex is Win32Exception or InvalidOperationException) { }
     }
+
+    private static bool _efficiency;
+
+    /// <summary>EcoQoS (execution speed throttling) for this process. Not a priority class, so game processes do not get it. Never throws.</summary>
+    public static void SetEfficiencyMode(bool on)
+    {
+        lock (Gate)
+        {
+            if (_efficiency == on || !OperatingSystem.IsWindows()) return;
+            try
+            {
+                var state = new PowerThrottlingState { Version = 1, ControlMask = 1, StateMask = on ? 1u : 0u };
+                using var process = Process.GetCurrentProcess();
+                if (SetProcessInformation(process.Handle, 4 /* ProcessPowerThrottling */, ref state, Marshal.SizeOf<PowerThrottlingState>()))
+                    _efficiency = on;
+            }
+            catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or EntryPointNotFoundException) { }
+        }
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct PowerThrottlingState { public uint Version, ControlMask, StateMask; }
+
+    [DllImport("kernel32.dll")]
+    private static extern bool SetProcessInformation(IntPtr process, int informationClass, ref PowerThrottlingState information, int size);
 
     public sealed class ScopeHandle(ProcessPriorityClass previous, bool owns, bool active) : IDisposable
     {

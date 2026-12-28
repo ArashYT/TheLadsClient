@@ -32,10 +32,9 @@ public partial class MainWindow
     //  ANIMATED MAXIMIZE
     // ═══════════════════════════════════════
 
-    // Maximize is an animated move to the screen's working area (with the 16:9 lock the largest 16:9 rectangle in it): the OS
+    // Maximize is an animated-looking move to the screen's working area (with the 16:9 lock the largest 16:9 rectangle in it): the OS
     // maximize of this undecorated window jumps without animation and ignores the lock.
     private PixelRect? _restoreBounds;
-    private DispatcherTimer? _boundsAnimation;
 
     private double ScreenScaling() => Screens.ScreenFromWindow(this)?.Scaling ?? RenderScaling;
 
@@ -68,10 +67,9 @@ public partial class MainWindow
         ShowMaximizeState();
     }
 
-    /// <summary>Reset Size: the window is no longer maximized, and no animation may still move it.</summary>
+    /// <summary>Reset Size: the window is no longer maximized, and the button offers Maximize again.</summary>
     private void ForgetAnimatedMaximize()
     {
-        _boundsAnimation?.Stop();
         _restoreBounds = null;
         ShowMaximizeState();
     }
@@ -87,29 +85,15 @@ public partial class MainWindow
         if (MaximizedTarget() is { } target) AnimateBounds(target);
     }
 
+    // The window is resized once; the content then grows into place (render transform only: no layout per frame).
     private void AnimateBounds(PixelRect to)
     {
-        _boundsAnimation?.Stop();
-        var from = PixelBounds();
         double scaling = ScreenScaling();
-        void Apply(PixelRect r)
-        {
-            // The aspect handler (OnPropertyChanged) must not answer these steps with resizes of its own: that was the flicker.
-            _adjustingAspect = true;
-            try { Position = r.Position; Width = r.Width / scaling; Height = r.Height / scaling; }
-            finally { _adjustingAspect = false; }
-        }
-        if (settings.ReducedMotion) { Apply(to); return; }
-        var clock = Stopwatch.StartNew();
-        var timer = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(15) };
-        timer.Tick += (_, _) =>
-        {
-            double t = Math.Min(1, clock.Elapsed.TotalMilliseconds / 200);
-            Apply(WindowGeometry.Lerp(from, to, 1 - Math.Pow(1 - t, 3))); // ease-out cubic
-            if (t >= 1) timer.Stop();
-        };
-        _boundsAnimation = timer;
-        timer.Start();
+        // The aspect handler (OnPropertyChanged) must not answer this with resizes of its own: that was the flicker.
+        _adjustingAspect = true;
+        try { Position = to.Position; Width = to.Width / scaling; Height = to.Height / scaling; }
+        finally { _adjustingAspect = false; }
+        if (Content is Control root) Controls.Motion.Reveal(root, 0, 0.985, 140);
     }
 
     // ═══════════════════════════════════════

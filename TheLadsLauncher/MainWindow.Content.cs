@@ -26,6 +26,7 @@ public partial class MainWindow
     private async Task SearchBrowseAsync(TextBox queryBox, ComboBox providerBox, ComboBox versionBox, bool isResourcePack, StackPanel list)
     {
         int generation = isResourcePack ? ++_browseRpGeneration : ++_browseModsGeneration;
+        if (isResourcePack) _browseRpLoaded = true; else _browseModsLoaded = true;
         string provider = (providerBox.SelectedItem as ComboBoxItem)?.Content as string ?? "Modrinth";
         string mcVersion = versionBox.SelectedItem as string ?? ResolveMinecraftVersion();
         if ((isResourcePack ? RpFavoritesOnly : BrowseModFavoritesOnly).IsChecked == true)
@@ -63,6 +64,7 @@ public partial class MainWindow
             if (generation != (isResourcePack ? _browseRpGeneration : _browseModsGeneration)) return;
             Log($"[Search Error] {provider}: {ex.Message}");
             ShowSearchMessage(list, ex.Message);
+            if (isResourcePack) _browseRpLoaded = false; else _browseModsLoaded = false; // the next visit tries again
         }
     }
 
@@ -93,11 +95,13 @@ public partial class MainWindow
     // A new source, version, loader, sort or category searches again
     private void BrowseFilter_Changed(object? sender, SelectionChangedEventArgs e)
     {
-        if (ModsPage?.IsVisible != true) return; // startup fills both lists itself
+        if (ModsPage == null || ModsSubTabControl == null) return; // events raised while the page is still being loaded
+        // A hidden tab is only marked stale: it searches when it is next opened
         if (sender == ModSearchProvider || sender == SearchModMcVersionDropdown || sender == ModLoaderBox || sender == ModSortBox || sender == ModCategoryBox)
-            _ = SearchBrowseAsync(ModSearchBox, ModSearchProvider, SearchModMcVersionDropdown, isResourcePack: false, BrowseModsList);
+            _browseModsLoaded = false;
         else
-            _ = SearchBrowseAsync(RpSearchBox, RpSearchProvider, SearchRpMcVersionDropdown, isResourcePack: true, BrowseRpList);
+            _browseRpLoaded = false;
+        EnsureBrowseLoaded();
     }
 
     /// <summary>The shared resource packs folder (every Lads version) for the Minecraft version chosen on the Resource Packs tab.</summary>

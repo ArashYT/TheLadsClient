@@ -49,6 +49,53 @@ public partial class MainWindow
     private DispatcherTimer? _gallerySearchDebounce;
     private bool _galleryUpdatingSources;
     private bool _galleryPreviewDone;
+    // Thumbnail memory is held only while the Gallery is shown: leaving the page drops the cards, a hidden or minimized
+    // window (or a starting game) drops their bitmaps.
+    private readonly List<(string Path, Image Image, TextBlock Meta)> _galleryCards = new();
+    private int _galleryCardsGeneration;
+    private string _galleryCardsKey = "";
+    private bool _galleryReleased, _galleryOffScreen;
+
+    private void WatchGalleryVisibility()
+    {
+        GalleryPage.PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty) OnGalleryPageShownChanged(); };
+        GameLaunchOverlay.PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty) UpdateGalleryBitmaps(); };
+        PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty || e.Property == WindowStateProperty) UpdateGalleryBitmaps(); };
+    }
+
+    private void OnGalleryPageShownChanged()
+    {
+        if (GalleryPage.IsVisible)
+        {
+            // Reached without the sidebar (which loads by itself) after the cards were released
+            Dispatcher.UIThread.Post(() => { if (_galleryReleased && GalleryPage.IsVisible) _ = LoadGalleryAsync(); });
+            return;
+        }
+        _galleryScanCancellation?.Cancel();
+        ++_galleryGeneration;
+        _gallerySearchDebounce?.Stop();
+        ClearGalleryCards();
+        if (GalleryViewerOverlay.IsVisible) CloseGalleryViewer();
+        _galleryReleased = true;
+    }
+
+    private void UpdateGalleryBitmaps()
+    {
+        bool offScreen = !IsVisible || WindowState == WindowState.Minimized || GameLaunchOverlay.IsVisible;
+        if (offScreen == _galleryOffScreen) return;
+        _galleryOffScreen = offScreen;
+        if (offScreen)
+        {
+            ++_galleryCardsGeneration;
+            foreach (var card in _galleryCards)
+            {
+                (card.Image.Source as Bitmap)?.Dispose();
+                card.Image.Source = null;
+            }
+        }
+        else if (_galleryCards.Count > 0)
+            _galleryThumbnails = LoadGalleryThumbnailsAsync(_galleryCards.ToList(), _galleryCardsGeneration);
+    }
 
     private void NavGallery_Click(object? sender, RoutedEventArgs e) { _ = LoadGalleryAsync(); NavigateTo("Gallery"); }
     // Reorders the last scan; a scan still running applies the new order when it finishes.
@@ -91,8 +138,8 @@ public partial class MainWindow
         _galleryScanCancellation?.Cancel();
         var cancellation = new CancellationTokenSource();
         _galleryScanCancellation = cancellation;
+        _galleryReleased = false;
         SyncFavoritesWithGame();
-        ClearGalleryCards();
         GalleryEmptyState.IsVisible = false;
         if (ImgurIdBox != null) ImgurIdBox.Text = settings.ImgurClientId;
         GalleryStatusText.Text = "Scanning launcher instances…";
@@ -108,13 +155,14 @@ public partial class MainWindow
                 GallerySourcesSummary.Text = $"{catalog.Entries.Count} screenshots in {_galleryScanSummary}.";
             foreach (var warning in catalog.Warnings) Log("[Gallery] " + warning);
             FillGallerySourceFilter();
-            ShowGallerySorted();
+            ShowGallerySorted(keepUnchanged: true);
         }
         catch (OperationCanceledException) { }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
         {
             if (generation != _galleryGeneration) return;
             _gallerySources = new(StringComparer.OrdinalIgnoreCase); // a later re-sort must not bring back the previous scan
+            ClearGalleryCards();
             GalleryStatusText.Text = _galleryScanSummary = "Screenshot scan failed: " + ex.Message;
             Log("[Gallery] " + ex.Message);
         }
@@ -150,10 +198,11 @@ public partial class MainWindow
     }
 
     /// <summary>Shows the last scan in the chosen order. Sorting, filtering and favorites never rescan the disk.</summary>
-    private void ShowGallerySorted()
+    private void ShowGallerySorted() => ShowGallerySorted(keepUnchanged: false);
+
+    /// <param name="keepUnchanged">After a rescan: the cards stay, undecoded again, when they would show the same files.</param>
+    private void ShowGallerySorted(bool keepUnchanged)
     {
-        ++_galleryGeneration; // stops thumbnail loading for the cards being replaced
-        ClearGalleryCards();
         int sort = GallerySortBox?.SelectedIndex ?? 0;
         var favorites = new HashSet<string>(settings.GalleryFavorites, StringComparer.OrdinalIgnoreCase);
         IEnumerable<ScreenshotEntry> files = _gallerySources.Values;
@@ -171,7 +220,17 @@ public partial class MainWindow
             3 => files.OrderByDescending(f => favorites.Contains(GalleryFavoriteKey(f.Path))).ThenByDescending(f => f.Time),
             _ => files.OrderByDescending(f => f.Time)
         };
-        _galleryFiles = files.Select(f => (f.Path, f.Time)).ToList();
+        var listed = files.ToList();
+        string key = string.Join("\n", listed.Select(f => $"{f.Path}|{f.Time.Ticks}|{f.Source}"));
+        if (keepUnchanged && key == _galleryCardsKey && _galleryCards.Count > 0)
+        {
+            GalleryStatusText.Text = $"{_galleryShown} of {_galleryFiles.Count} · {_galleryScanSummary}"
+                + (_galleryFavoritesError != null ? $" · {_galleryFavoritesError}" : "");
+            return;
+        }
+        ClearGalleryCards();
+        _galleryCardsKey = key;
+        _galleryFiles = listed.Select(f => (f.Path, f.Time)).ToList();
         _galleryShown = 0;
         if (_galleryFiles.Count == 0)
         {
@@ -189,8 +248,11 @@ public partial class MainWindow
 
     private void ClearGalleryCards()
     {
+        ++_galleryCardsGeneration; // stops thumbnail loading for the cards being replaced
         foreach (var old in GalleryList.GetLogicalDescendants().OfType<Image>()) (old.Source as Bitmap)?.Dispose();
         GalleryList.Children.Clear();
+        _galleryCards.Clear();
+        _galleryCardsKey = "";
         GalleryLoadMoreBtn.IsVisible = false;
     }
 
@@ -267,12 +329,13 @@ public partial class MainWindow
             GalleryList.Children.Add(BuildGalleryCard(path, time, out var image, out var meta));
             cards.Add((path, image, meta));
         }
+        _galleryCards.AddRange(cards);
         int left = _galleryFiles.Count - _galleryShown;
         GalleryLoadMoreBtn.IsVisible = left > 0;
         GalleryLoadMoreBtn.Content = $"Load more ({left} left)";
         GalleryStatusText.Text = $"{_galleryShown} of {_galleryFiles.Count} · {_galleryScanSummary}"
             + (_galleryFavoritesError != null ? $" · {_galleryFavoritesError}" : "");
-        _galleryThumbnails = LoadGalleryThumbnailsAsync(cards, _galleryGeneration);
+        if (!_galleryOffScreen) _galleryThumbnails = LoadGalleryThumbnailsAsync(cards, _galleryCardsGeneration);
         ApplyGalleryPreviewHooks();
     }
 
@@ -280,8 +343,11 @@ public partial class MainWindow
     {
         foreach (var card in cards)
         {
-            var (bitmap, meta, error) = await Task.Run(() => ReadGalleryThumbnail(card.Path));
-            if (generation != _galleryGeneration)
+            // The tile's width, with room for screen scaling up to 150 %
+            double shown = GalleryList.ItemWidth - 2 * GalleryTileGap;
+            int width = shown > 0 ? (int)Math.Ceiling(shown * 1.5) : 480;
+            var (bitmap, meta, error) = await Task.Run(() => ReadGalleryThumbnail(card.Path, width));
+            if (generation != _galleryCardsGeneration || _windowClosed)
             {
                 bitmap?.Dispose();
                 return;
@@ -293,14 +359,14 @@ public partial class MainWindow
         }
     }
 
-    private static (Bitmap? Bitmap, string Meta, string? Error) ReadGalleryThumbnail(string path)
+    private static (Bitmap? Bitmap, string Meta, string? Error) ReadGalleryThumbnail(string path, int width)
     {
         Bitmap? bitmap = null;
         string? error = null;
         try
         {
             using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            bitmap = Bitmap.DecodeToWidth(stream, 480); // sharp at the widest tile of a maximized 1080p window
+            bitmap = Bitmap.DecodeToWidth(stream, width);
         }
         catch (Exception ex) // the image decoder throws plain exceptions for damaged files
         {
@@ -569,16 +635,38 @@ public partial class MainWindow
         string meta = ReadScreenshotMeta(path);
         string source = _gallerySources.TryGetValue(path, out var entry) ? entry.Source + "  ·  " : "";
         GalleryViewerMeta.Text = source + File.GetLastWriteTime(path).ToString("f") + (meta.Length > 0 ? "  ·  " + meta : "");
-        var old = GalleryViewerImage.Source as Bitmap;
-        try
-        {
-            using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            GalleryViewerImage.Source = new Bitmap(fs);
-        }
-        catch { GalleryViewerImage.Source = null; }
-        old?.Dispose();
+        _ = LoadViewerImageAsync(path);
         ResetViewerZoom();
         GalleryViewerOverlay.IsVisible = true;
+    }
+
+    private int _viewerGeneration;
+
+    /// <summary>Decodes off the UI thread, at most twice the screen's width (sharp while zoomed in); the previous picture
+    /// stays until this one is ready.</summary>
+    private async Task LoadViewerImageAsync(string path)
+    {
+        int generation = ++_viewerGeneration;
+        int most = 2 * (Screens.ScreenFromWindow(this)?.Bounds.Width ?? 1920);
+        var bitmap = await Task.Run(() =>
+        {
+            try
+            {
+                using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                int width;
+                using (var codec = SkiaSharp.SKCodec.Create(path)) width = codec?.Info.Width ?? 0;
+                return width > most ? Bitmap.DecodeToWidth(fs, most) : new Bitmap(fs);
+            }
+            catch (Exception) { return null; } // the image decoder throws plain exceptions for damaged files
+        });
+        if (generation != _viewerGeneration)
+        {
+            bitmap?.Dispose();
+            return;
+        }
+        var old = GalleryViewerImage.Source as Bitmap;
+        GalleryViewerImage.Source = bitmap;
+        old?.Dispose();
     }
 
     /// <summary>Previous/next screenshot in the current order and filter (also the ones not loaded into the grid yet).</summary>
@@ -655,6 +743,7 @@ public partial class MainWindow
     private void CloseGalleryViewer()
     {
         GalleryViewerOverlay.IsVisible = false;
+        ++_viewerGeneration; // a decode still running is thrown away
         (GalleryViewerImage.Source as Bitmap)?.Dispose();
         GalleryViewerImage.Source = null;
         _viewerPath = "";

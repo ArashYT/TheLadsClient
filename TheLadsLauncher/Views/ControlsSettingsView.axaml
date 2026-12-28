@@ -102,9 +102,9 @@
                         <WrapPanel x:Name="VersionChips" Orientation="Horizontal" />
                         <TextBlock x:Name="SourceNote" Classes="settingHint"
                                    Text="One set of key binds and video settings for every Lads Client profile, translated for each version (1.8.9 uses its own key codes and skips what it lacks). Modpack instances keep their own." />
-                        <TextBlock x:Name="IsolatedNote" Classes="settingHint notranslate" IsVisible="False" />
-                        <TextBlock x:Name="WarningNote" Foreground="#E0A458" FontSize="12" TextWrapping="Wrap" IsVisible="False" />
-                        <TextBlock x:Name="StatusLine" Foreground="#A4BAA7" FontSize="12" TextWrapping="Wrap" IsVisible="False" />
+                        <TextBlock x:Name="IsolatedNote" Classes="settingHint notranslate reveal fade" IsVisible="False" />
+                        <TextBlock x:Name="WarningNote" Classes="reveal fade" Foreground="#E0A458" FontSize="12" TextWrapping="Wrap" IsVisible="False" />
+                        <TextBlock x:Name="StatusLine" Classes="reveal fade" Foreground="#A4BAA7" FontSize="12" TextWrapping="Wrap" IsVisible="False" />
                     </StackPanel>
                 </Grid>
             </Border>
@@ -173,7 +173,7 @@
                         </StackPanel>
                         <Button c:Ico.Name="undo" Grid.Column="1" Classes="action" Content="Reset keys" Height="32" Padding="12,0" VerticalAlignment="Top" ToolTip.Tip="Every key bind on this list back to Minecraft's default" Click="ResetKeys_Click" />
                     </Grid>
-                    <TextBlock x:Name="ConflictNote" Foreground="#FF8A8A" FontSize="12" TextWrapping="Wrap" IsVisible="False" />
+                    <TextBlock x:Name="ConflictNote" Classes="reveal fade" Foreground="#FF8A8A" FontSize="12" TextWrapping="Wrap" IsVisible="False" />
                     <TextBlock x:Name="KeyGroupAll" Classes="keyGroup" Text="EVERY VERSION" IsVisible="False" />
                     <UniformGrid x:Name="KeyRows" Columns="2" />
                     <TextBlock x:Name="KeyGroupNewer" Classes="keyGroup" Text="NEWER VERSIONS ONLY" IsVisible="False" />

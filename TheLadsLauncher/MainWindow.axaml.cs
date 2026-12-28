@@ -107,8 +107,8 @@ public partial class MainWindow : Window
     private const  double DEFAULT_WIDTH  = 1280.0; // 16:9 (1280 x 720)
     private const  double DEFAULT_HEIGHT = 720.0;
     private DispatcherTimer _statsTimer;
-    private DispatcherTimer _statSmoothTimer;
-    private double _targetCpu, _dispCpu, _targetRam, _dispRam;
+    private DispatcherTimer? _logTimer;
+    private readonly Process _self = Process.GetCurrentProcess();
     private DispatcherTimer _particleTimer;
     private ParticleMeshControl? _meshControl;
     private bool _meshControlAdded;
@@ -199,6 +199,7 @@ public partial class MainWindow : Window
 
         // Removed automation Trigger login
         
+#if DEBUG
         // Print API reflection info for accounts
         try
         {
@@ -211,6 +212,7 @@ public partial class MainWindow : Window
         {
             Log($"[Reflection ERROR] {ex.Message}");
         }
+#endif
 
         var args = Environment.GetCommandLineArgs();
         if (args.Contains("--auto-login"))
@@ -257,6 +259,8 @@ public partial class MainWindow : Window
         WindowOpenedEvent.AddClassHandler<Window>((window, _) => { if (window is not MainWindow and not Views.GameStartupSplash) DiscordPresence.Dialog(window.Title); });
         WindowClosedEvent.AddClassHandler<Window>((window, _) => { if (window is not MainWindow and not Views.GameStartupSplash) DiscordPresence.Dialog(null); });
         ModsSubTabControl.SelectionChanged += ModsSubTab_SelectionChanged;
+        WatchGalleryVisibility();
+        LauncherStartupOverlay.PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty && !LauncherStartupOverlay.IsVisible) ReleaseMiningFrames(); };
         if (!string.IsNullOrEmpty(_profileService.StartupWarning))
         {
             Log($"[Profiles] {_profileService.StartupWarning}");
@@ -301,7 +305,7 @@ public partial class MainWindow : Window
         StartupMining.Progress = _startupProgress.Value;
         StartupPercentText.Text = StartupProgress.Percent(_startupProgress.Value) + "%";
         if (settings.ReducedMotion) StartupMining.Freeze(StartupMining.Scene.ReducedMotionTime);
-        var startupAnimTimer = _startupAnimTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
+        var startupAnimTimer = _startupAnimTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(33) };
         startupAnimTimer.Tick += (s, e) =>
         {
             double t = startupSw.Elapsed.TotalMilliseconds, dt = t - lastTickMs;
@@ -323,7 +327,7 @@ public partial class MainWindow : Window
                 shine.X = -110 + (Controls.Scenes.StartupScene.Now * 1000.0 % 1600.0) / 1600.0 * (startupBarWidth + 110);   // wall clock, like the bridge's shine
 
             // Animated trailing dots
-            dotAccumulatorMs += 16;
+            dotAccumulatorMs += dt;
             if (dotAccumulatorMs >= 350)
             {
                 dotAccumulatorMs = 0;
@@ -355,7 +359,7 @@ public partial class MainWindow : Window
             StartupProgressFill.Width = startupBarWidth;
             StartupMining.Progress = 1;
             StartupPercentText.Text = "100%";
-            LauncherStartupOverlay.IsVisible = false;
+            Controls.Motion.FadeOut(LauncherStartupOverlay, 180);
             _launcherShown.StartupFinished();   // still running after a startup install means it failed: dismiss its bridge now, not after 15 s
             if (Program.InitialDeepLink != null)
             {
@@ -469,16 +473,16 @@ public partial class MainWindow : Window
             _usageHeartbeatTimer.Tick += (_, _) => _ = UsageStatsReporter.SendHeartbeatAsync(settings);
             _usageHeartbeatTimer.Start();
         };
-        var logTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) };
+        // Runs only while the Logs page is on screen (UpdateAnimationTimers); _logDirty keeps what arrived meanwhile.
+        var logTimer = _logTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) };
         logTimer.Tick += (_, _) =>
         {
             if (LogBox.IsFocused && !string.IsNullOrEmpty(LogBox.SelectedText))
                 return; // pause UI updates while player is selecting text
             UpdateLogDisplay();
         };
-        logTimer.Start();
         LogSearchBox.TextChanged += (_, _) => { _logDirty = true; UpdateLogDisplay(); };
-        Closed += (_, _) => { Program.ExitBreadcrumb(_exitReason); RemoveTrayIcon(); _windowClosed = true; _updateCheckTimer?.Stop(); _usageHeartbeatTimer?.Stop(); _updateNowPulse?.Stop(); _particleTimer?.Stop(); _statSmoothTimer?.Stop(); _modSearchDebounce?.Stop(); _filesMeasureCts?.Cancel(); logTimer.Stop(); _authCts?.Cancel(); _galleryScanCancellation?.Cancel(); ++_galleryGeneration; };
+        Closed += (_, _) => { Program.ExitBreadcrumb(_exitReason); RemoveTrayIcon(); _windowClosed = true; _updateCheckTimer?.Stop(); _usageHeartbeatTimer?.Stop(); _updateNowPulse?.Stop(); _particleTimer?.Stop(); _statsTimer?.Stop(); _startupAnimTimer?.Stop(); _modSearchDebounce?.Stop(); _filesMeasureCts?.Cancel(); logTimer.Stop(); _authCts?.Cancel(); _galleryScanCancellation?.Cancel(); ++_galleryGeneration; };
         // Stats timer (1 second)
         StartNetworkStatus();
         _statsTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
@@ -487,27 +491,8 @@ public partial class MainWindow : Window
         _statsTimer.Tick += (_, _) => UpdateAnimationTimers();
         _statsTimer.Start();
 
-        // Smoothly ease the CPU/RAM numbers toward their targets (like the FPS counter)
-        _statSmoothTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(50) };
-        _statSmoothTimer.Tick += (s, e) =>
-        {
-            if (settings.ReducedMotion)
-            {
-                _dispCpu = _targetCpu;
-                _dispRam = _targetRam;
-            }
-            else
-            {
-                _dispCpu += (_targetCpu - _dispCpu) * 0.18;
-                _dispRam += (_targetRam - _dispRam) * 0.18;
-            }
-            CpuText.Text = $"{_dispCpu:F1}%";
-            RamText.Text = $"{_dispRam:F2} GB";
-        };
-        _statSmoothTimer.Start();
-
-        // Particle timer (30fps)
-        _particleTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(33) };
+        // Particle timer (20fps; UpdateParticles scales the motion by elapsed time)
+        _particleTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(50) };
         _particleTimer.Tick += UpdateParticles;
 
         // Initialize particles
@@ -547,7 +532,6 @@ public partial class MainWindow : Window
         {
             ParticleCanvas.Children.Add(_meshControl);
             _meshControlAdded = true;
-            _particleTimer.Start();
         }
 
         PropertyChanged += (s, e) =>
@@ -555,8 +539,13 @@ public partial class MainWindow : Window
             if (e.Property == WindowStateProperty || e.Property == IsVisibleProperty)
                 UpdateAnimationTimers();
         };
-        Activated += (_, _) => UpdateAnimationTimers();
+        Activated += (_, _) => { MemoryTrim.Cancel(); UpdateAnimationTimers(); WatchModFiles(null, EventArgs.Empty); };
         Deactivated += (_, _) => UpdateAnimationTimers();
+        // Any input wakes the Home background again after it went still (ParticleIdleMs without input).
+        AddHandler(PointerMovedEvent, (_, _) => NoteUserInput(), Avalonia.Interactivity.RoutingStrategies.Tunnel, true);
+        AddHandler(PointerPressedEvent, (_, _) => NoteUserInput(), Avalonia.Interactivity.RoutingStrategies.Tunnel, true);
+        AddHandler(PointerWheelChangedEvent, (_, _) => NoteUserInput(), Avalonia.Interactivity.RoutingStrategies.Tunnel, true);
+        AddHandler(KeyDownEvent, (_, _) => NoteUserInput(), Avalonia.Interactivity.RoutingStrategies.Tunnel, true);
 
         // Immediate toggle listener
         ParticleCheckbox.IsCheckedChanged += (s, e) =>
@@ -601,7 +590,6 @@ public partial class MainWindow : Window
         RefreshHomeCards();
         InitializeSearchMcVersions();
         ReloadModsInventory();
-        _ = TriggerDefaultSearchesAsync();
     }
 
     // The Play page's JUMP IN cards: a real one-line status from launcher data, and the Experiences page's own handlers behind the buttons.
@@ -699,6 +687,16 @@ public partial class MainWindow : Window
     private PixelSize _miningFramePixels;
     private SceneHost? _miningFrameSource;
 
+    /// <summary>Drops the frames once the screen they loop on is gone; installing later renders them again.</summary>
+    private void ReleaseMiningFrames()
+    {
+        _miningFrames.Clear();
+        _miningFrames.TrimExcess();
+        _miningFramePixels = default;   // stops the background rendering
+        _miningFrameSource = null;
+        _miningFramesStarted = false;
+    }
+
     /// <summary>Where the scene overlay is in the window (DIPs) and how many physical pixels it covers.</summary>
     private (Rect Rect, PixelSize Pixels) MiningFrameTarget()
     {
@@ -760,6 +758,7 @@ public partial class MainWindow : Window
         LoadingDots.Text = "...";
         StartupPercentText.Text = "100%";
         StartupProgressFill.Width = ((Control)StartupProgressFill.Parent!).Width;
+        Controls.Motion.Cancel(LauncherStartupOverlay); // a startup fade still running must not hide this screen
         LauncherStartupOverlay.IsVisible = true;
         // Measured and arranged here, not through UpdateLayout(): that does nothing while a layout pass is running (a UI Automation
         // invoke can arrive inside one), and the snapshot then showed the old text sizes (version cut off, no 100%).
@@ -889,31 +888,25 @@ public partial class MainWindow : Window
 
     private bool AnyGameRunning() => _runningProcesses.Keys.Any(IsGameRunning) || AnyMarkerRunningCached();
 
+    private bool OutOfSight => !IsVisible || WindowState == WindowState.Minimized;
+    private bool _wasOutOfSight, _wasGaming;
+
+    /// <summary>The one place that starts and stops periodic work for the window's state, page and running games.</summary>
     private void UpdateAnimationTimers()
     {
         if (_windowClosed) return;
-        bool shouldAnimate = IsVisible && WindowState != WindowState.Minimized && !AnyGameRunning();
-        bool activeForPulse = shouldAnimate && IsActive;
+        bool outOfSight = OutOfSight;
+        bool gameRunning = AnyGameRunning();
+        bool activeForPulse = !outOfSight && !gameRunning && IsActive;
 
         // Particle timer
-        if (shouldAnimate && settings.ShowParticles && !settings.ReducedMotion)
+        if (activeForPulse && HomePage.IsVisible && settings.ShowParticles && !settings.ReducedMotion)
         {
-            if (_particleTimer != null && !_particleTimer.IsEnabled) _particleTimer.Start();
+            if (_particleTimer != null && !_particleTimer.IsEnabled && !_particlesIdle) { _particleClock.Restart(); _particleWakeTick = Environment.TickCount64; _particleTimer.Start(); }
         }
         else
         {
             _particleTimer?.Stop();
-        }
-
-        // Stat smooth timer (gate only on visibility and not minimized; drop ReducedMotion and AnyGameRunning so readouts always update)
-        bool isWindowVisible = IsVisible && WindowState != WindowState.Minimized;
-        if (isWindowVisible)
-        {
-            if (_statSmoothTimer != null && !_statSmoothTimer.IsEnabled) _statSmoothTimer.Start();
-        }
-        else
-        {
-            _statSmoothTimer?.Stop();
         }
 
         // Update now pulse timer (pauses when minimized, inactive, or game running; stops after 10s)
@@ -925,6 +918,25 @@ public partial class MainWindow : Window
         {
             _updateNowPulse?.Stop();
         }
+
+        var statsInterval = TimeSpan.FromSeconds(outOfSight ? 5 : 1);
+        if (_statsTimer != null && _statsTimer.Interval != statsInterval) _statsTimer.Interval = statsInterval;
+
+        if (LogsPage.IsVisible && !outOfSight)
+        {
+            if (_logTimer is { IsEnabled: false }) { UpdateLogDisplay(); _logTimer.Start(); }
+        }
+        else _logTimer?.Stop();
+
+        FriendsPage.PlayGifs(!outOfSight && IsActive && FriendsPage.IsVisible);
+
+        // Out of the way: give memory back, and run on efficiency cores while hidden or while the player is in a game.
+        bool gaming = gameRunning || GameProcesses().Any(IsGameRunning);
+        if (outOfSight && !_wasOutOfSight) MemoryTrim.Schedule();
+        else if (!outOfSight && _wasOutOfSight) MemoryTrim.Cancel();
+        if (gaming && !_wasGaming) _ = Task.Delay(7000).ContinueWith(_ => MemoryTrim.Schedule(), TaskScheduler.Default); // 10 s with its debounce
+        (_wasOutOfSight, _wasGaming) = (outOfSight, gaming);
+        ProcessPriority.SetEfficiencyMode(!_launching && (outOfSight || (gaming && !IsActive)));
     }
 
     /// <summary>A verified update found while the launcher is open waits for the user behind the glowing title-bar button.</summary>
@@ -1045,10 +1057,12 @@ public partial class MainWindow : Window
         if (tab == ModsBrowseTab)
         {
             RefreshBrowseInstalledStates();
+            EnsureBrowseLoaded();
         }
         else if (tab == PacksBrowseTab)
         {
             RefreshBrowseRpInstalledStates();
+            EnsureBrowseLoaded();
         }
         else if (tab == ModsInstalledTab)
         {
@@ -1104,7 +1118,12 @@ public partial class MainWindow : Window
         NavFiles.Classes.Set("active", page == "Files");
         NavGallery.Classes.Set("active", page == "Gallery");
         NavLogs.Classes.Set("active", page == "Logs");
+        // Lists left unbuilt or stale while hidden are filled now
+        if (_modsListStale && page == "Mods") RenderModsInventory();
+        EnsureBrowseLoaded();
         AnimateNavigation();
+        UpdateAnimationTimers();
+        WatchModFiles(null, EventArgs.Empty);
     }
 
     private async void NavWorlds_Click(object? sender, RoutedEventArgs e) { NavigateTo("Worlds"); await WorldsPage.LoadAsync(); }
@@ -1247,19 +1266,42 @@ public partial class MainWindow : Window
         };
     }
 
+    private readonly System.Diagnostics.Stopwatch _particleClock = new();
+
+    // The background drifts only while someone is there: with no input for ParticleIdleMs it slows to a stop
+    // (a still frame costs nothing), and the next pointer move or key eases it back in.
+    private const long ParticleIdleMs = 20_000, ParticleEaseMs = 1_500;
+    private long _lastInputTick = Environment.TickCount64, _particleWakeTick;
+    private bool _particlesIdle;
+
+    private void NoteUserInput()
+    {
+        _lastInputTick = Environment.TickCount64;
+        if (!_particlesIdle) return;
+        _particlesIdle = false;
+        UpdateAnimationTimers();
+    }
+
     private void UpdateParticles(object? sender, EventArgs e)
     {
         if (!settings.ShowParticles || settings.ReducedMotion) return;
 
+        long now = Environment.TickCount64;
+        long left = ParticleIdleMs - (now - _lastInputTick);
+        if (left <= 0) { _particlesIdle = true; _particleTimer.Stop(); return; }
+        double ease = Math.Min(Math.Min(left, now - _particleWakeTick) / (double)ParticleEaseMs, 1.0);
+
         double w = ParticleCanvas.Bounds.Width > 0 ? ParticleCanvas.Bounds.Width : 800;
         double h = ParticleCanvas.Bounds.Height > 0 ? ParticleCanvas.Bounds.Height : 600;
+        double step = Math.Min(_particleClock.Elapsed.TotalMilliseconds, 100) / 33.0 * ease;   // speeds are per 33 ms
+        _particleClock.Restart();
 
         for (int i = 0; i < _particles.Count; i++)
         {
             var p = _particles[i];
-            p.X += p.SpeedX;
-            p.Y += p.SpeedY;
-            p.Life++;
+            p.X += p.SpeedX * step;
+            p.Y += p.SpeedY * step;
+            p.Life += step;
 
             // Smooth edge wrap-around for slow-drifting network effect
             if (p.X < -25) p.X = w + 25;
@@ -1278,9 +1320,9 @@ public partial class MainWindow : Window
         // Drift + pulse the nebula blobs
         foreach (var n in _nebulae)
         {
-            n.X += n.VX;
-            n.Y += n.VY;
-            n.Phase += n.PulseSpeed;
+            n.X += n.VX * step;
+            n.Y += n.VY * step;
+            n.Phase += n.PulseSpeed * step;
 
             if (n.X < -n.Radius) n.X = w + n.Radius;
             else if (n.X > w + n.Radius) n.X = -n.Radius;
@@ -1381,8 +1423,9 @@ public partial class MainWindow : Window
     {
         try
         {
-            var proc = Process.GetCurrentProcess();
-            
+            if (OutOfSight) return;   // nothing to show; game exits are reported by GameSession, not here
+            var proc = _self;
+            proc.Refresh();
             var cpuTime = proc.TotalProcessorTime;
             var now = DateTime.UtcNow;
             double cpuPercent = 0;
@@ -1396,10 +1439,7 @@ public partial class MainWindow : Window
             _lastCpuTime = cpuTime;
             _lastCpuCheck = now;
 
-            _targetCpu = cpuPercent;
-
-            double launcherGb = proc.WorkingSet64 / (1024.0 * 1024.0 * 1024.0);
-            _targetRam = launcherGb;
+            double ramGb = proc.WorkingSet64 / (1024.0 * 1024.0 * 1024.0);
 
             var activeProcesses = GameProcesses().Where(IsGameRunning).ToList();
             if (activeProcesses.Count > 0)
@@ -1410,7 +1450,7 @@ public partial class MainWindow : Window
                     try { gameProc.Refresh(); totalGameRam += gameProc.WorkingSet64 / (1024.0 * 1024.0 * 1024.0); } catch { }
                 }
                 GameStateText.Text = "RUNNING";
-                _targetRam = totalGameRam;
+                ramGb = totalGameRam;
             }
             else if (!LaunchButton.IsEnabled)
             {
@@ -1421,13 +1461,9 @@ public partial class MainWindow : Window
                 GameStateText.Text = "IDLE";
             }
 
-            if (_statSmoothTimer == null || !_statSmoothTimer.IsEnabled)
-            {
-                _dispCpu = _targetCpu;
-                _dispRam = _targetRam;
-                CpuText.Text = $"{_dispCpu:F1}%";
-                RamText.Text = $"{_dispRam:F2} GB";
-            }
+            string cpu = $"{cpuPercent:F1}%", ram = $"{ramGb:F2} GB";
+            if (CpuText.Text != cpu) CpuText.Text = cpu;
+            if (RamText.Text != ram) RamText.Text = ram;
         }
         catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
         {
@@ -3752,8 +3788,7 @@ public partial class MainWindow : Window
                 ParticleCanvas.Children.Add(_meshControl);
                 _meshControlAdded = true;
             }
-            if (!_particleTimer.IsEnabled)
-                _particleTimer.Start();
+            UpdateAnimationTimers();
         }
         else
         {
@@ -3978,7 +4013,7 @@ public partial class MainWindow : Window
 
     private async void WatchModFiles(object? sender, EventArgs e)
     {
-        if (_modsWatchBusy || _modsWatchSignature == null) return;
+        if (_modsWatchBusy || _modsWatchSignature == null || !ModsPage.IsVisible || !IsActive || OutOfSight) return;
         _modsWatchBusy = true;
         try
         {
@@ -4007,6 +4042,9 @@ public partial class MainWindow : Window
         if (!string.IsNullOrEmpty(text)) Log(error ? $"[Mods ERROR] {text}" : $"[Mods] {text}");
     }
 
+    // The rows are built only while the Installed tab is shown; otherwise NavigateTo or the next reload builds them.
+    private bool _modsListStale;
+
     private void RenderModsInventory()
     {
         if (ModsList == null || ModsFilterBox == null) return; // events raised while the page is still being loaded
@@ -4016,11 +4054,13 @@ public partial class MainWindow : Window
         SelectAllModsCheckbox.IsChecked = false;
         ModsList.Children.Clear();
         var inventory = _modInventory;
+        _modsListStale = !TabShown(ModsInstalledTab);
         if (inventory == null)
         {
             ModsPageCount.Text = "";
             ModCountText.Text = "—";
             ToolTip.SetTip(ModCountText, null);
+            if (_modsListStale) return;
             ModsList.Children.Add(FilesNote(_modsLoadingProfile != null ? $"Loading the mods of {_modsLoadingProfile}…"
                 : "The mod list is not available; the message below says why. Refresh to try again."));
             return;
@@ -4028,6 +4068,7 @@ public partial class MainWindow : Window
         ModsPageCount.Text = ModInventoryView.CountsText(inventory.Counts);
         ModCountText.Text = inventory.Counts.EnabledFiles.ToString();
         ToolTip.SetTip(ModCountText, ModsPageCount.Text);
+        if (_modsListStale) return;
         var filter = (ModListFilter)Math.Clamp(ModsFilterBox.SelectedIndex, 0, ModInventoryView.FilterLabels.Count - 1);
         var favorites = ContentFavorites.Shared;
         bool onlyFavorites = ModFavoritesOnly.IsChecked == true;
@@ -4178,7 +4219,7 @@ public partial class MainWindow : Window
         Button? expander = null;
         if (entry.Children.Count > 0)
         {
-            children = new StackPanel { Spacing = 4, Margin = new Thickness(0, 8, 0, 0), IsVisible = expanded };
+            children = new StackPanel { Spacing = 4, Margin = new Thickness(0, 8, 0, 0), IsVisible = expanded, Classes = { "reveal" } };
             var list = children;
             int count = ModDescendants(entry, 0).Count();
             void Fill()
@@ -5306,6 +5347,7 @@ public partial class MainWindow : Window
         }
 
         _launching = true;
+        ProcessPriority.SetEfficiencyMode(false);
         DiscordPresence.Launching(guardProfile.MinecraftVersion);
         bool gameStarted = false; // from then on the launch shows on Discord until the game window is up (WatchForGameWindowAsync)
         using var launchCts = new CancellationTokenSource();
@@ -5657,14 +5699,18 @@ public partial class MainWindow : Window
             LaunchToken.Hide(process, gameDirectory, launchOpt.Session?.AccessToken, accountHandOff: !ModInventoryView.HasEnabledUserJar(launchInventory)); // a mod the player added could use the hand-off to take every saved account's token
 
             // Pop the startup splash as soon as the process starts and feed live output to it.
-            var startupSplash = new Views.GameStartupSplash();
+            var startupSplash = new Views.GameStartupSplash { ReducedMotion = settings.ReducedMotion };
             startupSplash.SetGameVersion(activeProfile.MinecraftVersion);
+
+            // Dropped when the splash closes, so the session's output does not keep the window alive.
+            Views.GameStartupSplash? splashFeed = startupSplash;
+            startupSplash.Closed += (_, _) => splashFeed = null;
 
             process.OutputDataReceived += (s, ev) =>
             {
                 if (GameSession.ReadableOutput(ev.Data) is { } line)
                 {
-                    startupSplash.ReportOutputLine(line);
+                    splashFeed?.ReportOutputLine(line);
                     Log($"[Game] {line}");
                 }
             };
@@ -5672,7 +5718,7 @@ public partial class MainWindow : Window
             {
                 if (GameSession.ReadableOutput(ev.Data) is { } line)
                 {
-                    startupSplash.ReportOutputLine(line);
+                    splashFeed?.ReportOutputLine(line);
                     Log($"[Game ERROR] {line}");
                 }
             };
@@ -5707,6 +5753,7 @@ public partial class MainWindow : Window
             PrepareVersionSwitch(gameDirectory, activeProfile.MinecraftVersion);
             PrepareAccountSwitch(gameDirectory);
             WriteInGameUpdate(gameDirectory, starting: true);
+            ProcessPriority.SetEfficiencyMode(false);
             process.Start();
             LaunchToken.Send(process);
             _runningProcesses[process] = gameDirectory; UpdateAnimationTimers();
@@ -6143,7 +6190,7 @@ public partial class MainWindow : Window
         StatusText.Text = $"Making the modpack {ModSyncService.PackName(modSync)}...";
         // The launcher is hidden and the new game takes a while: without this splash nothing is on screen for up to a minute,
         // so it looked as if no restart happened (and a second launch from the launcher started the pack twice).
-        var splash = new Views.GameStartupSplash();
+        var splash = new Views.GameStartupSplash { ReducedMotion = settings.ReducedMotion };
         splash.SetGameVersion(profile.MinecraftVersion);
         splash.SetStatus("Loading your friend's mods");
         splash.SetDetail($"Making {ModSyncService.PackName(modSync)}...");
@@ -6253,7 +6300,7 @@ public partial class MainWindow : Window
                 catch { }
 
                 splash.UpdateElapsedFallback(sw.Elapsed.TotalSeconds);
-                await Task.Delay(150);
+                await Task.Delay(450);
             }
         }
         catch { }
@@ -6747,13 +6794,16 @@ public partial class MainWindow : Window
         return pen;
     }
 
+    private (string? Primary, string? Accent, Color PrimaryColor, Color AccentColor) _meshTheme;
+
     public void DrawParticleMesh(DrawingContext context, double width, double height)
     {
         if (!settings.ShowParticles || settings.ReducedMotion) return;
 
         var (primaryHex, _, _, accentHex) = settings.GetThemeColors();
-        var primaryColor = Color.Parse(primaryHex);
-        var accentColor = Color.Parse(accentHex);
+        if (_meshTheme.Primary != primaryHex || _meshTheme.Accent != accentHex)
+            _meshTheme = (primaryHex, accentHex, Color.Parse(primaryHex), Color.Parse(accentHex));
+        var (_, _, primaryColor, accentColor) = _meshTheme;
 
         // Draw nebula glow clouds first (deepest layer) — concentric soft ellipses
         foreach (var n in _nebulae)
@@ -6852,69 +6902,52 @@ public partial class MainWindow : Window
     }
 
     // The browse tabs open with popular mods / resource packs of their source and version (Prism-style), never blank.
-    private async Task TriggerDefaultSearchesAsync()
+    // Each searches when it is first shown, or shown again after its version or filters changed while hidden.
+    private bool _browseModsLoaded, _browseRpLoaded;
+
+    private bool TabShown(TabItem tab) => ModsPage.IsVisible && ModsSubTabControl.SelectedItem == tab;
+
+    private void EnsureBrowseLoaded()
     {
-        await SearchBrowseAsync(ModSearchBox, ModSearchProvider, SearchModMcVersionDropdown, isResourcePack: false, BrowseModsList);
-        await SearchBrowseAsync(RpSearchBox, RpSearchProvider, SearchRpMcVersionDropdown, isResourcePack: true, BrowseRpList);
+        if (!_browseModsLoaded && TabShown(ModsBrowseTab))
+            _ = SearchBrowseAsync(ModSearchBox, ModSearchProvider, SearchModMcVersionDropdown, isResourcePack: false, BrowseModsList);
+        if (!_browseRpLoaded && TabShown(PacksBrowseTab))
+            _ = SearchBrowseAsync(RpSearchBox, RpSearchProvider, SearchRpMcVersionDropdown, isResourcePack: true, BrowseRpList);
     }
 
-    private bool IsItemInstalled(ModSearchItem item, string mcVersion, bool isResourcePack)
+    /// <summary>Whether a browsed mod or resource pack is installed. The folders and the pack manifest are read once here,
+    /// so build one check per result list, not one per result.</summary>
+    private Func<ModSearchItem, bool> InstalledCheck(string mcVersion, bool isResourcePack)
     {
-        if (item == null) return false;
-        return isResourcePack ? IsResourcePackInstalled(item) : IsModInstalled(item, mcVersion);
-    }
-
-    private static bool IsResourcePackInstalled(ModSearchItem item)
-    {
-        try
+        if (isResourcePack)
         {
-            string targetFolder = SharedContentService.Instance.ResourcePacksDirectory;
-            return ModSearchMatcher.MatchesResourcePack(item, targetFolder);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            return false;
-        }
-    }
-
-    private bool IsModInstalled(ModSearchItem item, string mcVersion)
-    {
-        if (item == null) return false;
-
-        // 1. Check loaded _modInventory
-        var inventory = _modInventory;
-        if (inventory != null)
-        {
-            foreach (var entry in inventory.Entries)
+            var packs = Array.Empty<string>();
+            try
             {
-                if (ModSearchMatcher.MatchesInventoryEntry(item, entry))
-                    return true;
+                string folder = SharedContentService.Instance.ResourcePacksDirectory;
+                if (Directory.Exists(folder)) packs = Directory.GetFileSystemEntries(folder);
             }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            return item => ModSearchMatcher.MatchesResourcePack(item, packs);
         }
 
-        // 2. Check profile's mods directory on disk directly
+        // 1. The loaded inventory
+        var inventory = _modInventory;
+
+        // 2. The profile's mods directory on disk
+        var jars = Array.Empty<string>();
         try
         {
             var (gameDirectory, _) = ModsTarget();
             string modsDir = Path.Combine(gameDirectory, "mods");
             if (Directory.Exists(modsDir))
-            {
-                foreach (var file in Directory.EnumerateFiles(modsDir))
-                {
-                    if (!file.EndsWith(".jar", StringComparison.OrdinalIgnoreCase) &&
-                        !file.EndsWith(".jar.disabled", StringComparison.OrdinalIgnoreCase))
-                        continue;
-
-                    if (ModSearchMatcher.MatchesJarFile(item, file))
-                        return true;
-                }
-            }
+                jars = Directory.EnumerateFiles(modsDir).Where(file => file.EndsWith(".jar", StringComparison.OrdinalIgnoreCase) ||
+                    file.EndsWith(".jar.disabled", StringComparison.OrdinalIgnoreCase)).ToArray();
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
 
-        // 3. Check shipped pack manifest for this profile's Minecraft version
+        // 3. The shipped pack manifest for this profile's Minecraft version
+        var shipped = new List<ClientModInstaller.Entry>();
         try
         {
             string versionToCheck = string.IsNullOrWhiteSpace(mcVersion) ||
@@ -6926,26 +6959,20 @@ public partial class MainWindow : Window
             if (File.Exists(manifestPath))
             {
                 var manifest = ClientModInstaller.ReadManifest(File.ReadAllText(manifestPath));
-                if (manifest?.Mods != null)
-                {
-                    foreach (var mod in manifest.Mods)
-                    {
-                        if (ModSearchMatcher.MatchesManifestEntry(item, mod))
-                            return true;
-                    }
-                }
+                if (manifest?.Mods != null) shipped.AddRange(manifest.Mods);
             }
         }
         catch (Exception ex) when (ex is IOException or JsonException)
         {
         }
 
-        return false;
+        return item => inventory?.Entries.Any(entry => ModSearchMatcher.MatchesInventoryEntry(item, entry)) == true ||
+            jars.Any(file => ModSearchMatcher.MatchesJarFile(item, file)) ||
+            shipped.Any(mod => ModSearchMatcher.MatchesManifestEntry(item, mod));
     }
 
-    private void UpdateBrowseButtonState(Button installBtn, ModSearchItem item, string mcVersion, bool isResourcePack)
+    private static void UpdateBrowseButtonState(Button installBtn, bool isInstalled)
     {
-        bool isInstalled = IsItemInstalled(item, mcVersion, isResourcePack);
         installBtn.Content = isInstalled ? "Installed" : "Install";
         Ico.SetName(installBtn, isInstalled ? "check" : "download");
         installBtn.IsEnabled = !isInstalled;
@@ -6964,6 +6991,7 @@ public partial class MainWindow : Window
 
         if (BrowseModsList == null || BrowseModsList.Children.Count == 0) return;
         string mcVersion = SearchModMcVersionDropdown?.SelectedItem as string ?? ResolveMinecraftVersion();
+        var installed = InstalledCheck(mcVersion, isResourcePack: false);
         foreach (var child in BrowseModsList.Children)
         {
             if (child is Border row && row.Tag is ModSearchItem item)
@@ -6974,7 +7002,7 @@ public partial class MainWindow : Window
                     actionPanel.Children[0] is Button btn)
                 {
                     if (btn.Content is string text && (text.EndsWith("...") || text.Contains("ing"))) continue;
-                    UpdateBrowseButtonState(btn, item, mcVersion, isResourcePack: false);
+                    UpdateBrowseButtonState(btn, installed(item));
                 }
             }
         }
@@ -6990,6 +7018,7 @@ public partial class MainWindow : Window
 
         if (BrowseRpList == null || BrowseRpList.Children.Count == 0) return;
         string mcVersion = SearchRpMcVersionDropdown?.SelectedItem as string ?? ResolveMinecraftVersion();
+        var installed = InstalledCheck(mcVersion, isResourcePack: true);
         foreach (var child in BrowseRpList.Children)
         {
             if (child is Border row && row.Tag is ModSearchItem item)
@@ -7000,7 +7029,7 @@ public partial class MainWindow : Window
                     actionPanel.Children[0] is Button btn)
                 {
                     if (btn.Content is string text && (text.EndsWith("...") || text.Contains("ing"))) continue;
-                    UpdateBrowseButtonState(btn, item, mcVersion, isResourcePack: true);
+                    UpdateBrowseButtonState(btn, installed(item));
                 }
             }
         }
@@ -7098,6 +7127,7 @@ public partial class MainWindow : Window
         var template = this.FindResource("ModListItemTemplate") as DataTemplate;
         if (template == null) return;
 
+        var installed = InstalledCheck(mcVersion, isResourcePack);
         foreach (var item in results)
         {
             var row = template.Build(item) as Border;
@@ -7181,7 +7211,7 @@ public partial class MainWindow : Window
             }
 
             // Determine installation state
-            bool isInstalled = IsItemInstalled(item, mcVersion, isResourcePack);
+            bool isInstalled = installed(item);
 
             // Create buttons
             var installBtn = new Button

@@ -446,7 +446,7 @@ public sealed class FriendsService : IDisposable
     {
         try
         {
-            string file = Path.Combine(gameDirectory, Folder, SnapshotFile);
+            string file = SnapshotPath(gameDirectory);
             if (!File.Exists(file) || new FileInfo(file).Length > 8_000_000) return null;
             if (JsonNode.Parse(File.ReadAllText(file)) is not JsonObject o) return null;
             var friends = (o["friends"] as JsonArray ?? new()).OfType<JsonObject>()
@@ -472,6 +472,8 @@ public sealed class FriendsService : IDisposable
             return null;
         }
     }
+
+    public static string SnapshotPath(string gameDirectory) => Path.Combine(gameDirectory, Folder, SnapshotFile);
 
     /// <summary>Hands an action to the running game (<see cref="CommandFile"/>; it takes one per second).</summary>
     public static void SendGame(string gameDirectory, JsonObject command)
