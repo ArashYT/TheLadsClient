@@ -46,16 +46,6 @@
                        Foreground="#999BA5" FontSize="12" TextWrapping="Wrap" MaxWidth="650" HorizontalAlignment="Left" />
           </StackPanel>
 
-          <!-- Stats Banner -->
-          <Border Grid.Row="1" Grid.ColumnSpan="2" Background="#16171A" BorderBrush="#2C2D33" BorderThickness="1" CornerRadius="6" Padding="14,10" Margin="0,0,0,16">
-            <Grid ColumnDefinitions="Auto,*">
-              <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                <TextBlock Text="Allocated RAM:" Foreground="#8F919C" FontSize="12" VerticalAlignment="Center" />
-                <NumericUpDown x:Name="LadsSmpRebornRamBox" Width="136" Height="30" Minimum="1" Maximum="32" Increment="1" Value="8" FormatString="0 GB" />
-              </StackPanel>
-            </Grid>
-          </Border>
-
           <!-- Status & Progress -->
           <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Spacing="6">
             <TextBlock x:Name="LadsSmpRebornStatusText" Text="" Foreground="#9C9EA8" FontSize="12" TextWrapping="Wrap" IsVisible="False" Margin="0,0,0,8" />
@@ -94,6 +84,10 @@
               </Button>
               <Button c:Ico.Name="folder-open" x:Name="LadsSmpRebornFolderBtn" Classes="action" Content="Open folder" Height="36" />
               <Button c:Ico.Name="refresh" x:Name="LadsSmpRebornReinstallBtn" Classes="action" Content="Reinstall" Height="36" />
+              <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <TextBlock Text="RAM:" Foreground="#8F919C" FontSize="12" VerticalAlignment="Center" />
+                <TextBox x:Name="LadsSmpRebornRamBox" Width="110" Height="36" Text="8 GB" TextAlignment="Center" VerticalContentAlignment="Center" ToolTip.Tip="Type GB (4.5) or MB (2048MB), then press Enter" />
+              </StackPanel>
             </WrapPanel>
           </Grid>
 
@@ -137,16 +131,6 @@
                        Foreground="#999BA5" FontSize="12" TextWrapping="Wrap" MaxWidth="650" HorizontalAlignment="Left" />
           </StackPanel>
 
-          <!-- Stats Banner -->
-          <Border Grid.Row="1" Grid.ColumnSpan="2" Background="#16171A" BorderBrush="#2C2D33" BorderThickness="1" CornerRadius="6" Padding="14,10" Margin="0,0,0,16">
-            <Grid ColumnDefinitions="Auto,*">
-              <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                <TextBlock Text="Allocated RAM:" Foreground="#8F919C" FontSize="12" VerticalAlignment="Center" />
-                <NumericUpDown x:Name="ArashRyleighRamBox" Width="136" Height="30" Minimum="1" Maximum="32" Increment="1" Value="10" FormatString="0 GB" />
-              </StackPanel>
-            </Grid>
-          </Border>
-
           <!-- Status & Progress -->
           <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Spacing="6">
             <TextBlock x:Name="ArashRyleighStatusText" Text="" Foreground="#9C9EA8" FontSize="12" TextWrapping="Wrap" IsVisible="False" Margin="0,0,0,8" />
@@ -185,6 +169,10 @@
               </Button>
               <Button c:Ico.Name="folder-open" x:Name="ArashRyleighFolderBtn" Classes="action" Content="Open folder" Height="36" />
               <Button c:Ico.Name="refresh" x:Name="ArashRyleighReinstallBtn" Classes="action" Content="Reinstall" Height="36" />
+              <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <TextBlock Text="RAM:" Foreground="#8F919C" FontSize="12" VerticalAlignment="Center" />
+                <TextBox x:Name="ArashRyleighRamBox" Width="110" Height="36" Text="10 GB" TextAlignment="Center" VerticalContentAlignment="Center" ToolTip.Tip="Type GB (4.5) or MB (2048MB), then press Enter" />
+              </StackPanel>
             </WrapPanel>
           </Grid>
 
@@ -250,10 +238,6 @@
                 <TextBlock x:Name="ZeroSmpPlayersText" Foreground="#8F919C" FontSize="12" VerticalAlignment="Center" />
               </StackPanel>
 
-              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                <TextBlock Text="Allocated RAM:" Foreground="#8F919C" FontSize="12" VerticalAlignment="Center" />
-                <NumericUpDown x:Name="ZeroSmpRamBox" Width="136" Height="30" Minimum="1" Maximum="32" Increment="1" Value="6" FormatString="0 GB" ValueChanged="ZeroSmpRamBox_ValueChanged" />
-              </StackPanel>
             </Grid>
           </Border>
 
@@ -299,6 +283,10 @@
                         IsCheckedChanged="ZeroSmpAutoJoin_Changed" />
               <Button c:Ico.Name="folder-open" x:Name="ZeroSmpFolderBtn" Classes="action" Content="Open folder" Height="36" Click="ZeroSmpFolder_Click" />
               <Button c:Ico.Name="refresh" x:Name="ZeroSmpReinstallBtn" Classes="action" Content="Reinstall" Height="36" Click="ZeroSmpReinstall_Click" />
+              <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <TextBlock Text="RAM:" Foreground="#8F919C" FontSize="12" VerticalAlignment="Center" />
+                <TextBox x:Name="ZeroSmpRamBox" Width="110" Height="36" Text="6 GB" TextAlignment="Center" VerticalContentAlignment="Center" ToolTip.Tip="Type GB (4.5) or MB (2048MB), then press Enter" />
+              </StackPanel>
             </WrapPanel>
           </Grid>
 
