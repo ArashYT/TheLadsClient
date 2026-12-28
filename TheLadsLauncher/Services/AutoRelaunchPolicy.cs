@@ -15,6 +15,10 @@ public sealed class AutoRelaunchPolicy
     private readonly List<DateTimeOffset> _relaunchTimestamps = new();
     private DateTimeOffset? _lastCrashReportTime;
 
+    /// <summary>Whether a crashed game may be relaunched: the global setting, or Sunflower MC's own (on by default).</summary>
+    public static bool IsEnabledFor(LauncherSettings settings, bool isSunflower) =>
+        settings.AutoRelaunchOnCrash || (isSunflower && settings.SunflowerAutoRelaunchOnCrash);
+
     /// <summary>
     /// Calculates elapsed uptime from process start time. Ensures both operands
     /// use the same time standard to avoid UTC offset skew.

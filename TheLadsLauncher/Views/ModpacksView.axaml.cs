@@ -335,6 +335,8 @@ public partial class ModpacksView : UserControl
         CreateName.Text = ""; CreateImportControls.IsChecked = true;
         CreateNameError.IsVisible = false;
         SetCreateStatus(null);
+        CreateVersionSearch.Text = "";
+        ApplyCreateVersionSearch();
         CreatePanel.IsVisible = true;
         CreateInput_Changed(null, null);
         CreateName.Focus();
@@ -352,7 +354,7 @@ public partial class ModpacksView : UserControl
 
     internal void HideCreate() => CreatePanel.IsVisible = false;
     private void CreateCancel_Click(object? sender, RoutedEventArgs e) => HideCreate();
-    private void CreateBackdrop_PointerPressed(object? sender, PointerPressedEventArgs e) { if (e.Source == CreatePanel && CreateConfirm.IsEnabled) HideCreate(); }
+    private void CreateBackdrop_PointerPressed(object? sender, PointerPressedEventArgs e) { if (e.Source == CreatePanel && (CreateConfirm.IsEnabled || CreateVersion.SelectedItem == null)) HideCreate(); }
 
     private void CreateCard_KeyDown(object? sender, KeyEventArgs e)
     {
@@ -360,15 +362,78 @@ public partial class ModpacksView : UserControl
         else if (e.Key == Key.Enter && CreateConfirm.IsEnabled) { CreateConfirm_Click(null, new RoutedEventArgs()); e.Handled = true; }
     }
 
+    private string? _createVersionPick; // the version chosen before the search narrowed the list
+    private bool _filteringVersions;
+
+    /// <summary>The versions containing <paramref name="query"/> (spaces around it ignored), in their order; all of them without one.</summary>
+    public static string[] FilterVersions(IEnumerable<string> all, string? query)
+    {
+        string q = (query ?? "").Trim();
+        return q.Length == 0 ? all.ToArray() : all.Where(v => v.Contains(q, StringComparison.OrdinalIgnoreCase)).ToArray();
+    }
+
+    private void CreateVersionSearch_Changed(object? sender, TextChangedEventArgs e) => ApplyCreateVersionSearch();
+
+    private void CreateVersionSearch_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter) return;
+        e.Handled = true; // Enter here picks a version, it does not create the modpack
+        ApplyCreateVersionSearch();
+        if (CreateVersion.ItemCount > 0 && (CreateVersionSearch.Text ?? "").Trim().Length > 0) CreateVersion.SelectedIndex = 0;
+    }
+
+    private void ApplyCreateVersionSearch()
+    {
+        if (!_ready) return;
+        var shown = FilterVersions(GameVersions, CreateVersionSearch.Text);
+        _createVersionPick = CreateVersion.SelectedItem as string ?? _createVersionPick;
+        _filteringVersions = true;
+        CreateVersion.ItemsSource = shown;
+        CreateVersion.SelectedItem = shown.Contains(_createVersionPick) ? _createVersionPick : shown.FirstOrDefault();
+        _filteringVersions = false;
+        CreateVersionNoMatch.IsVisible = shown.Length == 0;
+        CreateInput_Changed(null, null);
+    }
+
+    private void BrowseVersionSearch_Changed(object? sender, TextChangedEventArgs e) => ApplyBrowseVersionSearch();
+
+    private void BrowseVersionSearch_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter) return;
+        e.Handled = true;
+        ApplyBrowseVersionSearch();
+        if (FilterVersions(GameVersions, BrowseVersionSearch.Text) is { Length: > 0 } shown && (BrowseVersionSearch.Text ?? "").Trim().Length > 0)
+            BrowseVersion.SelectedItem = shown[0];
+    }
+
+    private void ApplyBrowseVersionSearch()
+    {
+        if (!_ready) return;
+        bool searching = (BrowseVersionSearch.Text ?? "").Trim().Length > 0;
+        var shown = FilterVersions(GameVersions, BrowseVersionSearch.Text);
+        if (shown.Length == 0) { Status.Text = "No version matches"; return; }
+        if (Status.Text == "No version matches") Status.Text = "";
+        string pick = BrowseVersion.SelectedItem as string ?? "All versions";
+        string? before = BrowseGameVersion;
+        _filteringVersions = true;
+        BrowseVersion.ItemsSource = new[] { "All versions" }.Concat(shown).ToArray();
+        BrowseVersion.SelectedItem = !searching || shown.Contains(pick) ? pick : shown[0];
+        _filteringVersions = false;
+        if (BrowseGameVersion != before && _browsed) _ = SearchAsync(more: false);
+    }
+
     private string CreateVersionText => (CreateVersion.SelectedItem as string ?? GameVersionPolicy.DefaultMinecraftVersion).Trim();
 
     /// <summary>Keeps the preview art and the one-line summary (loader, version, Lads Core) in step with the fields.</summary>
     private void CreateInput_Changed(object? sender, RoutedEventArgs? e)
     {
-        if (!_ready) return;
+        if (!_ready || _filteringVersions) return;
         string name = (CreateName.Text ?? "").Trim();
         if (name.Length > 0) CreateNameError.IsVisible = false;
         CreatePreviewArt.Child = Art(new ModpackInstance { Name = name.Length > 0 ? name : "?" }, 56);
+        bool noVersion = CreateVersion.SelectedItem == null;
+        if (CreateConfirm.Content as string != "Creating…") CreateConfirm.IsEnabled = !noVersion;
+        if (noVersion) { CreateSummary.Text = "No Minecraft version selected"; CreateCoreNote.Text = ""; return; }
         string version = CreateVersionText;
         bool core = ModpackCoreSync.IsSupported(version, _createLoader, (IEnumerable<string>?)null, out var reason) || reason == ModpackCoreSync.NoFabricApiReason;
         CreateSummary.Text = _createLoader == "vanilla" ? $"Vanilla Minecraft {version}" : $"Newest {LoaderName(_createLoader)} for Minecraft {version}";
@@ -387,6 +452,7 @@ public partial class ModpacksView : UserControl
         string name = (CreateName.Text ?? "").Trim(), version = CreateVersionText;
         string loader = _createLoader;
         if (name.Length == 0) { CreateNameError.IsVisible = true; CreateName.Focus(); return; }
+        if (CreateVersion.SelectedItem == null) return;
         try { GameVersionPolicy.ValidateMinecraftVersion(version); }
         catch (ArgumentException error) { SetCreateStatus(error.Message); return; }
         CreateConfirm.IsEnabled = false;
@@ -762,12 +828,12 @@ public partial class ModpacksView : UserControl
         launchingCount > 0 || busyCount > 0 || importing || installingCount > 0;
     internal bool BrowseLoaded => Results.Children.Count > 0;
 
-    private void BrowseFilter_Changed(object? sender, SelectionChangedEventArgs e) { if (_ready && _browsed) _ = SearchAsync(more: false); }
+    private void BrowseFilter_Changed(object? sender, SelectionChangedEventArgs e) { if (_ready && _browsed && !_filteringVersions) _ = SearchAsync(more: false); }
     private void BrowseSearch_Click(object? sender, RoutedEventArgs e) => _ = SearchAsync(more: false);
     private void BrowseSearch_KeyDown(object? sender, KeyEventArgs e) { if (e.Key == Key.Enter) _ = SearchAsync(more: false); }
     private void More_Click(object? sender, RoutedEventArgs e) => _ = SearchAsync(more: true);
 
-    private string? BrowseGameVersion => BrowseVersion.SelectedIndex > 0 ? GameVersions[BrowseVersion.SelectedIndex - 1] : null;
+    private string? BrowseGameVersion => BrowseVersion.SelectedIndex > 0 ? BrowseVersion.SelectedItem as string : null;
     private string? BrowseLoaderId => BrowseLoader.SelectedIndex > 0 ? Modpacks.Loaders[BrowseLoader.SelectedIndex - 1] : null;
 
     private async Task SearchAsync(bool more)
@@ -1119,6 +1185,7 @@ public partial class ModpacksView : UserControl
         ModsTableHeader.IsVisible = isMods;
         GenericTableHeader.IsVisible = !isMods && !isWorlds;
         WorldsTableHeader.IsVisible = isWorlds;
+        ContentFavoritesOnly.IsVisible = !isWorlds; // worlds have no stars
         UpdateAllButton.IsVisible = isMods;
         ContentUpdateStatus.IsVisible = isMods;
 
@@ -1373,6 +1440,23 @@ public partial class ModpacksView : UserControl
         return item;
     }
 
+    private void ContentFavoritesOnly_Changed(object? sender, RoutedEventArgs e)
+    {
+        if (_ready && _selected != null) RenderActiveSubTab();
+    }
+
+    private bool FavoritesOnly => ContentFavoritesOnly.IsChecked == true;
+
+    private static FavoriteItem FavoriteOf(ModpackModItem m) =>
+        FavoriteItem.Installed(ContentKind.Mod, m.FileName, m.DisplayName, m.ProjectId, m.Provider, author: m.Author);
+
+    private static FavoriteItem FavoriteOf(ModpackContentItem item, string folder) => FavoriteItem.Installed(folder switch
+    {
+        "datapacks" => ContentKind.DataPack,
+        "shaderpacks" => ContentKind.Shader,
+        _ => ContentKind.ResourcePack
+    }, Path.GetFileName(item.Path), item.Name);
+
     private void RenderModsTable()
     {
         ModsList.Children.Clear();
@@ -1384,6 +1468,9 @@ public partial class ModpacksView : UserControl
             : _instanceMods.Where(m => m.DisplayName.Contains(query, StringComparison.OrdinalIgnoreCase)
                                     || m.BaseName.Contains(query, StringComparison.OrdinalIgnoreCase)
                                     || m.Author.Contains(query, StringComparison.OrdinalIgnoreCase)).ToList();
+        var favorites = ContentFavorites.Shared;
+        visible = visible.Where(m => !FavoritesOnly || favorites.IsFavorite(FavoriteOf(m)))
+            .OrderByDescending(m => favorites.IsFavorite(FavoriteOf(m))).ToList();
 
         if (visible.Count == 0)
         {
@@ -1391,6 +1478,7 @@ public partial class ModpacksView : UserControl
             {
                 Text = _instanceMods.Count == 0
                     ? "No mods installed. Click '+ Add Content' to browse and install mods!"
+                    : FavoritesOnly ? "No favorite mods here. Click a star to add one."
                     : "No mods match your search.",
                 Foreground = new SolidColorBrush(Color.Parse("#8F919C")),
                 Margin = new Thickness(0, 14, 0, 0)
@@ -1412,7 +1500,7 @@ public partial class ModpacksView : UserControl
         cb.IsCheckedChanged += (_, _) => item.IsSelected = cb.IsChecked == true;
         rowGrid.Children.Add(cb);
 
-        var nameGrid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Cursor = new Cursor(StandardCursorType.Hand) };
+        var nameGrid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Cursor = new Cursor(StandardCursorType.Hand) };
         var iconBorder = new Border
         {
             Width = 36, Height = 36, CornerRadius = new CornerRadius(6), ClipToBounds = true,
@@ -1443,6 +1531,10 @@ public partial class ModpacksView : UserControl
         titleStack.Children.Add(titleBlock);
         titleStack.Children.Add(fileBlock);
         nameGrid.Children.Add(titleStack);
+
+        var star = FavoriteStar.Create(FavoriteOf(item));
+        Grid.SetColumn(star, 2);
+        nameGrid.Children.Add(star);
 
         nameGrid.PointerPressed += (_, _) => OpenModDetailsFromInstalled(item);
         Grid.SetColumn(nameGrid, 1);
@@ -1694,6 +1786,9 @@ public partial class ModpacksView : UserControl
         var visible = string.IsNullOrEmpty(filter)
             ? rawItems
             : rawItems.Where(item => item.Name.Contains(filter, StringComparison.OrdinalIgnoreCase)).ToList();
+        var favorites = ContentFavorites.Shared;
+        visible = visible.Where(item => !FavoritesOnly || favorites.IsFavorite(FavoriteOf(item, folder)))
+            .OrderByDescending(item => favorites.IsFavorite(FavoriteOf(item, folder))).ToList();
 
         if (visible.Count == 0)
         {
@@ -1701,6 +1796,7 @@ public partial class ModpacksView : UserControl
             {
                 Text = rawItems.Count == 0
                     ? $"No {typeHeader.ToLowerInvariant()} installed. Use '+ Add Content' to browse or '+ From file' to install."
+                    : FavoritesOnly ? "No favorites here. Click a star to add one."
                     : "No items match your filter.",
                 Foreground = new SolidColorBrush(Color.Parse("#8F919C")),
                 Margin = new Thickness(0, 14, 0, 0)
@@ -1714,7 +1810,7 @@ public partial class ModpacksView : UserControl
 
             var rowGrid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,100,60") };
 
-            var nameGrid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), VerticalAlignment = VerticalAlignment.Center };
+            var nameGrid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), VerticalAlignment = VerticalAlignment.Center };
 
             var iconBorder = new Border
             {
@@ -1809,6 +1905,9 @@ public partial class ModpacksView : UserControl
             Grid.SetColumn(textStack, 1);
             nameGrid.Children.Add(iconBorder);
             nameGrid.Children.Add(textStack);
+            var star = FavoriteStar.Create(FavoriteOf(item, folder));
+            Grid.SetColumn(star, 2);
+            nameGrid.Children.Add(star);
             rowGrid.Children.Add(nameGrid);
 
             var toggle = new ToggleSwitch
@@ -2723,6 +2822,16 @@ public partial class ModpacksView : UserControl
         if (_selected is not { } i) return;
         if (more && (!_addContentMore || _addContentLoading)) return;
         _addContentSearchCts?.Cancel();
+        if (AddContentFavoritesOnly.IsChecked == true)
+        {
+            // Saved favorites need no search: nothing to load, no further pages.
+            _addContentSearchCts = null;
+            _addContentLoading = _addContentMore = false;
+            AddContentMoreButton.IsVisible = false;
+            AddContentScroll.Offset = default;
+            RenderAddContentRows();
+            return;
+        }
         var cts = _addContentSearchCts = new CancellationTokenSource();
         string provider = (AddContentProvider?.SelectedItem as ComboBoxItem)?.Content as string ?? "Modrinth";
         if (!more)
@@ -2808,15 +2917,24 @@ public partial class ModpacksView : UserControl
     {
         provider ??= (AddContentProvider?.SelectedItem as ComboBoxItem)?.Content as string ?? "Modrinth";
         bool hide = AddContentHideInstalled?.IsChecked == true;
+        bool saved = AddContentFavoritesOnly.IsChecked == true;
+        string query = (AddContentSearchBox.Text ?? "").Trim();
+        var hits = !saved ? _addContentHits : ContentFavorites.Shared.List(AddContentKind).Select(f => f.ToSearchItem())
+            .Where(h => $"{h.Name}\n{h.Author}\n{h.Summary}".Contains(query, StringComparison.OrdinalIgnoreCase)).ToList();
         AddContentResults.Children.Clear();
         int hidden = 0;
-        foreach (var hit in _addContentHits)
+        foreach (var hit in hits)
         {
             if (hide && FindInstalledMatch(hit) != null) { hidden++; continue; }
             AddContentResults.Children.Add(CreateAddContentResultRow(hit));
         }
         int shown = AddContentResults.Children.Count;
-        AddContentResultsCount.Text = $"{shown}{(_addContentMore ? "+" : "")} projects found" + (hidden > 0 ? $" ({hidden} installed hidden)" : "");
+        AddContentResultsCount.Text = $"{shown}{(_addContentMore ? "+" : "")} {(saved ? "favorites" : "projects found")}" + (hidden > 0 ? $" ({hidden} installed hidden)" : "");
+        if (saved)
+        {
+            AddContentStatus.Text = shown > 0 ? "" : hidden > 0 ? "Every favorite here is already installed." : "No favorites of this type yet. Click a star on a search result to add one.";
+            return;
+        }
         AddContentStatus.Text = shown == 0 && !(hide && _addContentMore) ? (hidden > 0 ? "Everything found is already installed." : $"No compatible results found on {provider}.") : "";
     }
 
@@ -2825,6 +2943,12 @@ public partial class ModpacksView : UserControl
         if (!_ready || AddContentPanel == null || !AddContentPanel.IsVisible || _selected == null) return;
         RenderAddContentRows();
         if (!_addContentLoading && _addContentMore && HideInstalledEmpty()) await SearchAddContentAsync(_addContentQuery, more: true);
+    }
+
+    private void AddContentFavoritesOnly_Changed(object? sender, RoutedEventArgs e)
+    {
+        if (!_ready || AddContentPanel == null || !AddContentPanel.IsVisible || _selected == null) return;
+        _ = SearchAddContentAsync(AddContentSearchBox.Text ?? "");
     }
 
     private Control CreateAddContentResultRow(ModSearchItem hit)
@@ -2843,7 +2967,9 @@ public partial class ModpacksView : UserControl
         Grid.SetColumn(textStack, 1);
 
         var titlePanel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Cursor = new Cursor(StandardCursorType.Hand) };
-        titlePanel.PointerPressed += (_, _) => OpenModDetails(hit);
+        // A favorite saved from an installed file has no project to open or install.
+        bool hasProject = !string.IsNullOrEmpty(hit.Id);
+        if (hasProject) titlePanel.PointerPressed += (_, _) => OpenModDetails(hit);
         var titleBlock = new TextBlock { Text = hit.Name, FontSize = 15, FontWeight = FontWeight.Bold, Foreground = Brushes.White, TextTrimming = TextTrimming.CharacterEllipsis };
         var authorBlock = new TextBlock { Text = string.IsNullOrEmpty(hit.Author) ? "" : "by " + hit.Author, FontSize = 12, Foreground = new SolidColorBrush(Color.Parse("#9CA0AB")), VerticalAlignment = VerticalAlignment.Center };
         titlePanel.Children.Add(titleBlock);
@@ -2877,7 +3003,9 @@ public partial class ModpacksView : UserControl
         textStack.Children.Add(tagsRow);
         grid.Children.Add(textStack);
 
-        var sideStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right };
+        var sideStack = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right };
+        var favorite = FavoriteItem.Project(AddContentKind, hit);
+        sideStack.Children.Add(FavoriteStar.Create(favorite));
         Grid.SetColumn(sideStack, 2);
 
         var matchedInstalled = FindInstalledMatch(hit);
@@ -2951,6 +3079,7 @@ public partial class ModpacksView : UserControl
                     if (file == null) throw new InvalidOperationException($"No file found for Minecraft {instance.McVersion} ({LoaderName(instance.Loader)}).");
                     Directory.CreateDirectory(_addContentTargetDir);
                     string savedFile = await Catalog().InstallAsync(file, _addContentTargetDir, SharedContentService.Instance);
+                    ContentFavorites.Shared.NoteFile(favorite, savedFile);
                     if (AddContentKind == ContentKind.Mod)
                     {
                         actionBtn.Content = "Dependencies...";
@@ -2991,7 +3120,7 @@ public partial class ModpacksView : UserControl
                 }
             };
         }
-        sideStack.Children.Add(actionBtn);
+        if (hasProject) sideStack.Children.Add(actionBtn);
         grid.Children.Add(sideStack);
 
         return new Border
@@ -3235,6 +3364,7 @@ public partial class ModpacksView : UserControl
             var file = await Catalog().LatestFileAsync(hit, AddContentKind, instance.McVersion, instance.Loader);
             if (file == null) throw new InvalidOperationException($"No release found for Minecraft {instance.McVersion} and loader {instance.Loader}.");
             string savedFile = await Catalog().InstallAsync(file, targetDir, SharedContentService.Instance);
+            ContentFavorites.Shared.NoteFile(FavoriteItem.Project(AddContentKind, hit), savedFile);
             if (!string.IsNullOrEmpty(hit.IconUrl))
             {
                 _ = Task.Run(async () =>

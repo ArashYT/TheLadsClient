@@ -59,14 +59,11 @@ public class NetworkCardLayoutTests
         Assert.Equal("HomeArashRyleigh_Click", (string?)Named("HomeArashRyleighBtn").Attribute("Click"));
         Assert.Equal("False", (string?)Named("HomeArashRyleighCard").Attribute("IsVisible"));
         Assert.Equal("HomeZeroSmp_Click", (string?)Named("HomeZeroSmpBtn").Attribute("Click"));
-        Assert.Equal("HomeHorizon_Click", (string?)Named("HomeHorizonBtn").Attribute("Click"));
-        Assert.Equal("Open", (string?)Named("HomeHorizonBtn").Attribute("Content"));
-        foreach (var n in new[] { "HomeLadsSmpStatus", "HomeArashRyleighStatus", "HomeZeroSmpStatus", "HomeHorizonStatus", "HeroLastPlayedText" }) Assert.NotNull(Named(n));
+        foreach (var n in new[] { "HomeLadsSmpStatus", "HomeArashRyleighStatus", "HomeZeroSmpStatus", "HeroLastPlayedText" }) Assert.NotNull(Named(n));
 
-        // Network and Horizon cards use image assets, not glyphs.
+        // The Network card uses an image asset, not a glyph.
         var network = Named("HomeNetworkCard");
         Assert.Contains(network.Descendants(), e => e.Name.LocalName == "Image" && ((string?)e.Attribute("Source"))!.EndsWith("/Assets/logo.png"));
-        Assert.Contains(Named("HomeHorizonCard").Descendants(), e => e.Name.LocalName == "Image" && ((string?)e.Attribute("Source"))!.EndsWith("/Assets/lads_horizon_icon.png"));
 
         // Window size controls moved from the top bar into Settings.
         var settingsCard = Named("AspectLockBtn").Ancestors().Any(a => ((string?)a.Attribute(x + "Name") is "TitleBar" or "ContentTitleBar"));

@@ -28,6 +28,11 @@ public partial class MainWindow
         int generation = isResourcePack ? ++_browseRpGeneration : ++_browseModsGeneration;
         string provider = (providerBox.SelectedItem as ComboBoxItem)?.Content as string ?? "Modrinth";
         string mcVersion = versionBox.SelectedItem as string ?? ResolveMinecraftVersion();
+        if ((isResourcePack ? RpFavoritesOnly : BrowseModFavoritesOnly).IsChecked == true)
+        {
+            ShowFavoriteResults(queryBox.Text ?? "", mcVersion, isResourcePack, list);
+            return;
+        }
         string loader = ContentCatalog.ModLoader(mcVersion);
         string? sort = null;
         string? category = null;
@@ -60,6 +65,23 @@ public partial class MainWindow
             ShowSearchMessage(list, ex.Message);
         }
     }
+
+    /// <summary>The saved favorites (from disk, no search) that match the query, as Browse rows.</summary>
+    private void ShowFavoriteResults(string query, string mcVersion, bool isResourcePack, StackPanel list)
+    {
+        query = query.Trim();
+        var saved = ContentFavorites.Shared.List(isResourcePack ? ContentKind.ResourcePack : ContentKind.Mod)
+            .Where(f => $"{f.Title}\n{f.Author}\n{f.Summary}".Contains(query, StringComparison.OrdinalIgnoreCase))
+            .Select(f => f.ToSearchItem()).ToList();
+        if (saved.Count > 0) RenderSearchResults(saved, mcVersion, isResourcePack, list);
+        else ShowSearchMessage(list, query.Length > 0 ? "No favorites match your search." : "No favorites yet. Click a star to add one.");
+    }
+
+    private void BrowseModFavoritesOnly_Changed(object? sender, RoutedEventArgs e) =>
+        _ = SearchBrowseAsync(ModSearchBox, ModSearchProvider, SearchModMcVersionDropdown, isResourcePack: false, BrowseModsList);
+
+    private void RpFavoritesOnly_Changed(object? sender, RoutedEventArgs e) =>
+        _ = SearchBrowseAsync(RpSearchBox, RpSearchProvider, SearchRpMcVersionDropdown, isResourcePack: true, BrowseRpList);
 
     private static void ShowSearchMessage(StackPanel list, string text)
     {

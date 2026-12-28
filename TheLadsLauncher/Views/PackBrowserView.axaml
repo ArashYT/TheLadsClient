@@ -11,13 +11,16 @@
     <TextBlock x:Name="Status" Grid.Row="1" Foreground="#A0A1AA" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10" />
     <Grid Grid.Row="2" ColumnDefinitions="2*,16,3*">
       <Grid RowDefinitions="Auto,*">
-        <TextBlock x:Name="InstalledHeader" Foreground="White" FontSize="15" FontWeight="Bold" Margin="0,0,0,8" />
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+          <TextBlock x:Name="InstalledHeader" Foreground="White" FontSize="15" FontWeight="Bold" VerticalAlignment="Center" />
+          <CheckBox x:Name="InstalledFavoritesOnly" Grid.Column="1" Content="Favorites" IsCheckedChanged="InstalledFavoritesOnly_Changed" />
+        </Grid>
         <ScrollViewer Grid.Row="1">
           <StackPanel x:Name="InstalledList" Spacing="6" />
         </ScrollViewer>
       </Grid>
       <Grid Grid.Column="2" RowDefinitions="Auto,*">
-        <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,0,0,8">
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" Margin="0,0,0,8">
           <TextBox x:Name="SearchBox" Height="34" FontSize="13" Margin="0,0,8,0" TextChanged="Search_TextChanged" />
           <ComboBox x:Name="SourceBox" Grid.Column="1" Width="110" Height="34" SelectedIndex="0" Margin="0,0,8,0" SelectionChanged="Source_Changed">
             <ComboBoxItem Content="Modrinth" />
@@ -31,6 +34,7 @@
             <ComboBoxItem Content="Recently updated" />
           </ComboBox>
           <ComboBox x:Name="CategoryBox" Grid.Column="3" MinWidth="130" Height="34" SelectedIndex="0" SelectionChanged="Filter_Changed" />
+          <CheckBox x:Name="BrowseFavoritesOnly" Grid.Column="4" Content="Favorites" Margin="8,0,0,0" IsCheckedChanged="BrowseFavoritesOnly_Changed" />
         </Grid>
         <ScrollViewer Grid.Row="1">
           <StackPanel x:Name="ResultsList" Spacing="6" />

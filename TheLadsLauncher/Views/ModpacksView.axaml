@@ -69,9 +69,12 @@
           <Button c:Ico.Name="refresh" Grid.Column="3" Classes="action" Content="Rescan" Height="34" Margin="0,0,8,0" Click="RescanExternal_Click" />
           <Button c:Ico.Name="add-folder" Grid.Column="4" Classes="action" Content="Add folder" Height="34" Click="AddExternalFolder_Click" />
         </Grid>
-        <Grid x:Name="BrowseToolbar" ColumnDefinitions="*,130,130,150,Auto" IsVisible="False">
+        <Grid x:Name="BrowseToolbar" ColumnDefinitions="*,240,130,150,Auto" IsVisible="False">
           <TextBox x:Name="BrowseSearch" Height="34" PlaceholderText="Search Modrinth modpacks…" VerticalContentAlignment="Center" Margin="0,0,8,0" KeyDown="BrowseSearch_KeyDown" />
-          <ComboBox x:Name="BrowseVersion" Grid.Column="1" Height="34" HorizontalAlignment="Stretch" Margin="0,0,8,0" SelectionChanged="BrowseFilter_Changed" />
+          <Grid Grid.Column="1" ColumnDefinitions="100,*" Margin="0,0,8,0">
+            <TextBox x:Name="BrowseVersionSearch" Height="34" VerticalContentAlignment="Center" PlaceholderText="e.g. 1.20" Margin="0,0,4,0" TextChanged="BrowseVersionSearch_Changed" KeyDown="BrowseVersionSearch_KeyDown" ToolTip.Tip="Search versions" AutomationProperties.Name="Search Minecraft versions" />
+            <ComboBox x:Name="BrowseVersion" Grid.Column="1" Height="34" HorizontalAlignment="Stretch" SelectionChanged="BrowseFilter_Changed" />
+          </Grid>
           <ComboBox x:Name="BrowseLoader" Grid.Column="2" Height="34" HorizontalAlignment="Stretch" Margin="0,0,8,0" SelectionChanged="BrowseFilter_Changed" />
           <ComboBox x:Name="BrowseSort" Grid.Column="3" Height="34" HorizontalAlignment="Stretch" Margin="0,0,8,0" SelectionChanged="BrowseFilter_Changed" />
           <Button c:Ico.Name="search" Grid.Column="4" Classes="action" Content="Search" Height="34" Click="BrowseSearch_Click" />
@@ -257,7 +260,10 @@
 
               <TextBlock x:Name="ContentUpdateStatus" Grid.Column="1" Foreground="#8F919C" FontSize="11.5" VerticalAlignment="Center" Margin="14,0,0,0" TextTrimming="CharacterEllipsis" />
 
-              <TextBox x:Name="ContentFilterSearch" Grid.Column="2" Width="200" Height="32" PlaceholderText="Search installed..." TextChanged="ContentFilter_Changed" Margin="8,0,0,0" />
+              <StackPanel Grid.Column="2" Orientation="Horizontal">
+                <TextBox x:Name="ContentFilterSearch" Width="200" Height="32" PlaceholderText="Search installed..." TextChanged="ContentFilter_Changed" Margin="8,0,0,0" />
+                <CheckBox x:Name="ContentFavoritesOnly" Content="Favorites" VerticalAlignment="Center" Margin="10,0,0,0" IsCheckedChanged="ContentFavoritesOnly_Changed" />
+              </StackPanel>
               <Button c:Ico.Name="add-document" x:Name="AddFromFileButton" Grid.Column="3" Classes="action" Content="From file" Height="32" Margin="8,0,0,0" Click="AddCurrentFromFile_Click" />
               <Button Classes="icon" Grid.Column="4" ToolTip.Tip="Refresh list and check for updates" Width="32" Height="32" Margin="8,0,0,0" Click="RefreshCurrentContent_Click" c:Ico.Name="refresh" />
               <Button Classes="icon" Grid.Column="5" ToolTip.Tip="Open current folder in File Explorer" Width="32" Height="32" Margin="8,0,0,0" Click="OpenCurrentFolder_Click" c:Ico.Name="folder-open" />
@@ -375,7 +381,9 @@
             <TextBlock x:Name="CreateNameError" Foreground="#E06C75" FontSize="11.5" IsVisible="False" Text="Give the modpack a name." />
 
             <TextBlock Classes="caption" Text="MINECRAFT VERSION" Margin="0,10,0,0" />
+            <TextBox x:Name="CreateVersionSearch" Height="36" VerticalContentAlignment="Center" PlaceholderText="Search versions, e.g. 1.20" TextChanged="CreateVersionSearch_Changed" KeyDown="CreateVersionSearch_KeyDown" AutomationProperties.Name="Search Minecraft versions" />
             <ComboBox x:Name="CreateVersion" Height="36" HorizontalAlignment="Stretch" SelectionChanged="CreateInput_Changed" AutomationProperties.Name="Minecraft version" />
+            <TextBlock x:Name="CreateVersionNoMatch" Foreground="#9CA0AB" FontSize="11.5" IsVisible="False" Text="No version matches" />
 
             <TextBlock Classes="caption" Text="MOD LOADER" Margin="0,10,0,0" />
             <UniformGrid x:Name="CreateLoaderChips" Rows="1" />
@@ -449,7 +457,10 @@
 
             <TextBlock x:Name="AddContentResultsCount" Grid.Column="1" Text="Projects found" Foreground="#8F919C" FontSize="12" VerticalAlignment="Center" Margin="14,0,0,0" />
 
-            <CheckBox x:Name="AddContentHideInstalled" Grid.Column="2" Content="Hide installed" VerticalAlignment="Center" Margin="12,0,0,0" IsCheckedChanged="AddContentHideInstalled_Changed" />
+            <StackPanel Grid.Column="2" Orientation="Horizontal">
+              <CheckBox x:Name="AddContentHideInstalled" Content="Hide installed" VerticalAlignment="Center" Margin="12,0,0,0" IsCheckedChanged="AddContentHideInstalled_Changed" />
+              <CheckBox x:Name="AddContentFavoritesOnly" Content="Favorites" VerticalAlignment="Center" Margin="10,0,0,0" IsCheckedChanged="AddContentFavoritesOnly_Changed" />
+            </StackPanel>
             <ComboBox x:Name="AddContentProvider" SelectedIndex="0" Grid.Column="3" Width="110" Height="34" Margin="8,0,0,0" SelectionChanged="AddContentFilter_Changed">
               <ComboBoxItem Content="Modrinth" />
               <ComboBoxItem Content="CurseForge" />

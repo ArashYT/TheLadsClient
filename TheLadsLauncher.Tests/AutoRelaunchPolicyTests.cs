@@ -6,6 +6,32 @@ namespace TheLadsLauncher.Tests;
 
 public class AutoRelaunchPolicyTests
 {
+    [Theory]
+    [InlineData(false, true, true, true)]   // defaults: Sunflower MC relaunches
+    [InlineData(false, true, false, false)] // defaults: everything else does not
+    [InlineData(false, false, true, false)] // Sunflower toggle off
+    [InlineData(true, false, false, true)]  // global on
+    [InlineData(true, false, true, true)]
+    public void IsEnabledFor_CombinesGlobalAndSunflowerSettings(bool global, bool sunflowerSetting, bool isSunflower, bool expected)
+    {
+        var settings = new LauncherSettings { AutoRelaunchOnCrash = global, SunflowerAutoRelaunchOnCrash = sunflowerSetting };
+        Assert.Equal(expected, AutoRelaunchPolicy.IsEnabledFor(settings, isSunflower));
+    }
+
+    [Fact]
+    public void SunflowerAutoRelaunch_IsOnByDefaultAndForOlderSettings()
+    {
+        Assert.True(new LauncherSettings().SunflowerAutoRelaunchOnCrash);
+        Assert.False(new LauncherSettings().AutoRelaunchOnCrash);
+        using var dir = new TestDirectory();
+        string path = System.IO.Path.Combine(dir.Path, "settings.json");
+        // An older file: no Sunflower key, and keys of a setting that no longer exists.
+        System.IO.File.WriteAllText(path, "{\"AutoRelaunchOnCrash\":false,\"SomeRemovedSetting\":true,\"LastServerPort\":1234}");
+        var loaded = LauncherSettings.LoadFrom(path);
+        Assert.True(loaded.SunflowerAutoRelaunchOnCrash);
+        Assert.Equal(1234, loaded.LastServerPort);
+    }
+
     [Fact]
     public void ShouldRelaunch_RefusesWhenCancelled()
     {

@@ -1339,7 +1339,7 @@ async def handle_status_page(request):
 
 _pack_rate_history = {}
 
-INVITE_ONLY_EXPERIENCES = {"lads-smp-reborn-26.3", "experimental"}  # "experimental": launcher experimental modes (Horizon), /experimental_invite
+INVITE_ONLY_EXPERIENCES = {"lads-smp-reborn-26.3", "experimental"}  # "experimental": experimental modes of older launchers, /experimental_invite
 
 _crash_rate_history = {}
 _global_crash_history = []
