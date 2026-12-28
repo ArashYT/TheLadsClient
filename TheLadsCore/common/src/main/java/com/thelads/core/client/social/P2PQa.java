@@ -31,6 +31,8 @@ public final class P2PQa {
         /** The text of the disconnected screen, or null while none is shown. */
         String disconnected();
         void closeScreen();
+        /** LADS_P2P_JOIN_VIA=serverlist: the guest joins through the pack's server list (Friends' Worlds tab); true once Join is pressed. */
+        default boolean joinViaServerList(String peerName) throws Exception { throw new UnsupportedOperationException("no server list join on this version"); }
     }
 
     public static final String ROLE = System.getenv("LADS_VERIFY_P2P");
@@ -225,6 +227,10 @@ public final class P2PQa {
                 if ("1".equals(System.getenv("LADS_P2P_LEAVE_FIRST")) && SocialBridge.get().inWorldOrServer()) {
                     if (!leaving) { leaving = true; SocialBridge.get().leaveWorld(() -> { }); }
                     return false;
+                }
+                if (!sent && "serverlist".equals(System.getenv("LADS_P2P_JOIN_VIA"))) {
+                    if (!game.joinViaServerList(PEER)) return false;
+                    sent = true;
                 }
                 if (!sent) { s.requestJoin(peer); sent = true; }
                 if (s.connectingTo() == null && !s.isGuestSessionActive()) return false;

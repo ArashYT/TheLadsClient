@@ -8,7 +8,6 @@ import com.thelads.core.v1_21_1.social.FriendsScreen121;
 import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -29,7 +28,8 @@ public class SunflowerServerScreen121 extends Screen {
     public static final String NAME = "Sunflower MC";
     public static final String ADDRESS = "mypreciousreighleyissupercuteandlovable.arashyt.ca";
     private static final long PING_EVERY_MS = 5000;
-    private static final int ROW_H = 36, MAX_ROWS = 6;
+    private static final long PING_STALE_MS = 15000, PING_GIVE_UP_MS = 8000;
+    private static final int ROW_H = 30, ROWS_TOP = 76, MAX_ROWS = 6;
 
     private final Screen parent;
     private final ServerData server;
@@ -37,16 +37,23 @@ public class SunflowerServerScreen121 extends Screen {
     private final FaviconTexture favicon;
     private boolean friendsTab;
     private boolean iconUploaded;
-    private long lastPing;
-    private FriendEntry selected;
+    private long lastPing, firstPing;
+    // The last answer, kept here: every new ping blanks the entry's own text until the server answers again
+    private volatile long lastPong;
+    private volatile boolean pingFailed, pongSeen;
+    private Object seenAnswer;
+    private volatile List<Component> motd = List.of();
+    private volatile String players = "";
+    private java.util.UUID selected;
     private List<FriendEntry> hosting = new ArrayList<>();
     private Button join;
 
     public SunflowerServerScreen121(Screen parent) {
         super(Component.literal(NAME));
         this.parent = parent;
-        this.server = PauseMultiplayer121.ensureServerEntry(Minecraft.getInstance(), NAME, ADDRESS);
-        this.favicon = FaviconTexture.forServer(Minecraft.getInstance().getTextureManager(), ADDRESS);
+        String address = System.getProperty("lads.sunflowerAddress", ADDRESS); // QA: a local test server
+        this.server = PauseMultiplayer121.ensureServerEntry(Minecraft.getInstance(), NAME, address);
+        this.favicon = FaviconTexture.forServer(Minecraft.getInstance().getTextureManager(), address);
     }
 
     @Override
@@ -75,19 +82,42 @@ public class SunflowerServerScreen121 extends Screen {
         hosting = all;
     }
 
+    private FriendEntry selectedFriend() {
+        for (FriendEntry f : hosting) if (f.id().equals(selected)) return f;
+        return null;
+    }
+
+    private int rows() {
+        return Math.max(1, Math.min(MAX_ROWS, (height - 62 - ROWS_TOP - 12) / ROW_H));
+    }
+
     private void updateJoin() {
         if (join == null) return;
-        join.active = !friendsTab || (selected != null && SocialState.get().canJoin(selected).ok());
+        FriendEntry f = selectedFriend();
+        join.active = !friendsTab || (f != null && SocialState.get().canJoin(f).ok());
     }
+
+    /** QA: which tab is shown, and the row of a hosting friend (-1 when not listed). */
+    public boolean friendsTabShown() { return friendsTab; }
+
+    public int hostingRow(String displayName) {
+        for (int i = 0; i < hosting.size() && i < rows(); i++) {
+            FriendEntry f = hosting.get(i);
+            if (displayName.equalsIgnoreCase(f.name()) || displayName.equalsIgnoreCase(f.displayName())) return i;
+        }
+        return -1;
+    }
+
+    public static int rowY(int row) { return ROWS_TOP + row * ROW_H + ROW_H / 2 - 2; }
 
     private void onJoin() {
         if (!friendsTab) {
             ConnectScreen.startConnecting(this, minecraft, ServerAddress.parseString(server.ip), server, false, null);
-        } else if (selected != null) {
-            if (SocialState.get().joinQuestion(selected.id()) != null) {
+        } else if (selectedFriend() != null) {
+            if (SocialState.get().joinQuestion(selected) != null) {
                 minecraft.setScreen(new FriendsScreen121(this)); // "Leave X and join Y?" is asked on the Friends screen
             } else {
-                SocialState.get().requestJoin(selected.id());
+                SocialState.get().requestJoin(selected);
             }
         }
     }
@@ -97,13 +127,50 @@ public class SunflowerServerScreen121 extends Screen {
         long now = System.currentTimeMillis();
         if (now - lastPing >= PING_EVERY_MS) {
             lastPing = now;
+            if (firstPing == 0) firstPing = now;
             // A plain status ping, the same the vanilla server list sends; off the render thread.
-            CompletableFuture.runAsync(() -> {
-                try { pinger.pingServer(server, () -> {}, () -> {}); } catch (Exception ignored) {}
-            });
+            // Own thread, not the common ForkJoin pool: its threads carry the system class loader, where the server
+            // address check (a ServiceLoader lookup) fails to initialise and then breaks every later ping and Join.
+            Thread ping = new Thread(() -> {
+                try {
+                    pinger.pingServer(server, () -> {}, () -> {
+                        pongSeen = true;
+                        answered();
+                    });
+                } catch (Throwable e) {
+                    pingFailed = true;
+                }
+            }, "Sunflower Server Pinger");
+            ping.setDaemon(true);
+            ping.start();
         }
-        if (friendsTab) refreshFriends();
+        pinger.tick(); // answers and dropped connections are handled here, as on the vanilla list
+        // The status answer fills the server entry; the pong after it only adds the ping time. Take the answer
+        // itself, so a late or missing pong can't make an answering server look asleep.
+        var answer = server.players;
+        if (answer != null && answer != seenAnswer) {
+            seenAnswer = answer;
+            answered();
+        }
+        refreshFriends(); // both tabs: the count on the Friends' Worlds tab
         updateJoin();
+    }
+
+    private void answered() {
+        var count = server.players;
+        players = count != null ? count.online() + " of " + count.max() + " online" : "Online";
+        pingFailed = false;
+        lastPong = System.currentTimeMillis();
+        try {
+            motd = motdLines(server.motd);
+        } catch (RuntimeException e) {
+            motd = List.of(); // an odd MOTD must not cost the status line
+        }
+    }
+
+    @Override
+    public void removed() {
+        pinger.removeAll();
     }
 
     @Override
@@ -114,38 +181,68 @@ public class SunflowerServerScreen121 extends Screen {
         g.drawCenteredString(font, Component.literal(friendsTab ? "Friends' Worlds" : NAME), cx, 60, LadsPalette.TEXT);
         if (!friendsTab) {
             uploadFavicon();
-            g.fill(cx - 33, 80, cx + 33, 146, 0x55000000);
+            long now = System.currentTimeMillis();
+            boolean online = lastPong != 0 && now - lastPong < PING_STALE_MS;
+            g.fill(cx - 33, 73, cx + 33, 139, 0x55000000);
             g.blit(favicon.textureLocation(), cx - 32, 74, 0, 0, 64, 64, 64, 64);
-            g.drawCenteredString(font, server.motd != null ? server.motd : Component.empty(), cx, 144, LadsPalette.MUTED);
-            String status = server.state() == ServerData.State.SUCCESSFUL
-                ? (server.players != null ? server.players.online() + " of " + server.players.max() + " online · " + server.ping + " ms" : "Online · " + server.ping + " ms")
-                : server.state() == ServerData.State.UNREACHABLE ? "Server is asleep. Join still tries." : "Checking…";
-            g.drawCenteredString(font, status, cx, 156, LadsPalette.TEXT);
+            int y = 143;
+            if (online) {
+                List<Component> lines = motd;
+                for (int i = 0; i < lines.size() && i < 2; i++, y += 10) g.drawCenteredString(font, lines.get(i), cx, y, LadsPalette.MUTED);
+            }
+            String status = online ? players + (pongSeen ? " · " + server.ping + " ms" : "")
+                : pingFailed || lastPong != 0 || (firstPing != 0 && now - firstPing > PING_GIVE_UP_MS) ? "Server is asleep. Join still tries." : "Checking…";
+            g.drawCenteredString(font, status, cx, Math.min(y + 2, height - 74), LadsPalette.TEXT);
         } else if (hosting.isEmpty()) {
             g.drawCenteredString(font, "No friends are hosting right now. This checks again by itself.", cx, 100, LadsPalette.MUTED);
         } else {
-            int top = 84;
-            for (int i = 0; i < hosting.size() && i < MAX_ROWS; i++) {
+            int top = ROWS_TOP, rows = rows();
+            for (int i = 0; i < hosting.size() && i < rows; i++) {
                 FriendEntry f = hosting.get(i);
                 int y = top + i * ROW_H;
-                boolean sel = f == selected;
+                boolean sel = f.id().equals(selected);
                 boolean hover = mouseX >= cx - 150 && mouseX < cx + 150 && mouseY >= y && mouseY < y + ROW_H - 4;
                 g.fill(cx - 150, y, cx + 150, y + ROW_H - 4, sel ? LadsPalette.PRIMARY : hover ? LadsPalette.HOVER : LadsPalette.CARD);
-                g.drawString(font, f.displayName(), cx - 142, y + 4, LadsPalette.TEXT, false);
+                g.drawString(font, f.displayName(), cx - 142, y + 3, LadsPalette.TEXT, false);
                 var ad = f.presence().world();
-                g.drawString(font, ad.name() + " · " + ad.used() + "/" + (ad.slots() > 0 ? ad.slots() : "?"), cx - 142, y + 16, LadsPalette.MUTED, false);
+                g.drawString(font, ad.name() + " · " + ad.used() + "/" + (ad.slots() > 0 ? ad.slots() : "?"), cx - 142, y + 14, LadsPalette.MUTED, false);
             }
-            if (hosting.size() > MAX_ROWS) g.drawCenteredString(font, "+" + (hosting.size() - MAX_ROWS) + " more on the Friends screen", cx, top + MAX_ROWS * ROW_H, LadsPalette.MUTED);
-            if (selected != null && !SocialState.get().canJoin(selected).ok()) {
-                g.drawCenteredString(font, SocialState.get().canJoin(selected).reason(), cx, height - 100, LadsPalette.MUTED);
+            FriendEntry chosen = selectedFriend();
+            if (chosen != null && !SocialState.get().canJoin(chosen).ok()) {
+                g.drawCenteredString(font, SocialState.get().canJoin(chosen).reason(), cx, height - 74, LadsPalette.MUTED);
+            } else if (hosting.size() > rows) {
+                g.drawCenteredString(font, "+" + (hosting.size() - rows) + " more on the Friends screen", cx, height - 74, LadsPalette.MUTED);
             }
         }
+        // The open tab: a yellow bar under it
+        int tabX = friendsTab ? cx + 2 : cx - 152;
+        g.fill(tabX + 1, 45, tabX + 149, 47, 0xFFFFD95A);
         // Count of friends hosting worlds, yellow, on both tabs
         if (!hosting.isEmpty()) {
             int x = cx + 2 + 150 - 16;
             g.fill(x, 26, x + 12, 40, 0xFFFFD95A);
             g.drawCenteredString(font, String.valueOf(hosting.size()), x + 6, 28, 0xFF2A1D3F);
         }
+    }
+
+    /** The MOTD's lines without the spaces servers pad them with: the vanilla list is left-aligned, this screen centres them. */
+    private static List<Component> motdLines(Component motd) {
+        List<net.minecraft.network.chat.MutableComponent> lines = new ArrayList<>();
+        if (motd == null) return List.of();
+        lines.add(Component.empty());
+        motd.visit((style, text) -> {
+            String[] parts = text.split("\n", -1);
+            for (int i = 0; i < parts.length; i++) {
+                if (i > 0) lines.add(Component.empty());
+                var line = lines.get(lines.size() - 1);
+                String part = line.getString().isEmpty() ? parts[i].stripLeading() : parts[i];
+                if (!part.isEmpty()) line.append(Component.literal(part).withStyle(style));
+            }
+            return java.util.Optional.empty();
+        }, net.minecraft.network.chat.Style.EMPTY);
+        List<Component> out = new ArrayList<>();
+        for (var line : lines) if (!line.getString().isBlank()) out.add(line);
+        return out;
     }
 
     private void uploadFavicon() {
@@ -162,11 +259,11 @@ public class SunflowerServerScreen121 extends Screen {
     @Override
     public boolean mouseClicked(double x, double y, int button) {
         if (friendsTab && button == 0) {
-            int cx = width / 2, top = 84;
-            for (int i = 0; i < hosting.size() && i < MAX_ROWS; i++) {
+            int cx = width / 2, top = ROWS_TOP;
+            for (int i = 0; i < hosting.size() && i < rows(); i++) {
                 int ry = top + i * ROW_H;
                 if (x >= cx - 150 && x < cx + 150 && y >= ry && y < ry + ROW_H - 4) {
-                    selected = hosting.get(i);
+                    selected = hosting.get(i).id();
                     updateJoin();
                     return true;
                 }

@@ -66,7 +66,7 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
     // At TAIL, once every field exists: swapping earlier (HEAD or Minecraft.execute) crashes in removed().
     @Inject(method = "init()V", at = @At("TAIL"), require = 1)
     private void ladsSunflowerScreen(CallbackInfo ci) {
-        if (!com.thelads.core.config.PackProfile.active() || minecraft == null) return;
+        if (!com.thelads.core.config.PackProfile.active() || minecraft == null || Boolean.getBoolean("lads.vanillaServerList")) return; // the property: kill switch, and the "before" picture in QA
         minecraft.setScreen(new com.thelads.core.v1_21_1.gui.SunflowerServerScreen121(lastScreen));
     }
 
