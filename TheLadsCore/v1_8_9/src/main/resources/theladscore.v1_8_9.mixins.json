@@ -114,6 +114,7 @@
     "ServerDataPacksMixin",
     "ServerDataKeepTagsMixin189",
     "ServerListEntryNormalMixin",
+    "ServerListEntryLanMixin",
     "OldServerPingerMixin",
     "GuiMultiplayerMixin189",
     "ServerListColumnsMixin189",

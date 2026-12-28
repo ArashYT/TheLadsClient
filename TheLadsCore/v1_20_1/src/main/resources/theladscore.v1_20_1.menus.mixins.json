@@ -27,6 +27,7 @@
     "JoinMultiplayerScreenMixin",
     "ServerListRowsMixin",
     "ServerEntryMixin",
+    "LanServerEntryMixin",
     "ServerListScreenAccessor",
     "ServerLanHeaderMixin",
     "ServerDataForceMixin",

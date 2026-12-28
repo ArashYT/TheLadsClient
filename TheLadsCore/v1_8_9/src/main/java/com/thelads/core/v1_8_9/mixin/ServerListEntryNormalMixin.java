@@ -1,6 +1,8 @@
 package com.thelads.core.v1_8_9.mixin;
 
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.thelads.core.client.LadsNetwork;
 import com.thelads.core.client.ServerListDrag;
 import com.thelads.core.client.ServerListEntryUi;
@@ -118,6 +120,12 @@ public abstract class ServerListEntryNormalMixin {
     @ModifyArg(method = "drawEntry", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/FontRenderer;drawString(Ljava/lang/String;III)I", ordinal = 2), index = 0)
     private String ladsCount(String status) {
         return field_148301_e.populationInfo;
+    }
+
+    /** Always render server list MOTD text with a drop shadow. */
+    @WrapOperation(method = "drawEntry", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/FontRenderer;drawString(Ljava/lang/String;III)I", ordinal = 1))
+    private int ladsMotdShadow(FontRenderer font, String text, int x, int y, int color, Operation<Integer> original) {
+        return font.drawStringWithShadow(text, x, y, ServerListDrag.ghost() ? ServerListDrag.GHOST_ALPHA << 24 | color & 0xFFFFFF : color);
     }
 
     @ModifyArg(method = "drawEntry", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/FontRenderer;drawString(Ljava/lang/String;III)I"), index = 3)

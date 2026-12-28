@@ -108,6 +108,12 @@ abstract class ServerEntryMixin {
         return lads$buttonLabel() != null ? 1 : lines;
     }
 
+    /** Always render server list MOTD text with a drop shadow. */
+    @ModifyArg(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ)I"), index = 5)
+    private boolean ladsMotdShadow(boolean shadow) {
+        return true;
+    }
+
     @Inject(require = 0, method = "render", at = @At("RETURN"))
     private void ladsVersionAndButton(GuiGraphics graphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovered, float partialTick, CallbackInfo ci) {
         Font font = minecraft.font;
