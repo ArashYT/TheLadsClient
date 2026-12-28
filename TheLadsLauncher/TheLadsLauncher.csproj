@@ -14,7 +14,14 @@
     <PathMap>$(MSBuildProjectDirectory)=/src</PathMap>
     <!-- Precompiled code for the published launcher: less JIT work on every cold start. -->
     <PublishReadyToRun Condition="'$(RuntimeIdentifier)' != ''">true</PublishReadyToRun>
+    <!-- The launcher is a small-heap UI app: fewer GC and JIT threads, less retained heap. -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>false</TieredPGO>
   </PropertyGroup>
+
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="6" />
+  </ItemGroup>
 
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />

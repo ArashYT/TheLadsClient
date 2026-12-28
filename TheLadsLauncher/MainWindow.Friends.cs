@@ -83,7 +83,7 @@ public partial class MainWindow
         FriendsService.Snapshot snap;
         if (_friendsGame != null || AnyGameRunning())
         {
-            var fromGame = _friendsGame == null ? null : FriendsService.ReadGame(_friendsGame);
+            var fromGame = _friendsGame == null ? null : ReadGameFriends(_friendsGame);
             if (DateTime.UtcNow >= _friendsHandoverUntil || fromGame is { Connected: true }) _friends.Stop();
             snap = fromGame ?? FriendsService.Empty with { FromGame = true, Status = "Your game is running; its friends list shows here once it has connected" };
         }
@@ -106,6 +106,20 @@ public partial class MainWindow
         _friendsShown = snap;
         _friendsChatShown = chatVersion;
         if (FriendsPage.IsVisible) FriendsPage.Show(snap, _friendsGame != null, _friendsChat);
+    }
+
+    private (string Game, DateTime Written, long Length, FriendsService.Snapshot Snapshot)? _gameFriends;
+
+    /// <summary>The running game's list, parsed again only when its file has changed since the last good parse.</summary>
+    private FriendsService.Snapshot? ReadGameFriends(string game)
+    {
+        var file = new FileInfo(FriendsService.SnapshotPath(game));
+        if (!file.Exists) return null;
+        var (written, length) = (file.LastWriteTimeUtc, file.Length);
+        if (_gameFriends is { } last && last.Game == game && last.Written == written && last.Length == length) return last.Snapshot;
+        var snapshot = FriendsService.ReadGame(game);
+        _gameFriends = snapshot == null ? null : (game, written, length, snapshot);
+        return snapshot;
     }
 
     /// <summary>Keeps what the source knows of the chats (per account) and marks the open chat read.</summary>

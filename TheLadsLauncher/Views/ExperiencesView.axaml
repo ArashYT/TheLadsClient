@@ -48,7 +48,7 @@
 
           <!-- Status & Progress -->
           <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Spacing="6">
-            <TextBlock x:Name="LadsSmpRebornStatusText" Text="" Foreground="#9C9EA8" FontSize="12" TextWrapping="Wrap" IsVisible="False" Margin="0,0,0,8" />
+            <TextBlock x:Name="LadsSmpRebornStatusText" Classes="reveal fade" Text="" Foreground="#9C9EA8" FontSize="12" TextWrapping="Wrap" IsVisible="False" Margin="0,0,0,8" />
             <ProgressBar x:Name="LadsSmpRebornProgressBar" Height="3" Minimum="0" Maximum="100" Value="0" IsVisible="False" Margin="0,0,0,10" />
           </StackPanel>
 
@@ -92,7 +92,7 @@
           </Grid>
 
           <!-- Quick Close Running Instances Strip -->
-          <Border Grid.Row="4" Grid.ColumnSpan="2" x:Name="LadsSmpRebornInstancesBar" IsVisible="False" Background="#16171A" BorderBrush="#2C2D33" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,12,0,0">
+          <Border Grid.Row="4" Grid.ColumnSpan="2" x:Name="LadsSmpRebornInstancesBar" Classes="reveal" IsVisible="False" Background="#16171A" BorderBrush="#2C2D33" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,12,0,0">
             <WrapPanel x:Name="LadsSmpRebornInstancesQuickButtons" Orientation="Horizontal" VerticalAlignment="Center" />
           </Border>
         </Grid>
@@ -133,7 +133,7 @@
 
           <!-- Status & Progress -->
           <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Spacing="6">
-            <TextBlock x:Name="ArashRyleighStatusText" Text="" Foreground="#9C9EA8" FontSize="12" TextWrapping="Wrap" IsVisible="False" Margin="0,0,0,8" />
+            <TextBlock x:Name="ArashRyleighStatusText" Classes="reveal fade" Text="" Foreground="#9C9EA8" FontSize="12" TextWrapping="Wrap" IsVisible="False" Margin="0,0,0,8" />
             <ProgressBar x:Name="ArashRyleighProgressBar" Height="3" Minimum="0" Maximum="100" Value="0" IsVisible="False" Margin="0,0,0,10" />
           </StackPanel>
 
@@ -177,7 +177,7 @@
           </Grid>
 
           <!-- Quick Close Running Instances Strip -->
-          <Border Grid.Row="4" Grid.ColumnSpan="2" x:Name="ArashRyleighInstancesBar" IsVisible="False" Background="#16171A" BorderBrush="#2C2D33" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,12,0,0">
+          <Border Grid.Row="4" Grid.ColumnSpan="2" x:Name="ArashRyleighInstancesBar" Classes="reveal" IsVisible="False" Background="#16171A" BorderBrush="#2C2D33" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,12,0,0">
             <WrapPanel x:Name="ArashRyleighInstancesQuickButtons" Orientation="Horizontal" VerticalAlignment="Center" />
           </Border>
         </Grid>
@@ -243,7 +243,7 @@
 
           <!-- Status & Progress -->
           <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Spacing="6">
-            <TextBlock x:Name="ZeroSmpStatusText" Text="" Foreground="#9C9EA8" FontSize="12" TextWrapping="Wrap" IsVisible="False" Margin="0,0,0,8" />
+            <TextBlock x:Name="ZeroSmpStatusText" Classes="reveal fade" Text="" Foreground="#9C9EA8" FontSize="12" TextWrapping="Wrap" IsVisible="False" Margin="0,0,0,8" />
             <ProgressBar x:Name="ZeroSmpProgressBar" Height="3" Minimum="0" Maximum="100" Value="0" IsVisible="False" Margin="0,0,0,10" />
           </StackPanel>
 
@@ -291,7 +291,7 @@
           </Grid>
 
           <!-- Quick Close Running Instances Strip -->
-          <Border Grid.Row="4" Grid.ColumnSpan="2" x:Name="ZeroSmpInstancesBar" IsVisible="False" Background="#16171A" BorderBrush="#2C2D33" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,12,0,0">
+          <Border Grid.Row="4" Grid.ColumnSpan="2" x:Name="ZeroSmpInstancesBar" Classes="reveal" IsVisible="False" Background="#16171A" BorderBrush="#2C2D33" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,12,0,0">
             <WrapPanel x:Name="ZeroSmpInstancesQuickButtons" Orientation="Horizontal" VerticalAlignment="Center" />
           </Border>
         </Grid>

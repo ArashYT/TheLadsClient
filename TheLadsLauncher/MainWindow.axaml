@@ -40,7 +40,7 @@
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                             <!-- Shown when a verified update is ready while the launcher is open: glow behind, glossy pill, shine sweep on top. -->
-                            <Grid x:Name="UpdateNowHost" IsVisible="False" VerticalAlignment="Center" Margin="0,0,12,0">
+                            <Grid x:Name="UpdateNowHost" Classes="reveal pop" IsVisible="False" VerticalAlignment="Center" Margin="0,0,12,0">
                                 <Border x:Name="UpdateNowGlow" CornerRadius="15" Background="#E0525B" BoxShadow="0 0 18 3 #E0525B" Opacity="0.6" IsHitTestVisible="False" />
                                 <Button x:Name="UpdateNowBtn" Classes="updateNow" c:Ico.Name="cloud-download" Content="Update" Click="UpdateNow_Click" />
                                 <Border CornerRadius="15" ClipToBounds="True" IsHitTestVisible="False">
@@ -89,7 +89,7 @@
                                     <StackPanel Orientation="Horizontal" Spacing="13">
                                         <c:Glyph Kind="friends" Size="17" VerticalAlignment="Center" />
                                         <TextBlock Text="Friends" VerticalAlignment="Center" />
-                                        <Border x:Name="FriendsBadge" IsVisible="False" Background="#E5484D" CornerRadius="8" MinWidth="16" Height="16" Padding="4,0" VerticalAlignment="Center">
+                                        <Border x:Name="FriendsBadge" Classes="reveal pop" IsVisible="False" Background="#E5484D" CornerRadius="8" MinWidth="16" Height="16" Padding="4,0" VerticalAlignment="Center">
                                             <TextBlock x:Name="FriendsBadgeText" FontSize="10" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         </Border>
                                     </StackPanel>
@@ -199,7 +199,7 @@
                             </Border>
                         </Grid>
                         <!-- Play page design B (hero launch): hero with the launch row, then a JUMP IN row of four cards. -->
-                        <Grid x:Name="PlayStandardPanel" Grid.Row="1" RowDefinitions="55*,45*">
+                        <Grid x:Name="PlayStandardPanel" Classes="reveal" Grid.Row="1" RowDefinitions="55*,45*">
                             <Border Grid.Row="0" Background="#1D1E22" ClipToBounds="True" MinHeight="250">
                                 <Grid>
                                     <Border>
@@ -314,10 +314,10 @@
                                         </Grid>
                                     </Border>
                                 </Grid>
-                                <Border x:Name="HomeSharedNotice" Grid.Row="2" IsVisible="False" Margin="0,10,0,0" Background="#202125" BorderBrush="#3A3B42" BorderThickness="1" CornerRadius="4" Padding="12,8" />
+                                <Border x:Name="HomeSharedNotice" Classes="reveal fade" Grid.Row="2" IsVisible="False" Margin="0,10,0,0" Background="#202125" BorderBrush="#3A3B42" BorderThickness="1" CornerRadius="4" Padding="12,8" />
                             </Grid>
                         </Grid>
-                        <views:ExperiencesView x:Name="ExperiencesPage" Grid.Row="1" IsVisible="False" Margin="28,0,28,16" />
+                        <views:ExperiencesView x:Name="ExperiencesPage" Classes="reveal" Grid.Row="1" IsVisible="False" Margin="28,0,28,16" />
                     </Grid>
                     <Grid x:Name="AccountsPage" IsVisible="False" Margin="28,24,28,24" ColumnDefinitions="330,20,*">
                         <!-- Left Column: Account Actions -->
@@ -373,7 +373,7 @@
                         <Grid Grid.Row="2" RowDefinitions="Auto,*">
                             <StackPanel Grid.Row="0" Spacing="8" Margin="0,0,0,10">
                                 <TextBlock x:Name="ProfilesStatusText" Foreground="#A0A1AA" FontSize="12" TextWrapping="Wrap" />
-                                <Border x:Name="ProfilesSharedNotice" IsVisible="False" Background="#202125" BorderBrush="#3A3B42" BorderThickness="1" CornerRadius="8" Padding="14,10" />
+                                <Border x:Name="ProfilesSharedNotice" Classes="reveal fade" IsVisible="False" Background="#202125" BorderBrush="#3A3B42" BorderThickness="1" CornerRadius="8" Padding="14,10" />
                             </StackPanel>
                             <ScrollViewer Grid.Row="1">
                                 <StackPanel x:Name="ProfilesListContainer" Spacing="10" />
@@ -649,7 +649,7 @@
                                         <Button Classes="danger" c:Ico.Name="trash" Content="Reset mods folder" Height="36" FontSize="13" Padding="12,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Margin="0,0,8,8" ToolTip.Tip="Move every mod file of this profile to the Recycle Bin (yours too), clear its saved enable/disable choices and reinstall LadsCore and the Lads pack fresh" Click="ResetModsFolder_Click" />
                                         <Button Classes="action" c:Ico.Name="refresh" Content="Refresh" Height="36" FontSize="13" Padding="14,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="RefreshMods_Click" Margin="0,0,8,8" />
                                     </WrapPanel>
-                                    <Border Grid.Row="2" x:Name="ModsMassActionBar" IsVisible="False" Background="#202125" CornerRadius="4" Padding="12,7" Margin="0,0,0,8" BorderBrush="#3A3B42" BorderThickness="1">
+                                    <Border Grid.Row="2" x:Name="ModsMassActionBar" Classes="reveal" IsVisible="False" Background="#202125" CornerRadius="4" Padding="12,7" Margin="0,0,0,8" BorderBrush="#3A3B42" BorderThickness="1">
                                         <StackPanel Orientation="Horizontal" Spacing="8">
                                             <TextBlock x:Name="ModsSelectionCount" Text="0 selected" Foreground="#A0A1AA" FontSize="13" VerticalAlignment="Center" Margin="0,0,4,0" />
                                             <Button Classes="action" c:Ico.Name="check" Content="Enable" Height="30" FontSize="12" Padding="10,0" HorizontalContentAlignment="Center" Click="EnableSelectedMods_Click" />
@@ -755,7 +755,7 @@
                             </TabItem>
                         </TabControl>
                         <StackPanel Grid.Row="1" Spacing="4" Margin="0,8,0,0">
-                            <TextBlock x:Name="ModsNoticeText" IsVisible="False" Foreground="#E27676" FontSize="12" TextWrapping="Wrap" />
+                            <TextBlock x:Name="ModsNoticeText" Classes="reveal fade" IsVisible="False" Foreground="#E27676" FontSize="12" TextWrapping="Wrap" />
                             <TextBlock x:Name="ModsStatusText" Text="" Foreground="#A0A1AA" FontSize="12" TextWrapping="Wrap" MaxHeight="72" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                     </Grid>
@@ -773,10 +773,10 @@
                     <!-- Files Page -->
                     <Grid x:Name="FilesPage" IsVisible="False" Margin="28,24,28,24">
                         <!-- Browser view (folder navigation) -->
-                        <Grid x:Name="FilesBrowser" RowDefinitions="Auto,Auto,*">
+                        <Grid x:Name="FilesBrowser" Classes="reveal" RowDefinitions="Auto,Auto,*">
                             <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,*,Auto" Margin="0,0,0,12">
                                 <TextBlock Text="Files" Foreground="White" FontSize="24" FontWeight="Bold" VerticalAlignment="Center" />
-                                <Border x:Name="FilesSharedChip" Grid.Column="1" Classes="chip" Margin="14,0,0,0" IsVisible="False">
+                                <Border x:Name="FilesSharedChip" Grid.Column="1" Classes="chip reveal pop" Margin="14,0,0,0" IsVisible="False">
                                     <TextBlock x:Name="FilesSharedChipText" />
                                 </Border>
                                 <TextBlock x:Name="FilesPathText" Classes="notranslate" Grid.Column="2" Text="" Foreground="#A0A1AA" FontSize="12" VerticalAlignment="Center" Margin="16,0,16,0" TextTrimming="CharacterEllipsis" />
@@ -792,7 +792,7 @@
                             </ScrollViewer>
                         </Grid>
                         <!-- Built-in file editor & image viewer -->
-                        <views:FileEditorView x:Name="FilesEditor" IsVisible="False" />
+                        <views:FileEditorView x:Name="FilesEditor" Classes="reveal" IsVisible="False" />
                     </Grid>
 
                     <!-- Gallery Page -->
@@ -831,7 +831,7 @@
                             </Grid>
 
                             <!-- Empty state -->
-                            <Border x:Name="GalleryEmptyState" Grid.Row="2" Classes="card" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="32" IsVisible="False">
+                            <Border x:Name="GalleryEmptyState" Grid.Row="2" Classes="card reveal fade" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="32" IsVisible="False">
                                 <StackPanel Spacing="8" HorizontalAlignment="Center">
                                     <TextBlock x:Name="GalleryEmptyTitle" Text="No screenshots yet" FontSize="16" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" />
                                     <TextBlock x:Name="GalleryEmptyHint" Text="Press F2 in game to take screenshots." Classes="muted" HorizontalAlignment="Center" TextWrapping="Wrap" MaxWidth="360" />
@@ -848,7 +848,7 @@
                         </Grid>
 
                         <!-- Full-screen zoom/pan image viewer overlay -->
-                        <Border x:Name="GalleryViewerOverlay" Background="#EA0C0D10" IsVisible="False" Margin="-28,-24,-28,-24">
+                        <Border x:Name="GalleryViewerOverlay" Classes="reveal fade" Background="#EA0C0D10" IsVisible="False" Margin="-28,-24,-28,-24">
                             <Grid RowDefinitions="Auto,*,Auto">
                                 <!-- Top Bar -->
                                 <Border Background="#D0151619" Padding="20,12" BorderBrush="#25262B" BorderThickness="0,0,0,1">
@@ -952,7 +952,7 @@
                     <local:SceneHost x:Name="StartupMining" Width="600" Height="290" HorizontalAlignment="Center" IsHitTestVisible="False" />
                 </StackPanel>
             </Grid>
-            <Grid x:Name="GameLaunchOverlay" Background="#ED121315" IsVisible="False" ZIndex="90">
+            <Grid x:Name="GameLaunchOverlay" Classes="reveal fade" Background="#ED121315" IsVisible="False" ZIndex="90">
                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="20">
                     <TextBlock Text=" LAUNCHING THE LADS CLIENT" Foreground="White" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center" />
                     <TextBlock x:Name="GameLaunchVersionText" Text="Minecraft" Foreground="#E27676" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" />
@@ -961,7 +961,7 @@
                     <Button x:Name="CancelLaunchButton" Classes="action" c:Ico.Name="cross" Content="Cancel" MinWidth="120" Height="34" HorizontalAlignment="Center" HorizontalContentAlignment="Center" Click="CancelLaunch_Click" />
                 </StackPanel>
             </Grid>
-            <Grid x:Name="ManualLoginOverlay" Background="#F5121315" IsVisible="False" ZIndex="100">
+            <Grid x:Name="ManualLoginOverlay" Classes="reveal fade" Background="#F5121315" IsVisible="False" ZIndex="100">
                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="20">
                     <TextBlock Text="Manual Login Required" Foreground="White" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center" />
                     <TextBlock Text="Your browser opened a Microsoft Login page. Please log in there." Foreground="#CCCCCC" FontSize="14" HorizontalAlignment="Center" />
@@ -974,7 +974,7 @@
                 </StackPanel>
             </Grid>
 
-            <Border x:Name="UpdateBanner" Background="#211B1D" BorderBrush="#C44343" BorderThickness="1" MaxWidth="440" CornerRadius="4" Padding="14" Margin="0,48,24,0" HorizontalAlignment="Right" VerticalAlignment="Top" ZIndex="85" IsVisible="False">
+            <Border x:Name="UpdateBanner" Classes="reveal" Background="#211B1D" BorderBrush="#C44343" BorderThickness="1" MaxWidth="440" CornerRadius="4" Padding="14" Margin="0,48,24,0" HorizontalAlignment="Right" VerticalAlignment="Top" ZIndex="85" IsVisible="False">
                 <StackPanel Spacing="4">
                     <TextBlock Text="Automatic updates" Foreground="White" FontSize="12" FontWeight="Bold" />
                     <TextBlock x:Name="UpdateBannerText" Foreground="#BBBBBB" FontSize="11" TextWrapping="Wrap" />

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -12,6 +13,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using TheLadsLauncher.Services;
 
 namespace TheLadsLauncher.Views;
@@ -34,6 +36,10 @@ public partial class FileEditorView : UserControl
 
     // Image viewer state: zoom is relative to the fitted size (1 = fit, never upscaled past the image's own pixels).
     private Bitmap? _bitmap;
+    private PixelSize _imageSize;          // the file's own size; _bitmap may be decoded smaller
+    private bool _imageReleased;           // dropped while out of sight, decoded again on return
+    private readonly List<Visual> _watched = new();
+    private const int MaxPreviewWidth = 1600;
     private double _zoom = 1;
     private Vector _pan;
     private Point? _dragFrom;
@@ -325,11 +331,18 @@ public partial class FileEditorView : UserControl
         try
         {
             string path = _path;
-            _bitmap = await Task.Run(() =>
+            var (bitmap, size) = await Task.Run(() =>
             {
                 using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-                return new Bitmap(stream);
+                PixelSize own = default;
+                using (var codec = SkiaSharp.SKCodec.Create(path))
+                    if (codec != null) own = new PixelSize(codec.Info.Width, codec.Info.Height);
+                var image = own.Width > MaxPreviewWidth ? Bitmap.DecodeToWidth(stream, MaxPreviewWidth) : new Bitmap(stream);
+                return (image, own.Width > 0 ? own : image.PixelSize);
             });
+            if (path != _path || _bitmap != null) { bitmap.Dispose(); return; } // another file was picked meanwhile
+            _bitmap = bitmap;
+            _imageSize = size;
         }
         catch (Exception ex) // the decoder throws plain exceptions for formats or files it cannot read
         {
@@ -342,9 +355,10 @@ public partial class FileEditorView : UserControl
         _zoom = 1;
         _pan = default;
         ApplyImageTransform();
-        var px = _bitmap.PixelSize;
+        var px = _imageSize;
         StatusLeft.Text = $"{px.Width} × {px.Height} px · {Path.GetExtension(_path).TrimStart('.').ToUpperInvariant()} · {FormatBytes(SafeLength(_path))}";
         StatusRight.Text = $"Modified {File.GetLastWriteTime(_path):g} · scroll to zoom, drag to pan";
+        Dispatcher.UIThread.Post(SyncImage); // closed or left while it was decoding
     }
 
     /// <summary>On-screen size of the image at zoom 1 (fitted into the pane, never larger than its own pixels).</summary>
@@ -352,7 +366,8 @@ public partial class FileEditorView : UserControl
     {
         if (_bitmap == null) return 1;
         double w = Math.Max(1, ImagePane.Bounds.Width - 32), h = Math.Max(1, ImagePane.Bounds.Height - 32);
-        return Math.Min(1, Math.Min(w / _bitmap.PixelSize.Width, h / _bitmap.PixelSize.Height));
+        double shown = Math.Min(1, Math.Min(w / _bitmap.PixelSize.Width, h / _bitmap.PixelSize.Height));
+        return shown * _bitmap.PixelSize.Width / Math.Max(1, _imageSize.Width);
     }
 
     private void ApplyImageTransform()
@@ -393,6 +408,47 @@ public partial class FileEditorView : UserControl
         Viewer.Source = null;
         _bitmap?.Dispose();
         _bitmap = null;
+        _imageReleased = false;
+    }
+
+    // The picture is only kept while the viewer can be seen: watch this view and every parent being hidden.
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        for (Visual? visual = this; visual != null; visual = visual.GetVisualParent())
+        {
+            visual.PropertyChanged += Watched_Changed;
+            _watched.Add(visual);
+        }
+        Dispatcher.UIThread.Post(SyncImage);
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        foreach (var visual in _watched) visual.PropertyChanged -= Watched_Changed;
+        _watched.Clear();
+        base.OnDetachedFromVisualTree(e);
+        Dispatcher.UIThread.Post(SyncImage);
+    }
+
+    private void Watched_Changed(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == IsVisibleProperty) Dispatcher.UIThread.Post(SyncImage);
+    }
+
+    private void SyncImage()
+    {
+        bool seen = TopLevel.GetTopLevel(this) != null && IsEffectivelyVisible;
+        if (!seen && _bitmap != null)
+        {
+            DisposeImage();
+            _imageReleased = true;
+        }
+        else if (seen && _imageReleased)
+        {
+            _imageReleased = false;
+            _ = OpenImageAsync();
+        }
     }
 
     // ─── Shared ───────────────────────────────────────

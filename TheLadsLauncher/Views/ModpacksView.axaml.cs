@@ -70,6 +70,8 @@ public partial class ModpacksView : UserControl
         { ("Most downloads", "downloads"), ("Relevance", "relevance"), ("Most follows", "follows"), ("Newest", "newest"), ("Recently updated", "updated") };
     private static readonly Dictionary<string, Bitmap?> RemoteIcons = new();
     private static readonly Dictionary<string, (DateTime Stamp, ModpackContentItemInfo Info)> _contentInfoCache = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly Queue<string> _contentInfoOrder = new();   // oldest first, to keep the cache above bounded
+    private static readonly Dictionary<(string File, int Width), (DateTime Stamp, Bitmap Bitmap)> _artCache = new();
     private static readonly Dictionary<int, WriteableBitmap> _worldPlaceholders = new();
     private static WriteableBitmap? _shaderFallback;
     private static WriteableBitmap? _rpFallback;
@@ -230,13 +232,32 @@ public partial class ModpacksView : UserControl
 
     private static string LoaderName(string loader) => LoaderNames[Math.Max(0, Array.IndexOf(Modpacks.Loaders, loader))];
 
+    /// <summary>A picture at most <paramref name="width"/> pixels wide; one that small already (or pixel art up to 64) keeps its size.</summary>
+    private static Bitmap DecodeShown(byte[] bytes, int width)
+    {
+        using var codec = SkiaSharp.SKCodec.Create(new SkiaSharp.SKMemoryStream(bytes));
+        using var stream = new MemoryStream(bytes);
+        return codec != null && codec.Info.Width <= Math.Max(width, 64) ? new Bitmap(stream) : Bitmap.DecodeToWidth(stream, width);
+    }
+
+    /// <summary>A pack's icon file, decoded once per size until the file changes. A dropped one is not disposed: a card may show it.</summary>
+    private static Bitmap ArtBitmap(string file, int width)
+    {
+        var stamp = File.GetLastWriteTimeUtc(file);
+        if (_artCache.TryGetValue((file, width), out var cached) && cached.Stamp == stamp) return cached.Bitmap;
+        var bitmap = DecodeShown(File.ReadAllBytes(file), width);
+        if (_artCache.Count >= 40) _artCache.Remove(_artCache.Keys.First());
+        _artCache[(file, width)] = (stamp, bitmap);
+        return bitmap;
+    }
+
     /// <summary>The pack's icon, or its initial on a colour picked from the name.</summary>
     private static Control Art(ModpackInstance instance, double size)
     {
         try
         {
             if (instance.IconFile is { } file && File.Exists(file))
-                return new Image { Source = new Bitmap(new MemoryStream(File.ReadAllBytes(file))), Stretch = Stretch.UniformToFill, Width = size, Height = size };
+                return new Image { Source = ArtBitmap(file, (int)(size * 2)), Stretch = Stretch.UniformToFill, Width = size, Height = size };
         }
         catch (Exception e) when (e is IOException or InvalidDataException or ArgumentException or NotSupportedException or UnauthorizedAccessException) { }
         int hue = Math.Abs(instance.Name.Aggregate(17, (h, c) => h * 31 + c)) % 360;
@@ -597,8 +618,7 @@ public partial class ModpacksView : UserControl
         {
             try
             {
-                using var stream = File.OpenRead(instance.IconFile);
-                iconBorder.Child = new Image { Source = new Bitmap(stream), Stretch = Stretch.UniformToFill };
+                iconBorder.Child = new Image { Source = ArtBitmap(instance.IconFile, 88), Stretch = Stretch.UniformToFill };
             }
             catch { }
         }
@@ -1516,7 +1536,7 @@ public partial class ModpacksView : UserControl
         }
         if (item.IconBytes != null)
         {
-            try { iconBorder.Child = new Image { Source = new Bitmap(new MemoryStream(item.IconBytes)), Stretch = Stretch.UniformToFill }; } catch { }
+            try { iconBorder.Child = new Image { Source = DecodeShown(item.IconBytes, 72), Stretch = Stretch.UniformToFill }; } catch { }
         }
         if (iconBorder.Child == null)
         {
@@ -1825,7 +1845,7 @@ public partial class ModpacksView : UserControl
 
             if (itemInfo.IconBytes is { Length: > 0 } bytes)
             {
-                try { iconImage.Source = new Bitmap(new MemoryStream(bytes)); } catch { }
+                try { iconImage.Source = DecodeShown(bytes, 72); } catch { }
             }
             if (iconImage.Source == null)
             {
@@ -1865,7 +1885,7 @@ public partial class ModpacksView : UserControl
                                             itemInfo.IconBytes = imgBytes;
                                             Dispatcher.UIThread.Post(() =>
                                             {
-                                                try { iconImage.Source = new Bitmap(new MemoryStream(imgBytes)); } catch { }
+                                                try { iconImage.Source = DecodeShown(imgBytes, 72); } catch { }
                                             });
                                         }
                                     }
@@ -2072,6 +2092,12 @@ public partial class ModpacksView : UserControl
         }
         catch { }
 
+        if (!_contentInfoCache.ContainsKey(item.Path))
+        {
+            if (_contentInfoCache.Count >= 300)
+                for (int i = 0; i < 150 && _contentInfoOrder.TryDequeue(out var oldest); i++) _contentInfoCache.Remove(oldest);
+            _contentInfoOrder.Enqueue(item.Path);
+        }
         _contentInfoCache[item.Path] = (stamp, info);
         return info;
     }
@@ -2119,7 +2145,7 @@ public partial class ModpacksView : UserControl
 
             if (world.Icon != null && File.Exists(world.Icon))
             {
-                try { iconImage.Source = new Bitmap(world.Icon); } catch { }
+                try { iconImage.Source = DecodeShown(File.ReadAllBytes(world.Icon), 72); } catch { }
             }
             if (iconImage.Source == null)
             {

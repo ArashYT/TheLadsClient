@@ -15,7 +15,7 @@
       <!-- Left: invites, the party, the friends -->
       <ScrollViewer HorizontalScrollBarVisibility="Disabled">
         <StackPanel Spacing="14">
-          <StackPanel x:Name="InvitesPanel" Spacing="8" IsVisible="False">
+          <StackPanel x:Name="InvitesPanel" Classes="reveal" Spacing="8" IsVisible="False">
             <TextBlock Classes="muted" FontWeight="SemiBold" Text="Invites" />
             <StackPanel x:Name="InvitesList" Spacing="8" />
           </StackPanel>
@@ -35,7 +35,7 @@
           <StackPanel Spacing="8">
             <TextBlock Classes="muted" FontWeight="SemiBold" Text="Friends" />
             <StackPanel x:Name="FriendsList" Spacing="6" />
-            <StackPanel x:Name="Empty" Spacing="6" Margin="0,30,0,0" IsVisible="False">
+            <StackPanel x:Name="Empty" Classes="reveal fade" Spacing="6" Margin="0,30,0,0" IsVisible="False">
               <TextBlock x:Name="EmptyTitle" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" />
               <TextBlock x:Name="EmptyHint" Classes="muted" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="320" />
             </StackPanel>
@@ -46,13 +46,13 @@
       <!-- Right: the chat with the picked friend -->
       <Border Grid.Column="2" Classes="card" Padding="0">
         <Panel>
-          <StackPanel x:Name="ChatEmpty" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <StackPanel x:Name="ChatEmpty" Classes="reveal fade" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center">
             <c:Glyph Kind="chat" Size="28" HorizontalAlignment="Center" Opacity="0.5" />
             <TextBlock FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" Text="Pick a friend to chat" />
             <TextBlock Classes="muted" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="360"
                        Text="Messages, screenshots and GIFs reach them in game or in their launcher." />
           </StackPanel>
-          <Grid x:Name="ChatPane" RowDefinitions="Auto,*,Auto,Auto" IsVisible="False">
+          <Grid x:Name="ChatPane" Classes="reveal" RowDefinitions="Auto,*,Auto,Auto" IsVisible="False">
             <Border BorderBrush="#2A2B31" BorderThickness="0,0,0,1" Padding="14,10">
               <Grid ColumnDefinitions="Auto,*,Auto">
                 <Image x:Name="ChatHead" Width="40" Height="40" Margin="0,0,12,0" RenderOptions.BitmapInterpolationMode="None" VerticalAlignment="Center" />
@@ -66,7 +66,7 @@
             <ScrollViewer x:Name="ChatScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
               <StackPanel x:Name="ChatList" Spacing="6" Margin="14,10" />
             </ScrollViewer>
-            <TextBlock x:Name="ChatError" Grid.Row="2" Foreground="#E5484D" FontSize="12" Margin="14,0,14,6" TextWrapping="Wrap" IsVisible="False" />
+            <TextBlock x:Name="ChatError" Classes="reveal fade" Grid.Row="2" Foreground="#E5484D" FontSize="12" Margin="14,0,14,6" TextWrapping="Wrap" IsVisible="False" />
             <Border Grid.Row="3" BorderBrush="#2A2B31" BorderThickness="0,1,0,0" Padding="10">
               <Grid ColumnDefinitions="Auto,Auto,*,Auto" >
                 <Button x:Name="PictureButton" Classes="action" c:Ico.Name="picture" Height="34" Width="38" Padding="0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" ToolTip.Tip="Send a screenshot or picture" />

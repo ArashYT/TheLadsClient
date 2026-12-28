@@ -259,6 +259,7 @@ public class LaunchService : ILaunchService
         try
         {
             cancellationToken.ThrowIfCancellationRequested();
+            ProcessPriority.SetEfficiencyMode(false);
             process.Start();
         }
         catch

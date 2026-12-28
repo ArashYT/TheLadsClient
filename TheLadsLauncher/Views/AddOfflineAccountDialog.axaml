@@ -26,7 +26,7 @@
                 <TextBox x:Name="UsernameBox" Height="36" FontSize="14" 
                          PlaceholderText="Enter player name (e.g. Steve)"
                          KeyDown="UsernameBox_KeyDown"/>
-                <TextBlock x:Name="ErrorLabel" Text="" Foreground="#E27676" FontSize="11" IsVisible="False"/>
+                <TextBlock x:Name="ErrorLabel" Classes="reveal fade" Text="" Foreground="#E27676" FontSize="11" IsVisible="False"/>
             </StackPanel>
 
             <!-- Buttons -->

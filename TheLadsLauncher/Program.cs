@@ -193,7 +193,10 @@ class Program
         => AppBuilder.Configure<App>()
             .UsePlatformDetect()
             .WithInterFont()
+#if DEBUG
             .LogToTrace()
+#endif
+            .With(new SkiaOptions { MaxGpuResourceSizeBytes = 64 * 1024 * 1024 })
             .AfterSetup(_ => Avalonia.Threading.Dispatcher.UIThread.UnhandledException += OnUiThreadException);
 
     /// <summary>

@@ -1,12 +1,13 @@
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Avalonia;
 using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 using SkiaSharp;
 
 namespace TheLadsLauncher.Services;
@@ -26,7 +27,17 @@ public static class FriendsMedia
     /// <summary>A shown picture: one frame, or a GIF's frames and how long each stays (ms).</summary>
     public sealed record Media(IReadOnlyList<Bitmap> Frames, IReadOnlyList<int> Delays);
 
-    private static readonly ConcurrentDictionary<string, Task<Media?>> Cache = new();
+    // Decoded pictures, least recently shown dropped past the budget. A dropped one is not disposed: a bubble may still show it.
+    private const long CacheBudget = 24L << 20;
+    private sealed class Cached
+    {
+        public required Task<Media?> Task;
+        public required LinkedListNode<string> Node;
+        public long Bytes;
+    }
+    private static readonly Dictionary<string, Cached> Cache = new();
+    private static readonly LinkedList<string> Recent = new();   // newest first; also the cache's lock
+    private static long _cachedBytes;
 
     /// <summary>The whole message when it is a Tenor or Giphy link (a GIF file or its page), else null.</summary>
     public static string? GifLink(string? text)
@@ -106,7 +117,40 @@ public static class FriendsMedia
     {
         string? key = m.Gif ?? m.Img;
         if (key == null) return Task.FromResult<Media?>(null);
-        return Cache.GetOrAdd(key, _ => Task.Run(async () =>
+        lock (Recent)
+        {
+            if (Cache.TryGetValue(key, out var hit))
+            {
+                Recent.Remove(hit.Node);
+                Recent.AddFirst(hit.Node);
+                return hit.Task;
+            }
+            var task = Load(http, m);
+            Cache[key] = new Cached { Task = task, Node = Recent.AddFirst(key) };
+            _ = task.ContinueWith(_ => Account(key, task), TaskScheduler.Default);
+            return task;
+        }
+    }
+
+    /// <summary>Counts a picture that finished loading and drops the oldest ones over the budget (never the newest).</summary>
+    private static void Account(string key, Task<Media?> task)
+    {
+        lock (Recent)
+        {
+            if (!task.IsCompletedSuccessfully || task.Result is not { } media || !Cache.TryGetValue(key, out var entry) || entry.Task != task) return;
+            entry.Bytes = media.Frames.Sum(f => (long)f.PixelSize.Width * f.PixelSize.Height * 4);
+            _cachedBytes += entry.Bytes;
+            while (_cachedBytes > CacheBudget && Recent.Count > 1)
+            {
+                string oldest = Recent.Last!.Value;
+                Recent.RemoveLast();
+                if (Cache.Remove(oldest, out var gone)) _cachedBytes -= gone.Bytes;
+            }
+        }
+    }
+
+    private static Task<Media?> Load(HttpClient http, FriendsService.Message m) =>
+        Task.Run(async () =>
         {
             try
             {
@@ -119,8 +163,7 @@ public static class FriendsMedia
             {
                 return null;
             }
-        }));
-    }
+        });
 
     private static async Task<byte[]> Fetch(HttpClient http, string url, int cap)
     {
@@ -149,17 +192,22 @@ public static class FriendsMedia
     /// <summary>A GIF's frames (at most 80, at most 320 wide), each drawn over the frame it builds on.</summary>
     internal static Media? Frames(byte[] bytes)
     {
-        var decoded = DecodeFrames(bytes);
-        if (decoded == null) return null;
-        var frames = new List<Bitmap>();
-        foreach (var (png, _) in decoded)
-            using (var stream = new MemoryStream(png))
-                frames.Add(new Bitmap(stream));
-        return new Media(frames, decoded.Select(d => d.Delay).ToList());
+        // Copied straight from the composed pixels: no PNG round trip.
+        var decoded = DecodeFrames(bytes, b => new Bitmap(PixelFormat.Bgra8888, AlphaFormat.Premul, b.GetPixels(),
+            new PixelSize(b.Width, b.Height), new Vector(96, 96), b.RowBytes));
+        return decoded == null ? null : new Media(decoded.Select(d => d.Frame).ToList(), decoded.Select(d => d.Delay).ToList());
     }
 
     /// <summary>A GIF's frames as PNGs with how long each stays (ms); null when it is no picture.</summary>
-    internal static List<(byte[] Png, int Delay)>? DecodeFrames(byte[] bytes)
+    internal static List<(byte[] Png, int Delay)>? DecodeFrames(byte[] bytes) => DecodeFrames(bytes, b =>
+    {
+        using var image = SKImage.FromBitmap(b);
+        using var png = image.Encode(SKEncodedImageFormat.Png, 100);
+        return png.ToArray();
+    });
+
+    /// <summary>The same frames, each made into what <paramref name="make"/> returns (it must copy the pixels).</summary>
+    private static List<(T Frame, int Delay)>? DecodeFrames<T>(byte[] bytes, Func<SKBitmap, T> make)
     {
         using var codec = SKCodec.Create(new SKMemoryStream(bytes));
         if (codec == null) return null;
@@ -167,27 +215,35 @@ public static class FriendsMedia
         var frameInfo = codec.FrameInfo;
         int count = Math.Clamp(codec.FrameCount, 1, 80);
         float k = Math.Min(1f, 320f / info.Width);
-        var size = new SKImageInfo(Math.Max(1, (int)(info.Width * k)), Math.Max(1, (int)(info.Height * k)));
-        var frames = new List<(byte[], int)>();
-        var drawn = new List<SKBitmap>();
+        var size = new SKImageInfo(Math.Max(1, (int)(info.Width * k)), Math.Max(1, (int)(info.Height * k)), info.ColorType, info.AlphaType);
+        // A full-size frame is kept only until the last frame that builds on it is drawn.
+        var lastUse = new int[count];
+        for (int i = 0; i < count && i < frameInfo.Length; i++)
+            if (frameInfo[i].RequiredFrame is var r && r >= 0 && r < i) lastUse[r] = i;
+        var frames = new List<(T, int)>();
+        var drawn = new SKBitmap?[count];
         try
         {
             for (int i = 0; i < count; i++)
             {
-                var frame = new SKBitmap(info);
-                int prior = i < frameInfo.Length ? frameInfo[i].RequiredFrame : -1;
-                if (prior >= 0 && prior < drawn.Count) drawn[prior].CopyTo(frame);
+                var frame = drawn[i] = new SKBitmap(info);
+                int required = i < frameInfo.Length ? frameInfo[i].RequiredFrame : -1;
+                var prior = required >= 0 && required < i ? drawn[required] : null;
+                if (prior != null) prior.CopyTo(frame);
                 else frame.Erase(SKColors.Transparent);
-                var result = codec.GetPixels(info, frame.GetPixels(), new SKCodecOptions(i, prior >= 0 && prior < drawn.Count ? prior : -1));
-                if (result is not (SKCodecResult.Success or SKCodecResult.IncompleteInput)) { frame.Dispose(); break; }
-                drawn.Add(frame);
+                var result = codec.GetPixels(info, frame.GetPixels(), new SKCodecOptions(i, prior != null ? required : -1));
+                if (result is not (SKCodecResult.Success or SKCodecResult.IncompleteInput)) break;
                 using (var scaled = k < 1f ? frame.Resize(size, new SKSamplingOptions(SKFilterMode.Linear)) : null)
-                using (var image = SKImage.FromBitmap(scaled ?? frame))
-                using (var png = image.Encode(SKEncodedImageFormat.Png, 100))
-                    frames.Add((png.ToArray(), i < frameInfo.Length && frameInfo[i].Duration >= 20 ? frameInfo[i].Duration : 100));
+                    frames.Add((make(scaled ?? frame), i < frameInfo.Length && frameInfo[i].Duration >= 20 ? frameInfo[i].Duration : 100));
+                for (int j = 0; j <= i; j++)
+                    if (drawn[j] is { } old && lastUse[j] <= i)
+                    {
+                        old.Dispose();
+                        drawn[j] = null;
+                    }
             }
         }
-        finally { foreach (var b in drawn) b.Dispose(); }
+        finally { foreach (var b in drawn) b?.Dispose(); }
         return frames.Count == 0 ? null : frames;
     }
 }
