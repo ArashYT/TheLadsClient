@@ -2463,8 +2463,10 @@ public partial class MainWindow : Window
 
     private void RecordSharedReports(IReadOnlyDictionary<string, SharedContentReport> reports)
     {
-        var names = _profileService.GetProfiles().ToDictionary(
-            p => Path.TrimEndingDirectorySeparator(Path.GetFullPath(_pathService.GetProfileDirectory(p))), p => p.Name, StringComparer.OrdinalIgnoreCase);
+        // Two profiles can share one game folder: the first one names it.
+        var names = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var p in _profileService.GetProfiles())
+            names.TryAdd(Path.TrimEndingDirectorySeparator(Path.GetFullPath(_pathService.GetProfileDirectory(p))), p.Name);
         foreach (var (gameDirectory, report) in reports)
             RecordSharedReport(gameDirectory, names.TryGetValue(gameDirectory, out var name) ? name : gameDirectory, report);
     }

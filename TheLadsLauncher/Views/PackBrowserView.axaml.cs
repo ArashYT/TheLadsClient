@@ -56,7 +56,7 @@ public partial class PackBrowserView : UserControl
     /// <summary>Re-reads the targets (keeping the chosen one, else the active profile), worlds, installed packs and results.</summary>
     public async Task LoadAsync(string? selectTargetId = null)
     {
-        SearchBox.PlaceholderText = $"Search {Noun} — searches as you type";
+        SearchBox.PlaceholderText = $"Search {Noun}";
         List<ContentTarget> targets;
         try
         {
@@ -198,8 +198,8 @@ public partial class PackBrowserView : UserControl
     private static StackPanel Actions(FavoriteItem favorite, Button? action)
     {
         var panel = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 8, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
-        panel.Children.Add(FavoriteStar.Create(favorite));
         if (action != null) panel.Children.Add(action);
+        panel.Children.Add(FavoriteStar.Create(favorite)); // star last, as on the Mods page
         return panel;
     }
 
