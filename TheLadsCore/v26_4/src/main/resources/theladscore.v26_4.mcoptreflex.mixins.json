@@ -1,8 +1,14 @@
 {
   "required": false,
   "package": "com.thelads.core.v26_2.mcopt.reflex.mixin",
+  "plugin": "com.thelads.core.v26_2.mcopt.reflex.ReflexMixinPlugin",
   "compatibilityLevel": "JAVA_25",
-  "client": [],
+  "client": [
+    "ReflexDeviceMixin26",
+    "ReflexFeatureSetsMixin26",
+    "ReflexFrameMixin26",
+    "ReflexSurfaceMixin26"
+  ],
   "mixins": [],
-  "injectors": { "defaultRequire": 1 }
+  "injectors": { "defaultRequire": 0 }
 }

@@ -1,8 +1,18 @@
 {
   "required": false,
   "package": "com.thelads.core.v26_2.mcopt.gen.mixin",
+  "plugin": "com.thelads.core.v26_2.mcopt.gen.GenMixinPlugin",
   "compatibilityLevel": "JAVA_25",
   "client": [],
-  "mixins": [],
+  "mixins": [
+    "BiomeZoomMixin",
+    "GenHashLevelChunkMixin",
+    "GenHashServerMixin",
+    "GenHashTerrainMixin",
+    "RuleFoldBiomeConditionMixin",
+    "RuleFoldConditionRuleMixin",
+    "RuleFoldNotConditionMixin",
+    "RuleFoldSequenceRuleMixin"
+  ],
   "injectors": { "defaultRequire": 1 }
 }
