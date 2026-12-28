@@ -7,4 +7,4 @@
 [x] 6 Baseline profiles: Legion (startup, worldgen) + arash-pc (frame time, latency) before 21:00
 [x] 7 Cross-check findings vs profiles vs shipped mods
 [x] 8 Claude plan + Gemini plan + merged preview (PLAN.md)
-[ ] 9 Commit, merge, QA cleanup on both PCs, reply with preview
+[x] 9 Commit, merge, QA cleanup on both PCs, reply with preview
