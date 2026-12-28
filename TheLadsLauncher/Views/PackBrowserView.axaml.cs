@@ -56,7 +56,7 @@ public partial class PackBrowserView : UserControl
     /// <summary>Re-reads the targets (keeping the chosen one, else the active profile), worlds, installed packs and results.</summary>
     public async Task LoadAsync(string? selectTargetId = null)
     {
-        SearchBox.PlaceholderText = $"Search {Noun}";
+        SearchBox.PlaceholderText = "Search"; // the box is narrow, a longer hint is cut off
         List<ContentTarget> targets;
         try
         {

@@ -54,6 +54,7 @@ public partial class ExperiencesView : UserControl
         public CancellationTokenSource? Cts;
         public GraphicsRenderer.Relaunch? Relaunch; // the next PlayInvite restarts it for the shader toggle
         public readonly AutoRelaunchPolicy RelaunchPolicy = new(); // crash loop guard
+        public string? CrashNote; // shown in front of the status lines of the relaunch after a crash
         public string InstanceId => ExperiencesService.ActiveInstanceId(Exp);
     }
 
@@ -679,6 +680,8 @@ public partial class ExperiencesView : UserControl
     {
         var relaunch = card.Relaunch;
         card.Relaunch = null;
+        var crashNote = card.CrashNote;
+        card.CrashNote = null;
         if (Host is not { } host) return;
         if (!card.Card.IsVisible) return; // not invited, or the check for these accounts is still running
         if (card.Cts != null) return;
@@ -697,10 +700,10 @@ public partial class ExperiencesView : UserControl
 
         card.ProgressBar.IsVisible = true;
         card.ProgressBar.Value = 0;
-        SetStatusText(card.StatusText, ""); // an old "Failed:" must not show as the busy line
+        SetStatusText(card.StatusText, crashNote ?? ""); // an old "Failed:" must not show as the busy line
         RefreshState();
 
-        void Report(string message) => Dispatcher.UIThread.Post(() => SetStatusText(card.StatusText, message));
+        void Report(string message) => Dispatcher.UIThread.Post(() => SetStatusText(card.StatusText, crashNote == null ? message : $"{crashNote} {message}"));
 
         try
         {
@@ -789,7 +792,7 @@ public partial class ExperiencesView : UserControl
                     bool relaunchNow = card.RelaunchPolicy.ShouldRelaunch(uptime, wasCancelled, DateTimeOffset.UtcNow, out var reason);
                     host.ModpackLog($"{exp.Title} [Crash Detection] {reason}");
                     if (!relaunchNow) return;
-                    SetStatusText(card.StatusText, $"Instance {instNumber} ({runningInst.Username}) crashed (exit code {code}). Relaunching...");
+                    card.CrashNote = $"Relaunched after a crash (exit code {code}).";
                     PlayInvite(card);
                 }
             });
