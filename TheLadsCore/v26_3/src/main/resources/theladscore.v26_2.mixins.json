@@ -203,6 +203,7 @@
     "SoundManagerReloadMixin26",
     "ShaderManagerReloadMixin26",
     "LevelLoadTrackerFastCloseMixin",
+    "LevelLoadingScreenFastCloseMixin",
     "NoResourcePackWarningsMixin",
     "CartCamGameRendererMixin",
     "FadelessAccessibilityScreenMixin",

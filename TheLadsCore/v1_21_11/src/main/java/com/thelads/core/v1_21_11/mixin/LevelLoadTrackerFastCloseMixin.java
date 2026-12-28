@@ -1,5 +1,6 @@
 package com.thelads.core.v1_21_11.mixin;
 
+import com.thelads.core.perf.FastClose;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.multiplayer.LevelLoadTracker;
@@ -9,31 +10,25 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/**
- * Fast-closes LevelLoadingScreen (1.21.11 replacement for ReceivingLevelScreen) as soon as loadingPacketsReceived()
- * is signaled, without waiting for local chunk compilation or closeDelayMs on void lobbies/portals/servers.
- */
+/** Remembers that the server's loading packets are in, for LevelLoadingScreen's drawing only. isLevelReady() stays vanilla. See {@link FastClose}. */
 @Mixin(LevelLoadTracker.class)
-public abstract class LevelLoadTrackerFastCloseMixin {
+public abstract class LevelLoadTrackerFastCloseMixin implements FastClose.Tracker {
     @Unique
     private boolean lads$packetsReceived;
 
-    @Inject(method = "startClientLoad", at = @At("HEAD"))
+    @Inject(method = "startClientLoad", at = @At("HEAD"), require = 1)
     private void lads$resetPacketsReceived(LocalPlayer player, ClientLevel level, LevelRenderer levelRenderer, CallbackInfo ci) {
         this.lads$packetsReceived = false;
     }
 
-    @Inject(method = "loadingPacketsReceived", at = @At("RETURN"))
+    @Inject(method = "loadingPacketsReceived", at = @At("RETURN"), require = 1)
     private void lads$markPacketsReceived(CallbackInfo ci) {
         this.lads$packetsReceived = true;
     }
 
-    @Inject(method = "isLevelReady", at = @At("HEAD"), cancellable = true)
-    private void lads$readyOncePacketsReceived(CallbackInfoReturnable<Boolean> cir) {
-        if (this.lads$packetsReceived) {
-            cir.setReturnValue(true);
-        }
+    @Override
+    public boolean lads$levelPacketsReceived() {
+        return this.lads$packetsReceived;
     }
 }

@@ -206,6 +206,7 @@
     "AtlasManagerReloadMixin26",
     "ModelManagerReloadMixin26",
     "LevelLoadTrackerFastCloseMixin",
+    "LevelLoadingScreenFastCloseMixin",
     "NoResourcePackWarningsMixin",
     "CartCamGameRendererMixin",
     "FadelessAccessibilityScreenMixin",
