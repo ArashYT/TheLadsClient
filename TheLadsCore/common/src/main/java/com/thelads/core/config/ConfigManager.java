@@ -1039,6 +1039,7 @@ public class ConfigManager {
             File file = new File(configDir, "thelads-mixin-gates.properties");
             String content = "async=" + async + "\nreflex=" + reflex + "\n";
             boolean existed = file.isFile();
+            if (!existed && !async && reflex == 0) return false; // no file = the defaults, so an update costs no second cache rebuild
             if (existed && content.equals(Files.readString(file.toPath(), StandardCharsets.UTF_8))) return false;
             writeAtomic(file, content);
             return existed;
