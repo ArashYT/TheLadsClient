@@ -19,6 +19,8 @@ public final class FrameCap {
     private static final long MIN_SLEEP = 50_000L;
     /** How often a wait with a stop condition looks at it while asleep. */
     private static final long STOP_STEP = 1_000_000L;
+    /** Sleeping while waiting for a GPU fence wakes up to a timer tick (0.5 ms) late: measured slower at 400+ fps, so opt-in. */
+    private static final boolean FENCE_SLEEP = Boolean.getBoolean("lads.pacerFenceSleep");
     private static final long FIXED_SPIN = Long.getLong("lads.pacerSpinUs", -1L) * 1_000L;
     /** Recent average of how late sleeps wake up. */
     private static long overshoot = MAX_SPIN / 2;
@@ -45,7 +47,7 @@ public final class FrameCap {
     /** FramePacer's waiter: returns the time once the deadline passed or stop answered true. */
     public static long until(long deadline, BooleanSupplier stop) {
         // parks without the timer can wake a millisecond or more late, too late for a GPU about to run dry
-        return HighResTimer.available() ? sleepUntil(deadline, stop) : PreciseWait.until(deadline, stop);
+        return FENCE_SLEEP && HighResTimer.available() ? sleepUntil(deadline, stop) : PreciseWait.until(deadline, stop);
     }
 
     private static long sleepUntil(long deadline, BooleanSupplier stop) {
