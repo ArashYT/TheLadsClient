@@ -1033,6 +1033,22 @@ public class ConfigManager {
         return writeMixinGates(configDir, async, savedReflexMode());
     }
 
+    /**
+     * Plugin time: the gate file's reflex line follows the saved setting, also when the config was changed outside the game
+     * (nothing else writes the file before the next save). True when it was rewritten: the mixins follow one start later.
+     */
+    public static boolean syncReflexGate(File configDir, int reflex) {
+        try {
+            File file = new File(configDir, "thelads-mixin-gates.properties");
+            String old = file.isFile() ? Files.readString(file.toPath(), StandardCharsets.UTF_8) : "";
+            if (old.contains("reflex=" + reflex + "\n") || reflex == 0 && !old.contains("reflex=")) return false;
+            writeMixinGates(configDir, old.contains("async=true"), reflex);
+            return true;
+        } catch (Exception e) {
+            return false; // never break launching
+        }
+    }
+
     private static boolean writeMixinGates(File configDir, boolean async, int reflex) {
         try {
             if (!configDir.isDirectory()) return false;

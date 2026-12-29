@@ -21,7 +21,11 @@ public final class ReflexMixinPlugin implements IMixinConfigPlugin {
     private static int mode(String property) {
         if (property == null) {
             try {
-                return ConfigManager.savedReflexMode();
+                int saved = ConfigManager.savedReflexMode();
+                if (ConfigManager.syncReflexGate(FabricLoader.getInstance().getConfigDir().toFile(), saved)) {
+                    org.slf4j.LoggerFactory.getLogger("TheLadsCore").info("[Lads Reflex] setting changed outside the game ({}): the class cache follows on the next start", saved);
+                }
+                return saved;
             } catch (Throwable t) {
                 return 0; // never break launching
             }

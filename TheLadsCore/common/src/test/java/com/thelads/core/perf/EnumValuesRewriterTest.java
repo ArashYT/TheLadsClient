@@ -195,6 +195,20 @@ class EnumValuesRewriterTest {
         assertEquals(0, ConfigManager.savedReflexMode(), "module off");
     }
 
+    @Test void reflexGateFollowsTheSavedSettingAndStaysAbsentAtDefaults(@TempDir Path dir) throws IOException {
+        File gate = dir.resolve("thelads-mixin-gates.properties").toFile();
+        assertFalse(ConfigManager.syncReflexGate(dir.toFile(), 0), "defaults: nothing to write");
+        assertFalse(gate.exists(), "defaults: no gate file");
+        assertTrue(ConfigManager.syncReflexGate(dir.toFile(), 1), "setting turned on outside the game");
+        assertEquals("async=false\nreflex=1\n", Files.readString(gate.toPath(), StandardCharsets.UTF_8));
+        assertFalse(ConfigManager.syncReflexGate(dir.toFile(), 1), "already in step");
+        Files.writeString(gate.toPath(), "async=true\nreflex=1\n", StandardCharsets.UTF_8);
+        assertTrue(ConfigManager.syncReflexGate(dir.toFile(), 2));
+        assertEquals("async=true\nreflex=2\n", Files.readString(gate.toPath(), StandardCharsets.UTF_8), "async line kept");
+        assertTrue(ConfigManager.syncReflexGate(dir.toFile(), 0), "setting turned off again");
+        assertEquals("async=true\nreflex=0\n", Files.readString(gate.toPath(), StandardCharsets.UTF_8));
+    }
+
     @Test void packagePrefixSkipFilterMatchesInfrastructureAndAllowsGameAndModClasses() {
         assertTrue(EnumValuesRewriter.shouldSkipClassName("org.spongepowered.asm.mixin.MixinEnvironment"));
         assertTrue(EnumValuesRewriter.shouldSkipClassName("org/spongepowered/asm/mixin/MixinEnvironment"));
