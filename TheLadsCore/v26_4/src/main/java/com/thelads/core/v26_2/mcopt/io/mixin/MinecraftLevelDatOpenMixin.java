@@ -37,11 +37,20 @@ abstract class MinecraftLevelDatOpenMixin {
             if (!Files.isRegularFile(access.getLevelDirectory().oldDataFile())) return false;
             if (!(access.getUnfixedDataTag(false).getValue() instanceof CompoundTag disk)) return false;
             CompoundTag next = data.createTag(null);
-            disk.remove("LastPlayed");
-            next.remove("LastPlayed");
+            // the open-time write stamps LastPlayed and drops singleplayer_uuid; the server's first save sets both again
+            for (String stamp : new String[] {"LastPlayed", "singleplayer_uuid"}) {
+                disk.remove(stamp);
+                next.remove(stamp);
+            }
             boolean same = disk.equals(next);
-            LoggerFactory.getLogger("TheLadsCore").info("Lads: level.dat write on world open {}",
-                same ? "skipped (unchanged)" : "kept (world data changed)");
+            if (same) {
+                LoggerFactory.getLogger("TheLadsCore").info("Lads: level.dat write on world open skipped (unchanged)");
+            } else {
+                java.util.Set<String> keys = new java.util.TreeSet<>(disk.keySet());
+                keys.addAll(next.keySet());
+                keys.removeIf(key -> java.util.Objects.equals(disk.get(key), next.get(key)));
+                LoggerFactory.getLogger("TheLadsCore").info("Lads: level.dat write on world open kept (world data changed: {})", keys);
+            }
             return same;
         } catch (IOException | RuntimeException e) {
             return false; // new or unreadable level.dat: vanilla writes it
