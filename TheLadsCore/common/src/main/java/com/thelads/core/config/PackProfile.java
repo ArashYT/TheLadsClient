@@ -26,7 +26,8 @@ public final class PackProfile {
         "Toggle Sprint & Sneak", "Zoom", "AutoReconnect", "ConfirmDisconnect", "KillBanner",
         "Cosmetics", "DiscordRPC", "Lads Badge", "Link Preview", "PingView",
         "Audio Engine", "Flashback Settings", "Schematic Visualizer", "XaeroWorldmap",
-        "FPS", "Minimap", "Coordinates", OldAnimationsModule.NAME);
+        "FPS", "Minimap", "Coordinates", OldAnimationsModule.NAME,
+        "Scoreboard", "VerticalBobbing");
     /** The pack's HUD elements that are on: the player cannot switch, move or set them (every other HUD element is left out above). */
     private static final Set<String> HUD_ON = Set.of("FPS", "Minimap", "Coordinates");
     /** The pack's purple: HUD text and the accents of game messages in chat. */
@@ -41,6 +42,8 @@ public final class PackProfile {
     static final String KILL_BANNER_VOLUME_MARKER = "pack-defaults-3";
     /** The hotbar raised 10 pixels, added later the same way. */
     static final String RAISED_MARKER = "pack-defaults-4";
+    /** The sidebar with no background and a text shadow, and the vertical view bob, added later the same way. */
+    static final String SIDEBAR_BOB_MARKER = "pack-defaults-5";
 
     private static volatile String id = System.getProperty("lads.packProfile", "");
 
@@ -113,7 +116,9 @@ public final class PackProfile {
         boolean needsFirst = !Files.exists(first), needsAnimations = !Files.exists(animations), needsKillVolume = !Files.exists(killVolume);
         Path raised = config.resolveSibling(RAISED_MARKER);
         boolean needsRaised = !Files.exists(raised);
-        if (!needsFirst && !needsAnimations && !needsKillVolume && !needsRaised) return;
+        Path sidebarBob = config.resolveSibling(SIDEBAR_BOB_MARKER);
+        boolean needsSidebarBob = !Files.exists(sidebarBob);
+        if (!needsFirst && !needsAnimations && !needsKillVolume && !needsRaised && !needsSidebarBob) return;
         ModuleManager modules = ModuleManager.getInstance();
         if (needsKillVolume) ((SliderOption) modules.getModule("KillBanner").getOption("Volume")).setValue(1.0);
         if (needsFirst) {
@@ -129,6 +134,13 @@ public final class PackProfile {
             modules.getModule(RaisedModule.NAME).setEnabled(true);
             ((SliderOption) modules.getModule(RaisedModule.NAME).getOption("Hotbar")).setValue(10);
         }
+        if (needsSidebarBob) {
+            Module sidebar = modules.getModule("Scoreboard");
+            sidebar.setEnabled(true);
+            ((DropdownOption) sidebar.getOption("Background")).reset(); // Off
+            ((BoolOption) sidebar.getOption("Text Shadow")).set(true);
+            modules.getModule("VerticalBobbing").setEnabled(true);
+        }
         ConfigManager.save();
         try {
             Files.createDirectories(first.getParent());
@@ -136,6 +148,7 @@ public final class PackProfile {
             if (needsAnimations) Files.writeString(animations, "applied\n");
             if (needsKillVolume) Files.writeString(killVolume, "applied\n");
             if (needsRaised) Files.writeString(raised, "applied\n");
+            if (needsSidebarBob) Files.writeString(sidebarBob, "applied\n");
         } catch (IOException e) {
             System.err.println("[Lads] could not mark the pack defaults as applied: " + e);
         }

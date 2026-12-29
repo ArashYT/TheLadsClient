@@ -22,7 +22,8 @@ class PackProfileSunflowerTest {
     @Test void anInstallWithTheEarlierDefaultsGetsTheNewLookAndKeepsItsHotbarAfterwards(@TempDir Path dir) throws Exception {
         PackProfile.setForTest("arash-ryleigh");
         Path config = dir.resolve("thelads_config.json");
-        Files.writeString(config, "{\"modules\":{\"FPS\":{\"useGlobalColor\":false,\"customColor\":-1}},"
+        Files.writeString(config, "{\"modules\":{\"FPS\":{\"useGlobalColor\":false,\"customColor\":-1},"
+            + "\"Scoreboard\":{\"enabled\":false,\"options\":{\"Background\":1,\"Text Shadow\":false}},\"VerticalBobbing\":{\"enabled\":false}},"
             + "\"hud\":{\"textShadow\":false,\"hudFpsCapEnabled\":false,\"hudFpsLimit\":240}}");
         for (String marker : new String[] {PackProfile.DEFAULTS_MARKER, PackProfile.ANIMATIONS_MARKER, PackProfile.KILL_BANNER_VOLUME_MARKER})
             Files.writeString(dir.resolve(marker), "applied\n");
@@ -35,6 +36,14 @@ class PackProfileSunflowerTest {
             assertEquals(10.0, hotbar.getValue());
             assertTrue(modules.getModule(RaisedModule.NAME).isEnabledSetting());
             assertTrue(Files.exists(dir.resolve(PackProfile.RAISED_MARKER)));
+
+            Module sidebar = modules.getModule("Scoreboard");
+            assertTrue(PackProfile.allows("Scoreboard") && PackProfile.allows("VerticalBobbing"));
+            assertTrue(sidebar.isEnabledSetting());
+            assertEquals("Off", ((DropdownOption) sidebar.getOption("Background")).getValue());
+            assertTrue(((BoolOption) sidebar.getOption("Text Shadow")).get());
+            assertTrue(modules.getModule("VerticalBobbing").isEnabledSetting());
+            assertTrue(Files.exists(dir.resolve(PackProfile.SIDEBAR_BOB_MARKER)));
 
             assertEquals(PackProfile.PURPLE, hud.getGlobalColor());
             assertTrue(hud.isTextShadow());
