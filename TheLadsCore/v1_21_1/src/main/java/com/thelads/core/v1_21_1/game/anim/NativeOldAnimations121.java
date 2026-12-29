@@ -364,16 +364,17 @@ public final class NativeOldAnimations121 {
     }
 
     /**
-     * PlayerModel.setupAnim, right after vanilla's pose: 1.7's sword-blocking arm only pitches; vanilla's block also turns it 30°
-     * inward. Both arms are kept for {@link #reapplyBlockingArms}.
+     * PlayerModel.setupAnim, right after vanilla's pose: the sword arm gets 1.7's blocking pose, pitch only.
+     * Both arms are kept for {@link #reapplyBlockingArms}.
      */
     public static void blockingArm(LivingEntity entity, HumanoidModel<?> model) {
         blockingModel = null;
         if (!(entity instanceof AbstractClientPlayer) || !active(Feature.THIRD_PERSON) || !swordBlocking(entity)) return;
         boolean right = entity.getMainArm() == HumanoidArm.RIGHT;
         ModelPart arm = right ? model.rightArm : model.leftArm;
-        // Remove exactly vanilla's block yaw (-30° on the right arm, +30° on the left): the swing and crouch added after it stay.
-        arm.yRot += OldAnimations.BLOCKING_ARM_YAW - (right ? -1 : 1) * (float) Math.PI / 6;
+        // Vanilla poses only the arm using the item (the shield's), so the sword arm gets the block's pitch here; 1.7 has no yaw.
+        arm.xRot -= 0.9424779F;
+        arm.yRot += OldAnimations.BLOCKING_ARM_YAW;
         ModelPart[] arms = {model.rightArm, model.leftArm};
         for (int i = 0; i < 2; i++) {
             BLOCKING_ARMS[i * 3] = arms[i].xRot;
