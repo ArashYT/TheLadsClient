@@ -1,5 +1,6 @@
 package com.thelads.core.v26_2.mixin;
 
+import com.thelads.core.v26_2.mcopt.frame.FrameMixinPlugin;
 import java.util.List;
 import java.util.Set;
 import net.fabricmc.loader.api.FabricLoader;
@@ -36,6 +37,9 @@ public final class MainMixinPlugin26 implements IMixinConfigPlugin {
         if ("RentitiesLevelRendererMixin".equals(simple) || "RentitiesModelFeatureMixin".equals(simple)) {
             LOGGER.info("[Lads] skipped inert mixin {} (Rentities disabled on 26.4)", simple);
             return false;
+        }
+        if ("EntityRenderDispatcherMixin".equals(simple) && FrameMixinPlugin.ENTITY_CULL_FAST) {
+            return false; // replaced by mcopt/frame's EntityCullNoBoxMixin (lads.entityCullFast)
         }
         if ("PlayerChunkSenderMixin26".equals(simple) && c2me) {
             LOGGER.info("[Lads] skipped inert mixin {} (c2me loaded)", simple);

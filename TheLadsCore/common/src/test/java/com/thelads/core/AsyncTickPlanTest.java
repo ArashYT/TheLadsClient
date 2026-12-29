@@ -56,7 +56,7 @@ class AsyncTickPlanTest {
 
     @Test void threadsLeaveCoresForRenderAndServerThreads() {
         var module = new AsyncModule();
-        assertTrue(module.isEnabled(), "on by default (1.7.0 decision); it still falls back to normal ticking on its own");
+        assertFalse(module.isEnabled(), "opt-in: parallel ticking changes tick and RNG order");
         assertEquals(6, module.threads(8));
         assertEquals(2, module.threads(4));
         assertEquals(1, module.threads(2));

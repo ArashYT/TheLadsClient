@@ -70,10 +70,7 @@ public final class FramePacer {
         long entry = clock.getAsLong();
         frames++;
         if (previousDone.getAsBoolean()) { // the GPU already caught up: CPU-bound or capped, nothing queued to skip
-            paced = false;
-            lastFrameStart = -1; // capped or CPU-bound frames say nothing about what the wait costs
-            lastAnchor = previousDoneAt = -1;
-            startedAt = entry;
+            unpaced(entry);
             return 0;
         }
         // The frame before last finishing is the anchor; while more than one frame is queued this first drains it to one.
@@ -101,6 +98,19 @@ public final class FramePacer {
             lastFrameStart = now;
         }
         return now - entry;
+    }
+
+    /** Instead of {@link #frameStart} when a frame cap already slept for this frame: no wait, whatever the GPU still draws. */
+    public void frameCapped() {
+        frames++;
+        unpaced(clock.getAsLong());
+    }
+
+    private void unpaced(long now) {
+        paced = false;
+        lastFrameStart = -1; // capped or CPU-bound frames say nothing about what the wait costs
+        lastAnchor = previousDoneAt = -1;
+        startedAt = now;
     }
 
     /** Right before the frame is presented, before its own fence is made: previousDone = the last frame's fence signalled. */

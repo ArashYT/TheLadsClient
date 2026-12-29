@@ -75,7 +75,7 @@ public final class LightPollBudget {
             return ran;
         }
 
-        int minFloor = Math.min(size, MIN_UPDATES_PER_POLL);
+        int minFloor = Math.min(size, Math.max(MIN_UPDATES_PER_POLL, size / 10));
         long deadline = nanoClock.getAsLong() + Math.max(0L, budgetNanos);
         int ran = 0;
         while (ran < size) {

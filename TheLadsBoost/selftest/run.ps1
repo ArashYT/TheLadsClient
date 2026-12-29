@@ -66,6 +66,12 @@ Check "perJar warm cache valid" ($r6warm.Out -match 'key ok' -and $r6warm.Orig -
 Set-Content "$t\game\config\foo.mixins.properties" "x=2"
 $r6b = Run "run6b mixin config changed" @()
 Check "mixin config change -> env key mismatch" ($r6b.Out -match 'key mismatch')
+$r6p = Run "run6p lads.* property added" @("-Dlads.gen.ruleFold=false")
+Check "lads.* property change -> env key mismatch" ($r6p.Out -match 'key mismatch')
+$r6q = Run "run6q ignored lads properties" @("-Dlads.gen.ruleFold=false", "-Dlads.modpack=x", "-Dlads.modsync.host=y")
+Check "lads.modpack/modsync are not part of the key" ($r6q.Out -match 'key ok')
+$r6r = Run "run6r properties gone again" @()
+Check "lads.* property removed -> env key mismatch" ($r6r.Out -match 'key mismatch')
 
 # jar set + seedDir tests with real zip jars
 Add-Type -AssemblyName System.IO.Compression

@@ -19,12 +19,13 @@ import org.slf4j.LoggerFactory;
  */
 public final class EnumValuesHook {
     private static final Logger LOGGER = LoggerFactory.getLogger("TheLadsCore");
+    private static final boolean ENABLED = Boolean.parseBoolean(System.getProperty("lads.enumValues", "true"));
     private static boolean installed, reported;
 
     private EnumValuesHook() {}
 
     public static void install() {
-        if (FabricLoader.getInstance().isModLoaded("jasione") || FabricLoader.getInstance().isModLoaded("extensibleenums")
+        if (!ENABLED || FabricLoader.getInstance().isModLoaded("jasione") || FabricLoader.getInstance().isModLoaded("extensibleenums")
                 || !ConfigManager.savedEnabled("Jasione", true)) return;
         try {
             ClassLoader knot = EnumValuesHook.class.getClassLoader();
