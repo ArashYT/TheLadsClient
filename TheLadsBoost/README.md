@@ -61,7 +61,7 @@ Self-test: `powershell -File selftest/run.ps1` (plain JVM, fake KnotClassDelegat
 ## Key (SHA-256, any change -> cache and order ignored and rebuilt)
 
 java.version + java.vm.version; files directly in `<gameDir>/config` ending `mixins.properties` or containing `mixin`;
-`lads.boost.salt`; agent version (`agent=8`, bump when cache semantics change); plus the content (file name, sha256) of every
+`lads.boost.salt`; `-Dlads.*` system properties (not `lads.boost.*`, `lads.modsync.*`, `lads.modpack`); agent version (`agent=8`, bump when cache semantics change); plus the content (file name, sha256) of every
 class-path entry, game jar and `.jar`/`.zip` under the mods dir(s). Path, size and mtime only save the hashing.
 
 Any added, removed, changed or disabled jar drops the whole cache, and a seed is used only for the same jar set. Until

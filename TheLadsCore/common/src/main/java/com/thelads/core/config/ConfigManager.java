@@ -976,6 +976,13 @@ public class ConfigManager {
         writeAtomic(configFile, json);
 
         if (explicitTestFile != null || testConfigFile != null) return;
+        Boolean async = null;
+        try {
+            JsonObject root = GSON.fromJson(json, JsonObject.class);
+            async = PackProfile.allows(com.thelads.core.modules.AsyncModule.NAME) && bool(root.get(ASYNC_OPT_IN_FLAG))
+                && bool(legacy(root, "modules", com.thelads.core.modules.AsyncModule.NAME, "enabled"));
+            writeMixinGates(gatesDir(configFile), async);
+        } catch (Exception ignored) {}
 
         // Mirror to shared, global root, local instance, and all other Lads Client instances
         try {
@@ -984,9 +991,35 @@ public class ConfigManager {
                 Path targetPath = target.toPath().toAbsolutePath().normalize();
                 if (!targetPath.equals(primaryPath)) {
                     writeAtomic(target, json);
+                    if (async != null) writeMixinGates(gatesDir(target), async);
                 }
             }
         } catch (Exception ignored) {}
+    }
+
+    /** The game's {@code config} folder for a config json: {@code <game>/config}, a pack's json already sits below it. */
+    private static File gatesDir(File json) {
+        File parent = json.getAbsoluteFile().getParentFile();
+        return "thelads-pack".equals(parent.getName()) ? parent.getParentFile() : new File(parent, "config");
+    }
+
+    /**
+     * Saved state that decides which mixins apply, where the launcher's class cache (TheLadsBoost) keys on it: files in the
+     * game's {@code config} folder with "mixin" in the name. Written only on change, never into a folder that doesn't exist.
+     * True when the file held the other value.
+     */
+    public static boolean writeMixinGates(File configDir, boolean async) {
+        try {
+            if (!configDir.isDirectory()) return false;
+            File file = new File(configDir, "thelads-mixin-gates.properties");
+            String content = "async=" + async + "\n";
+            boolean existed = file.isFile();
+            if (existed && content.equals(Files.readString(file.toPath(), StandardCharsets.UTF_8))) return false;
+            writeAtomic(file, content);
+            return existed;
+        } catch (Exception e) {
+            return false; // never break saving or launching
+        }
     }
 
     private static void writeAtomic(File destinationFile, String content) {
