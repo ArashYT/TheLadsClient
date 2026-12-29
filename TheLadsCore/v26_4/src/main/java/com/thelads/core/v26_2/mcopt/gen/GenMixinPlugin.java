@@ -9,8 +9,8 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 /** World generation switches. A switched-off piece is not applied at all, so the vanilla code runs untouched. */
 public final class GenMixinPlugin implements IMixinConfigPlugin {
     /**
-     * Opt-in: terrain stays bit-identical and about 3.5 % more chunks come out of a long flight, but on a 6-core laptop the
-     * frame rate during that flight measured 8 to 10 % lower (docs/research/mcopt-2026-12-28/RESULTS.md).
+     * Opt-in: terrain stays bit-identical and about 3 % more chunks come out of a long flight, but on a 6-core laptop the
+     * frame rate during that flight measured about 6 % lower (docs/research/mcopt-2026-12-28/RESULTS.md).
      */
     public static final boolean RULE_FOLD = Boolean.parseBoolean(System.getProperty("lads.gen.ruleFold", "false"));
     public static final boolean BIOME_ZOOM = Boolean.parseBoolean(System.getProperty("lads.gen.biomeZoom", "true"));
