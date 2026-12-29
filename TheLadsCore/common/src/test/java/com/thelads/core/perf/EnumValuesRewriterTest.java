@@ -182,6 +182,33 @@ class EnumValuesRewriterTest {
         assertTrue(ConfigManager.savedEnabled("Jasione", true), "unreadable config: default");
     }
 
+    @Test void savedReflexModeIsOffUnlessModuleAndSettingAreOn(@TempDir Path dir) throws IOException {
+        File config = dir.resolve("thelads_config.json").toFile();
+        ConfigManager.setTestConfigFile(config);
+        assertEquals(0, ConfigManager.savedReflexMode(), "no config file: off");
+        String json = "{\"modules\":{\"Low Latency\":{\"enabled\":%s,\"options\":{\"NVIDIA Reflex\":%d}}}}";
+        Files.writeString(config.toPath(), String.format(json, true, 1), StandardCharsets.UTF_8);
+        assertEquals(1, ConfigManager.savedReflexMode());
+        Files.writeString(config.toPath(), String.format(json, true, 2), StandardCharsets.UTF_8);
+        assertEquals(2, ConfigManager.savedReflexMode());
+        Files.writeString(config.toPath(), String.format(json, false, 2), StandardCharsets.UTF_8);
+        assertEquals(0, ConfigManager.savedReflexMode(), "module off");
+    }
+
+    @Test void reflexGateFollowsTheSavedSettingAndStaysAbsentAtDefaults(@TempDir Path dir) throws IOException {
+        File gate = dir.resolve("thelads-mixin-gates.properties").toFile();
+        assertFalse(ConfigManager.syncReflexGate(dir.toFile(), 0), "defaults: nothing to write");
+        assertFalse(gate.exists(), "defaults: no gate file");
+        assertTrue(ConfigManager.syncReflexGate(dir.toFile(), 1), "setting turned on outside the game");
+        assertEquals("async=false\nreflex=1\n", Files.readString(gate.toPath(), StandardCharsets.UTF_8));
+        assertFalse(ConfigManager.syncReflexGate(dir.toFile(), 1), "already in step");
+        Files.writeString(gate.toPath(), "async=true\nreflex=1\n", StandardCharsets.UTF_8);
+        assertTrue(ConfigManager.syncReflexGate(dir.toFile(), 2));
+        assertEquals("async=true\nreflex=2\n", Files.readString(gate.toPath(), StandardCharsets.UTF_8), "async line kept");
+        assertTrue(ConfigManager.syncReflexGate(dir.toFile(), 0), "setting turned off again");
+        assertEquals("async=true\nreflex=0\n", Files.readString(gate.toPath(), StandardCharsets.UTF_8));
+    }
+
     @Test void packagePrefixSkipFilterMatchesInfrastructureAndAllowsGameAndModClasses() {
         assertTrue(EnumValuesRewriter.shouldSkipClassName("org.spongepowered.asm.mixin.MixinEnvironment"));
         assertTrue(EnumValuesRewriter.shouldSkipClassName("org/spongepowered/asm/mixin/MixinEnvironment"));

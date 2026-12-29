@@ -26,7 +26,9 @@ public final class AsyncMixinPlugin extends EmbeddedMixinPlugin {
     @Override
     public void onLoad(String mixinPackage) {
         super.onLoad(mixinPackage);
-        apply = supported() && ConfigManager.savedEnabled(AsyncModule.NAME, true);
+        apply = supported() && ConfigManager.savedEnabled(AsyncModule.NAME, false);
+        if (supported() && ConfigManager.writeMixinGates(FabricLoader.getInstance().getConfigDir().toFile(), apply))
+            org.slf4j.LoggerFactory.getLogger("TheLadsCore").warn("Lads Async: setting changed outside the game, the class cache updates on the next start");
     }
 
     @Override

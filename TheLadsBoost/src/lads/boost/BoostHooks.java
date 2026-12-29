@@ -214,12 +214,16 @@ public final class BoostHooks {
     }
 
     // ---------------------------------------------------------------- key
-    /** Portable environment key: JVM version, salt, agent revision, and mixin config file contents (by basename). */
+    /** Portable environment key: JVM version, salt, agent revision, {@code lads.*} properties and mixin config file contents (by basename). */
     static byte[] computeEnvKey(Path game) throws Exception {
         List<String> l = new ArrayList<>();
         l.add("jv=" + System.getProperty("java.version") + "|" + System.getProperty("java.vm.version"));
         l.add("salt=" + System.getProperty("lads.boost.salt", ""));
         l.add("agent=8"); // bump when cache semantics change
+        for (String n : System.getProperties().stringPropertyNames()) { // mixin plugins read these
+            if (n.startsWith("lads.") && !n.startsWith("lads.boost.") && !n.startsWith("lads.modsync.") && !n.equals("lads.modpack"))
+                l.add("prop=" + n + "=" + System.getProperty(n));
+        }
         Path cfg = game.resolve("config");
         if (Files.isDirectory(cfg)) {
             try (DirectoryStream<Path> ds = Files.newDirectoryStream(cfg)) {

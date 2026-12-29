@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "package": "com.thelads.core.v26_2.mcopt.start.mixin",
+  "plugin": "com.thelads.core.v26_2.mcopt.start.StartMixinPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "SodiumExtraConfigWriteMixin",
+    "XaeroLibClientPatreonMixin",
+    "XaeroPatreonWidgetMixin"
+  ],
+  "mixins": [],
+  "injectors": { "defaultRequire": 1 }
+}

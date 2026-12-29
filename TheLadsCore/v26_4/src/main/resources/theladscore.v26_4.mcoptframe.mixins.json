@@ -1,0 +1,9 @@
+{
+  "required": false,
+  "package": "com.thelads.core.v26_2.mcopt.frame.mixin",
+  "plugin": "com.thelads.core.v26_2.mcopt.frame.FrameMixinPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["SingleQuadParticleStyleNoBoxMixin", "ParticleLightNoBoxMixin", "QuadParticleGroupNoBoxMixin", "EntityCullNoBoxMixin"],
+  "mixins": [],
+  "injectors": { "defaultRequire": 1 }
+}

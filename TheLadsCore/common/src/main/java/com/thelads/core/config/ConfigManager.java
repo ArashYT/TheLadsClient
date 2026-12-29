@@ -32,6 +32,8 @@ import java.nio.file.AtomicMoveNotSupportedException;
 public class ConfigManager {
     public static final String PRESET_197_FLAG = "lads197PresetApplied";
     public static final String HUD_1910_FLAG = "hud1910OverrideApplied";
+    /** Without it a saved "Async on" is the old default, not a choice: parallel entity ticking is opt-in. */
+    public static final String ASYNC_OPT_IN_FLAG = "asyncOptIn";
     /** Marks the 1.9.11 one-time Better F3 override (apply1911BetterF3Override). */
     public static final String F3_1911_FLAG = "betterF31911Applied";
     /** Marks the 1.9.12 one-time Keystrokes Clean look override (apply1912KeystrokesOverride). */
@@ -175,6 +177,7 @@ public class ConfigManager {
         json.add(MENU_FOLDS, folds);
         json.addProperty(MENU_LAYOUT, com.thelads.core.client.gui.MenuLayout.current().key());
         json.addProperty(SkinLayersLodMigration.FLAG, true); // marks the 1.9.2 migration of 3D Skin Layers LOD 14 -> 8
+        json.addProperty(ASYNC_OPT_IN_FLAG, true);
         json.addProperty(PRESET_197_FLAG, true); // marks the 1.9.7 one-time preset override
         JsonArray emoteKeys = new JsonArray();
         emoteKeysResolved.forEach(emoteKeys::add);
@@ -281,7 +284,8 @@ public class ConfigManager {
                     // only that module's old default: the native Better F3 keeps its own default until a save that has its 1.7.0 options.
                     boolean legacyBetterF3 = module.getName().equals("BetterF3")
                         && !(moduleJson.get("options") instanceof JsonObject saved && saved.has("Text Shadow"));
-                    if (moduleJson.has("enabled") && !legacyBetterF3) {
+                    boolean oldAsyncDefault = module.getName().equals(com.thelads.core.modules.AsyncModule.NAME) && !bool(json.get(ASYNC_OPT_IN_FLAG));
+                    if (moduleJson.has("enabled") && !legacyBetterF3 && !oldAsyncDefault) {
                         module.setEnabled(moduleJson.get("enabled").getAsBoolean());
                     }
                     if (moduleJson.has("favorite")) {
@@ -895,11 +899,31 @@ public class ConfigManager {
             if (testConfigFile == null && !has197PresetApplied(root)) {
                 return fallback;
             }
+            if (com.thelads.core.modules.AsyncModule.NAME.equals(module) && !bool(root.get(ASYNC_OPT_IN_FLAG))) return false;
             JsonElement enabled = legacy(root, "modules", module, "enabled");
             return enabled == null ? fallback : enabled.getAsBoolean();
         } catch (Exception e) {
             return fallback;
         }
+    }
+
+    /** The saved NVIDIA Reflex choice (0 off, 1 on, 2 on + boost), read before modules exist; 0 while Low Latency is off. */
+    public static int savedReflexMode() {
+        File configFile = getConfigFile();
+        if (!configFile.exists()) return 0;
+        try (InputStreamReader reader = new InputStreamReader(new FileInputStream(configFile), StandardCharsets.UTF_8)) {
+            return reflexMode(GSON.fromJson(reader, JsonObject.class));
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    private static int reflexMode(JsonObject root) {
+        String module = com.thelads.core.modules.LowLatencyModule.NAME;
+        if (!PackProfile.allows(module) || testConfigFile == null && !has197PresetApplied(root)
+            || !bool(legacy(root, "modules", module, "enabled"))) return 0;
+        int mode = number(legacy(root, "modules", module, "options", com.thelads.core.modules.LowLatencyModule.REFLEX));
+        return mode == 1 || mode == 2 ? mode : 0;
     }
 
     /** Writes the config now. Anything {@link #saveLater} still holds is older than this snapshot and is dropped. */
@@ -971,6 +995,15 @@ public class ConfigManager {
         writeAtomic(configFile, json);
 
         if (explicitTestFile != null || testConfigFile != null) return;
+        Boolean async = null;
+        int reflex = 0;
+        try {
+            JsonObject root = GSON.fromJson(json, JsonObject.class);
+            async = PackProfile.allows(com.thelads.core.modules.AsyncModule.NAME) && bool(root.get(ASYNC_OPT_IN_FLAG))
+                && bool(legacy(root, "modules", com.thelads.core.modules.AsyncModule.NAME, "enabled"));
+            reflex = reflexMode(root);
+            writeMixinGates(gatesDir(configFile), async, reflex);
+        } catch (Exception ignored) {}
 
         // Mirror to shared, global root, local instance, and all other Lads Client instances
         try {
@@ -979,9 +1012,56 @@ public class ConfigManager {
                 Path targetPath = target.toPath().toAbsolutePath().normalize();
                 if (!targetPath.equals(primaryPath)) {
                     writeAtomic(target, json);
+                    if (async != null) writeMixinGates(gatesDir(target), async, reflex);
                 }
             }
         } catch (Exception ignored) {}
+    }
+
+    /** The game's {@code config} folder for a config json: {@code <game>/config}, a pack's json already sits below it. */
+    private static File gatesDir(File json) {
+        File parent = json.getAbsoluteFile().getParentFile();
+        return "thelads-pack".equals(parent.getName()) ? parent.getParentFile() : new File(parent, "config");
+    }
+
+    /**
+     * Saved state that decides which mixins apply, where the launcher's class cache (TheLadsBoost) keys on it: files in the
+     * game's {@code config} folder with "mixin" in the name. Written only on change, never into a folder that doesn't exist.
+     * True when the file held the other value.
+     */
+    public static boolean writeMixinGates(File configDir, boolean async) {
+        return writeMixinGates(configDir, async, savedReflexMode());
+    }
+
+    /**
+     * Plugin time: the gate file's reflex line follows the saved setting, also when the config was changed outside the game
+     * (nothing else writes the file before the next save). True when it was rewritten: the mixins follow one start later.
+     */
+    public static boolean syncReflexGate(File configDir, int reflex) {
+        try {
+            File file = new File(configDir, "thelads-mixin-gates.properties");
+            String old = file.isFile() ? Files.readString(file.toPath(), StandardCharsets.UTF_8) : "";
+            if (old.contains("reflex=" + reflex + "\n") || reflex == 0 && !old.contains("reflex=")) return false;
+            writeMixinGates(configDir, old.contains("async=true"), reflex);
+            return true;
+        } catch (Exception e) {
+            return false; // never break launching
+        }
+    }
+
+    private static boolean writeMixinGates(File configDir, boolean async, int reflex) {
+        try {
+            if (!configDir.isDirectory()) return false;
+            File file = new File(configDir, "thelads-mixin-gates.properties");
+            String content = "async=" + async + "\nreflex=" + reflex + "\n";
+            boolean existed = file.isFile();
+            if (!existed && !async && reflex == 0) return false; // no file = the defaults, so an update costs no second cache rebuild
+            if (existed && content.equals(Files.readString(file.toPath(), StandardCharsets.UTF_8))) return false;
+            writeAtomic(file, content);
+            return existed;
+        } catch (Exception e) {
+            return false; // never break saving or launching
+        }
     }
 
     private static void writeAtomic(File destinationFile, String content) {

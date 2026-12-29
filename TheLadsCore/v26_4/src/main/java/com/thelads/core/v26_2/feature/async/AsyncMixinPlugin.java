@@ -27,7 +27,10 @@ public final class AsyncMixinPlugin extends EmbeddedMixinPlugin {
     @Override
     public void onLoad(String mixinPackage) {
         super.onLoad(mixinPackage);
-        apply = supported() && ConfigManager.savedEnabled(AsyncModule.NAME, true);
+        boolean saved = supported() && ConfigManager.savedEnabled(AsyncModule.NAME, false);
+        apply = saved;
+        if (supported() && ConfigManager.writeMixinGates(FabricLoader.getInstance().getConfigDir().toFile(), saved))
+            LoggerFactory.getLogger("TheLadsCore").warn("Lads Async: setting changed outside the game, the class cache updates on the next start");
         if (!apply) {
             String reason = FabricLoader.getInstance().isModLoaded("c2me") ? "c2me loaded"
                 : FabricLoader.getInstance().isModLoaded("async") ? "external async mod loaded"

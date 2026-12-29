@@ -2,6 +2,7 @@ package com.thelads.core.v26_2.feature;
 
 import com.thelads.core.v26_2.embedded.EmbeddedMods;
 import com.thelads.core.v26_2.embedded.EmbeddedMixinPlugin;
+import com.thelads.core.v26_2.mcopt.frame.FrameMixinPlugin;
 import java.nio.file.Files;
 import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.LoggerFactory;
@@ -29,6 +30,11 @@ public final class ParticleCoreMixinPlugin extends EmbeddedMixinPlugin {
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         if (!super.shouldApplyMixin(targetClassName, mixinClassName) || !EmbeddedMods.active("particlecore") || !EmbeddedMods.active("particle-core")) {
+            return false;
+        }
+        // lads.particleNoBox: these three are replaced by their NoBox variants in mcopt/frame.
+        if (FrameMixinPlugin.PARTICLE_NO_BOX && (mixinClassName.endsWith(".particlecore.SingleQuadParticleStyleMixin")
+                || mixinClassName.endsWith(".particlecore.ParticleLightMixin") || mixinClassName.endsWith(".particlecore.QuadParticleGroupMixin"))) {
             return false;
         }
         if (skipQuadWithSodium && mixinClassName.endsWith(".QuadParticleRenderStateMixin")) {
