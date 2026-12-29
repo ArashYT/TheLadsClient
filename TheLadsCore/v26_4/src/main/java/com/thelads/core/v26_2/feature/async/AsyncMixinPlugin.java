@@ -27,7 +27,7 @@ public final class AsyncMixinPlugin extends EmbeddedMixinPlugin {
     @Override
     public void onLoad(String mixinPackage) {
         super.onLoad(mixinPackage);
-        apply = supported() && ConfigManager.savedEnabled(AsyncModule.NAME, true);
+        apply = supported() && ConfigManager.savedEnabled(AsyncModule.NAME, false);
         if (!apply) {
             String reason = FabricLoader.getInstance().isModLoaded("c2me") ? "c2me loaded"
                 : FabricLoader.getInstance().isModLoaded("async") ? "external async mod loaded"

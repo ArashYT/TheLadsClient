@@ -1,8 +1,9 @@
 {
   "required": false,
   "package": "com.thelads.core.v26_2.mcopt.sodium.mixin",
+  "plugin": "com.thelads.core.v26_2.mcopt.sodium.SodiumMixinPlugin",
   "compatibilityLevel": "JAVA_25",
-  "client": [],
+  "client": ["BiomeSliceLazyMixin", "SectionCacheSweepMixin"],
   "mixins": [],
   "injectors": { "defaultRequire": 1 }
 }

@@ -32,6 +32,8 @@ import java.nio.file.AtomicMoveNotSupportedException;
 public class ConfigManager {
     public static final String PRESET_197_FLAG = "lads197PresetApplied";
     public static final String HUD_1910_FLAG = "hud1910OverrideApplied";
+    /** Without it a saved "Async on" is the old default, not a choice: parallel entity ticking is opt-in. */
+    public static final String ASYNC_OPT_IN_FLAG = "asyncOptIn";
     /** Marks the 1.9.11 one-time Better F3 override (apply1911BetterF3Override). */
     public static final String F3_1911_FLAG = "betterF31911Applied";
     /** Marks the 1.9.12 one-time Keystrokes Clean look override (apply1912KeystrokesOverride). */
@@ -175,6 +177,7 @@ public class ConfigManager {
         json.add(MENU_FOLDS, folds);
         json.addProperty(MENU_LAYOUT, com.thelads.core.client.gui.MenuLayout.current().key());
         json.addProperty(SkinLayersLodMigration.FLAG, true); // marks the 1.9.2 migration of 3D Skin Layers LOD 14 -> 8
+        json.addProperty(ASYNC_OPT_IN_FLAG, true);
         json.addProperty(PRESET_197_FLAG, true); // marks the 1.9.7 one-time preset override
         JsonArray emoteKeys = new JsonArray();
         emoteKeysResolved.forEach(emoteKeys::add);
@@ -281,7 +284,8 @@ public class ConfigManager {
                     // only that module's old default: the native Better F3 keeps its own default until a save that has its 1.7.0 options.
                     boolean legacyBetterF3 = module.getName().equals("BetterF3")
                         && !(moduleJson.get("options") instanceof JsonObject saved && saved.has("Text Shadow"));
-                    if (moduleJson.has("enabled") && !legacyBetterF3) {
+                    boolean oldAsyncDefault = module.getName().equals(com.thelads.core.modules.AsyncModule.NAME) && !bool(json.get(ASYNC_OPT_IN_FLAG));
+                    if (moduleJson.has("enabled") && !legacyBetterF3 && !oldAsyncDefault) {
                         module.setEnabled(moduleJson.get("enabled").getAsBoolean());
                     }
                     if (moduleJson.has("favorite")) {
@@ -895,6 +899,7 @@ public class ConfigManager {
             if (testConfigFile == null && !has197PresetApplied(root)) {
                 return fallback;
             }
+            if (com.thelads.core.modules.AsyncModule.NAME.equals(module) && !bool(root.get(ASYNC_OPT_IN_FLAG))) return false;
             JsonElement enabled = legacy(root, "modules", module, "enabled");
             return enabled == null ? fallback : enabled.getAsBoolean();
         } catch (Exception e) {
