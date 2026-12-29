@@ -378,17 +378,17 @@ public final class NativeOldAnimations {
     }
 
     /**
-     * PlayerModel.setupAnim, right after vanilla's pose: 1.7's sword-blocking arm only pitches; vanilla's block also follows the
-     * head and turns 30° in. Both arms are kept for {@link #reapplyBlockingArms}.
+     * PlayerModel.setupAnim, right after vanilla's pose: the sword arm gets 1.7's blocking pose, pitch only.
+     * Both arms are kept for {@link #reapplyBlockingArms}.
      */
     public static void blockingArm(HumanoidRenderState state, HumanoidModel<?> model) {
         blockingModel = null;
         if ((((State) state).lads$oldAnimations() & SWORD_BLOCK) == 0) return;
         boolean right = state.mainArm == HumanoidArm.RIGHT;
         ModelPart arm = right ? model.rightArm : model.leftArm;
-        // Remove exactly vanilla poseBlockingArm's extra terms; the swing and crouch added after it stay.
-        arm.xRot -= Math.clamp(model.head.xRot, -1.3962634F, 0.43633232F);
-        arm.yRot += OldAnimations.BLOCKING_ARM_YAW - (right ? -30 : 30) * Mth.DEG_TO_RAD - Math.clamp(model.head.yRot, -0.5235988F, 0.5235988F);
+        // Vanilla poses only the arm using the item (the shield's), so the sword arm gets the block's pitch here; 1.7 has no yaw.
+        arm.xRot -= 0.9424779F;
+        arm.yRot += OldAnimations.BLOCKING_ARM_YAW;
         ModelPart[] arms = {model.rightArm, model.leftArm};
         for (int i = 0; i < 2; i++) {
             BLOCKING_ARMS[i * 3] = arms[i].xRot;
