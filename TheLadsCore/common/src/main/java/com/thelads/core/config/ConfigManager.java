@@ -907,6 +907,25 @@ public class ConfigManager {
         }
     }
 
+    /** The saved NVIDIA Reflex choice (0 off, 1 on, 2 on + boost), read before modules exist; 0 while Low Latency is off. */
+    public static int savedReflexMode() {
+        File configFile = getConfigFile();
+        if (!configFile.exists()) return 0;
+        try (InputStreamReader reader = new InputStreamReader(new FileInputStream(configFile), StandardCharsets.UTF_8)) {
+            return reflexMode(GSON.fromJson(reader, JsonObject.class));
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    private static int reflexMode(JsonObject root) {
+        String module = com.thelads.core.modules.LowLatencyModule.NAME;
+        if (!PackProfile.allows(module) || testConfigFile == null && !has197PresetApplied(root)
+            || !bool(legacy(root, "modules", module, "enabled"))) return 0;
+        int mode = number(legacy(root, "modules", module, "options", com.thelads.core.modules.LowLatencyModule.REFLEX));
+        return mode == 1 || mode == 2 ? mode : 0;
+    }
+
     /** Writes the config now. Anything {@link #saveLater} still holds is older than this snapshot and is dropped. */
     /** Whether this game version already had its one-time Emotes key clash fix (EmoteKeys). */
     public static boolean emoteKeyClashResolved(String version) { return emoteKeysResolved.contains(version); }
@@ -977,11 +996,13 @@ public class ConfigManager {
 
         if (explicitTestFile != null || testConfigFile != null) return;
         Boolean async = null;
+        int reflex = 0;
         try {
             JsonObject root = GSON.fromJson(json, JsonObject.class);
             async = PackProfile.allows(com.thelads.core.modules.AsyncModule.NAME) && bool(root.get(ASYNC_OPT_IN_FLAG))
                 && bool(legacy(root, "modules", com.thelads.core.modules.AsyncModule.NAME, "enabled"));
-            writeMixinGates(gatesDir(configFile), async);
+            reflex = reflexMode(root);
+            writeMixinGates(gatesDir(configFile), async, reflex);
         } catch (Exception ignored) {}
 
         // Mirror to shared, global root, local instance, and all other Lads Client instances
@@ -991,7 +1012,7 @@ public class ConfigManager {
                 Path targetPath = target.toPath().toAbsolutePath().normalize();
                 if (!targetPath.equals(primaryPath)) {
                     writeAtomic(target, json);
-                    if (async != null) writeMixinGates(gatesDir(target), async);
+                    if (async != null) writeMixinGates(gatesDir(target), async, reflex);
                 }
             }
         } catch (Exception ignored) {}
@@ -1009,10 +1030,14 @@ public class ConfigManager {
      * True when the file held the other value.
      */
     public static boolean writeMixinGates(File configDir, boolean async) {
+        return writeMixinGates(configDir, async, savedReflexMode());
+    }
+
+    private static boolean writeMixinGates(File configDir, boolean async, int reflex) {
         try {
             if (!configDir.isDirectory()) return false;
             File file = new File(configDir, "thelads-mixin-gates.properties");
-            String content = "async=" + async + "\n";
+            String content = "async=" + async + "\nreflex=" + reflex + "\n";
             boolean existed = file.isFile();
             if (existed && content.equals(Files.readString(file.toPath(), StandardCharsets.UTF_8))) return false;
             writeAtomic(file, content);

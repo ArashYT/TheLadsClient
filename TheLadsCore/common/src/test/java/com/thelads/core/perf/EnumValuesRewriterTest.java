@@ -182,6 +182,19 @@ class EnumValuesRewriterTest {
         assertTrue(ConfigManager.savedEnabled("Jasione", true), "unreadable config: default");
     }
 
+    @Test void savedReflexModeIsOffUnlessModuleAndSettingAreOn(@TempDir Path dir) throws IOException {
+        File config = dir.resolve("thelads_config.json").toFile();
+        ConfigManager.setTestConfigFile(config);
+        assertEquals(0, ConfigManager.savedReflexMode(), "no config file: off");
+        String json = "{\"modules\":{\"Low Latency\":{\"enabled\":%s,\"options\":{\"NVIDIA Reflex\":%d}}}}";
+        Files.writeString(config.toPath(), String.format(json, true, 1), StandardCharsets.UTF_8);
+        assertEquals(1, ConfigManager.savedReflexMode());
+        Files.writeString(config.toPath(), String.format(json, true, 2), StandardCharsets.UTF_8);
+        assertEquals(2, ConfigManager.savedReflexMode());
+        Files.writeString(config.toPath(), String.format(json, false, 2), StandardCharsets.UTF_8);
+        assertEquals(0, ConfigManager.savedReflexMode(), "module off");
+    }
+
     @Test void packagePrefixSkipFilterMatchesInfrastructureAndAllowsGameAndModClasses() {
         assertTrue(EnumValuesRewriter.shouldSkipClassName("org.spongepowered.asm.mixin.MixinEnvironment"));
         assertTrue(EnumValuesRewriter.shouldSkipClassName("org/spongepowered/asm/mixin/MixinEnvironment"));

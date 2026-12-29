@@ -86,7 +86,7 @@ public final class Reflex {
 
     /**
      * 0 off, 1 on, 2 on + boost, from the next frame on. Works without a restart or a new swapchain when the game was started with
-     * -Dlads.reflex=on|boost (or -Dlads.antilag=on); otherwise the device lacks the extension and only a restart helps.
+     * Reflex on (saved setting or -Dlads.reflex=on|boost, or -Dlads.antilag=on); otherwise the device lacks the extension and only a restart helps.
      */
     public static void setMode(int newMode) {
         wanted = Math.max(0, Math.min(2, newMode));
