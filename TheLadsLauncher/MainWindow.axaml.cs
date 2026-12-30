@@ -614,8 +614,9 @@ public partial class MainWindow : Window
         Fill(ExperiencesService.LadsSmpReborn, HomeLadsSmpCard, HomeLadsSmpStatus, HomeLadsSmpBtn);
         Fill(ExperiencesService.ArashRyleigh, HomeArashRyleighCard, HomeArashRyleighStatus, HomeArashRyleighBtn);
         Fill(ExperiencesService.ZeroSmp, HomeZeroSmpCard, HomeZeroSmpStatus, HomeZeroSmpBtn);
+        Fill(ExperiencesService.Recording, HomeRecordingCard, HomeRecordingStatus, HomeRecordingBtn);
         // Invite-only cards are hidden unless allowed: lay the visible cards out in order.
-        var cards = new[] { HomeNetworkCard, HomeLadsSmpCard, HomeArashRyleighCard, HomeZeroSmpCard }.Where(c => c.IsVisible).ToList();
+        var cards = new[] { HomeNetworkCard, HomeLadsSmpCard, HomeArashRyleighCard, HomeZeroSmpCard, HomeRecordingCard }.Where(c => c.IsVisible).ToList();
         HomeCards.ColumnDefinitions.Clear();
         for (int i = 0; i < cards.Count; i++)
         {
@@ -627,6 +628,7 @@ public partial class MainWindow : Window
     private void HomeLadsSmp_Click(object? sender, RoutedEventArgs e) => ExperiencesPage.StartExperience(ExperiencesService.LadsSmpReborn);
     private void HomeArashRyleigh_Click(object? sender, RoutedEventArgs e) => ExperiencesPage.StartExperience(ExperiencesService.ArashRyleigh);
     private void HomeZeroSmp_Click(object? sender, RoutedEventArgs e) => ExperiencesPage.StartExperience(ExperiencesService.ZeroSmp);
+    private void HomeRecording_Click(object? sender, RoutedEventArgs e) => ExperiencesPage.StartExperience(ExperiencesService.Recording);
 
     private void UpdateHeroLastPlayed()
     {

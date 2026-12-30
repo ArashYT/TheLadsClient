@@ -367,6 +367,23 @@ public class VersionAndInstallationTests
         Assert.Equal(before, File.ReadAllBytes(foreign));
     }
 
+    [Theory]
+    [InlineData("26.4")]
+    [InlineData("26.4.1")]
+    public async Task A264CoreDeclaringTheHotfixInstallsForBoth(string version)
+    {
+        using var dir = new TestDirectory();
+        string source = Path.Combine(dir.Path, "game-mods", "26.4", "theladscore.jar");
+        Directory.CreateDirectory(Path.GetDirectoryName(source)!);
+        using (var zip = ZipFile.Open(source, ZipArchiveMode.Create))
+        using (var writer = new StreamWriter(zip.CreateEntry("fabric.mod.json").Open()))
+            writer.Write(JsonSerializer.Serialize(new { schemaVersion = 1, id = "theladscore", version = "test", depends = new { minecraft = ">=26.4 <=26.4.1" } }));
+
+        string game = Path.Combine(dir.Path, "game");
+        Assert.True(await BundledModInstaller.InstallAsync(dir.Path, game, version));
+        Assert.True(File.Exists(Path.Combine(game, "mods", "theladscore.jar")));
+    }
+
     private static void CreateMod(string path, string id, string version)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
@@ -386,11 +403,26 @@ public class VersionAndInstallationTests
     }
 
     [Fact]
+    public void Hotfix2641RunsThe264CoreOnJava25AndLoader0201()
+    {
+        Assert.Equal("26.4", GameVersionPolicy.CoreBundleVersion("26.4.1"));
+        Assert.Equal("26.4", GameVersionPolicy.CoreBundleVersion("26.4"));
+        Assert.Equal("26.3", GameVersionPolicy.CoreBundleVersion("26.3"));
+        Assert.Equal(25, GameVersionPolicy.GetRequiredJavaMajor("26.4.1"));
+        Assert.Equal("0.20.1", GameVersionPolicy.DefaultFabricLoader("26.4.1"));
+        Assert.True(GraphicsRenderer.SupportsVulkan("26.4.1"));
+        Assert.True(StartupBoost.Supports("26.4.1"));
+        // Modpack-only: no built-in profile of its own.
+        Assert.False(GameVersionPolicy.RequiresBundledCore("26.4.1"));
+        Assert.DoesNotContain("26.4.1", ProfileTools.PlayableVersions);
+    }
+
+    [Fact]
     public void ModrinthGameVersionsAreSortedDescending()
     {
         var versions = GameVersionPolicy.ModrinthGameVersions;
         Assert.NotEmpty(versions);
-        Assert.Equal("26.4", versions[0]);
+        Assert.Equal("26.4.1", versions[0]);
         Assert.Equal("1.7.10", versions[^1]);
 
         for (int i = 0; i < versions.Length - 1; i++)

@@ -33,7 +33,8 @@ public static class BundledModInstaller
             System.Diagnostics.Trace.TraceWarning($"[Mods] Minecraft is running from '{game}': the Lads Core is not replaced now; the next launch installs it.");
             return false;
         }
-        var source = SafeChild(bundle, Path.Combine(bundle, "game-mods", minecraftVersion, "theladscore.jar"));
+        var coreVersion = GameVersionPolicy.CoreBundleVersion(minecraftVersion);
+        var source = SafeChild(bundle, Path.Combine(bundle, "game-mods", coreVersion, "theladscore.jar"));
         var mods = SafeChild(game, Path.Combine(game, "mods"));
         var destination = SafeChild(game, Path.Combine(mods, "theladscore.jar"));
         // Only an explicit choice disables Core: a v1.2.2 leftover .disabled copy next to a reinstalled jar is ambiguous.
@@ -42,7 +43,7 @@ public static class BundledModInstaller
             return Disable(game, mods, destination, forge, cancellationToken);
         if (!File.Exists(source))
         {
-            if (GameVersionPolicy.RequiresBundledCore(minecraftVersion))
+            if (GameVersionPolicy.RequiresBundledCore(coreVersion))
                 throw new FileNotFoundException($"The Lads Core bundle for Minecraft {minecraftVersion} is missing. " +
                     $"Build and deploy the {minecraftVersion} core module so '{source}' exists, then launch again.", source);
             return false;
@@ -68,7 +69,7 @@ public static class BundledModInstaller
                     ? $"Bundled jar {wrong}. Rebuild/deploy the {minecraftVersion} core."
                     : $"Bundled jar '{source}' must declare Fabric mod id '{CoreModId}'. Rebuild/deploy the correct core.");
             if (!root.Value.TryGetProperty("depends", out var depends) || depends.ValueKind != JsonValueKind.Object
-                || !depends.TryGetProperty("minecraft", out var mc) || !MatchesExactVersion(mc, minecraftVersion))
+                || !depends.TryGetProperty("minecraft", out var mc) || !MatchesExactVersion(mc, coreVersion))
                 throw new InvalidDataException($"Bundled core '{source}' must declare the exact Minecraft dependency '{minecraftVersion}'. Rebuild/deploy this version's core.");
         }
         var sourceHash = await GetSha256Async(game, source, input, cancellationToken);
@@ -299,7 +300,9 @@ public static class BundledModInstaller
     private static bool MatchesExactVersion(JsonElement value, string version)
     {
         if (value.ValueKind == JsonValueKind.String)
-            return value.GetString() == version || value.GetString() == "=" + version;
+            return value.GetString() == version || value.GetString() == "=" + version
+                // The 26.4 Core also runs on the hotfix, and says so with this one range.
+                || (version == "26.4" && value.GetString() == ">=26.4 <=26.4.1");
         return value.ValueKind == JsonValueKind.Array && value.GetArrayLength() > 0
             && value.EnumerateArray().All(item => MatchesExactVersion(item, version));
     }
@@ -331,7 +334,7 @@ public static class BundledModInstaller
     /// <summary>Installs bundled configured-defaults for the version if present, without overwriting existing files.</summary>
     public static void InstallConfiguredDefaults(string bundleRoot, string gameDir, string minecraftVersion)
     {
-        var source = Path.Combine(bundleRoot, "game-mods", minecraftVersion, PackDefaults.FolderName);
+        var source = Path.Combine(bundleRoot, "game-mods", GameVersionPolicy.CoreBundleVersion(minecraftVersion), PackDefaults.FolderName);
         if (!Directory.Exists(source)) return;
         var target = Path.Combine(gameDir, PackDefaults.FolderName);
         foreach (var file in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))

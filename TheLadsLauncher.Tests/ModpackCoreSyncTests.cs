@@ -207,7 +207,20 @@ public class ModpackCoreSyncTests : IDisposable
         Assert.True(ModpackCoreSync.Sync(instance, bundle));
     }
 
+    [Fact]
+    public void Hotfix2641Instance_GetsTheBundled264Core()
+    {
+        var bundle = Bundle("26.4", "new");
+        var jar = Path.Combine(bundle, "game-mods", "26.4", "theladscore.jar");
+        Assert.Equal(jar, ModpackCoreSync.FindBundledJar("26.4.1", bundle));
+
+        MakeCore(Path.Combine(Mods, "theladscore.jar"), "old");
+        Assert.True(ModpackCoreSync.Sync(Game, "26.4.1", bundle));
+        Assert.Equal(File.ReadAllBytes(jar), File.ReadAllBytes(Path.Combine(Mods, "theladscore.jar")));
+    }
+
     [Theory]
+    [InlineData("26.4.1", "fabric", true, null)]
     [InlineData("26.3", "fabric", true, null)]
     [InlineData("26.3", "quilt", true, null)]
     [InlineData("26.3", "forge", false, "Minecraft 26.3 Lads Core requires Fabric.")]
