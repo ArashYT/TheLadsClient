@@ -183,6 +183,90 @@
         </Grid>
       </Border>
 
+      <Border x:Name="RecordingCard" IsVisible="False" Background="#1D1E22" BorderBrush="#34353B" BorderThickness="1" CornerRadius="8" Padding="20">
+        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,*">
+          <!-- Icon -->
+          <Border Grid.Row="0" Grid.Column="0" Width="80" Height="80" CornerRadius="8" ClipToBounds="True" Background="#26272C" Margin="0,0,20,16" VerticalAlignment="Top">
+            <Image Source="avares://TheLadsLauncher/Assets/recording_icon.png" Width="80" Height="80" Stretch="UniformToFill" />
+          </Border>
+
+          <!-- Title and badges -->
+          <StackPanel Grid.Row="0" Grid.Column="1" Spacing="6" VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="Advancement Master" Classes="notranslate" Foreground="{DynamicResource LadsAccent}" FontSize="22" FontWeight="Bold" VerticalAlignment="Center" />
+              <Border x:Name="RecordingStatusBadge" Background="#1D2A1F" BorderBrush="#386B42" BorderThickness="1" CornerRadius="4" Padding="8,2" VerticalAlignment="Center">
+                <TextBlock x:Name="RecordingStatusBadgeText" Text="Installed" Foreground="#85E89D" FontSize="10" FontWeight="Bold" />
+              </Border>
+            </StackPanel>
+
+            <WrapPanel Margin="0,2,0,4">
+              <Border Background="#25262B" BorderBrush="#383941" BorderThickness="1" CornerRadius="3" Padding="8,2" Margin="0,0,6,4">
+                <TextBlock Text="Minecraft 26.4.1" Foreground="#B0B2BD" FontSize="11" />
+              </Border>
+              <Border Background="#25262B" BorderBrush="#383941" BorderThickness="1" CornerRadius="3" Padding="8,2" Margin="0,0,6,4">
+                <TextBlock Text="Fabric 0.20.1" Foreground="#B0B2BD" FontSize="11" />
+              </Border>
+              <Border Background="#25262B" BorderBrush="#383941" BorderThickness="1" CornerRadius="3" Padding="8,2" Margin="0,0,6,4">
+                <TextBlock x:Name="RecordingModsText" Foreground="#B0B2BD" FontSize="11" />
+              </Border>
+            </WrapPanel>
+
+            <TextBlock Classes="notranslate" Text="100 million advancements, hardcore. One life."
+                       Foreground="#999BA5" FontSize="12" TextWrapping="Wrap" MaxWidth="650" HorizontalAlignment="Left" />
+          </StackPanel>
+
+          <!-- Status & Progress -->
+          <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Spacing="6">
+            <TextBlock x:Name="RecordingStatusText" Classes="reveal fade" Text="" Foreground="#9C9EA8" FontSize="12" TextWrapping="Wrap" IsVisible="False" Margin="0,0,0,8" />
+            <ProgressBar x:Name="RecordingProgressBar" Height="3" Minimum="0" Maximum="100" Value="0" IsVisible="False" Margin="0,0,0,10" />
+          </StackPanel>
+
+          <!-- Action Buttons & Playing As -->
+          <Grid Grid.Row="3" Grid.ColumnSpan="2" RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto">
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="PLAYING AS" Classes="caption" Margin="0,0,0,6" />
+            <ComboBox Grid.Row="1" Grid.Column="0" x:Name="RecordingAccountSelector" Classes="launchPicker" PlaceholderText="Select an account" FontSize="14" VerticalContentAlignment="Center" HorizontalContentAlignment="Left" ToolTip.Tip="Launch with this account (does not change your main account)" Height="46" MinWidth="220" Margin="0,0,12,0">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="models:AccountChoice">
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Border Width="26" Height="26" CornerRadius="4" ClipToBounds="True" Background="#303137">
+                      <Image Source="{Binding Head}" Width="26" Height="26" RenderOptions.BitmapInterpolationMode="None" />
+                    </Border>
+                    <TextBlock Text="{Binding Label}" Classes="notranslate" VerticalAlignment="Center" />
+                  </StackPanel>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+
+            <WrapPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" VerticalAlignment="Center" ItemSpacing="10" LineSpacing="8">
+              <Button c:Ico.Name="play" x:Name="RecordingPlayBtn" Classes="launch" Content="Play" Height="46" MinWidth="136" Padding="18,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" FontSize="16" FontWeight="Bold" />
+              <Button c:Ico.Name="cross" x:Name="RecordingCancelBtn" Classes="action" Content="Cancel" Height="46" Padding="20,0" IsVisible="False" />
+
+              <Button x:Name="RecordingInstancesDropdownBtn" Classes="action" Height="46" Padding="14,0" IsVisible="False" ToolTip.Tip="Manage running Advancement Master instances">
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                  <Ellipse Width="8" Height="8" Fill="#85E89D" VerticalAlignment="Center" />
+                  <TextBlock x:Name="RecordingInstancesDropdownText" Text="Instances Open (1)" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" />
+                  <c:Glyph Kind="angle-small-down" Size="14" Foreground="#B0B2BD" VerticalAlignment="Center" />
+                </StackPanel>
+                <Button.Flyout>
+                  <MenuFlyout Placement="BottomEdgeAlignedLeft" />
+                </Button.Flyout>
+              </Button>
+              <Button c:Ico.Name="folder-open" x:Name="RecordingFolderBtn" Classes="action" Content="Open folder" Height="36" />
+              <Button c:Ico.Name="refresh" x:Name="RecordingReinstallBtn" Classes="action" Content="Reinstall" Height="36" />
+              <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <TextBlock Text="RAM:" Foreground="#8F919C" FontSize="12" VerticalAlignment="Center" />
+                <TextBox x:Name="RecordingRamBox" Width="110" Height="36" Text="6 GB" TextAlignment="Center" VerticalContentAlignment="Center" ToolTip.Tip="Type GB (4.5) or MB (2048MB), then press Enter" />
+              </StackPanel>
+            </WrapPanel>
+          </Grid>
+
+          <!-- Quick Close Running Instances Strip -->
+          <Border Grid.Row="4" Grid.ColumnSpan="2" x:Name="RecordingInstancesBar" Classes="reveal" IsVisible="False" Background="#16171A" BorderBrush="#2C2D33" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,12,0,0">
+            <WrapPanel x:Name="RecordingInstancesQuickButtons" Orientation="Horizontal" VerticalAlignment="Center" />
+          </Border>
+        </Grid>
+      </Border>
+
       <!-- Zero SMP Card -->
       <Border Background="#1D1E22" BorderBrush="#34353B" BorderThickness="1" CornerRadius="8" Padding="20">
         <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,*">

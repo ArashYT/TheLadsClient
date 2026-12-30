@@ -269,7 +269,7 @@
                                     <TextBlock Text="JUMP IN" Classes="caption" VerticalAlignment="Center" />
                                     <TextBlock x:Name="StatusText" Grid.Column="1" Text="Ready to play" Foreground="#B8B9C2" FontSize="12" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                 </Grid>
-                                <Grid x:Name="HomeCards" Grid.Row="1" ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
+                                <Grid x:Name="HomeCards" Grid.Row="1" ColumnDefinitions="*,*,*,*,*" ColumnSpacing="8">
                                     <Border x:Name="HomeNetworkCard" Grid.Column="0" Background="#1D1E22" BorderBrush="#34353B" BorderThickness="1" CornerRadius="5" Padding="8">
                                         <Grid RowDefinitions="Auto,*,Auto">
                                             <Border Height="48" CornerRadius="3" Background="#191A1E" ClipToBounds="True"><Image Source="avares://TheLadsLauncher/Assets/logo.png" Width="132" Height="30" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
@@ -311,6 +311,16 @@
                                                 <TextBlock x:Name="HomeZeroSmpStatus" Foreground="#B8B9C2" FontSize="12" TextTrimming="CharacterEllipsis" />
                                             </StackPanel>
                                             <Button x:Name="HomeZeroSmpBtn" Grid.Row="2" Classes="action" Background="Transparent" Content="Play" HorizontalAlignment="Stretch" Height="32" ToolTip.Tip="Play or install Zero SMP" Click="HomeZeroSmp_Click" />
+                                        </Grid>
+                                    </Border>
+                                    <Border x:Name="HomeRecordingCard" IsVisible="False" Grid.Column="4" Background="#1D1E22" BorderBrush="#34353B" BorderThickness="1" CornerRadius="5" Padding="8">
+                                        <Grid RowDefinitions="Auto,*,Auto">
+                                            <Border Height="48" CornerRadius="3" Background="#191A1E" ClipToBounds="True"><Image Source="avares://TheLadsLauncher/Assets/recording_icon.png" Width="36" Height="36" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                                            <StackPanel Grid.Row="1" Margin="0,6" Spacing="2" VerticalAlignment="Center">
+                                                <TextBlock Text="Advancement Master" Classes="notranslate" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock x:Name="HomeRecordingStatus" Foreground="#B8B9C2" FontSize="12" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <Button x:Name="HomeRecordingBtn" Grid.Row="2" Classes="action" Background="Transparent" Content="Play" HorizontalAlignment="Stretch" Height="32" ToolTip.Tip="Play or install Advancement Master" Click="HomeRecording_Click" />
                                         </Grid>
                                     </Border>
                                 </Grid>

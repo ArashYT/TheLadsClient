@@ -100,7 +100,24 @@ public static class ExperiencesService
         ShadersOnDemand: true
     );
 
-    public static readonly IReadOnlyList<ExperienceDefinition> AllExperiences = new[] { LadsSmpReborn, ZeroSmp, ArashRyleigh };
+    public static readonly ExperienceDefinition Recording = new(
+        Id: "recording-26.4.1",
+        Title: "Advancement Master",
+        Subtitle: "Private Recording Server",
+        Description: "100 million advancements, hardcore. One life.",
+        McVersion: "26.4.1",
+        Loader: "fabric",
+        LoaderVersion: GameVersionPolicy.DefaultFabricLoader("26.4.1"),
+        ModCount: 28,
+        ServerAddress: "recording.arashyt.ca",
+        IconAsset: "avares://TheLadsLauncher/Assets/recording_icon.png",
+        RecommendedRamMb: 6144,
+        // A new pack build changes this one line (file name and checksum).
+        PackArchiveUrl: "https://bot.arashyt.ca/packs/recording-26.4.1-1.0.0-05bf572cd6765391.zip", PackArchiveSha256: "05BF572CD6765391D302ABF048D10E2AD9E0AF12688F817A22519E91ED20FBD8",
+        InviteOnly: true
+    );
+
+    public static readonly IReadOnlyList<ExperienceDefinition> AllExperiences = new[] { LadsSmpReborn, ZeroSmp, ArashRyleigh, Recording };
 
     public static bool IsDevLauncherEnvironment()
     {

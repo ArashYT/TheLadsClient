@@ -34,6 +34,7 @@ public static class ModpackCoreSync
     /// folders above it). Null when this launcher has none.</summary>
     public static string? FindBundledJar(string mcVersion, string? bundleRoot = null, string fileName = BundledName)
     {
+        mcVersion = GameVersionPolicy.CoreBundleVersion(mcVersion);
         if (!GameVersionPolicy.RequiresBundledCore(mcVersion)) return null;
         var candidates = new List<string>();
         if (bundleRoot != null) candidates.Add(Path.Combine(bundleRoot, "game-mods", mcVersion, fileName));
@@ -224,7 +225,7 @@ public static class ModpackCoreSync
             return false;
         }
 
-        if (!GameVersionPolicy.RequiresBundledCore(mcVersion))
+        if (!GameVersionPolicy.RequiresBundledCore(GameVersionPolicy.CoreBundleVersion(mcVersion)))
         {
             reason = $"No Lads Core is bundled for Minecraft {mcVersion}.";
             return false;

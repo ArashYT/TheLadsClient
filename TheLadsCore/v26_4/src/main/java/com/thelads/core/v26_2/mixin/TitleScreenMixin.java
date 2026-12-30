@@ -370,7 +370,7 @@ public abstract class TitleScreenMixin extends Screen {
             graphics.pose().scale(matrixScale, matrixScale);
 
             var adapter = new GuiGraphicsExtractorLadsAdapter(graphics, font);
-            String version = "26.4" + (minecraft.isDemo() ? " Demo" : "");
+            String version = net.minecraft.SharedConstants.getCurrentVersion().id() + (minecraft.isDemo() ? " Demo" : "");
             TitleScreenTheme.Rect switchBox = ladsNoirLayout != null
                 ? TitleNoir.renderBackdrop(adapter, ladsNoirLayout, minecraft.getUser().getName(), version, true, ladsAnimationSeconds)
                 : TitleScreenTheme.renderBackground(adapter, ladsTitleLayout, minecraft.getUser().getName(), version, false, ladsAnimationSeconds, true);

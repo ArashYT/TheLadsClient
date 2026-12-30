@@ -14,7 +14,7 @@ public static class GameVersionPolicy
 
     /// <summary>Default and minimum Fabric loader for a supported Fabric Minecraft version.</summary>
     public static string DefaultFabricLoader(string minecraftVersion) =>
-        minecraftVersion is "26.4" or "1.21.11" or "1.21.1" ? "0.20.1" : "0.19.5";
+        minecraftVersion is "26.4.1" or "26.4" or "1.21.11" or "1.21.1" ? "0.20.1" : "0.19.5";
 
     /// <summary>Minecraft 1.8.9 runs on this Forge build only (installed by LaunchService.InstallForgeAsync).</summary>
     public const string ForgeMinecraftVersion = "1.8.9", ForgeBuild = "11.15.1.2318";
@@ -58,7 +58,7 @@ public static class GameVersionPolicy
     /// <summary>All release versions supported for modpacks and searches on Modrinth, sorted newest/highest first.</summary>
     public static readonly string[] ModrinthGameVersions = new[]
     {
-        "26.4", "26.3", "26.2", "26.1.2", "26.1.1", "26.1",
+        "26.4.1", "26.4", "26.3", "26.2", "26.1.2", "26.1.1", "26.1",
         "1.21.11", "1.21.10", "1.21.9", "1.21.8", "1.21.7", "1.21.6", "1.21.5", "1.21.4", "1.21.3", "1.21.2", "1.21.1", "1.21",
         "1.20.6", "1.20.5", "1.20.4", "1.20.3", "1.20.2", "1.20.1", "1.20",
         "1.19.4", "1.19.3", "1.19.2", "1.19.1", "1.19",
@@ -75,6 +75,10 @@ public static class GameVersionPolicy
         "1.8.9", "1.8.8", "1.8.7", "1.8",
         "1.7.10"
     };
+
+    /// <summary>The version whose bundled Core (game-mods/&lt;version&gt;) a modpack on <paramref name="minecraftVersion"/> runs:
+    /// the hotfix 26.4.1 runs the 26.4 Core build.</summary>
+    public static string CoreBundleVersion(string minecraftVersion) => minecraftVersion == "26.4.1" ? "26.4" : minecraftVersion;
 
     public static bool RequiresBundledCore(string minecraftVersion) =>
         minecraftVersion is "1.20.1" or "1.21.1" or "1.21.11" or "26.3" or "26.4" or ForgeMinecraftVersion;
@@ -140,7 +144,7 @@ public static class GameVersionPolicy
             throw new ArgumentOutOfRangeException(nameof(manifestJavaMajor));
         var minimum = minecraftVersion switch
         {
-            "26.2" or "26.3" or "26.4" => 25,
+            "26.2" or "26.3" or "26.4" or "26.4.1" => 25,
             "1.21.11" or "1.21.1" => 21,
             "1.20.1" => 17,
             ForgeMinecraftVersion => 25, // Forge on RetroFuturaBootstrap via 8to25 (LaunchService.With8to25)

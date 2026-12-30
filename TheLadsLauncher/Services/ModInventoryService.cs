@@ -119,8 +119,8 @@ public sealed class ModInventoryService
             ?? (id == CoreId || !(copies[id].Any(f => f.Disabled) && copies[id].All(f => f.Disabled)));
         bool? LoadedNow(string id) => running ? loadedIds.Contains(id) : null;
 
-        var hasCore = copies[CoreId].Any() || File.Exists(Path.Combine(bundle, "game-mods", version, "theladscore.jar"))
-            || GameVersionPolicy.RequiresBundledCore(version);
+        var hasCore = copies[CoreId].Any() || File.Exists(Path.Combine(bundle, "game-mods", GameVersionPolicy.CoreBundleVersion(version), "theladscore.jar"))
+            || GameVersionPolicy.RequiresBundledCore(GameVersionPolicy.CoreBundleVersion(version));
         var coreRequested = Requested(CoreId, null);
         var (catalog, catalogError) = hasCore ? ReadCatalog(game) : (null, null);
         var integrations = (catalog?.Modules ?? new()).Where(m => m.Support == "external" && m.ExternalModId != null && !string.IsNullOrEmpty(m.Name))
@@ -237,7 +237,7 @@ public sealed class ModInventoryService
         // The bundled LadsCore when it is not in Mods (installed at the next launch unless disabled).
         if (hasCore && !copies[CoreId].Any())
         {
-            var bundled = Path.Combine(bundle, "game-mods", version, "theladscore.jar");
+            var bundled = Path.Combine(bundle, "game-mods", GameVersionPolicy.CoreBundleVersion(version), "theladscore.jar");
             // Read as this version's loader reads it (1.8.9: mcmod.info): the other loader's Core is no Core here.
             var info = File.Exists(bundled) && Scan(bundled, token).Info is { } scanned && scanned.Forge == forge && scanned.Id == CoreId ? scanned : null;
             var missing = info == null ? $"The Lads Core bundle for Minecraft {version} is missing or unreadable ('{bundled}'). Reinstall the launcher." : null;
@@ -270,7 +270,7 @@ public sealed class ModInventoryService
         }
 
         const string platformReason = "Platform component; it is not a mod toggle";
-        var java = GameVersionPolicy.RequiresBundledCore(version) ? GameVersionPolicy.GetRequiredJavaMajor(version) + "+" : null;
+        var java = GameVersionPolicy.RequiresBundledCore(GameVersionPolicy.CoreBundleVersion(version)) ? GameVersionPolicy.GetRequiredJavaMajor(version) + "+" : null;
         var loader = forge ? ("forge", "Forge", (string?)GameVersionPolicy.ForgeBuild) : ("fabricloader", "Fabric Loader", (string?)null);
         foreach (var (id, name, platformVersion) in new[] { ("minecraft", "Minecraft", (string?)version), loader, ("java", "Java", java) })
             entries.Add(new(id, name, null, platformVersion, null, null, ModOwnership.Platform, ModEntryStatus.Installed, true, true,

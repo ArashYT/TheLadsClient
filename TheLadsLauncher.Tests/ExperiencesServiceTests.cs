@@ -728,9 +728,27 @@ public class ExperiencesServiceTests : IDisposable
         Assert.Contains("not available yet", error.Message);
     }
 
+    [Fact]
+    public void Recording_IsListed_InviteOnly_On2641()
+    {
+        var exp = ExperiencesService.Recording;
+        Assert.Contains(exp, ExperiencesService.AllExperiences);
+        Assert.Equal("recording-26.4.1", exp.Id);
+        Assert.Equal("Advancement Master", exp.Title);
+        Assert.Equal("26.4.1", exp.McVersion);
+        Assert.Equal("fabric", exp.Loader);
+        Assert.Equal("0.20.1", exp.LoaderVersion);
+        Assert.Equal("recording.arashyt.ca", exp.ServerAddress);
+        Assert.Equal(6144, exp.RecommendedRamMb);
+        Assert.True(exp.InviteOnly);
+        Assert.False(exp.ShadersOnDemand);
+        Assert.True(ExperiencesService.IsExperienceInstance(ExperiencesService.DevInstanceId(exp)));
+    }
+
     [Theory]
     [InlineData("lads-smp-reborn-26.3")]
     [InlineData("arash-ryleigh-1.21.1")]
+    [InlineData("recording-26.4.1")]
     public async Task InviteOnly_ShowsOnlyWhenBotSaysInvited_AndKeepsLastAnswerOffline(string id)
     {
         var exp = ExperiencesService.AllExperiences.Single(e => e.Id == id);

@@ -59,6 +59,9 @@ public class NetworkCardLayoutTests
         Assert.Equal("HomeArashRyleigh_Click", (string?)Named("HomeArashRyleighBtn").Attribute("Click"));
         Assert.Equal("False", (string?)Named("HomeArashRyleighCard").Attribute("IsVisible"));
         Assert.Equal("HomeZeroSmp_Click", (string?)Named("HomeZeroSmpBtn").Attribute("Click"));
+        Assert.Equal("HomeRecording_Click", (string?)Named("HomeRecordingBtn").Attribute("Click"));
+        Assert.Equal("False", (string?)Named("HomeRecordingCard").Attribute("IsVisible"));
+        Assert.NotNull(Named("HomeRecordingStatus"));
         foreach (var n in new[] { "HomeLadsSmpStatus", "HomeArashRyleighStatus", "HomeZeroSmpStatus", "HeroLastPlayedText" }) Assert.NotNull(Named(n));
 
         // The Network card uses an image asset, not a glyph.

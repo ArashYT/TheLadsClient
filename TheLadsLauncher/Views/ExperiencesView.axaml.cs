@@ -161,6 +161,15 @@ public partial class ExperiencesView : UserControl
                 DropdownBtn = ArashRyleighInstancesDropdownBtn, DropdownText = ArashRyleighInstancesDropdownText,
                 InstancesBar = ArashRyleighInstancesBar, QuickButtons = ArashRyleighInstancesQuickButtons,
             },
+            new InviteCard
+            {
+                Exp = ExperiencesService.Recording, Card = RecordingCard, ModsText = RecordingModsText,
+                Badge = RecordingStatusBadge, BadgeText = RecordingStatusBadgeText, StatusText = RecordingStatusText,
+                RamBox = RecordingRamBox, ProgressBar = RecordingProgressBar, AccountSelector = RecordingAccountSelector,
+                PlayBtn = RecordingPlayBtn, CancelBtn = RecordingCancelBtn, FolderBtn = RecordingFolderBtn, ReinstallBtn = RecordingReinstallBtn,
+                DropdownBtn = RecordingInstancesDropdownBtn, DropdownText = RecordingInstancesDropdownText,
+                InstancesBar = RecordingInstancesBar, QuickButtons = RecordingInstancesQuickButtons,
+            },
         };
         foreach (var card in _inviteCards)
         {
