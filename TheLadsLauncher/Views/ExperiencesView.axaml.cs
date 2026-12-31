@@ -663,7 +663,7 @@ public partial class ExperiencesView : UserControl
             {
                 bool confirmed = await host.ConfirmModpackAsync(
                     "Faster loading",
-                    "Windows Defender scans every mod file while the game starts. Excluding this pack's folder can make loading much faster. Files in that folder will no longer be scanned. Windows will ask for permission once.",
+                    "Windows Defender scans every mod file the first time the game starts after an install or update. Excluding this pack's folder makes that start about 10 seconds faster. Files in that folder will no longer be scanned. Windows will ask for permission once.",
                     "Exclude folder",
                     "Not now",
                     danger: false);
@@ -693,6 +693,8 @@ public partial class ExperiencesView : UserControl
             }
             else
             {
+                settings.DefenderExclusionChoice = "no";
+                settings.Save();
                 string message = $"Could not add Windows Defender exclusion for '{gameDir}'; continuing launch.";
                 report(message);
                 host.ModpackLog(message);
