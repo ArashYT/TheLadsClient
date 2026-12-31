@@ -140,7 +140,11 @@ if (!SafeFileOps.IsSameOrInside(sharedRoot, verificationRoot) || SafeFileOps.Pat
     throw new ArgumentException($"The shared-content sandbox '{sharedRoot}' must be a folder inside '{verificationRoot}'.");
 Directory.CreateDirectory(sharedRoot);
 RequireInside(sharedRoot, verificationRoot, "Shared-content sandbox root");
-string dirName = dirOption ?? (setMods || showMods || titleVerification ? version + "-title"
+// 26.4.1 runs the 26.4 Core jar, so its log lines, QA folder rule and (without a manifest of its own) bundled pack are 26.4's.
+string coreVersion = GameVersionPolicy.CoreBundleVersion(version);
+// That Core opens the auto-world only in 26.4-title; every other 26.4.1 run keeps its own folder.
+string dirName = dirOption ?? (titleVerification && Env("LADS_VERIFY_AUTO_WORLD") == "1" ? coreVersion + "-title"
+    : setMods || showMods || titleVerification ? version + "-title"
     : packSmoke ? version + "-instance-pack" : settingsVerification ? version + "-settings" : version);
 if (!Regex.IsMatch(dirName, @"\A[A-Za-z0-9][A-Za-z0-9._-]{0,63}\z"))
     throw new ArgumentException($"--dir must be a plain folder name under artifacts\\verification, not '{dirName}'.");
@@ -311,8 +315,8 @@ bool ebeVerification = ebeMode != null;
 bool appleSkinSyncVerification = autoWorldVerification && !capabilities.Forge && Env("LADS_VERIFY_APPLESKIN_SYNC") == "1";
 // Fabric versions: the 1.8.5 built-in render remakes (Flerovium item culling, Kerria animation cache) off and on: frame costs, pixel parity, F3+T (RenderProbe).
 bool render185Verification = autoWorldVerification && !capabilities.Forge && Env("LADS_VERIFY_CAPTURE_RENDER185") == "1";
-if (autoWorldVerification && dirName != version + "-title" && !capabilities.Minimal)
-    throw new ArgumentException($"Auto-world QA runs only in {version}-title (LadsCore refuses any other folder).");
+if (autoWorldVerification && dirName != coreVersion + "-title" && !capabilities.Minimal)
+    throw new ArgumentException($"Auto-world QA runs only in {coreVersion}-title (LadsCore refuses any other folder).");
 // Every version: FastQuit's scenarios from the title screen (FastQuitProbe*): LADS_VERIFY_FASTQUIT=run (ends by closing the game during a
 // background save), verify (the next game checks what that save kept, and every region file), baseline (-Dlads.fastquit=false: vanilla times)
 // or crash (the game crashes during a background save; verify then checks it), cycles (5x quit then rejoin / open another / open one while loaded).
@@ -729,9 +733,10 @@ try
     }
     await BundledModInstaller.InstallAsync(bundleRoot, directory, version, ct);
     string packSource = bundleRoot;
+    string packVersion = File.Exists(Path.Combine(packSource, "game-mods", version, "client-mods.json")) ? version : coreVersion;
     if (nativePack)
     {
-        var manifest = JsonNode.Parse(await File.ReadAllTextAsync(Path.Combine(packSource, "game-mods", version, "client-mods.json"), ct))!.AsObject();
+        var manifest = JsonNode.Parse(await File.ReadAllTextAsync(Path.Combine(packSource, "game-mods", packVersion, "client-mods.json"), ct))!.AsObject();
         var mods = manifest["mods"]!.AsArray();
         // Upstream mods the Core replaces: this manifest's retired entries "Replaced by native Lads Core functionality".
         var nativePorts = (manifest["retired"]?.AsArray() ?? []).Select(entry => entry!.AsObject())
@@ -740,11 +745,11 @@ try
         for (int index = mods.Count - 1; index >= 0; index--)
             if (mods[index]?["modId"]?.GetValue<string>() is { } modId && (nativePorts.Contains(modId) || excludedMods.Contains(modId))) mods.RemoveAt(index);
         packSource = Path.Combine(root, "artifacts", "verification", "native-ports-pack");
-        string stagedManifest = Path.Combine(packSource, "game-mods", version, "client-mods.json");
+        string stagedManifest = Path.Combine(packSource, "game-mods", packVersion, "client-mods.json");
         Directory.CreateDirectory(Path.GetDirectoryName(stagedManifest)!);
         await File.WriteAllTextAsync(stagedManifest, manifest.ToJsonString(new() { WriteIndented = true }), ct);
         // The other versions' production manifests, so the inventory's "unavailable" rows match a real launcher bundle.
-        foreach (var other in supportedVersions.Where(v => v != version))
+        foreach (var other in supportedVersions.Where(v => v != packVersion))
         {
             string production = Path.Combine(root, "TheLadsLauncher", "game-mods", other, "client-mods.json");
             string staged = Path.Combine(packSource, "game-mods", other, "client-mods.json");
@@ -775,7 +780,7 @@ try
         Console.WriteLine(shaderLine);
         summary.Add(shaderLine);
     }
-    List<string> packFiles = !capabilities.Minimal ? [] : JsonNode.Parse(await File.ReadAllTextAsync(Path.Combine(packSource, "game-mods", version, "client-mods.json"), ct))!["mods"]!.AsArray()
+    List<string> packFiles = !capabilities.Minimal ? [] : JsonNode.Parse(await File.ReadAllTextAsync(Path.Combine(packSource, "game-mods", packVersion, "client-mods.json"), ct))!["mods"]!.AsArray()
         .Select(mod => mod!["fileName"]!.GetValue<string>()).ToList();
     // Only jars the pack still ships: a cached jar of a retired mod was retired again (one more copy in .lads-mod-cache\retired) every launch.
     if (capabilities.Minimal) QaShared.RestoreModJars(version, Path.Combine(directory, "mods"), packFiles);
@@ -1141,7 +1146,7 @@ try
         lock (logGate)
         {
             if (modList.Feed(line)) return;
-            if (line.Contains($"TheLadsCore {version} initialized successfully")) initialized = true;
+            if (line.Contains($"TheLadsCore {coreVersion} initialized successfully")) initialized = true;
             if (line.Contains("[Lads] Session token received from the launcher.")) tokenReceived = true;
             if (line.Contains("Lads integration write probe END:") && Passed(line)) settingsProbePassed = true;
             if (failureMarkers.Any(line.Contains) && !(Env("LADS_VERIFY_KNOWN_FAILS") is { } known && known.Split('|').Any(line.Contains))) nativeProbeFailed = true; // a known failure need not end a script run
@@ -1474,7 +1479,7 @@ try
         }
         else
         {
-            Require(initialized, $"LadsCore did not log 'TheLadsCore {version} initialized successfully'.");
+            Require(initialized, $"LadsCore did not log 'TheLadsCore {coreVersion} initialized successfully'.");
             Require(tokenReceived || !process.StartInfo.Arguments.Contains(LaunchToken.Placeholder), "The access token went to the game's stdin but the Core did not log receiving it (SessionTokenMixin).");
             Require(requiredCore.All(passedMarkers.ContainsKey), "Missing passing END markers: " + string.Join(", ", requiredCore.Where(m => !passedMarkers.ContainsKey(m))));
             Require(capabilities.Forge || capabilities.Minimal || (inventorySnapshots.ContainsKey("title") && !snapshotInvalid), "The title-screen 'Lads mods inventory snapshot:' line was missing or not valid JSON.");
@@ -1882,7 +1887,7 @@ static string InventoryTable(ModInventory inventory)
 sealed record QaCapabilities(bool SharedCreate, bool RenderScale, bool Welcome, bool Version133, bool Version134, bool Replay,
     bool RequestedFeatures, string[] TitleProbes, string[] WorldProbes)
 {
-    public static readonly string[] Supported = ["1.8.9", "1.20.1", "1.21.1", "1.21.11", "26.3", "26.4"];
+    public static readonly string[] Supported = ["1.8.9", "1.20.1", "1.21.1", "1.21.11", "26.3", "26.4", "26.4.1"];
 
     public bool Forge { get; init; }
     /// <summary>1.20.1 and 1.21.1: Fabric Cores with QaProbe (title, QA world, script, screenshots), none of the 26.x probes, snapshots or shared-content reports.</summary>
@@ -1892,7 +1897,7 @@ sealed record QaCapabilities(bool SharedCreate, bool RenderScale, bool Welcome, 
 
     public static QaCapabilities For(string version) => version is "1.20.1" or "1.21.1"
         ? new(false, false, false, false, false, false, false, [], ["Lads world capture END:"]) { Minimal = true }
-        : version is "26.3" or "26.4" or "1.21.11" // 26.4 (default since 12-09) & 1.21.11 (ported from 26.x): same probes (Vulkan on 26.x only)
+        : version is "26.3" or "26.4" or "26.4.1" or "1.21.11" // 26.4 (default since 12-09) & 1.21.11 (ported from 26.x): same probes (Vulkan on 26.x only)
         ? new(true, true, true, true, GraphicsRenderer.SupportsVulkan(version), true, true,
             ["Lads raised title probe END:", "Lads native reconnect probe END:", "Lads background policy probe END:", "Lads native SignalLoss probe END:", "Lads narrator probe END:"],
             ["Lads native feature probe END:", "Lads food probe END:",
