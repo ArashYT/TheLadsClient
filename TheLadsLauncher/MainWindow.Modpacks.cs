@@ -21,6 +21,9 @@ public partial class MainWindow
     internal Task<bool> ConfirmModpackAsync(string title, string message, string confirm) =>
         ShowLadsDialogAsync(title, message, confirm, "Cancel", danger: true);
 
+    internal Task<bool> ConfirmModpackAsync(string title, string message, string confirm, string cancel, bool danger = false) =>
+        ShowLadsDialogAsync(title, message, confirm, cancel, danger);
+
     /// <summary>Asked for every new modpack: true with the Lads Core, false without it, null when the player backed out.</summary>
     internal async Task<bool?> AskLadsCoreAsync() => await ShowLadsChoiceAsync("Add the Lads Core to this modpack?",
         "The Lads Core is The Lads Client's own mod. It adds the Lads menu, on-screen info (FPS, coordinates, armour and more), "
