@@ -4206,7 +4206,7 @@ public partial class MainWindow : Window
     private Control BuildModRow(ModInventory inventory, ModInventoryEntry entry, bool expanded)
     {
         bool on = entry.RequestedEnabled;
-        var details = new StackPanel { Spacing = 3, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
+        var details = new StackPanel { Spacing = 1, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
         var header = new WrapPanel();
         header.Children.Add(new TextBlock
         {
@@ -4242,7 +4242,7 @@ public partial class MainWindow : Window
             expander = new Button
             {
                 Content = ModExpanderText(count, expanded), Classes = { "action" }, Height = 26, FontSize = 11, Padding = new Thickness(10, 0),
-                HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left, Margin = new Thickness(0, 4, 0, 0),
+                HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Bottom,
                 VerticalContentAlignment = Avalonia.Layout.VerticalAlignment.Center
             };
             Ico.SetName(expander, expanded ? "angle-small-up" : "angle-small-down");
@@ -4257,7 +4257,7 @@ public partial class MainWindow : Window
         }
 
         var actionLabels = new List<string>();
-        var actions = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 4, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Bottom, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right, Margin = new Thickness(12, 8, 0, 0) };
+        var actions = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 4, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Bottom, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right, Margin = new Thickness(12, 0, 0, 0) };
         void Action(Button button) { actions.Children.Add(button); actionLabels.Add(button.Content?.ToString() ?? ""); }
         if (IsFavoritable(entry)) actions.Children.Add(FavoriteStar.Create(FavoriteOf(entry)));
         if (entry.ProjectUrl is { } projectUrl) Action(ModActionButton("Project", "action", projectUrl, () => OpenPath(projectUrl)));
@@ -4309,8 +4309,8 @@ public partial class MainWindow : Window
         var card = new Border
         {
             Background = new SolidColorBrush(Color.Parse("#1D1E22")), BorderBrush = new SolidColorBrush(Color.Parse("#303137")),
-            BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), Padding = new Thickness(11, 8),
-            Margin = new Thickness(0, 0, 6, 6), Child = body
+            BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), Padding = new Thickness(10, 6),
+            Margin = new Thickness(0, 0, 5, 5), Child = body
         };
 
         _modRows.Add(new ModRowView(entry, card, toggle, select, children, actionLabels, icon));

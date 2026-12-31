@@ -1,7 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:local="using:TheLadsLauncher.Controls" xmlns:c="using:TheLadsLauncher.Controls" xmlns:views="using:TheLadsLauncher.Views" xmlns:models="using:TheLadsLauncher.Models" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="TheLadsLauncher.MainWindow" Title="The Lads Client" Width="1280" Height="720" MinWidth="960" MinHeight="540" Background="#17181B" Icon="avares://TheLadsLauncher/Assets/icon.ico" WindowStartupLocation="CenterScreen" ExtendClientAreaToDecorationsHint="True" ExtendClientAreaTitleBarHeightHint="44" WindowDecorations="BorderOnly">
     <Window.Resources>
         <DataTemplate x:Key="ModListItemTemplate">
-            <Border Classes="modcard" Background="#1D1E22" CornerRadius="4" Padding="16,12" BorderBrush="#303137" BorderThickness="1" Margin="0,0,0,8">
+            <Border Classes="modcard" Background="#1D1E22" CornerRadius="4" Padding="12,7" BorderBrush="#303137" BorderThickness="1" Margin="0,0,0,5">
                 <Grid ColumnDefinitions="Auto,*,Auto">
                     <Border Name="ModIconFrame" Width="44" Height="44" CornerRadius="4" ClipToBounds="True" Background="#25262A" Margin="0,0,14,0" VerticalAlignment="Center">
                         <Image Name="ModIcon" Width="44" Height="44" />
@@ -188,8 +188,8 @@
                 </Border>
                 <Grid Grid.Row="1" Grid.Column="1" RowDefinitions="*,Auto">
                     <Grid x:Name="HomePage" RowDefinitions="Auto,*">
-                        <Grid x:Name="HomeHeader" ColumnDefinitions="Auto,Auto,*,Auto" Margin="28,16,28,10" IsVisible="{Binding !#PlayStandardPanel.IsVisible}">
-                            <TextBlock x:Name="HomeTitle" Text="Play" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,20,0" />
+                        <Grid x:Name="HomeHeader" ColumnDefinitions="Auto,Auto,*,Auto" Margin="20,10,20,8" IsVisible="{Binding !#PlayStandardPanel.IsVisible}">
+                            <TextBlock x:Name="HomeTitle" Text="Play" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,20,0" />
                             <TabControl x:Name="PlaySubTabs" IsVisible="False" Classes="pills" Padding="0" Grid.Column="1" SelectionChanged="PlaySubTabs_SelectionChanged" VerticalAlignment="Center">
                                 <TabItem x:Name="PlayStandardTab" Header="Client" />
                                 <TabItem x:Name="PlayExperiencesTab" Header="Experiences" />
@@ -327,31 +327,31 @@
                                 <Border x:Name="HomeSharedNotice" Classes="reveal fade" Grid.Row="2" IsVisible="False" Margin="0,10,0,0" Background="#202125" BorderBrush="#3A3B42" BorderThickness="1" CornerRadius="4" Padding="12,8" />
                             </Grid>
                         </Grid>
-                        <views:ExperiencesView x:Name="ExperiencesPage" Classes="reveal" Grid.Row="1" IsVisible="False" Margin="28,0,28,16" />
+                        <views:ExperiencesView x:Name="ExperiencesPage" Classes="reveal" Grid.Row="1" IsVisible="False" Margin="20,0,20,12" />
                     </Grid>
-                    <Grid x:Name="AccountsPage" IsVisible="False" Margin="28,24,28,24" ColumnDefinitions="330,20,*">
+                    <Grid x:Name="AccountsPage" IsVisible="False" Margin="20,14,20,14" ColumnDefinitions="300,12,*">
                         <!-- Left Column: Account Actions -->
-                        <Border Grid.Column="0" Background="#1D1E22" CornerRadius="6" Padding="18" BorderBrush="#303137" BorderThickness="1">
+                        <Border Grid.Column="0" Background="#1D1E22" CornerRadius="6" Padding="12" BorderBrush="#303137" BorderThickness="1">
                             <Grid RowDefinitions="Auto,*">
-                                <StackPanel Grid.Row="0" Spacing="8" Margin="0,0,0,16">
-                                    <TextBlock Text="Manage Accounts" Foreground="White" FontSize="20" FontWeight="Bold" />
+                                <StackPanel Grid.Row="0" Spacing="8" Margin="0,0,0,10">
+                                    <TextBlock Text="Manage Accounts" Foreground="White" FontSize="16" FontWeight="Bold" />
                                     <TextBlock Text="Add Microsoft or local accounts, switch logins, or sign out." Foreground="#9AA7B8" FontSize="12" TextWrapping="Wrap" />
                                 </StackPanel>
                                 <StackPanel Grid.Row="1" Spacing="10" VerticalAlignment="Top">
-                                    <Button x:Name="AddMicrosoftAccountBtn" Classes="launch" c:Ico.Name="user-add" Content="Add Microsoft account" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Height="40" Foreground="White" FontWeight="Bold" FontSize="13" Click="AddMicrosoftAccount_Click" />
-                                    <Button x:Name="AddOfflineAccountBtn" IsVisible="False" Classes="action wrap" c:Ico.Name="user-gear" Content="Add local development account" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" MinHeight="36" FontSize="12" Click="AddOfflineAccount_Click" />
+                                    <Button x:Name="AddMicrosoftAccountBtn" Classes="launch" c:Ico.Name="user-add" Content="Add Microsoft account" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Height="32" Foreground="White" FontWeight="Bold" FontSize="13" Click="AddMicrosoftAccount_Click" />
+                                    <Button x:Name="AddOfflineAccountBtn" IsVisible="False" Classes="action wrap" c:Ico.Name="user-gear" Content="Add local development account" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" MinHeight="30" FontSize="12" Click="AddOfflineAccount_Click" />
                                     <TextBlock x:Name="AddOfflineAccountHint" IsVisible="False" Text="Local accounts support offline development and singleplayer." Foreground="#9AA7B8" FontSize="11" TextWrapping="Wrap" Margin="2,4,2,8" />
                                     <Separator Background="#2A2B32" Height="1" Margin="0,4,0,4" />
-                                    <Button x:Name="RemoveAccountBtn" Classes="action" c:Ico.Name="user-minus" Content="Remove Account" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Height="36" Click="RemoveAccount_Click" />
-                                    <Button x:Name="ClearCacheBtn" Classes="danger" c:Ico.Name="sign-out" Content="Sign out Microsoft" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Height="36" Click="ClearCache_Click" />
+                                    <Button x:Name="RemoveAccountBtn" Classes="action" c:Ico.Name="user-minus" Content="Remove Account" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Height="30" Click="RemoveAccount_Click" />
+                                    <Button x:Name="ClearCacheBtn" Classes="danger" c:Ico.Name="sign-out" Content="Sign out Microsoft" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Height="30" Click="ClearCache_Click" />
                                 </StackPanel>
                             </Grid>
                         </Border>
                         <!-- Right Column: Select Accounts -->
-                        <Border Grid.Column="2" Background="#1D1E22" CornerRadius="6" Padding="18" BorderBrush="#303137" BorderThickness="1">
+                        <Border Grid.Column="2" Background="#1D1E22" CornerRadius="6" Padding="12" BorderBrush="#303137" BorderThickness="1">
                             <Grid RowDefinitions="Auto,*">
-                                <StackPanel Grid.Row="0" Spacing="8" Margin="0,0,0,14">
-                                    <TextBlock Text="Your accounts" Foreground="White" FontSize="20" FontWeight="Bold" />
+                                <StackPanel Grid.Row="0" Spacing="8" Margin="0,0,0,8">
+                                    <TextBlock Text="Your accounts" Foreground="White" FontSize="16" FontWeight="Bold" />
                                     <TextBlock Text="Choose a default account for this launcher." Foreground="#9AA7B8" FontSize="12" TextWrapping="Wrap" />
                                     <Border Background="#141F29" CornerRadius="4" Padding="10" Margin="0,4,0,0">
                                         <TextBlock x:Name="AccountsSignInStatus" Foreground="#BAD3DE" FontSize="11" TextWrapping="Wrap" />
@@ -368,17 +368,17 @@
                     <views:FriendsView x:Name="FriendsPage" IsVisible="False" />
                     <views:ModpacksView x:Name="ModpacksPage" IsVisible="False" />
                     <views:SkinsView x:Name="SkinsPage" IsVisible="False" />
-                    <Grid x:Name="ProfilesPage" IsVisible="False" Margin="28,24,28,24" RowDefinitions="Auto,Auto,*">
-                        <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,16">
+                    <Grid x:Name="ProfilesPage" IsVisible="False" Margin="20,14,20,14" RowDefinitions="Auto,Auto,*">
+                        <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,10">
                             <TextBlock Text="Profiles" Classes="pageTitle" />
                             <TextBlock Text="Separate versions and mod collections. Worlds, resource packs, shader packs and servers are shared from the global folder; isolating a profile keeps only its game settings separate." Classes="pageSubtitle" />
                         </StackPanel>
-                        <Grid Grid.Row="1" ColumnDefinitions="*,160,Auto,Auto,Auto" Margin="0,0,0,14">
-                            <TextBox x:Name="ProfileSearch" Height="34" PlaceholderText="Search profiles…" VerticalContentAlignment="Center" Margin="0,0,8,0" />
-                            <ComboBox x:Name="ProfileVersionFilter" Grid.Column="1" Height="34" HorizontalAlignment="Stretch" Margin="0,0,8,0" />
-                            <Button x:Name="SyncSharedBtn" Grid.Column="2" Classes="action" c:Ico.Name="exchange" Content="Sync Settings" ToolTip.Tip="Syncs game settings and shared folder links" Height="34" Margin="0,0,8,0" Click="SyncSharedSettings_Click" />
-                            <Button Grid.Column="3" c:Ico.Name="file-import" Content="Import…" Classes="action" Height="34" ToolTip.Tip="Import settings from another profile or launcher" Margin="0,0,8,0" Click="ImportProfilePreset_Click" />
-                            <Button x:Name="AddProfileBtn" Grid.Column="4" Classes="launch" c:Ico.Name="plus" Content="New Profile" Height="34" Padding="16,0" Foreground="White" FontWeight="Bold" Click="AddProfile_Click" />
+                        <Grid Grid.Row="1" ColumnDefinitions="*,160,Auto,Auto,Auto" Margin="0,0,0,8">
+                            <TextBox x:Name="ProfileSearch" Height="30" PlaceholderText="Search profiles…" VerticalContentAlignment="Center" Margin="0,0,8,0" />
+                            <ComboBox x:Name="ProfileVersionFilter" Grid.Column="1" Height="30" HorizontalAlignment="Stretch" Margin="0,0,8,0" />
+                            <Button x:Name="SyncSharedBtn" Grid.Column="2" Classes="action" c:Ico.Name="exchange" Content="Sync Settings" ToolTip.Tip="Syncs game settings and shared folder links" Height="30" Margin="0,0,8,0" Click="SyncSharedSettings_Click" />
+                            <Button Grid.Column="3" c:Ico.Name="file-import" Content="Import…" Classes="action" Height="30" ToolTip.Tip="Import settings from another profile or launcher" Margin="0,0,8,0" Click="ImportProfilePreset_Click" />
+                            <Button x:Name="AddProfileBtn" Grid.Column="4" Classes="launch" c:Ico.Name="plus" Content="New Profile" Height="30" Padding="16,0" Foreground="White" FontWeight="Bold" Click="AddProfile_Click" />
                         </Grid>
                         <Grid Grid.Row="2" RowDefinitions="Auto,*">
                             <StackPanel Grid.Row="0" Spacing="8" Margin="0,0,0,10">
@@ -390,30 +390,30 @@
                             </ScrollViewer>
                         </Grid>
                     </Grid>
-                    <Grid x:Name="SettingsPage" IsVisible="False" Margin="28,24,28,24" RowDefinitions="Auto,*,Auto">
-                        <TextBlock Text="Settings" FontSize="26" FontWeight="SemiBold" Margin="0,0,0,16" />
+                    <Grid x:Name="SettingsPage" IsVisible="False" Margin="20,14,20,14" RowDefinitions="Auto,*,Auto">
+                        <TextBlock Text="Settings" FontSize="19" FontWeight="SemiBold" Margin="0,0,0,10" />
                         <TabControl Grid.Row="1" x:Name="SettingsTabControl" Classes="pills">
                             <TabItem Header="General">
                                 <Grid ColumnDefinitions="*,24,300" Margin="0,16,0,16">
                                 <ScrollViewer Grid.Column="0">
-                                    <StackPanel Spacing="16">
-                                        <Border Background="#1D1E22" CornerRadius="4" Padding="20" BorderBrush="#303137" BorderThickness="1">
-                                            <StackPanel Spacing="12">
+                                    <StackPanel Spacing="10">
+                                        <Border Background="#1D1E22" CornerRadius="4" Padding="14" BorderBrush="#303137" BorderThickness="1">
+                                            <StackPanel Spacing="8">
                                                 <TextBlock Text="IMPORT" Foreground="{DynamicResource LadsAccent}" FontSize="12" FontWeight="Bold" LetterSpacing="1" />
                                                 <TextBlock Text="Bring keybinds, video and audio settings, servers, resource packs, mods and HUD, and launcher settings over from Lunar, Badlion, Feather and others. You see what changes first, and can undo it." Foreground="#A0A1AA" FontSize="12" TextWrapping="Wrap" />
-                                                <Button c:Ico.Name="file-import" Content="Import from another client&#8230;" Classes="action" Height="34" HorizontalAlignment="Left" Click="ClientImport_Click" />
+                                                <Button c:Ico.Name="file-import" Content="Import from another client&#8230;" Classes="action" Height="30" HorizontalAlignment="Left" Click="ClientImport_Click" />
                                             </StackPanel>
                                         </Border>
-                                        <Border Background="#1D1E22" CornerRadius="4" Padding="20" BorderBrush="#303137" BorderThickness="1">
-                                            <StackPanel Spacing="12">
+                                        <Border Background="#1D1E22" CornerRadius="4" Padding="14" BorderBrush="#303137" BorderThickness="1">
+                                            <StackPanel Spacing="8">
                                                 <TextBlock Text="APPEARANCE" Foreground="{DynamicResource LadsAccent}" FontSize="12" FontWeight="Bold" LetterSpacing="1" />
                                                 <Grid ColumnDefinitions="*,Auto">
                                                     <TextBlock Text="Theme" Foreground="#CCCCCC" FontSize="14" VerticalAlignment="Center" />
-                                                    <ComboBox x:Name="ThemeSelector" Grid.Column="1" Width="160" Height="36" FontSize="13" SelectionChanged="SettingsPreview_Changed" />
+                                                    <ComboBox x:Name="ThemeSelector" Grid.Column="1" Width="160" Height="30" FontSize="13" SelectionChanged="SettingsPreview_Changed" />
                                                 </Grid>
                                                 <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
                                                     <TextBlock Text="UI Scale" Foreground="#CCCCCC" FontSize="14" VerticalAlignment="Center" />
-                                                    <ComboBox x:Name="UiScaleSelector" Grid.Column="1" Width="160" Height="36" FontSize="13" SelectionChanged="SettingsPreview_Changed" />
+                                                    <ComboBox x:Name="UiScaleSelector" Grid.Column="1" Width="160" Height="30" FontSize="13" SelectionChanged="SettingsPreview_Changed" />
                                                 </Grid>
                                                 <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
                                                     <StackPanel Spacing="3" VerticalAlignment="Center" Margin="0,0,16,0">
@@ -421,53 +421,53 @@
                                                         <TextBlock Text="Translated automatically by Google Translate. Names, servers, worlds and files are never sent." Foreground="#868994" FontSize="11" TextWrapping="Wrap" />
                                                     </StackPanel>
                                                     <!-- Native names, never translated; LauncherTranslator does the rest of the launcher. -->
-                                                    <ComboBox x:Name="LanguageSelector" Classes="notranslate" Grid.Column="1" Width="200" Height="36" FontSize="13" VerticalAlignment="Center" />
+                                                    <ComboBox x:Name="LanguageSelector" Classes="notranslate" Grid.Column="1" Width="200" Height="30" FontSize="13" VerticalAlignment="Center" />
                                                 </Grid>
                                                 <CheckBox x:Name="ReducedMotionCheck" Content="Reduce motion (page, button and notification animations)" Margin="0,0,0,8" />
                                     <CheckBox x:Name="ParticleCheckbox" Content="Show background particles" IsChecked="True" />
                                             </StackPanel>
                                         </Border>
-                                        <Border Background="#1D1E22" CornerRadius="4" Padding="20" BorderBrush="#303137" BorderThickness="1">
-                                            <StackPanel Spacing="12">
+                                        <Border Background="#1D1E22" CornerRadius="4" Padding="14" BorderBrush="#303137" BorderThickness="1">
+                                            <StackPanel Spacing="8">
                                                 <TextBlock Text="WINDOW" Foreground="{DynamicResource LadsAccent}" FontSize="12" FontWeight="Bold" LetterSpacing="1" />
                                                 <Grid ColumnDefinitions="*,Auto">
                                                     <StackPanel Spacing="3" VerticalAlignment="Center" Margin="0,0,16,0">
                                                         <TextBlock Text="Aspect ratio" Foreground="#CCCCCC" FontSize="14" />
                                                         <TextBlock Text="Lock the launcher window to 16:9 while you resize it." Foreground="#868994" FontSize="11" TextWrapping="Wrap" />
                                                     </StackPanel>
-                                                    <Button x:Name="AspectLockBtn" Grid.Column="1" Classes="action" c:Ico.Name="expand" Content="Aspect Ratio: Free" Height="36" MinWidth="190" ToolTip.Tip="Toggle 16:9 aspect lock" Click="AspectLockBtn_Click" />
+                                                    <Button x:Name="AspectLockBtn" Grid.Column="1" Classes="action" c:Ico.Name="expand" Content="Aspect Ratio: Free" Height="30" MinWidth="190" ToolTip.Tip="Toggle 16:9 aspect lock" Click="AspectLockBtn_Click" />
                                                 </Grid>
                                                 <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
                                                     <StackPanel Spacing="3" VerticalAlignment="Center" Margin="0,0,16,0">
                                                         <TextBlock Text="Window size" Foreground="#CCCCCC" FontSize="14" />
                                                         <TextBlock Text="Go back to the default launcher window size." Foreground="#868994" FontSize="11" TextWrapping="Wrap" />
                                                     </StackPanel>
-                                                    <Button x:Name="ResetSizeBtn" Grid.Column="1" Classes="action" c:Ico.Name="undo" Content="Reset Size" Height="36" MinWidth="190" ToolTip.Tip="Reset window size" Click="ResetSizeBtn_Click" />
+                                                    <Button x:Name="ResetSizeBtn" Grid.Column="1" Classes="action" c:Ico.Name="undo" Content="Reset Size" Height="30" MinWidth="190" ToolTip.Tip="Reset window size" Click="ResetSizeBtn_Click" />
                                                 </Grid>
                                             </StackPanel>
                                         </Border>
-                                        <Border Background="#1D1E22" CornerRadius="4" Padding="20" BorderBrush="#303137" BorderThickness="1">
-                                            <StackPanel Spacing="12">
+                                        <Border Background="#1D1E22" CornerRadius="4" Padding="14" BorderBrush="#303137" BorderThickness="1">
+                                            <StackPanel Spacing="8">
                                                 <TextBlock Text="LOADING SCREEN THEME" Foreground="{DynamicResource LadsAccent}" FontSize="12" FontWeight="Bold" LetterSpacing="1" />
                                                 <Grid ColumnDefinitions="*,Auto">
                                                     <TextBlock Text="Background Color" Foreground="#CCCCCC" FontSize="14" VerticalAlignment="Center" />
-                                                    <TextBox x:Name="LoadingScreenBgColorBox" Grid.Column="1" Width="160" Height="36" FontSize="13" PlaceholderText="#111111" />
+                                                    <TextBox x:Name="LoadingScreenBgColorBox" Grid.Column="1" Width="160" Height="30" FontSize="13" PlaceholderText="#111111" />
                                                 </Grid>
                                                 <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
                                                     <TextBlock Text="Progress Bar Color" Foreground="#CCCCCC" FontSize="14" VerticalAlignment="Center" />
-                                                    <TextBox x:Name="LoadingScreenBarColorBox" Grid.Column="1" Width="160" Height="36" FontSize="13" PlaceholderText="#FF8800" />
+                                                    <TextBox x:Name="LoadingScreenBarColorBox" Grid.Column="1" Width="160" Height="30" FontSize="13" PlaceholderText="#FF8800" />
                                                 </Grid>
                                                 <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
                                                     <TextBlock Text="Glow Effect Color" Foreground="#CCCCCC" FontSize="14" VerticalAlignment="Center" />
-                                                    <TextBox x:Name="LoadingScreenGlowColorBox" Grid.Column="1" Width="160" Height="36" FontSize="13" PlaceholderText="#FFAA00" />
+                                                    <TextBox x:Name="LoadingScreenGlowColorBox" Grid.Column="1" Width="160" Height="30" FontSize="13" PlaceholderText="#FFAA00" />
                                                 </Grid>
                                             </StackPanel>
                                         </Border>
-                                        <Border Background="#1D1E22" CornerRadius="4" Padding="20" BorderBrush="#303137" BorderThickness="1">
-                                            <StackPanel Spacing="12">
+                                        <Border Background="#1D1E22" CornerRadius="4" Padding="14" BorderBrush="#303137" BorderThickness="1">
+                                            <StackPanel Spacing="8">
                                                 <TextBlock Text="BEHAVIOR" Foreground="{DynamicResource LadsAccent}" FontSize="12" FontWeight="Bold" LetterSpacing="1" />
                                                 <Grid ColumnDefinitions="*,24,*">
-                                                    <StackPanel Spacing="12">
+                                                    <StackPanel Spacing="8">
                                                         <CheckBox x:Name="CloseToTrayCheckbox" Content="Minimize to system tray when game is running" IsChecked="True" />
                                                         <CheckBox x:Name="KeepLauncherOpenCheckbox" Content="Keep launcher open after launching the game" IsChecked="False" />
                                                         <CheckBox x:Name="KeepClosedOnExitCheckbox" Content="Don't re-open the launcher when the game closes" IsChecked="False" />
@@ -475,7 +475,7 @@
                                                         <CheckBox x:Name="AutoLaunchCheckbox" IsVisible="False" Content="Auto-launch game when launcher opens" IsChecked="False" />
                                                         <CheckBox x:Name="MultiInstanceCheckbox" Content="Allow launching multiple copies of the same instance" IsChecked="False" />
                                                     </StackPanel>
-                                                    <StackPanel Grid.Column="2" Spacing="12">
+                                                    <StackPanel Grid.Column="2" Spacing="8">
                                                         <CheckBox x:Name="AutoFixCrashesCheckbox" IsVisible="False" Content="Auto-Fix issues on crash (Disables broken mods)" IsChecked="True" />
                                                         <CheckBox x:Name="AutoRelaunchOnCrashCheckbox" Content="Auto-relaunch game on crash" IsChecked="False" />
                                                         <CheckBox x:Name="SunflowerAutoRelaunchCheckbox" Content="Auto-relaunch Sunflower MC on crash" IsChecked="True" />
@@ -518,7 +518,7 @@
                                                 <StackPanel Spacing="8">
                                                     <TextBlock Text="Ready to play" FontWeight="SemiBold" x:Name="SettingsPreviewHeading" />
                                                     <TextBlock Text="Lads Client" Foreground="#A0A1AA" FontSize="12" x:Name="SettingsPreviewSub" />
-                                                    <Button Content="Play" Classes="action" Height="36" MinWidth="72" HorizontalAlignment="Left" IsHitTestVisible="False" />
+                                                    <Button Content="Play" Classes="action" Height="30" MinWidth="72" HorizontalAlignment="Left" IsHitTestVisible="False" />
                                                 </StackPanel>
                                             </Border>
                                         </StackPanel>
@@ -529,9 +529,9 @@
                             </TabItem>
                             <TabItem Header="Memory &amp; Java">
                                 <ScrollViewer Margin="0,16,0,16">
-                                    <StackPanel Spacing="16">
-                                        <Border Background="#1D1E22" CornerRadius="4" Padding="20" BorderBrush="#303137" BorderThickness="1">
-                                            <StackPanel Spacing="12">
+                                    <StackPanel Spacing="10">
+                                        <Border Background="#1D1E22" CornerRadius="4" Padding="14" BorderBrush="#303137" BorderThickness="1">
+                                            <StackPanel Spacing="8">
                                                 <TextBlock Text="MEMORY" Foreground="{DynamicResource LadsAccent}" FontSize="12" FontWeight="Bold" LetterSpacing="1" />
                                                 <StackPanel Spacing="4">
                                                     <Grid ColumnDefinitions="*,Auto">
@@ -543,15 +543,15 @@
                                                 </StackPanel>
                                             </StackPanel>
                                         </Border>
-                                        <Border Background="#1D1E22" CornerRadius="4" Padding="20" BorderBrush="#303137" BorderThickness="1">
-                                            <StackPanel Spacing="12">
+                                        <Border Background="#1D1E22" CornerRadius="4" Padding="14" BorderBrush="#303137" BorderThickness="1">
+                                            <StackPanel Spacing="8">
                                                 <TextBlock Text="JAVA RUNTIME" Foreground="{DynamicResource LadsAccent}" FontSize="12" FontWeight="Bold" LetterSpacing="1" />
                                                 <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,4">
                                                     <TextBlock Text="Java Installation" Foreground="#CCCCCC" FontSize="14" VerticalAlignment="Center" />
                                                     <Button Grid.Column="1" x:Name="DownloadJavaBtn" Classes="action" c:Ico.Name="download" Content="Download Adoptium JDK" Height="32" Margin="0,0,8,0" Padding="12,0" FontSize="12" HorizontalContentAlignment="Center" Click="DownloadJava_Click" />
                                                     <Button Grid.Column="2" Classes="action" c:Ico.Name="search" Content="Detect" Height="32" Width="80" FontSize="12" HorizontalContentAlignment="Center" Click="DetectJava_Click" />
                                                 </Grid>
-                                                <ComboBox x:Name="JavaSelector" Classes="notranslate" HorizontalAlignment="Stretch" Height="36" FontSize="12" />
+                                                <ComboBox x:Name="JavaSelector" Classes="notranslate" HorizontalAlignment="Stretch" Height="30" FontSize="12" />
                                                 <ProgressBar x:Name="JavaDownloadProgress" Minimum="0" Maximum="100" Value="0" Height="6" IsVisible="False" Foreground="{DynamicResource LadsAccent}" HorizontalAlignment="Stretch" />
                                                 <TextBlock x:Name="JavaStatusText" Text="" Foreground="#A0A1AA" FontSize="11" />
                                             </StackPanel>
@@ -561,9 +561,9 @@
                             </TabItem>
                             <TabItem Header="Paths &amp; services">
                                 <ScrollViewer Margin="0,16,0,16">
-                                    <StackPanel Spacing="16">
-                                        <Border Background="#1D1E22" CornerRadius="4" Padding="20" BorderBrush="#303137" BorderThickness="1">
-                                            <StackPanel Spacing="12">
+                                    <StackPanel Spacing="10">
+                                        <Border Background="#1D1E22" CornerRadius="4" Padding="14" BorderBrush="#303137" BorderThickness="1">
+                                            <StackPanel Spacing="8">
                                                 <TextBlock Text="PATHS" Foreground="{DynamicResource LadsAccent}" FontSize="12" FontWeight="Bold" LetterSpacing="1" />
                                                 <StackPanel Spacing="4">
                                                     <TextBlock Text="Instance Directory" Foreground="#A0A1AA" FontSize="12" />
@@ -603,8 +603,8 @@
                             </TabItem>
                             <TabItem Header="Microsoft sign-in" IsVisible="False">
                                 <ScrollViewer Margin="0,16,0,16">
-                                    <StackPanel Spacing="16">
-                                        <Border Background="#1D1E22" CornerRadius="4" Padding="20" BorderBrush="#303137" BorderThickness="1">
+                                    <StackPanel Spacing="10">
+                                        <Border Background="#1D1E22" CornerRadius="4" Padding="14" BorderBrush="#303137" BorderThickness="1">
                                             <StackPanel Spacing="8">
                                                 <TextBlock Text="MICROSOFT SIGN-IN" Foreground="{DynamicResource LadsAccent}" FontSize="12" FontWeight="Bold" />
                                                 <TextBlock Text="Microsoft application (client) ID" Foreground="#CCCCCC" />
@@ -622,18 +622,18 @@
                             <TextBlock Grid.Column="1" VerticalAlignment="Center" Foreground="#9AA7B8" FontSize="10" Text="NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT." />
                         </Grid>
                     </Grid>
-                    <Grid x:Name="ModsPage" IsVisible="False" Margin="28,24,28,24" DragDrop.AllowDrop="True" RowDefinitions="*,Auto">
+                    <Grid x:Name="ModsPage" IsVisible="False" Margin="20,14,20,14" DragDrop.AllowDrop="True" RowDefinitions="*,Auto">
                         <TabControl x:Name="ModsSubTabControl" Classes="pills">
                             <TabItem x:Name="ModsInstalledTab" Header="Installed Mods">
-                                <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="0,12,0,0">
+                                <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="0,8,0,0">
                                     <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,*" Margin="0,0,0,10">
                                         <CheckBox x:Name="SelectAllModsCheckbox" VerticalAlignment="Center" Margin="0,0,8,0" ToolTip.Tip="Select / deselect every row shown (hidden rows are never selected)" Click="SelectAllMods_Click" />
-                                        <TextBlock Grid.Column="1" Text="Installed Mods" Foreground="White" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                        <TextBlock Grid.Column="1" Text="Installed Mods" Foreground="White" FontSize="16" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,12,0" />
                                         <TextBlock Grid.Column="2" x:Name="ModsPageCount" Text="" Foreground="#868994" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="Jars in this profile's Mods folder · pack mods waiting to be downloaded · pack mods shipped only for other Minecraft versions" />
                                     </Grid>
                                     <WrapPanel Grid.Row="1" Margin="0,0,0,2">
-                                        <TextBox x:Name="ModNameSearchBox" Height="36" FontSize="13" VerticalContentAlignment="Center" Margin="0,0,8,8" PlaceholderText="Search name, mod id or file&#8230;" TextChanged="ModNameSearch_TextChanged" Width="210" />
-                                        <ComboBox x:Name="ModsFilterBox" Width="200" Height="36" SelectedIndex="0" Margin="0,0,8,8" SelectionChanged="ModsFilter_Changed" ToolTip.Tip="Show one kind of entry">
+                                        <TextBox x:Name="ModNameSearchBox" Height="30" FontSize="13" VerticalContentAlignment="Center" Margin="0,0,8,8" PlaceholderText="Search name, mod id or file&#8230;" TextChanged="ModNameSearch_TextChanged" Width="210" />
+                                        <ComboBox x:Name="ModsFilterBox" Width="200" Height="30" SelectedIndex="0" Margin="0,0,8,8" SelectionChanged="ModsFilter_Changed" ToolTip.Tip="Show one kind of entry">
                                             <ComboBoxItem>All</ComboBoxItem>
                                             <ComboBoxItem>Lads modules</ComboBoxItem>
                                             <ComboBoxItem>Third-party</ComboBoxItem>
@@ -642,8 +642,8 @@
                                             <ComboBoxItem>Libraries &amp; dependencies</ComboBoxItem>
                                         </ComboBox>
                                         <CheckBox x:Name="ModFavoritesOnly" Content="Favorites" VerticalAlignment="Center" Margin="0,0,16,8" IsCheckedChanged="ModFavoritesOnly_Changed" />
-                                        <Button Classes="action" c:Ico.Name="filter-slash" Content="Reset filters" Height="36" FontSize="13" Padding="12,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Margin="0,0,16,8" ToolTip.Tip="Show the whole inventory (All, no search)" Click="ResetModFilters_Click" />
-                                        <Button x:Name="AddModBtn" Classes="action" Height="36" FontSize="13" Padding="12,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Margin="0,0,8,8" ToolTip.Tip="Add a mod from a .jar file or a folder of jars (existing files are never overwritten)">
+                                        <Button Classes="action" c:Ico.Name="filter-slash" Content="Reset filters" Height="30" FontSize="13" Padding="12,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Margin="0,0,16,8" ToolTip.Tip="Show the whole inventory (All, no search)" Click="ResetModFilters_Click" />
+                                        <Button x:Name="AddModBtn" Classes="action" Height="30" FontSize="13" Padding="12,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Margin="0,0,8,8" ToolTip.Tip="Add a mod from a .jar file or a folder of jars (existing files are never overwritten)">
                                             <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center"><c:Glyph Kind="plus" Size="13" VerticalAlignment="Center" /><TextBlock Text="Add" VerticalAlignment="Center" /><c:Glyph Kind="angle-small-down" Size="13" VerticalAlignment="Center" /></StackPanel>
                                             <Button.Flyout>
                                                 <MenuFlyout>
@@ -652,12 +652,12 @@
                                                 </MenuFlyout>
                                             </Button.Flyout>
                                         </Button>
-                                        <Button x:Name="UpdateAllModsBtn" Classes="action" c:Ico.Name="cloud-download" Content="Update my mods" Height="36" FontSize="13" Padding="12,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Margin="0,0,8,8" ToolTip.Tip="Update the mods you added yourself from Modrinth; the launcher keeps the pack mods and LadsCore up to date" Click="UpdateAllMods_Click" />
-                                        <Button Classes="danger" c:Ico.Name="undo" Content="Restore default mod set" Height="36" FontSize="13" Padding="12,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Margin="0,0,8,8" ToolTip.Tip="Clear this profile's saved enable/disable choices and switch the pack mods and LadsCore back on" Click="RestoreDefaultMods_Click" />
-                                        <Button Classes="action" c:Ico.Name="tools" Content="Repair game files" Height="36" FontSize="13" Padding="12,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Margin="0,0,8,8" ToolTip.Tip="Verify hashes of game files, client jars and core mods, restoring missing or corrupted files" Click="RepairGameFiles_Click" />
-                                        <Button x:Name="BisectModsBtn" Classes="action" c:Ico.Name="code-branch" Content="Bisect mods" Height="36" FontSize="13" Padding="12,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Margin="0,0,8,8" ToolTip.Tip="Find crash or low-FPS culprit mod using binary search isolation" Click="BisectMods_Click" />
-                                        <Button Classes="danger" c:Ico.Name="trash" Content="Reset mods folder" Height="36" FontSize="13" Padding="12,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Margin="0,0,8,8" ToolTip.Tip="Move every mod file of this profile to the Recycle Bin (yours too), clear its saved enable/disable choices and reinstall LadsCore and the Lads pack fresh" Click="ResetModsFolder_Click" />
-                                        <Button Classes="action" c:Ico.Name="refresh" Content="Refresh" Height="36" FontSize="13" Padding="14,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="RefreshMods_Click" Margin="0,0,8,8" />
+                                        <Button x:Name="UpdateAllModsBtn" Classes="action" c:Ico.Name="cloud-download" Content="Update my mods" Height="30" FontSize="13" Padding="12,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Margin="0,0,8,8" ToolTip.Tip="Update the mods you added yourself from Modrinth; the launcher keeps the pack mods and LadsCore up to date" Click="UpdateAllMods_Click" />
+                                        <Button Classes="danger" c:Ico.Name="undo" Content="Restore default mod set" Height="30" FontSize="13" Padding="12,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Margin="0,0,8,8" ToolTip.Tip="Clear this profile's saved enable/disable choices and switch the pack mods and LadsCore back on" Click="RestoreDefaultMods_Click" />
+                                        <Button Classes="action" c:Ico.Name="tools" Content="Repair game files" Height="30" FontSize="13" Padding="12,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Margin="0,0,8,8" ToolTip.Tip="Verify hashes of game files, client jars and core mods, restoring missing or corrupted files" Click="RepairGameFiles_Click" />
+                                        <Button x:Name="BisectModsBtn" Classes="action" c:Ico.Name="code-branch" Content="Bisect mods" Height="30" FontSize="13" Padding="12,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Margin="0,0,8,8" ToolTip.Tip="Find crash or low-FPS culprit mod using binary search isolation" Click="BisectMods_Click" />
+                                        <Button Classes="danger" c:Ico.Name="trash" Content="Reset mods folder" Height="30" FontSize="13" Padding="12,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Margin="0,0,8,8" ToolTip.Tip="Move every mod file of this profile to the Recycle Bin (yours too), clear its saved enable/disable choices and reinstall LadsCore and the Lads pack fresh" Click="ResetModsFolder_Click" />
+                                        <Button Classes="action" c:Ico.Name="refresh" Content="Refresh" Height="30" FontSize="13" Padding="14,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="RefreshMods_Click" Margin="0,0,8,8" />
                                     </WrapPanel>
                                     <Border Grid.Row="2" x:Name="ModsMassActionBar" Classes="reveal" IsVisible="False" Background="#202125" CornerRadius="4" Padding="12,7" Margin="0,0,0,8" BorderBrush="#3A3B42" BorderThickness="1">
                                         <StackPanel Orientation="Horizontal" Spacing="8">
@@ -674,29 +674,29 @@
                                 </Grid>
                             </TabItem>
                             <TabItem x:Name="ModsBrowseTab" Header="Browse Mods">
-                                <Grid RowDefinitions="Auto,*" Margin="0,12,0,0">
-                                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto,Auto" Margin="0,0,0,16">
-                                        <TextBox x:Name="ModSearchBox" PlaceholderText="Search mods (e.g. Sodium, Iris)" Height="36" FontSize="13" Margin="0,0,8,0" TextChanged="ModSearchBox_TextChanged" />
-                                        <ComboBox x:Name="ModSearchProvider" Grid.Column="1" Width="115" Height="36" SelectedIndex="0" Margin="0,0,8,0" SelectionChanged="BrowseFilter_Changed">
+                                <Grid RowDefinitions="Auto,*" Margin="0,8,0,0">
+                                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto,Auto" Margin="0,0,0,10">
+                                        <TextBox x:Name="ModSearchBox" PlaceholderText="Search mods (e.g. Sodium, Iris)" Height="30" FontSize="13" Margin="0,0,8,0" TextChanged="ModSearchBox_TextChanged" />
+                                        <ComboBox x:Name="ModSearchProvider" Grid.Column="1" Width="115" Height="30" SelectedIndex="0" Margin="0,0,8,0" SelectionChanged="BrowseFilter_Changed">
                                             <ComboBoxItem Content="Modrinth" />
                                             <ComboBoxItem Content="CurseForge" />
                                         </ComboBox>
-                                        <ComboBox x:Name="SearchModMcVersionDropdown" Grid.Column="2" Width="110" Height="36" Margin="0,0,8,0" SelectionChanged="BrowseFilter_Changed" />
-                                        <ComboBox x:Name="ModLoaderBox" Grid.Column="3" Width="110" Height="36" SelectedIndex="0" Margin="0,0,8,0" SelectionChanged="BrowseFilter_Changed">
+                                        <ComboBox x:Name="SearchModMcVersionDropdown" Grid.Column="2" Width="110" Height="30" Margin="0,0,8,0" SelectionChanged="BrowseFilter_Changed" />
+                                        <ComboBox x:Name="ModLoaderBox" Grid.Column="3" Width="110" Height="30" SelectedIndex="0" Margin="0,0,8,0" SelectionChanged="BrowseFilter_Changed">
                                             <ComboBoxItem Content="All loaders" />
                                             <ComboBoxItem Content="Fabric" />
                                             <ComboBoxItem Content="Forge" />
                                             <ComboBoxItem Content="NeoForge" />
                                             <ComboBoxItem Content="Quilt" />
                                         </ComboBox>
-                                        <ComboBox x:Name="ModSortBox" Grid.Column="4" MinWidth="150" Height="36" SelectedIndex="0" Margin="0,0,8,0" SelectionChanged="BrowseFilter_Changed">
+                                        <ComboBox x:Name="ModSortBox" Grid.Column="4" MinWidth="150" Height="30" SelectedIndex="0" Margin="0,0,8,0" SelectionChanged="BrowseFilter_Changed">
                                             <ComboBoxItem Content="Most downloads" />
                                             <ComboBoxItem Content="Relevance" />
                                             <ComboBoxItem Content="Most follows" />
                                             <ComboBoxItem Content="Newest" />
                                             <ComboBoxItem Content="Recently updated" />
                                         </ComboBox>
-                                        <ComboBox x:Name="ModCategoryBox" Grid.Column="5" MinWidth="130" Height="36" SelectedIndex="0" SelectionChanged="BrowseFilter_Changed" />
+                                        <ComboBox x:Name="ModCategoryBox" Grid.Column="5" MinWidth="130" Height="30" SelectedIndex="0" SelectionChanged="BrowseFilter_Changed" />
                                         <CheckBox x:Name="BrowseModFavoritesOnly" Grid.Column="6" Content="Favorites" Margin="8,0,0,0" IsCheckedChanged="BrowseModFavoritesOnly_Changed" />
                                     </Grid>
                                     <ScrollViewer Grid.Row="1">
@@ -705,27 +705,27 @@
                                 </Grid>
                             </TabItem>
                             <TabItem x:Name="PacksBrowseTab" Header="Resource Packs" IsVisible="False">
-                                <Grid RowDefinitions="Auto,Auto,*" Margin="0,12,0,0">
-                                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,12">
-                                        <Button Classes="action" c:Ico.Name="folder-open" Content="Open resource packs folder" Tag="resourcepacks" Height="34" Padding="12,0" HorizontalContentAlignment="Center" ToolTip.Tip="The shared resource packs folder (every version)" Click="OpenSharedFolder_Click" />
-                                        <Button Classes="action" c:Ico.Name="folder-open" Content="Open shader packs folder" Tag="shaderpacks" Height="34" Padding="12,0" HorizontalContentAlignment="Center" ToolTip.Tip="The shared shader packs folder (every version)" Click="OpenSharedFolder_Click" />
-                                        <Button x:Name="UpdateResourcePacksBtn" Classes="launch" c:Ico.Name="cloud-download" Content="Update resource packs" Height="34" Padding="12,0" HorizontalContentAlignment="Center" ToolTip.Tip="Replace the packs in the shared folder with their newest release for the Minecraft version chosen below (Modrinth, and CurseForge when a key is set); enabled packs stay enabled" Click="UpdateResourcePacks_Click" />
+                                <Grid RowDefinitions="Auto,Auto,*" Margin="0,8,0,0">
+                                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,8">
+                                        <Button Classes="action" c:Ico.Name="folder-open" Content="Open resource packs folder" Tag="resourcepacks" Height="30" Padding="12,0" HorizontalContentAlignment="Center" ToolTip.Tip="The shared resource packs folder (every version)" Click="OpenSharedFolder_Click" />
+                                        <Button Classes="action" c:Ico.Name="folder-open" Content="Open shader packs folder" Tag="shaderpacks" Height="30" Padding="12,0" HorizontalContentAlignment="Center" ToolTip.Tip="The shared shader packs folder (every version)" Click="OpenSharedFolder_Click" />
+                                        <Button x:Name="UpdateResourcePacksBtn" Classes="launch" c:Ico.Name="cloud-download" Content="Update resource packs" Height="30" Padding="12,0" HorizontalContentAlignment="Center" ToolTip.Tip="Replace the packs in the shared folder with their newest release for the Minecraft version chosen below (Modrinth, and CurseForge when a key is set); enabled packs stay enabled" Click="UpdateResourcePacks_Click" />
                                     </StackPanel>
-                                    <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" Margin="0,0,0,16">
-                                        <TextBox x:Name="RpSearchBox" PlaceholderText="Search resource packs" Height="36" FontSize="13" Margin="0,0,8,0" TextChanged="RpSearchBox_TextChanged" />
-                                        <ComboBox x:Name="RpSearchProvider" Grid.Column="1" Width="115" Height="36" SelectedIndex="0" Margin="0,0,8,0" SelectionChanged="BrowseFilter_Changed">
+                                    <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" Margin="0,0,0,10">
+                                        <TextBox x:Name="RpSearchBox" PlaceholderText="Search resource packs" Height="30" FontSize="13" Margin="0,0,8,0" TextChanged="RpSearchBox_TextChanged" />
+                                        <ComboBox x:Name="RpSearchProvider" Grid.Column="1" Width="115" Height="30" SelectedIndex="0" Margin="0,0,8,0" SelectionChanged="BrowseFilter_Changed">
                                             <ComboBoxItem Content="Modrinth" />
                                             <ComboBoxItem Content="CurseForge" />
                                         </ComboBox>
-                                        <ComboBox x:Name="SearchRpMcVersionDropdown" Grid.Column="2" Width="110" Height="36" Margin="0,0,8,0" SelectionChanged="BrowseFilter_Changed" />
-                                        <ComboBox x:Name="RpSortBox" Grid.Column="3" MinWidth="150" Height="36" SelectedIndex="0" Margin="0,0,8,0" SelectionChanged="BrowseFilter_Changed">
+                                        <ComboBox x:Name="SearchRpMcVersionDropdown" Grid.Column="2" Width="110" Height="30" Margin="0,0,8,0" SelectionChanged="BrowseFilter_Changed" />
+                                        <ComboBox x:Name="RpSortBox" Grid.Column="3" MinWidth="150" Height="30" SelectedIndex="0" Margin="0,0,8,0" SelectionChanged="BrowseFilter_Changed">
                                             <ComboBoxItem Content="Most downloads" />
                                             <ComboBoxItem Content="Relevance" />
                                             <ComboBoxItem Content="Most follows" />
                                             <ComboBoxItem Content="Newest" />
                                             <ComboBoxItem Content="Recently updated" />
                                         </ComboBox>
-                                        <ComboBox x:Name="RpCategoryBox" Grid.Column="4" MinWidth="130" Height="36" SelectedIndex="0" SelectionChanged="BrowseFilter_Changed" />
+                                        <ComboBox x:Name="RpCategoryBox" Grid.Column="4" MinWidth="130" Height="30" SelectedIndex="0" SelectionChanged="BrowseFilter_Changed" />
                                         <CheckBox x:Name="RpFavoritesOnly" Grid.Column="5" Content="Favorites" Margin="8,0,0,0" IsCheckedChanged="RpFavoritesOnly_Changed" />
                                     </Grid>
                                     <ScrollViewer Grid.Row="2">
@@ -740,22 +740,22 @@
                                 <views:PackBrowserView x:Name="DataPacksView" Kind="DataPack" />
                             </TabItem>
                             <TabItem x:Name="ModsSettingsTab" Header="Mod Manager Settings">
-                                <ScrollViewer Margin="0,12,0,0">
-                                    <StackPanel Spacing="16">
-                                        <Border Background="#1D1E22" CornerRadius="4" Padding="20" BorderBrush="#303137" BorderThickness="1">
-                                            <StackPanel Spacing="12">
+                                <ScrollViewer Margin="0,8,0,0">
+                                    <StackPanel Spacing="10">
+                                        <Border Background="#1D1E22" CornerRadius="4" Padding="14" BorderBrush="#303137" BorderThickness="1">
+                                            <StackPanel Spacing="8">
                                                 <TextBlock Text="API CONFIGURATION" Foreground="{DynamicResource LadsAccent}" FontSize="12" FontWeight="Bold" LetterSpacing="1" />
                                                 <StackPanel Spacing="4">
                                                     <TextBlock Text="Modrinth API URL" Foreground="#CCCCCC" FontSize="13" />
-                                                    <TextBox x:Name="ModrinthApiUrlBox_ModTab" MinHeight="36" />
+                                                    <TextBox x:Name="ModrinthApiUrlBox_ModTab" MinHeight="30" />
                                                 </StackPanel>
                                                 <StackPanel Spacing="4">
                                                     <TextBlock Text="CurseForge API URL" Foreground="#CCCCCC" FontSize="13" />
-                                                    <TextBox x:Name="CurseForgeApiUrlBox_ModTab" MinHeight="36" />
+                                                    <TextBox x:Name="CurseForgeApiUrlBox_ModTab" MinHeight="30" />
                                                 </StackPanel>
                                                 <StackPanel Spacing="4">
                                                     <TextBlock Text="CurseForge API Key" Foreground="#CCCCCC" FontSize="13" />
-                                                    <TextBox x:Name="CfApiKeyInputBox" PasswordChar="*" Height="36" />
+                                                    <TextBox x:Name="CfApiKeyInputBox" PasswordChar="*" Height="30" />
                                                 </StackPanel>
                                             </StackPanel>
                                         </Border>
@@ -769,28 +769,28 @@
                             <TextBlock x:Name="ModsStatusText" Text="" Foreground="#A0A1AA" FontSize="12" TextWrapping="Wrap" MaxHeight="72" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                     </Grid>
-                    <Grid x:Name="LogsPage" IsVisible="False" Margin="28,24,28,24" RowDefinitions="Auto,*">
-                        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto" Margin="0,0,0,12">
-                            <TextBlock Text="Logs" Foreground="White" FontSize="24" FontWeight="Bold" VerticalAlignment="Center" />
-                            <TextBox x:Name="LogSearchBox" Grid.Column="1" PlaceholderText="Search logs..." Height="36" FontSize="13" Margin="16,0" />
-                            <Button Grid.Column="2" Classes="action" c:Ico.Name="send" Content="Send to Lads" Height="36" FontSize="13" Padding="16,0" Margin="0,0,8,0" HorizontalContentAlignment="Center" Click="SendLogsToLads_Click" ToolTip.Tip="Send the active profile's game log and the launcher log to the Lads team" />
-                            <Button Grid.Column="3" Classes="action" c:Ico.Name="share" Content="Share Log" Height="36" FontSize="13" Padding="16,0" Margin="0,0,8,0" HorizontalContentAlignment="Center" Click="ShareLogs_Click" ToolTip.Tip="Upload sanitized log and copy shareable link" />
-                            <Button Grid.Column="4" Classes="action" c:Ico.Name="copy" Content="Copy All" Height="36" FontSize="13" Padding="16,0" Margin="0,0,8,0" HorizontalContentAlignment="Center" Click="CopyLogs_Click" />
-                            <Button Grid.Column="5" Classes="danger" c:Ico.Name="broom" Content="Clear" Height="36" FontSize="13" Padding="16,0" HorizontalContentAlignment="Center" Click="ClearLogs_Click" />
+                    <Grid x:Name="LogsPage" IsVisible="False" Margin="20,14,20,14" RowDefinitions="Auto,*">
+                        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto" Margin="0,0,0,8">
+                            <TextBlock Text="Logs" Foreground="White" FontSize="19" FontWeight="Bold" VerticalAlignment="Center" />
+                            <TextBox x:Name="LogSearchBox" Grid.Column="1" PlaceholderText="Search logs..." Height="30" FontSize="13" Margin="16,0" />
+                            <Button Grid.Column="2" Classes="action" c:Ico.Name="send" Content="Send to Lads" Height="30" FontSize="13" Padding="16,0" Margin="0,0,8,0" HorizontalContentAlignment="Center" Click="SendLogsToLads_Click" ToolTip.Tip="Send the active profile's game log and the launcher log to the Lads team" />
+                            <Button Grid.Column="3" Classes="action" c:Ico.Name="share" Content="Share Log" Height="30" FontSize="13" Padding="16,0" Margin="0,0,8,0" HorizontalContentAlignment="Center" Click="ShareLogs_Click" ToolTip.Tip="Upload sanitized log and copy shareable link" />
+                            <Button Grid.Column="4" Classes="action" c:Ico.Name="copy" Content="Copy All" Height="30" FontSize="13" Padding="16,0" Margin="0,0,8,0" HorizontalContentAlignment="Center" Click="CopyLogs_Click" />
+                            <Button Grid.Column="5" Classes="danger" c:Ico.Name="broom" Content="Clear" Height="30" FontSize="13" Padding="16,0" HorizontalContentAlignment="Center" Click="ClearLogs_Click" />
                         </Grid>
                         <TextBox x:Name="LogBox" VerticalContentAlignment="Top" Grid.Row="1" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True" Background="#121315" Foreground="#88AA88" FontFamily="Consolas,Courier New" FontSize="12" BorderBrush="#303137" BorderThickness="1" CornerRadius="4" Padding="12" ScrollViewer.VerticalScrollBarVisibility="Auto" />
                     </Grid>
                     <!-- Files Page -->
-                    <Grid x:Name="FilesPage" IsVisible="False" Margin="28,24,28,24">
+                    <Grid x:Name="FilesPage" IsVisible="False" Margin="20,14,20,14">
                         <!-- Browser view (folder navigation) -->
                         <Grid x:Name="FilesBrowser" Classes="reveal" RowDefinitions="Auto,Auto,*">
-                            <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,*,Auto" Margin="0,0,0,12">
-                                <TextBlock Text="Files" Foreground="White" FontSize="24" FontWeight="Bold" VerticalAlignment="Center" />
+                            <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,*,Auto" Margin="0,0,0,8">
+                                <TextBlock Text="Files" Foreground="White" FontSize="19" FontWeight="Bold" VerticalAlignment="Center" />
                                 <Border x:Name="FilesSharedChip" Grid.Column="1" Classes="chip reveal pop" Margin="14,0,0,0" IsVisible="False">
                                     <TextBlock x:Name="FilesSharedChipText" />
                                 </Border>
                                 <TextBlock x:Name="FilesPathText" Classes="notranslate" Grid.Column="2" Text="" Foreground="#A0A1AA" FontSize="12" VerticalAlignment="Center" Margin="16,0,16,0" TextTrimming="CharacterEllipsis" />
-                                <Button Grid.Column="3" Classes="launch" c:Ico.Name="folder-open" Content="Open in Explorer" Height="36" FontSize="13" Padding="14,0" HorizontalContentAlignment="Center" Foreground="White" FontWeight="Bold" Click="FilesOpenExplorer_Click" />
+                                <Button Grid.Column="3" Classes="launch" c:Ico.Name="folder-open" Content="Open in Explorer" Height="30" FontSize="13" Padding="14,0" HorizontalContentAlignment="Center" Foreground="White" FontWeight="Bold" Click="FilesOpenExplorer_Click" />
                             </Grid>
                             <Grid Grid.Row="1" ColumnDefinitions="Auto,Auto,*" Margin="0,0,0,10">
                                 <Button Grid.Column="0" x:Name="FilesUpBtn" Classes="icon" Margin="0,0,6,0" Click="FilesUp_Click" ToolTip.Tip="Parent folder" />
@@ -806,19 +806,19 @@
                     </Grid>
 
                     <!-- Gallery Page -->
-                    <Grid x:Name="GalleryPage" IsVisible="False" Margin="28,24,28,24">
+                    <Grid x:Name="GalleryPage" IsVisible="False" Margin="20,14,20,14">
                         <Grid RowDefinitions="Auto,Auto,*">
-                            <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto" Margin="0,0,0,12">
-                                <TextBlock Text="Gallery" Foreground="White" FontSize="24" FontWeight="Bold" VerticalAlignment="Center" />
-                                <TextBox x:Name="GallerySearchBox" Grid.Column="1" Width="180" Height="34" Margin="16,0,8,0" PlaceholderText="Search screenshots…" TextChanged="GallerySearch_TextChanged" VerticalContentAlignment="Center" />
-                                <ComboBox x:Name="GallerySourceBox" Grid.Column="2" MinWidth="140" Height="34" Margin="0,0,8,0" SelectionChanged="GallerySource_Changed" />
-                                <ComboBox x:Name="GallerySortBox" Grid.Column="3" MinWidth="140" Height="34" SelectedIndex="0" Margin="0,0,8,0" SelectionChanged="GallerySort_Changed">
+                            <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto" Margin="0,0,0,8">
+                                <TextBlock Text="Gallery" Foreground="White" FontSize="19" FontWeight="Bold" VerticalAlignment="Center" />
+                                <TextBox x:Name="GallerySearchBox" Grid.Column="1" Width="180" Height="30" Margin="16,0,8,0" PlaceholderText="Search screenshots…" TextChanged="GallerySearch_TextChanged" VerticalContentAlignment="Center" />
+                                <ComboBox x:Name="GallerySourceBox" Grid.Column="2" MinWidth="140" Height="30" Margin="0,0,8,0" SelectionChanged="GallerySource_Changed" />
+                                <ComboBox x:Name="GallerySortBox" Grid.Column="3" MinWidth="140" Height="30" SelectedIndex="0" Margin="0,0,8,0" SelectionChanged="GallerySort_Changed">
                                     <ComboBoxItem>Newest</ComboBoxItem>
                                     <ComboBoxItem>Oldest</ComboBoxItem>
                                     <ComboBoxItem>Name</ComboBoxItem>
                                     <ComboBoxItem>Favorites</ComboBoxItem>
                                 </ComboBox>
-                                <Button x:Name="GallerySourcesBtn" Grid.Column="4" Classes="action" c:Ico.Name="folders" Content="Sources" Height="34" Margin="0,0,8,0">
+                                <Button x:Name="GallerySourcesBtn" Grid.Column="4" Classes="action" c:Ico.Name="folders" Content="Sources" Height="30" Margin="0,0,8,0">
                                     <Button.Flyout>
                                         <Flyout Placement="BottomEdgeAlignedLeft" Opening="GallerySources_Opening">
                                             <StackPanel Width="320" Spacing="8">
@@ -837,7 +837,7 @@
                                     </Button.Flyout>
                                 </Button>
                                 <TextBlock x:Name="GalleryStatusText" Grid.Column="5" Foreground="#A0A1AA" FontSize="12" VerticalAlignment="Center" Margin="8,0,12,0" TextTrimming="CharacterEllipsis" />
-                                <Button Grid.Column="6" Classes="launch" c:Ico.Name="folder-open" Content="Open Folder" ToolTip.Tip="Open the shared screenshots folder" Height="34" FontSize="13" Padding="14,0" HorizontalContentAlignment="Center" Foreground="White" FontWeight="Bold" Click="GalleryOpenFolder_Click" />
+                                <Button Grid.Column="6" Classes="launch" c:Ico.Name="folder-open" Content="Open Folder" ToolTip.Tip="Open the shared screenshots folder" Height="30" FontSize="13" Padding="14,0" HorizontalContentAlignment="Center" Foreground="White" FontWeight="Bold" Click="GalleryOpenFolder_Click" />
                             </Grid>
 
                             <!-- Empty state -->
@@ -852,7 +852,7 @@
                             <ScrollViewer x:Name="GalleryScroller" Grid.Row="2" SizeChanged="GalleryScroller_SizeChanged" HorizontalScrollBarVisibility="Disabled">
                                 <StackPanel>
                                     <WrapPanel x:Name="GalleryList" Margin="-6,0,-6,0" />
-                                    <Button x:Name="GalleryLoadMoreBtn" Classes="action" c:Ico.Name="arrow-small-down" Content="Load more" IsVisible="False" Height="34" FontSize="13" Padding="14,0" Margin="6,12,6,6" HorizontalAlignment="Center" HorizontalContentAlignment="Center" Click="GalleryLoadMore_Click" />
+                                    <Button x:Name="GalleryLoadMoreBtn" Classes="action" c:Ico.Name="arrow-small-down" Content="Load more" IsVisible="False" Height="30" FontSize="13" Padding="14,0" Margin="6,12,6,6" HorizontalAlignment="Center" HorizontalContentAlignment="Center" Click="GalleryLoadMore_Click" />
                                 </StackPanel>
                             </ScrollViewer>
                         </Grid>

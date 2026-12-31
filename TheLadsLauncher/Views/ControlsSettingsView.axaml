@@ -90,7 +90,7 @@
         </Style>
     </UserControl.Styles>
     <ScrollViewer>
-        <StackPanel Spacing="12" MaxWidth="1040" HorizontalAlignment="Left" Margin="0,0,14,0">
+        <StackPanel Spacing="8" MaxWidth="1040" HorizontalAlignment="Left" Margin="0,0,14,0">
             <!-- Scope: one set of controls for every Lads Client version. -->
             <Border x:Name="ScopeCard" Classes="card" Padding="20,16">
                 <Grid ColumnDefinitions="Auto,*">
@@ -114,7 +114,7 @@
                     <TextBlock Classes="sectionTitle" Text="VIDEO &amp; MOUSE" Margin="0,0,0,8" />
                     <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
                         <StackPanel Classes="text"><TextBlock Classes="settingLabel" Text="Field of view" /><TextBlock Classes="settingHint" Text="70 is Minecraft's normal view." /></StackPanel>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
                             <Slider x:Name="FovSlider" Classes="setting" Minimum="30" Maximum="110" TickFrequency="1" IsSnapToTickEnabled="True" />
                             <TextBlock x:Name="FovValue" Classes="value" />
                         </StackPanel>
@@ -122,7 +122,7 @@
                     <Border Classes="settingDivider" />
                     <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
                         <StackPanel Classes="text"><TextBlock Classes="settingLabel" Text="Mouse sensitivity" /><TextBlock Classes="settingHint" Text="100% is the default." /></StackPanel>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
                             <Slider x:Name="SensitivitySlider" Classes="setting" Minimum="0" Maximum="200" TickFrequency="1" IsSnapToTickEnabled="True" />
                             <TextBlock x:Name="SensitivityValue" Classes="value" />
                         </StackPanel>
@@ -130,7 +130,7 @@
                     <Border Classes="settingDivider" />
                     <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
                         <StackPanel Classes="text"><TextBlock Classes="settingLabel" Text="Render distance" /><TextBlock Classes="settingHint" Text="How far the world is drawn." /></StackPanel>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
                             <Slider x:Name="RenderDistanceSlider" Classes="setting" Minimum="2" Maximum="32" TickFrequency="1" IsSnapToTickEnabled="True" />
                             <TextBlock x:Name="RenderDistanceValue" Classes="value" />
                         </StackPanel>
@@ -138,7 +138,7 @@
                     <Border Classes="settingDivider" />
                     <Grid x:Name="SimulationPanel" Classes="settingRow" ColumnDefinitions="*,Auto">
                         <StackPanel Classes="text"><TextBlock Classes="settingLabel" Text="Simulation distance" /><TextBlock Classes="settingHint" Text="How far mobs and crops keep moving. Not in 1.8.9." /></StackPanel>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
                             <Slider x:Name="SimulationDistanceSlider" Classes="setting" Minimum="5" Maximum="32" TickFrequency="1" IsSnapToTickEnabled="True" />
                             <TextBlock x:Name="SimulationDistanceValue" Classes="value" />
                         </StackPanel>
@@ -146,7 +146,7 @@
                     <Border Classes="settingDivider" />
                     <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
                         <StackPanel Classes="text"><TextBlock Classes="settingLabel" Text="Max frame rate" /><TextBlock Classes="settingHint" Text="All the way right is unlimited." /></StackPanel>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
                             <Slider x:Name="MaxFpsSlider" Classes="setting" Minimum="10" Maximum="260" TickFrequency="10" IsSnapToTickEnabled="True" />
                             <TextBlock x:Name="MaxFpsValue" Classes="value" />
                         </StackPanel>
@@ -154,7 +154,7 @@
                     <Border Classes="settingDivider" />
                     <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
                         <StackPanel Classes="text"><TextBlock Classes="settingLabel" Text="GUI scale" /><TextBlock Classes="settingHint" Text="1.8.9 has Auto, Small (1), Normal (2) and Large (3 and up)." /></StackPanel>
-                        <ComboBox x:Name="GuiScaleBox" Grid.Column="1" Width="160" Height="34" VerticalAlignment="Center" />
+                        <ComboBox x:Name="GuiScaleBox" Grid.Column="1" Width="160" Height="30" VerticalAlignment="Center" />
                     </Grid>
                     <Border Classes="settingDivider" />
                     <Grid Classes="settingRow" ColumnDefinitions="*,Auto">
