@@ -5,10 +5,10 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ButtonIconsTest {
-    /** Every icon a label, a pause menu slot or the title maps to has a glyph in the atlas (tools/icons/icons.json). */
+    /** Every icon a label, a pause menu slot or the title maps to has a glyph in the atlas (tools/icons/icons.json); the red record dot is drawn in code. */
     @Test void everyMappedIconHasAGlyph() {
         ButtonIcons.icons().forEach(icon -> assertTrue(IconAtlas.has(icon), "no glyph for " + icon));
-        for (PauseMenuLayout.Slot slot : PauseMenuLayout.Slot.values()) assertTrue(IconAtlas.has(PauseMenuLayout.icon(slot)), slot.name());
+        for (PauseMenuLayout.Slot slot : PauseMenuLayout.Slot.values()) if (slot != PauseMenuLayout.Slot.RECORD) assertTrue(IconAtlas.has(PauseMenuLayout.icon(slot)), slot.name());
         for (String kind : new String[] {"user", "switch", "globe", "layout", "fullscreen", "windowed", "play", "multiplayer", "server", "settings", "camera",
                 "access", "quit", "lads", "friends", "wardrobe", "dots", "replay", "mods", "more", "language", "copy", "edit", "delete", "refresh", "folder"})
             assertTrue(IconAtlas.has(kind), kind);
