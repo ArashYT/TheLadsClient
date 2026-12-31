@@ -88,7 +88,7 @@ public partial class MainWindow
 
     private Button ProfileActions(LauncherProfile profile)
     {
-        var button = new Button { Content = "More", Classes = { "action" }, Height = 34, FontSize = 12 };
+        var button = new Button { Content = "More", Classes = { "action" }, Height = 30, FontSize = 12 };
         Ico.SetName(button, "menu-dots");
         var favorite = new MenuItem { Header = profile.IsFavorite ? "★ Remove favorite" : "☆ Favorite profile" };
         favorite.Click += (_, _) => { profile.IsFavorite = !profile.IsFavorite; _profileService.SaveProfiles(); PopulateLaunchProfileSelector(); LoadProfilesUI(); };
@@ -145,8 +145,8 @@ public partial class MainWindow
             ? await new JavaService(_pathService).DetectInstalledJavaAsync(profile.JavaMajorVersion) ?? _pathService.GetJavaExecutablePath(profile.JavaMajorVersion)
             : settings.JavaPath);
         var checks = await Task.Run(() => ProfileTools.Inspect(profile, _pathService, settings.MaxRamMb, java));
-        var panel = new StackPanel { Spacing = 14, Margin = new Thickness(24) };
-        panel.Children.Add(new TextBlock { Text = $"Check · {profile.Name}", FontSize = 22, TextWrapping = TextWrapping.Wrap });
+        var panel = new StackPanel { Spacing = 10, Margin = new Thickness(16) };
+        panel.Children.Add(new TextBlock { Text = $"Check · {profile.Name}", FontSize = 18, TextWrapping = TextWrapping.Wrap });
         foreach (var check in checks) panel.Children.Add(new SelectableTextBlock { Text = $"{(check.Passed ? "✓" : "!")} {check.Name}\n{check.Detail}", TextWrapping = TextWrapping.Wrap, Foreground = Brush.Parse(check.Passed ? "#C6D9C9" : "#FFC07D") });
         panel.Children.Add(new TextBlock { Text = "Checks local prerequisites only. Network access and account sign-in are checked when you launch.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Gray });
         var window = new Window { Title = "Profile check", Icon = Icon, Width = 600, Height = 510, MinWidth = 420, MinHeight = 320, WindowStartupLocation = WindowStartupLocation.CenterOwner, Content = new ScrollViewer { Content = panel } };
@@ -177,9 +177,9 @@ public partial class MainWindow
             commands["Import settings from another client"] = () => { OpenClientImport(); return Task.CompletedTask; };
             commands["Join The Lads Network (" + ServerListService.PinnedAddress + ")"] = () => StartLaunchAsync(false, new GraphicsRenderer.Relaunch("Network", null, ServerListService.PinnedAddress));
             commands["Toggle reduced motion"] = () => { ReducedMotionCheck.IsChecked = !settings.ReducedMotion; ShowActionNotice(settings.ReducedMotion ? "Reduced motion enabled." : "Animations enabled."); return Task.CompletedTask; };
-            var search = new TextBox { PlaceholderText = "Type a page or action…", Margin = new Thickness(0, 0, 0, 12) };
+            var search = new TextBox { PlaceholderText = "Type a page or action…", Margin = new Thickness(0, 0, 0, 8) };
             var list = new ListBox { ItemsSource = commands.Keys.ToArray(), SelectedIndex = 0 };
-            var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,*"), Margin = new Thickness(20) };
+            var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,*"), Margin = new Thickness(12) };
             grid.Children.Add(search); grid.Children.Add(list); Grid.SetRow(list, 1);
             var dialog = new Window { Title = "Command palette · Ctrl+K", Icon = Icon, Width = 520, Height = 420, WindowStartupLocation = WindowStartupLocation.CenterOwner, Content = grid };
             search.TextChanged += (_, _) => { list.ItemsSource = commands.Keys.Where(k => k.Contains(search.Text ?? "", StringComparison.OrdinalIgnoreCase)).ToArray(); list.SelectedIndex = 0; };
@@ -272,12 +272,12 @@ public partial class MainWindow
             CanResize = false
         };
 
-        var panel = new StackPanel { Margin = new Thickness(24), Spacing = 12 };
+        var panel = new StackPanel { Margin = new Thickness(16), Spacing = 8 };
         panel.Children.Add(new TextBlock
         {
             Text = "Customize Profile Icon",
             Foreground = Brushes.White,
-            FontSize = 18,
+            FontSize = 16,
             FontWeight = FontWeight.Bold
         });
 
@@ -285,7 +285,7 @@ public partial class MainWindow
             : (Color.TryParse("#" + profile.IconColor, out var cInit2) ? cInit2 : Color.Parse("#E0525E"));
         var previewBorder = new Border
         {
-            Width = 60, Height = 60,
+            Width = 48, Height = 48,
             CornerRadius = new CornerRadius(30),
             Background = new SolidColorBrush(initialBg),
             HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
@@ -294,7 +294,7 @@ public partial class MainWindow
         var previewGlyph = new TextBlock
         {
             Text = ProfileIconService.GetGlyph(profile.IconKey),
-            FontSize = 26,
+            FontSize = 22,
             HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
             VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
         };
@@ -302,22 +302,22 @@ public partial class MainWindow
         panel.Children.Add(previewBorder);
 
         panel.Children.Add(new TextBlock { Text = "Symbol", Foreground = new SolidColorBrush(Color.Parse("#CCCCCC")), FontSize = 12 });
-        var symbolBox = new ComboBox { HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch, Height = 36 };
+        var symbolBox = new ComboBox { HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch, Height = 32 };
         foreach (var sym in ProfileIconService.BuiltInSymbols) symbolBox.Items.Add(sym);
         symbolBox.SelectedItem = !string.IsNullOrEmpty(profile.IconKey) ? profile.IconKey : "default";
         panel.Children.Add(symbolBox);
 
         panel.Children.Add(new TextBlock { Text = "Color Preset", Foreground = new SolidColorBrush(Color.Parse("#CCCCCC")), FontSize = 12 });
-        var presetBox = new ComboBox { HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch, Height = 36 };
+        var presetBox = new ComboBox { HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch, Height = 32 };
         foreach (var grad in ProfileIconService.PresetGradients) presetBox.Items.Add(grad.Name);
         panel.Children.Add(presetBox);
 
         panel.Children.Add(new TextBlock { Text = "Primary Color (Hex)", Foreground = new SolidColorBrush(Color.Parse("#CCCCCC")), FontSize = 12 });
-        var primaryBox = new TextBox { Text = profile.IconColor ?? "#E0525E", Height = 36 };
+        var primaryBox = new TextBox { Text = profile.IconColor ?? "#E0525E", Height = 32 };
         panel.Children.Add(primaryBox);
 
         panel.Children.Add(new TextBlock { Text = "Secondary Color (Hex)", Foreground = new SolidColorBrush(Color.Parse("#CCCCCC")), FontSize = 12 });
-        var secondaryBox = new TextBox { Text = profile.IconSecondaryColor ?? "#8B0000", Height = 36 };
+        var secondaryBox = new TextBox { Text = profile.IconSecondaryColor ?? "#8B0000", Height = 32 };
         panel.Children.Add(secondaryBox);
 
         static bool TryNormalizeColor(string? input, out string normalized, out Color color)
@@ -358,7 +358,7 @@ public partial class MainWindow
         {
             Content = "Randomize Icon & Colors",
             Classes = { "action" },
-            Height = 34,
+            Height = 30,
             HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
             HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Center
         };
@@ -389,7 +389,7 @@ public partial class MainWindow
         {
             Content = "Save Icon",
             Classes = { "launch" },
-            Height = 36,
+            Height = 32,
             HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
             HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Center,
             FontWeight = FontWeight.Bold
@@ -429,7 +429,7 @@ public partial class MainWindow
         {
             Content = "Cancel",
             Classes = { "action" },
-            Height = 36,
+            Height = 32,
             HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
             HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Center
         };

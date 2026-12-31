@@ -294,7 +294,7 @@ public partial class MainWindow
                 ToolTip.SetTip(path, root.Path);
                 Grid.SetColumn(path, 1);
                 row.Children.Add(path);
-                var remove = new Button { Classes = { "icon", "danger" }, Width = 28, Height = 28, Margin = new Thickness(8, 0, 0, 0), Content = LadsIcons.Glyph(LadsIcons.Close, 12, Brush.Parse("#E08A8A")) };
+                var remove = new Button { Classes = { "icon", "danger" }, Width = 24, Height = 24, Margin = new Thickness(8, 0, 0, 0), Content = LadsIcons.Glyph(LadsIcons.Close, 12, Brush.Parse("#E08A8A")) };
                 ToolTip.SetTip(remove, "Stop listing this folder. Its files are not touched.");
                 remove.Click += async (_, _) =>
                 {
@@ -468,7 +468,7 @@ public partial class MainWindow
         media.Children.Add(favBadge);
         media.Children.Add(overlay);
 
-        var caption = new StackPanel { Spacing = 2, Margin = new Thickness(12, 9, 12, 11) };
+        var caption = new StackPanel { Spacing = 2, Margin = new Thickness(10, 6, 10, 7) };
         caption.Children.Add(new TextBlock { Text = name, Foreground = Brush.Parse("#E9E9EA"), FontSize = 12.5, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis }.Untranslated());
         var sub = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
         var sourceText = new TextBlock { Text = source?.Source ?? "", Foreground = Brush.Parse("#8F919C"), FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis }.Untranslated();

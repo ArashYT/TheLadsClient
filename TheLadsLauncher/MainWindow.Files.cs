@@ -145,7 +145,7 @@ public partial class MainWindow
 
     private static Control FilesEmptyState(string title, string hint)
     {
-        var panel = new StackPanel { Spacing = 4, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 48, 0, 48) };
+        var panel = new StackPanel { Spacing = 4, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 28, 0, 28) };
         panel.Children.Add(new TextBlock { Text = title, FontSize = 14, FontWeight = FontWeight.SemiBold, Foreground = Brush.Parse("#E9E9EA"), HorizontalAlignment = HorizontalAlignment.Center });
         panel.Children.Add(new TextBlock { Text = hint, FontSize = 12.5, Foreground = Brush.Parse("#8F919C"), HorizontalAlignment = HorizontalAlignment.Center, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center });
         return panel;
@@ -196,8 +196,8 @@ public partial class MainWindow
 
         var iconBox = new Border
         {
-            Width = 30, Height = 30, CornerRadius = new CornerRadius(7), Background = Brush.Parse(isDir ? "#2A2619" : "#22232A"),
-            Margin = new Thickness(0, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center,
+            Width = 24, Height = 24, CornerRadius = new CornerRadius(7), Background = Brush.Parse(isDir ? "#2A2619" : "#22232A"),
+            Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center,
             Child = LadsIcons.Glyph(FileEditorView.FileIconData(path, isDir), 16, FileEditorView.FileIconBrush(path, isDir))
         };
         grid.Children.Add(iconBox);
@@ -257,7 +257,7 @@ public partial class MainWindow
 
     private static Button FileRowAction(string icon, string tip, bool danger)
     {
-        var button = new Button { Classes = { "icon", "rowAction" }, Width = 28, Height = 28, Content = LadsIcons.Glyph(icon, 14, Brush.Parse(danger ? "#E08A8A" : "#B5B7C0")) };
+        var button = new Button { Classes = { "icon", "rowAction" }, Width = 24, Height = 24, Content = LadsIcons.Glyph(icon, 14, Brush.Parse(danger ? "#E08A8A" : "#B5B7C0")) };
         if (danger) button.Classes.Add("danger");
         ToolTip.SetTip(button, tip);
         Avalonia.Automation.AutomationProperties.SetName(button, tip);

@@ -256,12 +256,12 @@ public partial class MainWindow
     /// <summary>A 40 px icon frame: the mod's initial until its icon is known.</summary>
     private Control ModIconBox(ModInventoryEntry entry, out Image image)
     {
-        image = new Image { Width = 40, Height = 40, Stretch = Stretch.UniformToFill };
+        image = new Image { Width = 32, Height = 32, Stretch = Stretch.UniformToFill };
         if (_modIconByRow.TryGetValue(ModIconKey(entry), out var known)) image.Source = known;
         var initial = entry.DisplayName.FirstOrDefault(char.IsLetterOrDigit);
         var placeholder = new TextBlock
         {
-            Text = initial == default ? "?" : char.ToUpperInvariant(initial).ToString(), FontSize = 18, FontWeight = FontWeight.Bold,
+            Text = initial == default ? "?" : char.ToUpperInvariant(initial).ToString(), FontSize = 15, FontWeight = FontWeight.Bold,
             Foreground = Brush.Parse("#6E717C"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center
         };
         if (entry.Ownership is ModOwnership.Core or ModOwnership.NativeModule)
@@ -275,8 +275,8 @@ public partial class MainWindow
         frame.Children.Add(image);
         return new Border
         {
-            Width = 40, Height = 40, CornerRadius = new CornerRadius(6), ClipToBounds = true, Background = Brush.Parse("#25262A"),
-            Margin = new Thickness(0, 2, 12, 0), VerticalAlignment = VerticalAlignment.Top, Child = frame
+            Width = 32, Height = 32, CornerRadius = new CornerRadius(6), ClipToBounds = true, Background = Brush.Parse("#25262A"),
+            Margin = new Thickness(0, 2, 10, 0), VerticalAlignment = VerticalAlignment.Top, Child = frame
         };
     }
 
