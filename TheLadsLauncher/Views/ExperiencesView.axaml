@@ -155,6 +155,7 @@
 
             <WrapPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" VerticalAlignment="Center" ItemSpacing="10" LineSpacing="8">
               <Button c:Ico.Name="play" x:Name="ArashRyleighPlayBtn" Classes="launch" Content="Play" Height="46" MinWidth="136" Padding="18,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" FontSize="16" FontWeight="Bold" />
+              <Button c:Ico.Name="server" x:Name="ArashRyleighJoinBtn" Classes="action" Content="Join Server" Height="46" Padding="18,0" VerticalContentAlignment="Center" FontSize="15" FontWeight="SemiBold" IsVisible="False" ToolTip.Tip="Start Sunflower MC and join its server right away" />
               <Button c:Ico.Name="cross" x:Name="ArashRyleighCancelBtn" Classes="action" Content="Cancel" Height="46" Padding="20,0" IsVisible="False" />
 
               <Button x:Name="ArashRyleighInstancesDropdownBtn" Classes="action" Height="46" Padding="14,0" IsVisible="False" ToolTip.Tip="Manage running Sunflower MC instances">
