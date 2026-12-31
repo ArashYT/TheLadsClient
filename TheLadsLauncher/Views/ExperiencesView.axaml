@@ -4,7 +4,7 @@
              xmlns:models="using:TheLadsLauncher.Models"
              x:Class="TheLadsLauncher.Views.ExperiencesView">
   <ScrollViewer>
-    <StackPanel Margin="0,6,0,16" Spacing="16">
+    <StackPanel Margin="0,4,0,12" Spacing="10">
       <!-- Section Header -->
       <StackPanel Spacing="4">
         <TextBlock Text="Official Modpacks from the Lads Client!"
@@ -12,33 +12,33 @@
       </StackPanel>
 
       <!-- The Lads SMP Reborn Card (invite-only: shown once the bot says an account is invited) -->
-      <Border x:Name="LadsSmpRebornCard" IsVisible="False" Background="#1D1E22" BorderBrush="#34353B" BorderThickness="1" CornerRadius="8" Padding="20">
+      <Border x:Name="LadsSmpRebornCard" IsVisible="False" Background="#1D1E22" BorderBrush="#34353B" BorderThickness="1" CornerRadius="8" Padding="14">
         <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,*">
           <!-- Icon -->
-          <Border Grid.Row="0" Grid.Column="0" Width="80" Height="80" CornerRadius="8" ClipToBounds="True" Background="#26272C" Margin="0,0,20,16" VerticalAlignment="Top">
-            <Image Source="avares://TheLadsLauncher/Assets/lads_smp_reborn_icon.png" Width="80" Height="80" Stretch="UniformToFill" />
+          <Border Grid.Row="0" Grid.Column="0" Width="64" Height="64" CornerRadius="8" ClipToBounds="True" Background="#26272C" Margin="0,0,14,0" VerticalAlignment="Top">
+            <Image Source="avares://TheLadsLauncher/Assets/lads_smp_reborn_icon.png" Width="64" Height="64" Stretch="UniformToFill" />
           </Border>
 
           <!-- Title and badges -->
-          <StackPanel Grid.Row="0" Grid.Column="1" Spacing="6" VerticalAlignment="Center">
+          <StackPanel Grid.Row="0" Grid.Column="1" Spacing="3" VerticalAlignment="Center">
             <StackPanel Orientation="Horizontal" Spacing="8">
-              <TextBlock Text="The Lads SMP Reborn" Foreground="{DynamicResource LadsAccent}" FontSize="22" FontWeight="Bold" VerticalAlignment="Center" />
+              <TextBlock Text="The Lads SMP Reborn" Foreground="{DynamicResource LadsAccent}" FontSize="18" FontWeight="Bold" VerticalAlignment="Center" />
               <Border x:Name="LadsSmpRebornStatusBadge" Background="#1D2A1F" BorderBrush="#386B42" BorderThickness="1" CornerRadius="4" Padding="8,2" VerticalAlignment="Center">
                 <TextBlock x:Name="LadsSmpRebornStatusBadgeText" Text="Installed" Foreground="#85E89D" FontSize="10" FontWeight="Bold" />
               </Border>
             </StackPanel>
 
-            <WrapPanel Margin="0,2,0,4">
-              <Border Background="#25262B" BorderBrush="#383941" BorderThickness="1" CornerRadius="3" Padding="8,2" Margin="0,0,6,4">
+            <WrapPanel>
+              <Border Background="#25262B" BorderBrush="#383941" BorderThickness="1" CornerRadius="3" Padding="6,1" Margin="0,0,5,0">
                 <TextBlock Text="Minecraft 26.3" Foreground="#B0B2BD" FontSize="11" />
               </Border>
-              <Border Background="#25262B" BorderBrush="#383941" BorderThickness="1" CornerRadius="3" Padding="8,2" Margin="0,0,6,4">
+              <Border Background="#25262B" BorderBrush="#383941" BorderThickness="1" CornerRadius="3" Padding="6,1" Margin="0,0,5,0">
                 <TextBlock Text="Fabric 0.19.5" Foreground="#B0B2BD" FontSize="11" />
               </Border>
-              <Border Background="#25262B" BorderBrush="#383941" BorderThickness="1" CornerRadius="3" Padding="8,2" Margin="0,0,6,4">
+              <Border Background="#25262B" BorderBrush="#383941" BorderThickness="1" CornerRadius="3" Padding="6,1" Margin="0,0,5,0">
                 <TextBlock x:Name="LadsSmpRebornModsText" Foreground="#B0B2BD" FontSize="11" />
               </Border>
-              <Border Background="#25262B" BorderBrush="#383941" BorderThickness="1" CornerRadius="3" Padding="8,2" Margin="0,0,6,4">
+              <Border Background="#25262B" BorderBrush="#383941" BorderThickness="1" CornerRadius="3" Padding="6,1" Margin="0,0,5,0">
                 <TextBlock Text="Lads SMP 0.4.0" Foreground="#52A5E0" FontSize="11" />
               </Border>
             </WrapPanel>
@@ -49,14 +49,13 @@
 
           <!-- Status & Progress -->
           <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Spacing="6">
-            <TextBlock x:Name="LadsSmpRebornStatusText" Classes="reveal fade" Text="" Foreground="#9C9EA8" FontSize="12" TextWrapping="Wrap" IsVisible="False" Margin="0,0,0,8" />
-            <ProgressBar x:Name="LadsSmpRebornProgressBar" Height="3" Minimum="0" Maximum="100" Value="0" IsVisible="False" Margin="0,0,0,10" />
+            <TextBlock x:Name="LadsSmpRebornStatusText" Classes="reveal fade" Text="" Foreground="#9C9EA8" FontSize="12" TextWrapping="Wrap" IsVisible="False" Margin="0,8,0,0" />
+            <ProgressBar x:Name="LadsSmpRebornProgressBar" Height="3" Minimum="0" Maximum="100" Value="0" IsVisible="False" />
           </StackPanel>
 
           <!-- Action Buttons & Playing As -->
-          <Grid Grid.Row="3" Grid.ColumnSpan="2" RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto">
-            <TextBlock Grid.Row="0" Grid.Column="0" Text="PLAYING AS" Classes="caption" Margin="0,0,0,6" />
-            <ComboBox Grid.Row="1" Grid.Column="0" x:Name="LadsSmpRebornAccountSelector" Classes="launchPicker" PlaceholderText="Select an account" FontSize="14" VerticalContentAlignment="Center" HorizontalContentAlignment="Left" ToolTip.Tip="Launch with this account (does not change your main account)" Height="46" MinWidth="220" Margin="0,0,12,0">
+          <Grid Grid.Row="3" Grid.ColumnSpan="2" Margin="0,10,0,0" RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto">
+            <ComboBox Grid.Row="1" Grid.Column="0" x:Name="LadsSmpRebornAccountSelector" Classes="launchPicker" PlaceholderText="Select an account" FontSize="14" VerticalContentAlignment="Center" HorizontalContentAlignment="Left" ToolTip.Tip="Launch with this account (does not change your main account)" Height="36" MinWidth="200" Margin="0,0,10,0">
               <ComboBox.ItemTemplate>
                 <DataTemplate x:DataType="models:AccountChoice">
                   <StackPanel Orientation="Horizontal" Spacing="10">
@@ -69,11 +68,11 @@
               </ComboBox.ItemTemplate>
             </ComboBox>
 
-            <WrapPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" VerticalAlignment="Center" ItemSpacing="10" LineSpacing="8">
-              <Button c:Ico.Name="play" x:Name="LadsSmpRebornPlayBtn" Classes="launch" Content="Play" Height="46" MinWidth="136" Padding="18,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" FontSize="16" FontWeight="Bold" />
-              <Button c:Ico.Name="cross" x:Name="LadsSmpRebornCancelBtn" Classes="action" Content="Cancel" Height="46" Padding="20,0" IsVisible="False" />
+            <WrapPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" VerticalAlignment="Center" ItemSpacing="8" LineSpacing="6">
+              <Button c:Ico.Name="play" x:Name="LadsSmpRebornPlayBtn" Classes="launch" Content="Play" Height="36" MinWidth="112" Padding="14,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" FontSize="14" FontWeight="Bold" />
+              <Button c:Ico.Name="cross" x:Name="LadsSmpRebornCancelBtn" Classes="action" Content="Cancel" Height="36" Padding="16,0" IsVisible="False" />
 
-              <Button x:Name="LadsSmpRebornInstancesDropdownBtn" Classes="action" Height="46" Padding="14,0" IsVisible="False" ToolTip.Tip="Manage running The Lads SMP Reborn instances">
+              <Button x:Name="LadsSmpRebornInstancesDropdownBtn" Classes="action" Height="36" Padding="14,0" IsVisible="False" ToolTip.Tip="Manage running The Lads SMP Reborn instances">
                 <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                   <Ellipse Width="8" Height="8" Fill="#85E89D" VerticalAlignment="Center" />
                   <TextBlock x:Name="LadsSmpRebornInstancesDropdownText" Text="Instances Open (1)" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" />
@@ -93,37 +92,37 @@
           </Grid>
 
           <!-- Quick Close Running Instances Strip -->
-          <Border Grid.Row="4" Grid.ColumnSpan="2" x:Name="LadsSmpRebornInstancesBar" Classes="reveal" IsVisible="False" Background="#16171A" BorderBrush="#2C2D33" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,12,0,0">
+          <Border Grid.Row="4" Grid.ColumnSpan="2" x:Name="LadsSmpRebornInstancesBar" Classes="reveal" IsVisible="False" Background="#16171A" BorderBrush="#2C2D33" BorderThickness="1" CornerRadius="6" Padding="10,5" Margin="0,8,0,0">
             <WrapPanel x:Name="LadsSmpRebornInstancesQuickButtons" Orientation="Horizontal" VerticalAlignment="Center" />
           </Border>
         </Grid>
       </Border>
 
       <!-- Arash & Ryleigh Card (invite-only, as above) -->
-      <Border x:Name="ArashRyleighCard" IsVisible="False" Background="#1D1E22" BorderBrush="#34353B" BorderThickness="1" CornerRadius="8" Padding="20">
+      <Border x:Name="ArashRyleighCard" IsVisible="False" Background="#1D1E22" BorderBrush="#34353B" BorderThickness="1" CornerRadius="8" Padding="14">
         <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,*">
           <!-- Icon -->
-          <Border Grid.Row="0" Grid.Column="0" Width="80" Height="80" CornerRadius="8" ClipToBounds="True" Background="#26272C" Margin="0,0,20,16" VerticalAlignment="Top">
-            <Image Source="avares://TheLadsLauncher/Assets/arash_ryleigh_icon.png" Width="80" Height="80" Stretch="UniformToFill" />
+          <Border Grid.Row="0" Grid.Column="0" Width="64" Height="64" CornerRadius="8" ClipToBounds="True" Background="#26272C" Margin="0,0,14,0" VerticalAlignment="Top">
+            <Image Source="avares://TheLadsLauncher/Assets/arash_ryleigh_icon.png" Width="64" Height="64" Stretch="UniformToFill" />
           </Border>
 
           <!-- Title and badges -->
-          <StackPanel Grid.Row="0" Grid.Column="1" Spacing="6" VerticalAlignment="Center">
+          <StackPanel Grid.Row="0" Grid.Column="1" Spacing="3" VerticalAlignment="Center">
             <StackPanel Orientation="Horizontal" Spacing="8">
-              <TextBlock Text="Sunflower MC" Classes="notranslate" Foreground="{DynamicResource LadsAccent}" FontSize="22" FontWeight="Bold" VerticalAlignment="Center" />
+              <TextBlock Text="Sunflower MC" Classes="notranslate" Foreground="{DynamicResource LadsAccent}" FontSize="18" FontWeight="Bold" VerticalAlignment="Center" />
               <Border x:Name="ArashRyleighStatusBadge" Background="#1D2A1F" BorderBrush="#386B42" BorderThickness="1" CornerRadius="4" Padding="8,2" VerticalAlignment="Center">
                 <TextBlock x:Name="ArashRyleighStatusBadgeText" Text="Installed" Foreground="#85E89D" FontSize="10" FontWeight="Bold" />
               </Border>
             </StackPanel>
 
-            <WrapPanel Margin="0,2,0,4">
-              <Border Background="#25262B" BorderBrush="#383941" BorderThickness="1" CornerRadius="3" Padding="8,2" Margin="0,0,6,4">
+            <WrapPanel>
+              <Border Background="#25262B" BorderBrush="#383941" BorderThickness="1" CornerRadius="3" Padding="6,1" Margin="0,0,5,0">
                 <TextBlock Text="Minecraft 1.21.1" Foreground="#B0B2BD" FontSize="11" />
               </Border>
-              <Border Background="#25262B" BorderBrush="#383941" BorderThickness="1" CornerRadius="3" Padding="8,2" Margin="0,0,6,4">
+              <Border Background="#25262B" BorderBrush="#383941" BorderThickness="1" CornerRadius="3" Padding="6,1" Margin="0,0,5,0">
                 <TextBlock Text="Fabric 0.20.1" Foreground="#B0B2BD" FontSize="11" />
               </Border>
-              <Border Background="#25262B" BorderBrush="#383941" BorderThickness="1" CornerRadius="3" Padding="8,2" Margin="0,0,6,4">
+              <Border Background="#25262B" BorderBrush="#383941" BorderThickness="1" CornerRadius="3" Padding="6,1" Margin="0,0,5,0">
                 <TextBlock x:Name="ArashRyleighModsText" Foreground="#B0B2BD" FontSize="11" />
               </Border>
             </WrapPanel>
@@ -134,14 +133,13 @@
 
           <!-- Status & Progress -->
           <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Spacing="6">
-            <TextBlock x:Name="ArashRyleighStatusText" Classes="reveal fade" Text="" Foreground="#9C9EA8" FontSize="12" TextWrapping="Wrap" IsVisible="False" Margin="0,0,0,8" />
-            <ProgressBar x:Name="ArashRyleighProgressBar" Height="3" Minimum="0" Maximum="100" Value="0" IsVisible="False" Margin="0,0,0,10" />
+            <TextBlock x:Name="ArashRyleighStatusText" Classes="reveal fade" Text="" Foreground="#9C9EA8" FontSize="12" TextWrapping="Wrap" IsVisible="False" Margin="0,8,0,0" />
+            <ProgressBar x:Name="ArashRyleighProgressBar" Height="3" Minimum="0" Maximum="100" Value="0" IsVisible="False" />
           </StackPanel>
 
           <!-- Action Buttons & Playing As -->
-          <Grid Grid.Row="3" Grid.ColumnSpan="2" RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto">
-            <TextBlock Grid.Row="0" Grid.Column="0" Text="PLAYING AS" Classes="caption" Margin="0,0,0,6" />
-            <ComboBox Grid.Row="1" Grid.Column="0" x:Name="ArashRyleighAccountSelector" Classes="launchPicker" PlaceholderText="Select an account" FontSize="14" VerticalContentAlignment="Center" HorizontalContentAlignment="Left" ToolTip.Tip="Launch with this account (does not change your main account)" Height="46" MinWidth="220" Margin="0,0,12,0">
+          <Grid Grid.Row="3" Grid.ColumnSpan="2" Margin="0,10,0,0" RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto">
+            <ComboBox Grid.Row="1" Grid.Column="0" x:Name="ArashRyleighAccountSelector" Classes="launchPicker" PlaceholderText="Select an account" FontSize="14" VerticalContentAlignment="Center" HorizontalContentAlignment="Left" ToolTip.Tip="Launch with this account (does not change your main account)" Height="36" MinWidth="200" Margin="0,0,10,0">
               <ComboBox.ItemTemplate>
                 <DataTemplate x:DataType="models:AccountChoice">
                   <StackPanel Orientation="Horizontal" Spacing="10">
@@ -154,12 +152,12 @@
               </ComboBox.ItemTemplate>
             </ComboBox>
 
-            <WrapPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" VerticalAlignment="Center" ItemSpacing="10" LineSpacing="8">
-              <Button c:Ico.Name="play" x:Name="ArashRyleighPlayBtn" Classes="launch" Content="Play" Height="46" MinWidth="136" Padding="18,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" FontSize="16" FontWeight="Bold" />
-              <Button c:Ico.Name="server" x:Name="ArashRyleighJoinBtn" Classes="action" Content="Join Server" Height="46" Padding="18,0" VerticalContentAlignment="Center" FontSize="15" FontWeight="SemiBold" IsVisible="False" ToolTip.Tip="Start Sunflower MC and join its server right away" />
-              <Button c:Ico.Name="cross" x:Name="ArashRyleighCancelBtn" Classes="action" Content="Cancel" Height="46" Padding="20,0" IsVisible="False" />
+            <WrapPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" VerticalAlignment="Center" ItemSpacing="8" LineSpacing="6">
+              <Button c:Ico.Name="play" x:Name="ArashRyleighPlayBtn" Classes="launch" Content="Play" Height="36" MinWidth="112" Padding="14,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" FontSize="14" FontWeight="Bold" />
+              <Button c:Ico.Name="server" x:Name="ArashRyleighJoinBtn" Classes="action" Content="Join Server" Height="36" Padding="14,0" VerticalContentAlignment="Center" FontSize="13" FontWeight="SemiBold" IsVisible="False" ToolTip.Tip="Start Sunflower MC and join its server right away" />
+              <Button c:Ico.Name="cross" x:Name="ArashRyleighCancelBtn" Classes="action" Content="Cancel" Height="36" Padding="16,0" IsVisible="False" />
 
-              <Button x:Name="ArashRyleighInstancesDropdownBtn" Classes="action" Height="46" Padding="14,0" IsVisible="False" ToolTip.Tip="Manage running Sunflower MC instances">
+              <Button x:Name="ArashRyleighInstancesDropdownBtn" Classes="action" Height="36" Padding="14,0" IsVisible="False" ToolTip.Tip="Manage running Sunflower MC instances">
                 <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                   <Ellipse Width="8" Height="8" Fill="#85E89D" VerticalAlignment="Center" />
                   <TextBlock x:Name="ArashRyleighInstancesDropdownText" Text="Instances Open (1)" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" />
@@ -179,36 +177,36 @@
           </Grid>
 
           <!-- Quick Close Running Instances Strip -->
-          <Border Grid.Row="4" Grid.ColumnSpan="2" x:Name="ArashRyleighInstancesBar" Classes="reveal" IsVisible="False" Background="#16171A" BorderBrush="#2C2D33" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,12,0,0">
+          <Border Grid.Row="4" Grid.ColumnSpan="2" x:Name="ArashRyleighInstancesBar" Classes="reveal" IsVisible="False" Background="#16171A" BorderBrush="#2C2D33" BorderThickness="1" CornerRadius="6" Padding="10,5" Margin="0,8,0,0">
             <WrapPanel x:Name="ArashRyleighInstancesQuickButtons" Orientation="Horizontal" VerticalAlignment="Center" />
           </Border>
         </Grid>
       </Border>
 
-      <Border x:Name="RecordingCard" IsVisible="False" Background="#1D1E22" BorderBrush="#34353B" BorderThickness="1" CornerRadius="8" Padding="20">
+      <Border x:Name="RecordingCard" IsVisible="False" Background="#1D1E22" BorderBrush="#34353B" BorderThickness="1" CornerRadius="8" Padding="14">
         <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,*">
           <!-- Icon -->
-          <Border Grid.Row="0" Grid.Column="0" Width="80" Height="80" CornerRadius="8" ClipToBounds="True" Background="#26272C" Margin="0,0,20,16" VerticalAlignment="Top">
-            <Image Source="avares://TheLadsLauncher/Assets/recording_icon.png" Width="80" Height="80" Stretch="UniformToFill" />
+          <Border Grid.Row="0" Grid.Column="0" Width="64" Height="64" CornerRadius="8" ClipToBounds="True" Background="#26272C" Margin="0,0,14,0" VerticalAlignment="Top">
+            <Image Source="avares://TheLadsLauncher/Assets/recording_icon.png" Width="64" Height="64" Stretch="UniformToFill" />
           </Border>
 
           <!-- Title and badges -->
-          <StackPanel Grid.Row="0" Grid.Column="1" Spacing="6" VerticalAlignment="Center">
+          <StackPanel Grid.Row="0" Grid.Column="1" Spacing="3" VerticalAlignment="Center">
             <StackPanel Orientation="Horizontal" Spacing="8">
-              <TextBlock Text="Advancement Master" Classes="notranslate" Foreground="{DynamicResource LadsAccent}" FontSize="22" FontWeight="Bold" VerticalAlignment="Center" />
+              <TextBlock Text="Advancement Master" Classes="notranslate" Foreground="{DynamicResource LadsAccent}" FontSize="18" FontWeight="Bold" VerticalAlignment="Center" />
               <Border x:Name="RecordingStatusBadge" Background="#1D2A1F" BorderBrush="#386B42" BorderThickness="1" CornerRadius="4" Padding="8,2" VerticalAlignment="Center">
                 <TextBlock x:Name="RecordingStatusBadgeText" Text="Installed" Foreground="#85E89D" FontSize="10" FontWeight="Bold" />
               </Border>
             </StackPanel>
 
-            <WrapPanel Margin="0,2,0,4">
-              <Border Background="#25262B" BorderBrush="#383941" BorderThickness="1" CornerRadius="3" Padding="8,2" Margin="0,0,6,4">
+            <WrapPanel>
+              <Border Background="#25262B" BorderBrush="#383941" BorderThickness="1" CornerRadius="3" Padding="6,1" Margin="0,0,5,0">
                 <TextBlock Text="Minecraft 26.4.1" Foreground="#B0B2BD" FontSize="11" />
               </Border>
-              <Border Background="#25262B" BorderBrush="#383941" BorderThickness="1" CornerRadius="3" Padding="8,2" Margin="0,0,6,4">
+              <Border Background="#25262B" BorderBrush="#383941" BorderThickness="1" CornerRadius="3" Padding="6,1" Margin="0,0,5,0">
                 <TextBlock Text="Fabric 0.20.1" Foreground="#B0B2BD" FontSize="11" />
               </Border>
-              <Border Background="#25262B" BorderBrush="#383941" BorderThickness="1" CornerRadius="3" Padding="8,2" Margin="0,0,6,4">
+              <Border Background="#25262B" BorderBrush="#383941" BorderThickness="1" CornerRadius="3" Padding="6,1" Margin="0,0,5,0">
                 <TextBlock x:Name="RecordingModsText" Foreground="#B0B2BD" FontSize="11" />
               </Border>
             </WrapPanel>
@@ -219,14 +217,13 @@
 
           <!-- Status & Progress -->
           <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Spacing="6">
-            <TextBlock x:Name="RecordingStatusText" Classes="reveal fade" Text="" Foreground="#9C9EA8" FontSize="12" TextWrapping="Wrap" IsVisible="False" Margin="0,0,0,8" />
-            <ProgressBar x:Name="RecordingProgressBar" Height="3" Minimum="0" Maximum="100" Value="0" IsVisible="False" Margin="0,0,0,10" />
+            <TextBlock x:Name="RecordingStatusText" Classes="reveal fade" Text="" Foreground="#9C9EA8" FontSize="12" TextWrapping="Wrap" IsVisible="False" Margin="0,8,0,0" />
+            <ProgressBar x:Name="RecordingProgressBar" Height="3" Minimum="0" Maximum="100" Value="0" IsVisible="False" />
           </StackPanel>
 
           <!-- Action Buttons & Playing As -->
-          <Grid Grid.Row="3" Grid.ColumnSpan="2" RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto">
-            <TextBlock Grid.Row="0" Grid.Column="0" Text="PLAYING AS" Classes="caption" Margin="0,0,0,6" />
-            <ComboBox Grid.Row="1" Grid.Column="0" x:Name="RecordingAccountSelector" Classes="launchPicker" PlaceholderText="Select an account" FontSize="14" VerticalContentAlignment="Center" HorizontalContentAlignment="Left" ToolTip.Tip="Launch with this account (does not change your main account)" Height="46" MinWidth="220" Margin="0,0,12,0">
+          <Grid Grid.Row="3" Grid.ColumnSpan="2" Margin="0,10,0,0" RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto">
+            <ComboBox Grid.Row="1" Grid.Column="0" x:Name="RecordingAccountSelector" Classes="launchPicker" PlaceholderText="Select an account" FontSize="14" VerticalContentAlignment="Center" HorizontalContentAlignment="Left" ToolTip.Tip="Launch with this account (does not change your main account)" Height="36" MinWidth="200" Margin="0,0,10,0">
               <ComboBox.ItemTemplate>
                 <DataTemplate x:DataType="models:AccountChoice">
                   <StackPanel Orientation="Horizontal" Spacing="10">
@@ -239,11 +236,11 @@
               </ComboBox.ItemTemplate>
             </ComboBox>
 
-            <WrapPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" VerticalAlignment="Center" ItemSpacing="10" LineSpacing="8">
-              <Button c:Ico.Name="play" x:Name="RecordingPlayBtn" Classes="launch" Content="Play" Height="46" MinWidth="136" Padding="18,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" FontSize="16" FontWeight="Bold" />
-              <Button c:Ico.Name="cross" x:Name="RecordingCancelBtn" Classes="action" Content="Cancel" Height="46" Padding="20,0" IsVisible="False" />
+            <WrapPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" VerticalAlignment="Center" ItemSpacing="8" LineSpacing="6">
+              <Button c:Ico.Name="play" x:Name="RecordingPlayBtn" Classes="launch" Content="Play" Height="36" MinWidth="112" Padding="14,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" FontSize="14" FontWeight="Bold" />
+              <Button c:Ico.Name="cross" x:Name="RecordingCancelBtn" Classes="action" Content="Cancel" Height="36" Padding="16,0" IsVisible="False" />
 
-              <Button x:Name="RecordingInstancesDropdownBtn" Classes="action" Height="46" Padding="14,0" IsVisible="False" ToolTip.Tip="Manage running Advancement Master instances">
+              <Button x:Name="RecordingInstancesDropdownBtn" Classes="action" Height="36" Padding="14,0" IsVisible="False" ToolTip.Tip="Manage running Advancement Master instances">
                 <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                   <Ellipse Width="8" Height="8" Fill="#85E89D" VerticalAlignment="Center" />
                   <TextBlock x:Name="RecordingInstancesDropdownText" Text="Instances Open (1)" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" />
@@ -263,24 +260,24 @@
           </Grid>
 
           <!-- Quick Close Running Instances Strip -->
-          <Border Grid.Row="4" Grid.ColumnSpan="2" x:Name="RecordingInstancesBar" Classes="reveal" IsVisible="False" Background="#16171A" BorderBrush="#2C2D33" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,12,0,0">
+          <Border Grid.Row="4" Grid.ColumnSpan="2" x:Name="RecordingInstancesBar" Classes="reveal" IsVisible="False" Background="#16171A" BorderBrush="#2C2D33" BorderThickness="1" CornerRadius="6" Padding="10,5" Margin="0,8,0,0">
             <WrapPanel x:Name="RecordingInstancesQuickButtons" Orientation="Horizontal" VerticalAlignment="Center" />
           </Border>
         </Grid>
       </Border>
 
       <!-- Zero SMP Card -->
-      <Border Background="#1D1E22" BorderBrush="#34353B" BorderThickness="1" CornerRadius="8" Padding="20">
+      <Border Background="#1D1E22" BorderBrush="#34353B" BorderThickness="1" CornerRadius="8" Padding="14">
         <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,*">
           <!-- Icon -->
-          <Border Grid.Row="0" Grid.Column="0" Width="80" Height="80" CornerRadius="8" ClipToBounds="True" Background="#26272C" Margin="0,0,20,16" VerticalAlignment="Top">
-            <Image Source="avares://TheLadsLauncher/Assets/zero_smp_icon.png" Width="80" Height="80" Stretch="UniformToFill" />
+          <Border Grid.Row="0" Grid.Column="0" Width="64" Height="64" CornerRadius="8" ClipToBounds="True" Background="#26272C" Margin="0,0,14,0" VerticalAlignment="Top">
+            <Image Source="avares://TheLadsLauncher/Assets/zero_smp_icon.png" Width="64" Height="64" Stretch="UniformToFill" />
           </Border>
 
           <!-- Title and badges -->
-          <StackPanel Grid.Row="0" Grid.Column="1" Spacing="6" VerticalAlignment="Center">
+          <StackPanel Grid.Row="0" Grid.Column="1" Spacing="3" VerticalAlignment="Center">
             <StackPanel Orientation="Horizontal" Spacing="8">
-              <TextBlock Text="Zero SMP" FontFamily="Georgia, Palatino Linotype, Cambria, Times New Roman, serif" FontSize="23" FontWeight="Bold" LetterSpacing="0.6" VerticalAlignment="Center">
+              <TextBlock Text="Zero SMP" FontFamily="Georgia, Palatino Linotype, Cambria, Times New Roman, serif" FontSize="19" FontWeight="Bold" LetterSpacing="0.6" VerticalAlignment="Center">
                 <TextBlock.Foreground>
                   <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
                     <GradientStop Color="#FFFFFF" Offset="0.0" />
@@ -295,17 +292,17 @@
               </Border>
             </StackPanel>
 
-            <WrapPanel Margin="0,2,0,4">
-              <Border Background="#25262B" BorderBrush="#383941" BorderThickness="1" CornerRadius="3" Padding="8,2" Margin="0,0,6,4">
+            <WrapPanel>
+              <Border Background="#25262B" BorderBrush="#383941" BorderThickness="1" CornerRadius="3" Padding="6,1" Margin="0,0,5,0">
                 <TextBlock Text="Minecraft 1.20.1" Foreground="#B0B2BD" FontSize="11" />
               </Border>
-              <Border Background="#25262B" BorderBrush="#383941" BorderThickness="1" CornerRadius="3" Padding="8,2" Margin="0,0,6,4">
+              <Border Background="#25262B" BorderBrush="#383941" BorderThickness="1" CornerRadius="3" Padding="6,1" Margin="0,0,5,0">
                 <TextBlock Text="Forge 47.4.10" Foreground="#B0B2BD" FontSize="11" />
               </Border>
-              <Border Background="#25262B" BorderBrush="#383941" BorderThickness="1" CornerRadius="3" Padding="8,2" Margin="0,0,6,4">
+              <Border Background="#25262B" BorderBrush="#383941" BorderThickness="1" CornerRadius="3" Padding="6,1" Margin="0,0,5,0">
                 <TextBlock x:Name="ZeroSmpModsText" Foreground="#B0B2BD" FontSize="11" />
               </Border>
-              <Border Background="#25262B" BorderBrush="#383941" BorderThickness="1" CornerRadius="3" Padding="8,2" Margin="0,0,6,4">
+              <Border Background="#25262B" BorderBrush="#383941" BorderThickness="1" CornerRadius="3" Padding="6,1" Margin="0,0,5,0">
                 <TextBlock Text="Fabric Connector" Foreground="#52A5E0" FontSize="11" />
               </Border>
             </WrapPanel>
@@ -315,7 +312,7 @@
           </StackPanel>
 
           <!-- Server & Stats Banner -->
-          <Border Grid.Row="1" Grid.ColumnSpan="2" Background="#16171A" BorderBrush="#2C2D33" BorderThickness="1" CornerRadius="6" Padding="14,10" Margin="0,0,0,16">
+          <Border Grid.Row="1" Grid.ColumnSpan="2" Background="#16171A" BorderBrush="#2C2D33" BorderThickness="1" CornerRadius="6" Padding="10,4" Margin="0,8,0,0">
             <Grid ColumnDefinitions="Auto,*,Auto">
               <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                 <Ellipse x:Name="ZeroSmpStatusDot" Width="8" Height="8" Fill="#7E808A" VerticalAlignment="Center" />
@@ -329,14 +326,13 @@
 
           <!-- Status & Progress -->
           <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Spacing="6">
-            <TextBlock x:Name="ZeroSmpStatusText" Classes="reveal fade" Text="" Foreground="#9C9EA8" FontSize="12" TextWrapping="Wrap" IsVisible="False" Margin="0,0,0,8" />
-            <ProgressBar x:Name="ZeroSmpProgressBar" Height="3" Minimum="0" Maximum="100" Value="0" IsVisible="False" Margin="0,0,0,10" />
+            <TextBlock x:Name="ZeroSmpStatusText" Classes="reveal fade" Text="" Foreground="#9C9EA8" FontSize="12" TextWrapping="Wrap" IsVisible="False" Margin="0,8,0,0" />
+            <ProgressBar x:Name="ZeroSmpProgressBar" Height="3" Minimum="0" Maximum="100" Value="0" IsVisible="False" />
           </StackPanel>
 
           <!-- Action Buttons & Playing As -->
-          <Grid Grid.Row="3" Grid.ColumnSpan="2" RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto">
-            <TextBlock Grid.Row="0" Grid.Column="0" Text="PLAYING AS" Classes="caption" Margin="0,0,0,6" />
-            <ComboBox Grid.Row="1" Grid.Column="0" x:Name="ZeroSmpAccountSelector" Classes="launchPicker" PlaceholderText="Select an account" FontSize="14" VerticalContentAlignment="Center" HorizontalContentAlignment="Left" ToolTip.Tip="Launch with this account (does not change your main account)" SelectionChanged="ZeroSmpAccountSelector_SelectionChanged" Height="46" MinWidth="220" Margin="0,0,12,0">
+          <Grid Grid.Row="3" Grid.ColumnSpan="2" Margin="0,10,0,0" RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto">
+            <ComboBox Grid.Row="1" Grid.Column="0" x:Name="ZeroSmpAccountSelector" Classes="launchPicker" PlaceholderText="Select an account" FontSize="14" VerticalContentAlignment="Center" HorizontalContentAlignment="Left" ToolTip.Tip="Launch with this account (does not change your main account)" SelectionChanged="ZeroSmpAccountSelector_SelectionChanged" Height="36" MinWidth="200" Margin="0,0,10,0">
               <ComboBox.ItemTemplate>
                 <DataTemplate x:DataType="models:AccountChoice">
                   <StackPanel Orientation="Horizontal" Spacing="10">
@@ -349,11 +345,11 @@
               </ComboBox.ItemTemplate>
             </ComboBox>
 
-            <WrapPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" VerticalAlignment="Center" ItemSpacing="10" LineSpacing="8">
-              <Button c:Ico.Name="play" x:Name="ZeroSmpPlayBtn" Classes="launch" Content="Play" Height="46" MinWidth="136" Padding="18,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" FontSize="16" FontWeight="Bold" Click="ZeroSmpPlay_Click" />
-              <Button c:Ico.Name="cross" x:Name="ZeroSmpCancelBtn" Classes="action" Content="Cancel" Height="46" Padding="20,0" IsVisible="False" Click="ZeroSmpCancel_Click" />
+            <WrapPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" VerticalAlignment="Center" ItemSpacing="8" LineSpacing="6">
+              <Button c:Ico.Name="play" x:Name="ZeroSmpPlayBtn" Classes="launch" Content="Play" Height="36" MinWidth="112" Padding="14,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" FontSize="14" FontWeight="Bold" Click="ZeroSmpPlay_Click" />
+              <Button c:Ico.Name="cross" x:Name="ZeroSmpCancelBtn" Classes="action" Content="Cancel" Height="36" Padding="16,0" IsVisible="False" Click="ZeroSmpCancel_Click" />
 
-              <Button x:Name="ZeroSmpInstancesDropdownBtn" Classes="action" Height="46" Padding="14,0" IsVisible="False" ToolTip.Tip="Manage running Zero SMP instances">
+              <Button x:Name="ZeroSmpInstancesDropdownBtn" Classes="action" Height="36" Padding="14,0" IsVisible="False" ToolTip.Tip="Manage running Zero SMP instances">
                 <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                   <Ellipse Width="8" Height="8" Fill="#85E89D" VerticalAlignment="Center" />
                   <TextBlock x:Name="ZeroSmpInstancesDropdownText" Text="Instances Open (1)" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" />
@@ -377,7 +373,7 @@
           </Grid>
 
           <!-- Quick Close Running Instances Strip -->
-          <Border Grid.Row="4" Grid.ColumnSpan="2" x:Name="ZeroSmpInstancesBar" Classes="reveal" IsVisible="False" Background="#16171A" BorderBrush="#2C2D33" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,12,0,0">
+          <Border Grid.Row="4" Grid.ColumnSpan="2" x:Name="ZeroSmpInstancesBar" Classes="reveal" IsVisible="False" Background="#16171A" BorderBrush="#2C2D33" BorderThickness="1" CornerRadius="6" Padding="10,5" Margin="0,8,0,0">
             <WrapPanel x:Name="ZeroSmpInstancesQuickButtons" Orientation="Horizontal" VerticalAlignment="Center" />
           </Border>
         </Grid>
