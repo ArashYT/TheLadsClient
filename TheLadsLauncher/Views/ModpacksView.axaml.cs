@@ -3688,6 +3688,8 @@ public partial class ModpacksView : UserControl
                 try { start = process.StartTime.ToUniversalTime(); } catch { }
                 var sessionDuration = start != null ? DateTime.UtcNow - start.Value : (DateTime.UtcNow - launchedUtc);
                 InstanceAnalyticsService.RecordSessionExit(instance.Directory, instance.Id, sessionDuration);
+                if (host.ModpackSettings.SyncScreenshotsToGlobal)
+                    _ = Task.Run(() => InstanceScreenshots.Move(instance, SharedContentService.Instance.ScreenshotsDirectory));
                 _alsoRunning.GetValueOrDefault(instance.Id)?.RemoveAll(p => p == process || p.HasExited);
                 if (_running.TryGetValue(instance.Id, out var current) && current == process)
                 {
