@@ -70,4 +70,4 @@ S6. [x] Disk/memo cache for block shapes and Cobblemon Molang (profile callers f
 S7. [x] Resource reload: DashLoader A/B on the rig, else own cache -> not shipped: DashLoader 5.1.0-beta.8 crashes at start in this pack (HyphenException class_804); own cache not built
 S8. [x] Baked Mixins / class archive experiment, ship only if stable -> not shipped: CDS archive -3 to -5 s but a 295 s dump run per mod change and 397 MB
 S9. [x] Boost selftest green; Legion A/B numbers per item; arash-pc Defender A/B before 19:00 -> done: SELFTEST ALL PASS; numbers measured on arash-pc
-S10. [ ] Merge, release (version, note), dev launcher to arash-legion + arash-pc, rig cleanup, memory
+S10. [x] Merge, release (version, note), dev launcher to arash-legion + arash-pc, rig cleanup, memory -> 1.17.59 published 12-31 10:29 UTC, dev launcher on both PCs, rigs deleted. Not seen live: Defender dialog in the launcher
