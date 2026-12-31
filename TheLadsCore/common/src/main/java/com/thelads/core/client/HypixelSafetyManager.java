@@ -450,6 +450,7 @@ public final class HypixelSafetyManager {
             || "Opened Chest Highlight".equalsIgnoreCase(moduleName)
             || "SkyBlock Suite".equalsIgnoreCase(moduleName) || "Server Notification Actions".equalsIgnoreCase(moduleName)
             || com.thelads.core.perf.FlushBatching.GATE.equalsIgnoreCase(moduleName)
+            || com.thelads.core.perf.AntimatterGuard.GATE.equalsIgnoreCase(moduleName)
             || isGatedHud(moduleName);
     }
 
@@ -676,6 +677,7 @@ public final class HypixelSafetyManager {
         String name = isMinimapModule(moduleName) ? "The minimap"
             : isTntThroughBlocks(moduleName) ? "TNT Through Blocks"
             : com.thelads.core.perf.FlushBatching.GATE.equalsIgnoreCase(moduleName) ? "Packet Flush Batching"
+            : com.thelads.core.perf.AntimatterGuard.GATE.equalsIgnoreCase(moduleName) ? "Antimatter network tweaks"
             : moduleName;
         return block == Block.UNKNOWN
             ? name + " is off on this server: we don't know its rules and its anticheat could ban you."

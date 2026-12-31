@@ -2,7 +2,8 @@
 [ ] todo, [~] in progress, [x] done and verified. Notes and designs: docs/NEXT_1.13.9_NOTES.md
 Mod: `gradlew build deploy -x test` passes on arash-hp.
 In-game checks run from arash-hp on arash-pc with tools/ingame-drive.ps1 (how: notes doc). arash-pc's launcher bundle has the jars of 11-10 12:19; its 26.3 jar is the build of 11-10 13:02 (panorama fix).
-Each open item has its own hub chat ("1.13.9 #<n>: ..."), at most 3 working at once; item 14 starts when all the others are [x]. A conductor on arash-hp (C:UsersAdministratorDocumentsLads Client Extraselease-conductor-1.13.9, scheduled task Lads1139Conductor) sends "continue" to a chat until its line is [x]; status.txt there shows where each chat stands. Edit only your own line; the blank lines between items keep merges clean.
+Each open item has its own hub chat ("1.13.9 #<n>: ..."), at most 3 working at once; item 14 starts when all the others are [x]. A conductor on arash-hp (C:UsersAdministratorDocumentsLads Client Extras
+elease-conductor-1.13.9, scheduled task Lads1139Conductor) sends "continue" to a chat until its line is [x]; status.txt there shows where each chat stands. Edit only your own line; the blank lines between items keep merges clean.
 
 1. [x] Chat: Up/Down/Tab stay in the chat input (26.3, 1.20.1). Seen in game on 26.3 (11-10): Up recalls the sent line, Tab completes /gamem to /gamemode. The merged mixin crashed 26.3 at startup (@WrapOperation on a super call takes ChatScreen, not Screen): fixed. 1.20.1 had the same bug plus keepOpen turned into an invalid @WrapOperation: fixed, 1.20.1 not started in game
 
@@ -40,3 +41,20 @@ L3. [x] Animations: theme transitions, reveal helper, dialogs, popups, toast, ta
 L4. [x] Build + launcher tests green
 L5. [x] Legion: after-measurement, page sweep screenshots, animation clip
 L6. [x] Merge, dev launcher to arash-legion + arash-pc, cleanup
+
+# Antimatter 0.6.1 compatibility, 26.4.1 (chat t9be350a8, 2026-12-30)
+A1. [x] Baseline: Lads 26.4.1 + Antimatter jar in game on a QA PC (cyrax): one crash (animated textures), nothing else
+A2. [x] Launcher: no forced swap. Antimatter steps its own features aside beside Sodium/Lithium/C2ME/Iris; both set-ups pass in world, so the bundled mods stay (rule reverted)
+A3. [x] Core: Kerria/Flerovium built-ins stand down beside Antimatter (a85401cb8); sweep 1848/0 with Antimatter live
+A4. [x] Anti-ban: AntimatterGuard holds its network features off outside singleplayer/allowed servers (unit tests 3/3, held at title, restored in singleplayer)
+A5. [x] Build, tests, in-game pass with and without Antimatter, merge, dev launcher push
+
+# Launcher release notes: pictures and clips (chat t5c7ded54, 2026-12-31)
+M1. [x] Parse `![caption](url)` lines; media service: download from patch-media, disk cache, size cap
+M2. [x] Media view: png/static shown, animated webp streamed frame by frame (no all-frames cache), pauses when hidden
+M3. [x] ReleaseNotesWindow: current version's media under the highlights, old notes' media inline, loaded on expand
+M4. [x] Build + launcher tests green; decode speed and memory measured on the biggest clip (1.17.5/emotes.webp)
+M5. [x] Legion: launcher window seen with a picture and a playing clip, old note too
+M6. [x] Merge, dev launcher to arash-legion + arash-pc, cleanup
+M7. [x] 1.17.57: version + note, release-candidate dev build on Legion, 60 fps clip of the notes window (mp4 + webp) on patch-media and bot images
+M8. [x] 1.17.57: merge, tag, CI, sign, publish, bot note, site version; dev launcher 1.17.57 on arash-legion + arash-pc; cleanup
