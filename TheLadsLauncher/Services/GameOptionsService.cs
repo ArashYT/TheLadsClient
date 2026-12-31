@@ -213,7 +213,9 @@ public static class GameOptionsService
     /// Only the ones changed there since the last launch (<see cref="TakenOptionsFile"/>) replace the game's own; any setting the game
     /// lacks is filled in. A key bind the target has no code or name for keeps the game's own. <paramref name="settingsFile"/> (1.8.9:
     /// Lunar's 1.8 profile) gives every setting except the controls, which are the same for every version.</summary>
-    public static void SyncToInstance(string sharedFile, string instanceFile, string mcVersion, string? settingsFile = null)
+    /// <param name="everySetting">An Experience that uses the main settings: every setting counts, not only the controls and
+    /// <see cref="SharedSettingsKeys"/>, and the first launch takes them all. Packs, last server and renderer stay the game's own.</param>
+    public static void SyncToInstance(string sharedFile, string instanceFile, string mcVersion, string? settingsFile = null, bool everySetting = false)
     {
         // No shared copy yet: this game's options start it.
         if (!File.Exists(sharedFile) && File.Exists(instanceFile))
@@ -246,7 +248,8 @@ public static class GameOptionsService
             // Another version's data version would make Minecraft run the wrong option fixes; 1.8.9 has none (EnsureDataVersion).
             if (kvp.Key.Equals("version", StringComparison.OrdinalIgnoreCase)) continue;
             bool control = SharedControls.IsControl(kvp.Key);
-            bool changed = taken == null ? control : (control || SharedSettingsKeys.Contains(kvp.Key))
+            if (everySetting && kvp.Key is "resourcePacks" or "incompatibleResourcePacks" or "lastServer" or "preferredGraphicsBackend") continue;
+            bool changed = taken == null ? control || everySetting : (everySetting || control || SharedSettingsKeys.Contains(kvp.Key))
                 && !(taken.TryGetValue(kvp.Key, out var was) && was == kvp.Value);
             string name = SharedControls.OptionKey(kvp.Key, targetIs18);
             if (!changed && instanceMap.ContainsKey(name)) continue;

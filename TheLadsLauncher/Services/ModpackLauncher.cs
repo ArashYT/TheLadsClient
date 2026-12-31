@@ -182,7 +182,11 @@ public static class ModpackLauncher
         var process = await PrepareAsync(dataDirectory, instance, session, settings, java, http, status, token, joinServer, joinWorld, modSyncHost);
         token.ThrowIfCancellationRequested();
         process.EnableRaisingEvents = true;
-        if (!instance.IsExternal) process.Exited += (_, _) => SyncLadsConfigFromInstance(instance.GameDirectory, dataDirectory);
+        if (!instance.IsExternal) process.Exited += (_, _) =>
+        {
+            SyncLadsConfigFromInstance(instance.GameDirectory, dataDirectory);
+            if (UsesMainSettings(instance)) SyncMainOptionsFromInstance(dataDirectory, instance);
+        };
         ProcessPriority.SetEfficiencyMode(false);
         process.Start();
         LaunchToken.Send(process);
@@ -190,6 +194,49 @@ public static class ModpackLauncher
         if (!instance.IsExternal) Modpacks.Save(instance);
         return process;
     }, token);
+
+    private static bool UsesMainSettings(ModpackInstance instance) => !instance.IsExternal
+        && ExperiencesService.AllExperiences.Any(e => e.UsesMainSettings && e.Id == ExperiencesService.CanonicalPackId(instance.Id));
+
+    /// <summary>The player's Minecraft settings into the instance: the launcher's shared options.txt, after taking in the selected
+    /// profile's when that one is newer (a session whose exit the launcher missed).</summary>
+    public static void SyncMainOptionsToInstance(string dataDirectory, ModpackInstance instance)
+    {
+        var paths = new PathService(dataDirectory);
+        var shared = paths.SharedOptionsFile;
+        var profiles = Path.Combine(dataDirectory, "profiles.json");
+        if (File.Exists(profiles))
+        {
+            try
+            {
+                using var json = JsonDocument.Parse(File.ReadAllText(profiles));
+                var active = json.RootElement.GetProperty("ActiveProfileId").GetString();
+                var profile = json.RootElement.GetProperty("Profiles").EnumerateArray().First(p => p.GetProperty("Id").GetString() == active);
+                var version = profile.GetProperty("MinecraftVersion").GetString()!;
+                var options = Path.Combine(dataDirectory, "profiles", active!, "options.txt");
+                if (!profile.GetProperty("IsIsolated").GetBoolean() && !GameOptionsService.IsLegacy18(version)
+                    && File.Exists(options) && File.GetLastWriteTimeUtc(options) > File.GetLastWriteTimeUtc(shared))
+                    GameOptionsService.SyncFromInstance(options, shared, version);
+            }
+            catch (Exception e) when (e is JsonException or KeyNotFoundException or InvalidOperationException) { }
+        }
+        var target = Path.Combine(instance.GameDirectory, "options.txt");
+        SharedControls.ApplyPending(instance.GameDirectory, instance.McVersion);
+        if (File.Exists(shared)) GameOptionsService.SyncToInstance(shared, target, instance.McVersion, everySetting: true);
+    }
+
+    /// <summary>After the game: what the player changed in it goes back to the shared copy, as after a profile's game.</summary>
+    public static void SyncMainOptionsFromInstance(string dataDirectory, ModpackInstance instance)
+    {
+        try
+        {
+            SharedControls.ApplyPending(instance.GameDirectory, instance.McVersion);
+            var paths = new PathService(dataDirectory);
+            Directory.CreateDirectory(paths.SharedDirectory);
+            GameOptionsService.SyncFromInstance(Path.Combine(instance.GameDirectory, "options.txt"), paths.SharedOptionsFile, instance.McVersion);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+    }
 
     private static void SyncLadsConfigToInstance(string dataDirectory, string gameDirectory)
     {
@@ -368,6 +415,11 @@ public static class ModpackLauncher
         var clientJar = Path.Combine(CacheRoot(dataDirectory), "versions", instance.McVersion, instance.McVersion + ".jar");
         try { GameOptionsService.ApplyLadsDefaults(instance.GameDirectory, instance.McVersion, SharedContentService.ResolveDefaultRoot(), clientJar); }
         catch (InvalidOperationException) { } // an unusable LADS_GLOBAL_MINECRAFT_DIR: the launcher refuses to start with one
+        if (UsesMainSettings(instance))
+        {
+            try { SyncMainOptionsToInstance(dataDirectory, instance); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { status?.Invoke($"Your Minecraft settings were not applied: {e.Message}"); }
+        }
         // A modpack patch may have created options.txt before the game ever ran (without a "version:" line); without one, 1.13+
         // treats the file as pre-1.13, fails to parse modern key names, and resets every option and keybind to default.
         try { GameOptionsService.EnsureDataVersion(instance.GameDirectory, instance.McVersion, clientJar); }
