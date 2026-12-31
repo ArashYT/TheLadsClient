@@ -25,8 +25,9 @@ public final class BuiltInRender {
     /** Why {@code feature} is off this session, or null when it runs. */
     public static synchronized String standDownReason(String feature) {
         if (!decided) {
-            flerovium = decide(FLEROVIUM, System.getProperty("lads." + FLEROVIUM), "flerovium");
-            kerria = decide(KERRIA, System.getProperty("lads." + KERRIA), "kerria", "kerria_opt", "kerriaopt", "kerria-opt");
+            // Antimatter redoes both (render.animTex wraps TextureAtlas.uploadAnimationFrames: our copies inside it crash the game).
+            flerovium = decide(FLEROVIUM, System.getProperty("lads." + FLEROVIUM), "flerovium", "antimatter");
+            kerria = decide(KERRIA, System.getProperty("lads." + KERRIA), "kerria", "kerria_opt", "kerriaopt", "kerria-opt", "antimatter");
             items = flerovium == null;
             animations = kerria == null;
             decided = true;
