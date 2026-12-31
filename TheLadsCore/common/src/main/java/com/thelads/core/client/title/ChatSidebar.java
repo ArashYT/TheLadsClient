@@ -1,5 +1,6 @@
 package com.thelads.core.client.title;
 
+import com.thelads.core.client.gui.LadsPalette;
 import com.thelads.core.client.bridge.LadsGraphics;
 import com.thelads.core.client.gui.MenuGraphics;
 import com.thelads.core.client.social.BestFriends;
@@ -23,8 +24,8 @@ import java.util.function.Function;
  * the existing Friends screen's chat; nothing is sent, nothing is kept on a server.
  */
 final class ChatSidebar {
-    private static final int PANEL = 0xF4160D10, PANEL_ALT = 0xFF211217, LINE = 0xFF422029, TEXT = 0xFFFFF8F8, MUTED = 0xFFC6B2B8,
-        RED_DEEP = 0xFF59050F, RED = 0xFFCC1427, ACCENT = 0xFFFF5C70, GREEN = 0xFF4ADE80, OFFLINE = 0xFF6F6168, HOVER = 0xFF2A171D;
+    private static final int PANEL = LadsPalette.pack(0xF4140F1F, 0xF4160D10), PANEL_ALT = LadsPalette.pack(0xFF1E1629, 0xFF211217), LINE = LadsPalette.pack(0xFF33224A, 0xFF422029), TEXT = LadsPalette.pack(0xFFFAF7FF, 0xFFFFF8F8), MUTED = LadsPalette.pack(0xFFBBAFCB, 0xFFC6B2B8),
+        RED_DEEP = LadsPalette.pack(0xFF3D2A6E, 0xFF59050F), RED = LadsPalette.pack(0xFF9C7FD6, 0xFFCC1427), ACCENT = LadsPalette.pack(0xFFC8B6F0, 0xFFFF5C70), GREEN = 0xFF4ADE80, OFFLINE = LadsPalette.pack(0xFF665C78, 0xFF6F6168), HOVER = LadsPalette.pack(0xFF251836, 0xFF2A171D);
     private static final int[] AVATARS = {0xFF5E1A21, 0xFF3F2A5A, 0xFF1F4A5A, 0xFF2D5A3A, 0xFF5A4A1F, 0xFF5A2D4A};
     private static final int MAX_QUERY = 24;
     static final int KEY_ESC = 256, KEY_ENTER = 257, KEY_KP_ENTER = 335, KEY_TAB = 258, KEY_BACKSPACE = 259, KEY_UP = 265, KEY_DOWN = 264;
@@ -234,7 +235,7 @@ final class ChatSidebar {
 
     private void drawTab(LadsGraphics g, Rect t, int mx, int my) {
         boolean hover = TitleOverlayLayout.inside(t, mx, my);
-        int fill = hover ? 0xFF2A171D : 0xF2160D10;
+        int fill = hover ? LadsPalette.pack(0xFF251836, 0xFF2A171D) : LadsPalette.pack(0xF2140F1F, 0xF2160D10);
         g.fill(t.x(), t.y(), t.x() + t.width(), t.y() + t.height(), LINE);
         g.fill(t.x() + 1, t.y() + 1, t.x() + t.width(), t.y() + t.height() - 1, fill);
         if (open) TitleScreenTheme.icon(g, "angle-right", t.x() + 2, t.y() + (t.height() - 10) / 2, 10, hover ? TEXT : MUTED);
@@ -271,7 +272,7 @@ final class ChatSidebar {
         g.fill(q.x() + 1, q.y() + 1, q.x() + q.width() - 1, q.y() + q.height() - 1, PANEL_ALT);
         TitleScreenTheme.icon(g, "search", q.x() + 6, q.y() + (q.height() - 9) / 2, 9, MUTED);
         int textY = q.y() + (q.height() - g.fontHeight()) / 2 + 1, textX = q.x() + 20;
-        if (query.isEmpty()) g.drawText(tab == Tab.MESSAGES ? "Search messages..." : "Search friends...", textX, textY, 0xFF8F7B82, false);
+        if (query.isEmpty()) g.drawText(tab == Tab.MESSAGES ? "Search messages..." : "Search friends...", textX, textY, LadsPalette.pack(0xFF857B99, 0xFF8F7B82), false);
         else g.drawText(MenuGraphics.fit(g, query, q.width() - 28), textX, textY, TEXT, false);
         if (open && (now / 500) % 2 == 0) { // caret: typing goes straight into the box
             int caretX = textX + (query.isEmpty() ? 0 : Math.min(q.width() - 28, g.textWidth(query))) + 1;
@@ -331,7 +332,7 @@ final class ChatSidebar {
 
     private void sectionRow(LadsGraphics g, Rect l, int y, Row r) {
         int x = l.x() + TitleOverlayLayout.SIDEBAR_PAD, ty = y + (r.height() - g.fontHeight()) / 2 + 2;
-        g.drawText(r.name(), x, ty, 0xFF8F7B82, false);
+        g.drawText(r.name(), x, ty, LadsPalette.pack(0xFF857B99, 0xFF8F7B82), false);
         int lineX = x + g.textWidth(r.name()) + 6;
         g.fill(lineX, y + r.height() / 2 + 1, l.x() + l.width() - TitleOverlayLayout.SIDEBAR_PAD, y + r.height() / 2 + 2, LINE);
     }
@@ -343,12 +344,12 @@ final class ChatSidebar {
         g.fill(left, ay, left + av, ay + av, r.color());
         g.drawHead(r.name(), r.id().toString(), left, ay, av);
         int dx = left + av - 5, dy = ay + av - 5; // presence dot with a ring in the panel colour
-        g.fill(dx - 1, dy - 1, dx + 7, dy + 7, 0xFF160D10);
+        g.fill(dx - 1, dy - 1, dx + 7, dy + 7, LadsPalette.pack(0xFF140F1F, 0xFF160D10));
         MenuGraphics.round(g, dx, dy, 6, 6, r.online() ? GREEN : OFFLINE);
         int textX = left + av + 8;
         int timeW = r.time().isEmpty() ? 0 : g.textWidth(r.time()) + 6;
         g.drawText(MenuGraphics.fit(g, r.name(), right - textX - timeW), textX, y + 7, TEXT, false);
-        if (!r.time().isEmpty()) g.drawText(r.time(), right - g.textWidth(r.time()), y + 7, r.unread() ? ACCENT : 0xFF8F7B82, false);
+        if (!r.time().isEmpty()) g.drawText(r.time(), right - g.textWidth(r.time()), y + 7, r.unread() ? ACCENT : LadsPalette.pack(0xFF857B99, 0xFF8F7B82), false);
         int dot = r.unread() ? 10 : 0;
         g.drawText(MenuGraphics.fit(g, r.sub(), right - textX - dot), textX, y + 19, r.unread() ? TEXT : MUTED, false);
         if (r.unread()) MenuGraphics.round(g, right - 6, y + 20, 6, 6, RED);
@@ -360,7 +361,7 @@ final class ChatSidebar {
         String title = filtered ? "No matches" : tab == Tab.MESSAGES ? "No conversations yet" : "No friends yet";
         String hint = filtered ? "Nothing for \"" + query.trim() + "\"." : tab == Tab.MESSAGES ? "Pick a friend to say hi." : "Add some on the Friends screen.";
         int cx = l.x() + l.width() / 2, top = l.y() + Math.max(2, (l.height() - 46) / 2);
-        TitleScreenTheme.icon(g, icon, cx - 9, top, 18, 0xFF6F6168);
+        TitleScreenTheme.icon(g, icon, cx - 9, top, 18, LadsPalette.pack(0xFF665C78, 0xFF6F6168));
         g.drawCenteredText(MenuGraphics.fit(g, title, l.width() - 16), cx, top + 24, TEXT, false);
         g.drawCenteredText(MenuGraphics.fit(g, hint, l.width() - 16), cx, top + 36, MUTED, false);
     }

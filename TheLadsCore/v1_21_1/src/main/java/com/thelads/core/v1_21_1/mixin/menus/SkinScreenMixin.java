@@ -1,5 +1,6 @@
 package com.thelads.core.v1_21_1.mixin.menus;
 
+import com.thelads.core.client.gui.LadsPalette;
 import com.thelads.core.v1_21_1.feature.LocalSkins121;
 import com.thelads.core.v1_21_1.gui.LadsButton121;
 import com.thelads.core.v1_21_1.gui.PlayerPreview121;
@@ -69,13 +70,13 @@ public abstract class SkinScreenMixin extends OptionsSubScreen {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float delta) {
-        g.fill(0, 0, width, height, 0xFF100B10);
-        g.fill(0, 0, width, 2, 0xFFCF1535);
+        g.fill(0, 0, width, height, LadsPalette.pack(0xFF100B16, 0xFF100B10));
+        g.fill(0, 0, width, 2, LadsPalette.pack(0xFF9C7FD6, 0xFFCF1535));
         int left = Math.max(12, width / 2 - 180);
-        g.fill(left - 4, 49, left + Math.min(150, width / 3) + 4, height - 40, 0xFF24151D);
+        g.fill(left - 4, 49, left + Math.min(150, width / 3) + 4, height - 40, LadsPalette.pack(0xFF1E1629, 0xFF24151D));
         super.render(g, mx, my, delta);
         g.drawCenteredString(font, Component.literal("THE LADS / SKIN CUSTOMIZATION"), width / 2, 15, 0xFFFFFFFF);
-        g.drawCenteredString(font, Component.literal("Drag your skin preview to rotate"), width / 2, 32, 0xFFB7A5AF);
+        g.drawCenteredString(font, Component.literal("Drag your skin preview to rotate"), width / 2, 32, LadsPalette.pack(0xFFB3A6C4, 0xFFB7A5AF));
     }
 
     @org.spongepowered.asm.mixin.Unique

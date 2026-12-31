@@ -49,4 +49,12 @@ class LoadingScreenThemeTest {
             System.clearProperty("thelads.loadingBar");
         }
     }
+
+    @Test void introPiecesPopInOnceAndSettleAtFullSize() {
+        assertEquals(0, LoadingScreenTheme.popProgress(.1, .15, .32), "nothing before its turn");
+        assertEquals(1, LoadingScreenTheme.popProgress(9, .15, .32), "stays in afterwards");
+        assertEquals(0, LoadingScreenTheme.backOut(0), 1e-6);
+        assertEquals(1, LoadingScreenTheme.backOut(1), 1e-6);
+        assertTrue(LoadingScreenTheme.backOut(.8f) > 1, "overshoots a little before settling");
+    }
 }

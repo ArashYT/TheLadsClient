@@ -1,5 +1,6 @@
 package com.thelads.core.v1_21_1.gui;
 
+import com.thelads.core.client.gui.LadsPalette;
 import com.thelads.core.v1_21_1.feature.LocalSkins121;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
@@ -87,14 +88,14 @@ public final class SkinChangerScreen121 extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float delta) {
-        g.fill(0, 0, width, height, 0xFF100B10);
+        g.fill(0, 0, width, height, LadsPalette.pack(0xFF100B16, 0xFF100B10));
     }
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float dt) {
         super.render(g, mx, my, dt); // paints the background first
         g.drawCenteredString(font, title, width / 2, 18, -1);
-        g.drawCenteredString(font, Component.literal(status), width / 2, height - 46, 0xFFCFB5BF);
+        g.drawCenteredString(font, Component.literal(status), width / 2, height - 46, LadsPalette.pack(0xFFC3B5D6, 0xFFCFB5BF));
     }
 
     @Override

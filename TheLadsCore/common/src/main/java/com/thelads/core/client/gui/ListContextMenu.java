@@ -13,7 +13,7 @@ public final class ListContextMenu {
     public record Item(String id, String label, String icon, boolean enabled) {}
 
     private static final int ROW = 16, PAD = 3, ICON = 10, ICON_GAP = 5, MIN_WIDTH = 96;
-    private static final int DISABLED = 0xFF6E5E62;
+    private static final int DISABLED = LadsPalette.pack(0xFF665A7A, 0xFF6E5E62);
     private static boolean anyOpen;
     private List<Item> items = List.of();
     private Consumer<String> pick = id -> {};

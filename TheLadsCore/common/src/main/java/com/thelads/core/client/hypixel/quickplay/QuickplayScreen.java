@@ -108,7 +108,7 @@ public final class QuickplayScreen {
             QuickplayMode favMode = hasFav ? QuickplayCatalog.findById(favIds.get(i)) : null;
 
             boolean hover = mouseX >= slotX && mouseX <= slotX + boxW && mouseY >= slotY && mouseY <= slotY + boxH;
-            int boxColor = hover ? LadsPalette.HOVER : (hasFav ? 0xFF23151D : 0xFF140C11);
+            int boxColor = hover ? LadsPalette.HOVER : (hasFav ? LadsPalette.pack(0xFF1F1730, 0xFF23151D) : LadsPalette.pack(0xFF110C1A, 0xFF140C11));
             MenuGraphics.round(g, slotX, slotY, boxW, boxH, boxColor);
 
             // Number indicator [1] - [9]
@@ -223,7 +223,7 @@ public final class QuickplayScreen {
                 && mouseY >= modesStartY && mouseY <= modesStartY + modesVisibleH;
 
             boolean isFav = QuickplayModule.isFavorite(mode.id());
-            int cardColor = hover ? LadsPalette.HOVER : 0xFF140B10;
+            int cardColor = hover ? LadsPalette.HOVER : LadsPalette.pack(0xFF110C19, 0xFF140B10);
             MenuGraphics.round(g, mX, mY, cardW, cardH, cardColor);
 
             // Icon

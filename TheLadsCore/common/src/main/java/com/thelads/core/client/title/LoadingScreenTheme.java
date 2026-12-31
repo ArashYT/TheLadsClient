@@ -13,6 +13,9 @@ public final class LoadingScreenTheme {
     private static final boolean PACK = "arash-ryleigh".equals(System.getProperty("lads.packProfile"));
     public static final String LOGO = PACK ? "/assets/theladscore/logo/lads_client_2line_sunflower.png" : "/assets/theladscore/textures/gui/loading_logo.png";
     public static final int LOGO_WIDTH = PACK ? 934 : 1024, LOGO_HEIGHT = PACK ? 584 : 163;
+    /** Sunflower MC only: the logo cut into three stacked layers (letters, flowers, hearts) for the intro; null elsewhere. */
+    public static final String LOGO_PARTS = PACK ? "/assets/theladscore/logo/sunflower_parts.png" : null;
+    public static final int LOGO_LAYERS = 3;
     public static final int DOTS = 5;
     private static final double CYCLE = 5.5, DOT_DELAY = .24;
     // Keyframes of one dot (fraction of the cycle, degrees clockwise from 12 o'clock): a fast start from the bottom, a slow
@@ -25,6 +28,92 @@ public final class LoadingScreenTheme {
 
     @FunctionalInterface
     public interface Logo { void draw(int x, int y, int width, int height, float alpha); }
+
+    /** A logo that can also draw one piece of itself, for the Sunflower MC intro. */
+    public interface PartLogo extends Logo {
+        /** False while the layered picture is not loaded: the whole logo is drawn instead. */
+        boolean parts();
+        /** Rectangle (sx, sy, sw, sh) of {@code layer}, in logo pixels, drawn at (x, y) with {@code scale} GUI px per logo px. */
+        void part(int layer, int sx, int sy, int sw, int sh, float x, float y, float scale, float alpha);
+    }
+
+    // The intro, in seconds: letters one by one, then the garland grows out from the middle, the alliums, last the hearts.
+    private static final int[] LETTER_CUTS = {0, 210, 317, 412, 497, 594, 724, 821, 934}; // S U N F L O W E R
+    private static final int ROW_SPLIT = 323, MC_SPLIT = 488, LOGO_MID = 467;
+    private static final double LETTER_START = .15, LETTER_STEP = .07, LETTER_TIME = .32, GARLAND_START = 1.15, GARLAND_TIME = .7;
+    private static final int[][] HEARTS = {{590, 147, 42, 40}, {232, 374, 40, 40}, {550, 386, 48, 44}};
+    private static long introLast;
+    private static double intro;
+    private static float introAlpha;
+
+    /** QA only (-Dthelads.qaIntroStep=seconds): a fixed step per drawn frame, for filming the intro frame by frame. */
+    private static final double QA_STEP = Double.parseDouble(System.getProperty("thelads.qaIntroStep", "0"));
+
+    /** The intro's own clock: starts over with each new loading screen and never jumps ahead over a slow frame. */
+    private static double introClock(float alpha) {
+        long now = System.nanoTime();
+        double gap = (now - introLast) / 1e9;
+        if (introLast == 0 || introAlpha <= .05f && alpha > introAlpha || gap > 1.5 && (introAlpha < 1 || alpha < 1)) intro = 0;
+        else intro += QA_STEP > 0 ? QA_STEP : Math.min(gap, .05);
+        introLast = now;
+        introAlpha = alpha;
+        return intro;
+    }
+
+    /** 0..1 of a pop that starts at {@code start} and lasts {@code time}. */
+    static float popProgress(double t, double start, double time) {
+        return (float)Math.max(0, Math.min(1, (t - start) / time));
+    }
+
+    /** Ease-out with a small overshoot: 0 at 0, 1 at 1, a little above 1 just before the end. */
+    static float backOut(float p) {
+        float q = p - 1;
+        return 1 + 2.70158f * q * q * q + 1.70158f * q * q;
+    }
+
+    /** One piece popping in around the pivot (px, py): grows from {@code from} to full size, fades in, sinks {@code lift} px. */
+    private static void pop(PartLogo logo, int x, int y, float k, float alpha, int layer, int sx, int sy, int sw, int sh,
+                            float px, float py, float p, float from, float lift, float pulse) {
+        if (p <= 0) return;
+        float s = k * (from + (1 - from) * backOut(p)) * pulse;
+        float rise = lift * (1 - p) * (1 - p);
+        logo.part(layer, sx, sy, sw, sh, x + px * k - (px - sx) * s, y + (py + rise) * k - (py - sy) * s, s, alpha * Math.min(1, p * 2.5f));
+    }
+
+    private static void drawIntro(PartLogo logo, int x, int y, int width, float alpha, double t) {
+        float k = width / (float)LOGO_WIDTH;
+        for (int i = 0; i < LETTER_CUTS.length - 1; i++)
+            pop(logo, x, y, k, alpha, 0, LETTER_CUTS[i], 0, LETTER_CUTS[i + 1] - LETTER_CUTS[i], ROW_SPLIT,
+                (LETTER_CUTS[i] + LETTER_CUTS[i + 1]) / 2f, 240, popProgress(t, LETTER_START + LETTER_STEP * i, LETTER_TIME), .7f, 36, 1);
+        double mc = LETTER_START + LETTER_STEP * (LETTER_CUTS.length - 1);
+        pop(logo, x, y, k, alpha, 0, 0, ROW_SPLIT, MC_SPLIT, LOGO_HEIGHT - ROW_SPLIT, 410, 415, popProgress(t, mc, LETTER_TIME), .7f, 36, 1);
+        pop(logo, x, y, k, alpha, 0, MC_SPLIT, ROW_SPLIT, LOGO_WIDTH - MC_SPLIT, LOGO_HEIGHT - ROW_SPLIT, 545, 415,
+            popProgress(t, mc + LETTER_STEP, LETTER_TIME), .7f, 36, 1);
+
+        // The garland (and the logo's soft shadow) grows from the middle outwards: strips that fade in as the edge passes.
+        float wipe = popProgress(t, GARLAND_START, GARLAND_TIME);
+        if (wipe >= 1) logo.part(1, 0, 0, LOGO_WIDTH, ROW_SPLIT, x, y, k, alpha);
+        else if (wipe > 0) {
+            float soft = 120, reach = (float)Math.sin(wipe * Math.PI / 2) * (LOGO_MID + soft);
+            for (int sx = 0; sx < LOGO_WIDTH; sx += 16) {
+                int sw = Math.min(16, LOGO_WIDTH - sx);
+                float shown = Math.min(1, (reach - Math.abs(sx + sw / 2f - LOGO_MID)) / soft);
+                if (shown > 0) logo.part(1, sx, 0, sw, ROW_SPLIT, x + sx * k, y, k, alpha * shown);
+            }
+        }
+        pop(logo, x, y, k, alpha, 1, 0, ROW_SPLIT, LOGO_MID, LOGO_HEIGHT - ROW_SPLIT, 295, 395, popProgress(t, 1.5, .35), .8f, 0, 1);
+        pop(logo, x, y, k, alpha, 1, LOGO_MID, ROW_SPLIT, LOGO_WIDTH - LOGO_MID, LOGO_HEIGHT - ROW_SPLIT, 640, 395,
+            popProgress(t, 1.62, .35), .8f, 0, 1);
+
+        for (int i = 0; i < HEARTS.length; i++) {
+            int[] h = HEARTS[i];
+            double start = 2 + .15 * i;
+            float p = popProgress(t, start, .35);
+            // Once in, each heart keeps beating softly.
+            float pulse = p < 1 ? 1 : 1 + .07f * (float)Math.sin((t - start - .35) * 3.2);
+            pop(logo, x, y, k, alpha, 2, h[0], h[1], h[2], h[3], h[0] + h[2] / 2f, h[1] + h[3] / 2f, p, .2f, 0, pulse);
+        }
+    }
 
     /** Each dot's angle in degrees clockwise from 12 o'clock, or NaN while that dot is hidden. */
     public static double[] dotAngles(double seconds) {
@@ -70,7 +159,9 @@ public final class LoadingScreenTheme {
             g.fill(0, glowCenter - glowHalf + i * glowHalf / 20, width, glowCenter - glowHalf + (i + 1) * glowHalf / 20,
                 fade(glow, alpha * (float)Math.exp(-d * d * 4)));
         }
-        logo.draw(cx - logoWidth / 2, logoY, logoWidth, logoHeight, alpha);
+        if (PACK && logo instanceof PartLogo pieces && pieces.parts())
+            drawIntro(pieces, cx - logoWidth / 2, logoY, logoWidth, alpha, introClock(alpha));
+        else logo.draw(cx - logoWidth / 2, logoY, logoWidth, logoHeight, alpha);
 
         float ring = Math.max(7, Math.min(24, height * .048f)), dot = Math.max(1.2f, ring * .15f);
         float cy = logoY + logoHeight + Math.max(ring * 2.2f, height * .14f);
@@ -112,8 +203,8 @@ public final class LoadingScreenTheme {
         return result;
     }
 
-    public static int getBackgroundColor() { return parseColorProperty("thelads.loadingBg", 0xFF30111C); }
-    public static int getGlowColor() { return parseColorProperty("thelads.loadingGlow", 0x3A8B0000); }
+    public static int getBackgroundColor() { return parseColorProperty("thelads.loadingBg", PACK ? 0xFF24143D : 0xFF30111C); }
+    public static int getGlowColor() { return parseColorProperty("thelads.loadingGlow", PACK ? 0x3A7A5CC2 : 0x3A8B0000); }
     public static int getBarColor() { return parseColorProperty("thelads.loadingBar", LadsPalette.ACCENT); }
 
     public static int parseColorProperty(String propName, int fallback) {

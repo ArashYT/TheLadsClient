@@ -1,5 +1,7 @@
 package com.thelads.core.v1_21_1.mixin.menus;
 
+import com.thelads.core.client.gui.SunflowerDecor;
+import com.thelads.core.client.gui.LadsPalette;
 import com.thelads.core.client.title.ButtonLift;
 import com.thelads.core.client.title.PauseMenuLayout;
 import com.thelads.core.client.title.TitleScreenTheme;
@@ -125,11 +127,15 @@ public abstract class PauseScreenMixin extends Screen {
         // 1.21.1 blurs whatever is already on screen when a screen background draws: the world first, the Lads chrome after it.
         renderBackground(g, mx, my, dt);
         ladsBackgroundDrawn = true;
-        g.fill(0, 0, width, height, 0xB8100B10);
-        g.fill(0, 0, width, 2, 0xFFCF1535);
+        g.fill(0, 0, width, height, LadsPalette.pack(0xB8100B16, 0xB8100B10));
+        g.fill(0, 0, width, 2, LadsPalette.pack(0xFF9C7FD6, 0xFFCF1535));
         var adapter = new GuiGraphicsLadsAdapter121(g, font);
-        TitleScreenTheme.renderLogo(adapter, width / 2, 12, Math.min(64, height / 6));
-        g.fill(16, height - 29, width - 16, height - 28, 0x2944202A);
+        int logoHeight = Math.min(64, height / 6);
+        TitleScreenTheme.renderLogo(adapter, width / 2, 12, logoHeight);
+        // Right of the logo's widest line.
+        int logoHalf = Math.round(Math.max(font.width("LADS") * 2, font.width("C L I E N T")) * Math.max(.5f, logoHeight / 42f) / 2);
+        SunflowerDecor.corner(adapter, width / 2 + logoHalf + 6, 12 + (logoHeight - 12) / 2, 12);
+        g.fill(16, height - 29, width - 16, height - 28, LadsPalette.pack(0x2933224A, 0x2944202A));
         TitleScreenTheme.renderAccount(adapter, height, minecraft.getUser().getName(), Math.min(170, width - 32));
         var switchBox = TitleScreenTheme.pauseSwitch(adapter, ladsFullscreenButton.getX());
         ladsSwitchButton.setBounds(switchBox.x(), switchBox.y(), switchBox.width(), switchBox.height());

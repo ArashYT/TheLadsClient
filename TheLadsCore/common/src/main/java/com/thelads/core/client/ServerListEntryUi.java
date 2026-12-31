@@ -1,5 +1,6 @@
 package com.thelads.core.client;
 
+import com.thelads.core.client.gui.LadsPalette;
 import com.thelads.core.client.bridge.LadsGraphics;
 import com.thelads.core.client.gui.ListContextMenu.Item;
 import com.thelads.core.client.title.TitleScreenTheme;
@@ -26,7 +27,7 @@ public final class ServerListEntryUi {
     /** The button sits in the MOTD's second line, right aligned: it costs the MOTD that line. */
     public static final int BUTTON_Y = 20, BUTTON_HEIGHT = 12, BUTTON_RIGHT = 5;
     private static final int BUTTON_ICON = 10, BUTTON_PAD = 3;
-    private static final int BUTTON_COLOR = 0xD05A1E24, BUTTON_HOVER = 0xFF8C2F36;
+    private static final int BUTTON_COLOR = LadsPalette.pack(0xD03D2A6E, 0xD05A1E24), BUTTON_HOVER = LadsPalette.pack(0xFF55408F, 0xFF8C2F36);
 
     public enum Version { NONE, MUTED, RED, RED_WITH_BUTTON }
 

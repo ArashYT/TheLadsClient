@@ -1,9 +1,11 @@
 package com.thelads.core.v1_21_1.gui;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import com.thelads.core.client.gui.SunflowerDecor;
 import com.thelads.core.client.gui.LadsPalette;
 import com.thelads.core.client.social.FriendEntry;
 import com.thelads.core.client.social.SocialState;
+import com.thelads.core.v1_21_1.adapter.GuiGraphicsLadsAdapter121;
 import com.thelads.core.v1_21_1.social.FriendsScreen121;
 import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
@@ -191,7 +193,11 @@ public class SunflowerServerScreen121 extends Screen {
         renderBackground(g, mouseX, mouseY, partialTick);
         super.render(g, mouseX, mouseY, partialTick);
         int cx = width / 2;
-        g.drawCenteredString(font, Component.literal(friendsTab ? "Friends' Worlds" : NAME), cx, 60, LadsPalette.TEXT);
+        String heading = friendsTab ? "Friends' Worlds" : NAME;
+        g.drawCenteredString(font, Component.literal(heading), cx, 60, LadsPalette.TEXT);
+        var decor = new GuiGraphicsLadsAdapter121(g, font);
+        SunflowerDecor.corner(decor, cx - font.width(heading) / 2 - 16, 58, 12);
+        SunflowerDecor.corner(decor, cx + font.width(heading) / 2 + 4, 58, 12);
         if (!friendsTab) {
             uploadFavicon();
             long now = System.currentTimeMillis();
