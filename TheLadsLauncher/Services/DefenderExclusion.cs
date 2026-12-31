@@ -15,6 +15,10 @@ public static class DefenderExclusion
 {
     private const int StatusTimeoutMs = 5000;
 
+    // Full path: the elevated call must never pick up a powershell.exe from PATH or the working folder.
+    private static string PowerShellPath =>
+        Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe");
+
     /// <summary>
     /// Reads Defender real-time protection status via PowerShell WMI (<c>Get-MpComputerStatus</c>) without elevation.
     /// Returns <see langword="false"/> on non-Windows platforms, timeouts, or any error.
@@ -26,7 +30,7 @@ public static class DefenderExclusion
         {
             var psi = new ProcessStartInfo
             {
-                FileName = "powershell.exe",
+                FileName = PowerShellPath,
                 Arguments = "-NoProfile -Command \"(Get-MpComputerStatus).RealTimeProtectionEnabled\"",
                 UseShellExecute = false,
                 CreateNoWindow = true,
@@ -120,7 +124,7 @@ public static class DefenderExclusion
             string encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(command));
             var psi = new ProcessStartInfo
             {
-                FileName = "powershell.exe",
+                FileName = PowerShellPath,
                 Arguments = $"-NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand {encoded}",
                 UseShellExecute = true,
                 Verb = "runas",

@@ -8,6 +8,7 @@
     "ArrayVoxelShapeInvoker",
     "BetterEndFlashbackMixin",
     "CardinalComponentsFlashbackMixin",
+    "CobblemonMolangTokenMixin",
     "FinalBreathFlashbackMixin",
     "HomestyleShapeUtilMixin",
     "HomestyleStudioFurnitureMixin",
