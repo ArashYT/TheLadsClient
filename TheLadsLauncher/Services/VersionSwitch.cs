@@ -17,6 +17,10 @@ public static class VersionSwitch
 {
     public const string VersionsFile = "lads_versions.json", RequestFile = "lads_next_version.json";
 
+    /// <summary>What the in-game screen offers: not the release a primary hotfix replaced (26.4 next to 26.4.1; its card has no room for both).</summary>
+    public static IEnumerable<string> Offered => ProfileTools.PlayableVersions
+        .Where(v => v == GameVersionPolicy.DefaultMinecraftVersion || v != GameVersionPolicy.CoreBundleVersion(GameVersionPolicy.DefaultMinecraftVersion));
+
     /// <summary>Called right before a game starts: a request left over from an earlier run must not switch this one at its exit,
     /// and the in-game screen needs the versions it may offer. <paramref name="current"/> names what runs ("26.3", "Zero SMP").</summary>
     public static void Prepare(string gameDirectory, string current)
@@ -26,7 +30,7 @@ public static class VersionSwitch
         var json = new JsonObject
         {
             ["current"] = current,
-            ["versions"] = new JsonArray(ProfileTools.PlayableVersions.Select(v => (JsonNode)JsonValue.Create(v)!).ToArray())
+            ["versions"] = new JsonArray(Offered.Select(v => (JsonNode)JsonValue.Create(v)!).ToArray())
         }.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
         string target = Path.Combine(gameDirectory, VersionsFile), temporary = target + ".tmp";
         File.WriteAllText(temporary, json);

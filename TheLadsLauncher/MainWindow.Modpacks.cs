@@ -21,6 +21,14 @@ public partial class MainWindow
     internal Task<bool> ConfirmModpackAsync(string title, string message, string confirm) =>
         ShowLadsDialogAsync(title, message, confirm, "Cancel", danger: true);
 
+    /// <summary>Asked for every new modpack: true with the Lads Core, false without it, null when the player backed out.</summary>
+    internal async Task<bool?> AskLadsCoreAsync() => await ShowLadsChoiceAsync("Add the Lads Core to this modpack?",
+        "The Lads Core is The Lads Client's own mod. It adds the Lads menu, on-screen info (FPS, coordinates, armour and more), "
+        + "modules you can switch on and off, and performance improvements.\n\n"
+        + "The modpack's own mods and worlds stay as they are. Without it, you get the pack as its maker built it.\n\n"
+        + "You can change this later on the modpack's Overview tab.",
+        new[] { ("Add Lads Core", false, true), ("No, leave it out", false, true) }) switch { 0 => true, 1 => false, _ => null };
+
     internal IReadOnlyList<AccountChoice> GetLaunchAccountChoices() =>
         LaunchAccountSelector?.Items.OfType<AccountChoice>().ToList() ?? new List<AccountChoice>();
 
@@ -186,6 +194,9 @@ public partial class MainWindow
         ModpacksPage.ShowExternal(); // LADS_EXTERNAL_ROOTS points the scan at sandbox instances
         await Task.Delay(3000);
         SaveWindowScreenshot(Path.Combine(output, "modpacks-external.png"));
+        await ModpacksPage.PressImportAsync();
+        await Task.Delay(1000);
+        SaveWindowScreenshot(Path.Combine(output, "modpacks-imported.png"));
         if (Modpacks.List(_pathService.BaseDirectory).FirstOrDefault() is { } first)
         {
             ModpacksPage.OpenManage(first);

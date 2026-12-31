@@ -31,7 +31,7 @@ public class ProfileToolsTests
     [Fact]
     public void PlayableVersions_ContainsExpectedLauncherVersions()
     {
-        Assert.Equal(new[] { "26.4", "26.4.1", "26.3", "1.21.11", "1.21.1", "1.20.1", "1.8.9" }.OrderByDescending(v => v == GameVersionPolicy.DefaultMinecraftVersion), ProfileTools.PlayableVersions);
+        Assert.Equal(new[] { "26.4.1", "26.4", "26.3", "1.21.11", "1.21.1", "1.20.1", "1.8.9" }, ProfileTools.PlayableVersions);
     }
 
     [Fact]
@@ -107,8 +107,8 @@ public class ProfileToolsTests
     {
         var profiles = new[] { "1.8.9", "1.21.1", "26.2", "26.4.1", "1.21.11", "26.3", "26.4" }.Select(v => new LauncherProfile { Name = "P " + v, MinecraftVersion = v })
             .Append(new LauncherProfile { Name = ProfileService.LatestReleaseName, MinecraftVersion = "26.4" });
-        Assert.Equal(new[] { "Latest Release", "P 26.4", "P 26.4.1", "P 26.3", "P 26.2", "P 1.21.11", "P 1.21.1", "P 1.8.9" }, ProfileTools.NewestFirst(profiles).Select(p => p.Name));
-        Assert.Equal(new[] { "26.4", "26.4.1", "26.3", "1.21.11", "1.21.1", "1.20.1", "1.8.9" }.OrderByDescending(v => v == GameVersionPolicy.DefaultMinecraftVersion), ProfileTools.PlayableVersions); // 26.2 is paused
+        Assert.Equal(new[] { "P 26.4.1", "Latest Release", "P 26.4", "P 26.3", "P 26.2", "P 1.21.11", "P 1.21.1", "P 1.8.9" }, ProfileTools.NewestFirst(profiles).Select(p => p.Name));
+        Assert.Equal(new[] { "26.4.1", "26.4", "26.3", "1.21.11", "1.21.1", "1.20.1", "1.8.9" }, ProfileTools.PlayableVersions); // 26.2 is paused
     }
 
     [Fact]
@@ -122,9 +122,10 @@ public class ProfileToolsTests
             new LauncherProfile { Id = "alias", Name = "Old alias", MinecraftVersion = "latest-release", FabricVersion = "0.19.5", JavaMajorVersion = 25 },
             new LauncherProfile { Id = "mine", Name = "Mine", MinecraftVersion = "26.2", FabricVersion = "0.19.5", JavaMajorVersion = 25 } } }));
         var service = new ProfileService(new PathService(root), new SharedContentService(Path.Combine(dir.Path, "global")));
-        Assert.Equal("26.4", ProfileService.NewestVersion);
-        Assert.Equal(("26.4", "fabric-loader-0.20.1-26.4"), (service.GetProfile("latest")!.MinecraftVersion, service.GetProfile("latest")!.FabricVersion));
-        Assert.Equal("26.4", service.GetProfile("alias")!.MinecraftVersion);
+        Assert.Equal("26.4.1", ProfileService.NewestVersion);
+        Assert.Equal(GameVersionPolicy.DefaultMinecraftVersion, ProfileService.NewestVersion); // the newest is always the primary
+        Assert.Equal(("26.4.1", "fabric-loader-0.20.1-26.4.1"), (service.GetProfile("latest")!.MinecraftVersion, service.GetProfile("latest")!.FabricVersion));
+        Assert.Equal("26.4.1", service.GetProfile("alias")!.MinecraftVersion);
         Assert.Equal("26.2", service.GetProfile("mine")!.MinecraftVersion);
     }
 

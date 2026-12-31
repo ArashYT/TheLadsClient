@@ -26,7 +26,7 @@ public class VersionSwitchTests
         using var dir = new TestDirectory();
         VersionSwitch.Prepare(dir.Path, running);
 
-        Assert.Equal(ProfileTools.PlayableVersions, Versions(dir.Path)); // exactly the Play screen's versions, 26.2 never
+        Assert.Equal(ProfileTools.PlayableVersions.Where(v => v != "26.4"), Versions(dir.Path)); // the Play screen's versions less the replaced 26.4
         Assert.Equal(running, JsonDocument.Parse(File.ReadAllText(Path.Combine(dir.Path, VersionSwitch.VersionsFile))).RootElement.GetProperty("current").GetString());
         Assert.Empty(Directory.GetFiles(dir.Path, "*.tmp"));
     }

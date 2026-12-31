@@ -42,7 +42,7 @@ public static class ModpackLauncher
     /// <summary>A new instance from a .mrpack (an import, or a Modrinth download with its <paramref name="source"/>), named
     /// <paramref name="name"/> (the Modrinth project's title) or else as the pack names itself.</summary>
     public static async Task<ModpackInstance> InstallAsync(string dataDirectory, string mrpackFile, ModpackSource? source, string? name, string? author,
-        string? iconUrl, HttpClient http, Action<string>? status, CancellationToken token)
+        string? iconUrl, HttpClient http, Action<string>? status, CancellationToken token, bool? ladsCore = null)
     {
         var index = Mrpack.ReadIndex(mrpackFile);
         var instance = Modpacks.NewInstance(dataDirectory, string.IsNullOrWhiteSpace(name) ? index.Name : name);
@@ -50,6 +50,7 @@ public static class ModpackLauncher
         {
             await Task.Run(() => Mrpack.InstallAsync(mrpackFile, instance.Directory, http, status, token), token); // off the UI thread: it hashes and copies every file
             Apply(instance, index, source);
+            instance.LadsCore = ladsCore; // before Fabric API: none is added for a Core the player left out
             await ModpackCoreSync.EnsureFabricApiAsync(instance, http, status, token);
             await ModpackCoreSync.EnsureDependenciesAsync(instance, http, status, token);
             ModpackCoreSync.Sync(instance, status: status); // a Core inside the pack is brought to this launcher's build
@@ -78,7 +79,7 @@ public static class ModpackLauncher
 
     /// <summary>A new instance from a CurseForge modpack .zip archive.</summary>
     public static async Task<ModpackInstance> InstallCurseForgeAsync(string dataDirectory, string zipFile, ContentCatalog? catalog,
-        string? name, string? author, Action<string>? status, CancellationToken token)
+        string? name, string? author, Action<string>? status, CancellationToken token, bool? ladsCore = null)
     {
         var manifest = CurseForgeModpack.ReadManifest(zipFile);
         var instance = Modpacks.NewInstance(dataDirectory, string.IsNullOrWhiteSpace(name) ? manifest.Name : name);
@@ -90,6 +91,7 @@ public static class ModpackLauncher
             instance.LoaderVersion = manifest.ModLoaderVersion;
             instance.PackVersion = manifest.Version;
             instance.Author = author ?? manifest.Author;
+            instance.LadsCore = ladsCore;
             if (catalog != null) await ModpackCoreSync.EnsureSiteDependenciesAsync(instance, catalog, status, token);
             ModpackCoreSync.Sync(instance, status: status);
             Modpacks.Save(instance);
@@ -362,6 +364,12 @@ public static class ModpackLauncher
         // Arash & Ryleigh has its own Lads profile: separate settings and only the modules on its list (Core's PackProfile).
         if (ExperiencesService.CanonicalPackId(instance.Id) == ExperiencesService.ArashRyleigh.Id)
             options.ExtraJvmArguments = options.ExtraJvmArguments.Append(MArgument.FromCommandLine("-Dlads.packProfile=arash-ryleigh"));
+        // Advancement Master's Multiplayer screen is its one server (OneServerScreen in the Core).
+        var recording = ExperiencesService.Recording;
+        if (ExperiencesService.CanonicalPackId(instance.Id) == recording.Id)
+            options.ExtraJvmArguments = options.ExtraJvmArguments
+                .Append(MArgument.FromCommandLine("-Dlads.oneServerAddress=" + recording.ServerAddress))
+                .Append(MArgument.FromCommandLine("-Dlads.oneServerName=" + recording.Title.Replace(' ', '_')));
         if (own && Guid.TryParseExact(modSyncHost, "D", out _))
             options.ExtraJvmArguments = options.ExtraJvmArguments.Append(new MArgument(ModSyncService.JvmArgument(modSyncHost!)));
         LaunchService.ConfigureCachedNativesDirectory(launcher.MinecraftPath, versionId, options);
