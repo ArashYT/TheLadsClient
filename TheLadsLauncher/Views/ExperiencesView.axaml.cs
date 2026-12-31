@@ -4,9 +4,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Globalization;
 using System.Net.Http;
-using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
@@ -46,7 +44,7 @@ public partial class ExperiencesView : UserControl
         public required Border Card, Badge, InstancesBar;
         public required TextBlock BadgeText, StatusText, DropdownText, ModsText;
         public required Button PlayBtn, CancelBtn, FolderBtn, ReinstallBtn, DropdownBtn;
-        public required TextBox RamBox;
+        public required RamField RamBox;
         public required ProgressBar ProgressBar;
         public required WrapPanel QuickButtons;
         public required ComboBox AccountSelector;
@@ -63,7 +61,6 @@ public partial class ExperiencesView : UserControl
     private CancellationTokenSource? _zeroSmpCts;
     private bool _syncingAutoJoin;
     private bool _syncingAccounts;
-    private bool _updatingRam;
     private string? _accessKey; // the account names last sent to the invite check
     private DateTime _accessCheckedUtc;
     private bool _raceRetry; // the next ZeroSmpPlay_Click is the launcher's own one retry after a known mod-loading race
@@ -80,20 +77,6 @@ public partial class ExperiencesView : UserControl
             : Math.Clamp((int)Math.Round(v), 1, 32);
         return gb * 1024;
     }
-
-    private static readonly Regex RamInputRx = new(@"^\s*(\d+(?:[.,]\d+)?)\s*(gb|g|mb|m)?\s*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-
-    /// <summary>Parses what the RAM box accepts: "4.5" or "4.5 GB" (GB), "2048MB" or "2048" (MB; a bare number over 64 is MB). Clamped to 1-32 GB.</summary>
-    public static int? ParseRamMb(string? text)
-    {
-        var m = RamInputRx.Match(text ?? "");
-        if (!m.Success || !double.TryParse(m.Groups[1].Value.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out double v)) return null;
-        bool isMb = m.Groups[2].Success ? char.ToLowerInvariant(m.Groups[2].Value[0]) == 'm' : v > 64;
-        return (int)Math.Clamp(Math.Round(isMb ? v : v * 1024), 1024, 32 * 1024);
-    }
-
-    public static string FormatRamMb(int mb) =>
-        mb >= 1024 ? $"{(mb / 1024.0).ToString("0.##", CultureInfo.InvariantCulture)} GB" : $"{mb} MB";
 
     private static void SetStatusText(TextBlock statusText, string? message)
     {
@@ -139,8 +122,7 @@ public partial class ExperiencesView : UserControl
         InitializeComponent();
         ZeroSmpServerText.Text = ExperiencesService.ZeroSmp.ServerAddress; // the one place the address is written down
         ZeroSmpModsText.Text = $"{ExperiencesService.ZeroSmp.ModCount} Mods";
-        ToolTip.SetTip(ZeroSmpRamBox, $"{ExperiencesService.ZeroSmp.RecommendedRamMb} MB");
-        WireRamBox(ZeroSmpRamBox, () => CommitRamBox(ZeroSmpRamBox, ZeroSmpInstanceId, ExperiencesService.ZeroSmp.RecommendedRamMb));
+        ZeroSmpRamBox.Committed += () => SaveRam(ZeroSmpRamBox, ZeroSmpInstanceId);
         _inviteCards = new[]
         {
             new InviteCard
@@ -175,12 +157,11 @@ public partial class ExperiencesView : UserControl
         {
             card.ModsText.Text = $"{card.Exp.ModCount} Mods"; // as the pin (the card said 225 since 1.9.10)
             ((Control)card.ModsText.Parent!).IsVisible = card.Exp.ModCount > 0; // the whole chip
-            ToolTip.SetTip(card.RamBox, $"{card.Exp.RecommendedRamMb} MB");
             card.PlayBtn.Click += (_, _) => PlayInvite(card);
             card.CancelBtn.Click += (_, _) => Cancel(card.Cts, card.StatusText);
             card.FolderBtn.Click += (_, _) => OpenExperienceFolder(card.InstanceId, card.StatusText);
             card.ReinstallBtn.Click += (_, _) => ReinstallInvite(card);
-            WireRamBox(card.RamBox, () => CommitRamBox(card.RamBox, card.InstanceId, card.Exp.RecommendedRamMb));
+            card.RamBox.Committed += () => SaveRam(card.RamBox, card.InstanceId);
             card.AccountSelector.SelectionChanged += (_, _) => SelectAccount(card.AccountSelector);
         }
         ArashRyleighJoinBtn.Click += (_, _) => PlayInvite(_inviteCards.First(c => c.Exp == ExperiencesService.ArashRyleigh), joinServer: true);
@@ -345,7 +326,7 @@ public partial class ExperiencesView : UserControl
         Border statusBadge,
         TextBlock statusBadgeText,
         TextBlock statusText,
-        TextBox ramBox,
+        RamField ramBox,
         Button folderBtn,
         Button reinstallBtn,
         Button instancesDropdownBtn,
@@ -384,10 +365,7 @@ public partial class ExperiencesView : UserControl
             var instance = ExperiencesService.GetInstance(DataDirectory, instanceId);
             if (instance != null && instance.MaxRamMb > 0)
             {
-                _updatingRam = true;
-                ramBox.Text = FormatRamMb(instance.MaxRamMb);
-                ToolTip.SetTip(ramBox, $"{instance.MaxRamMb} MB");
-                _updatingRam = false;
+                ramBox.Mb = instance.MaxRamMb;
             }
         }
         else
@@ -419,40 +397,12 @@ public partial class ExperiencesView : UserControl
 
     private void ZeroSmpCancel_Click(object? sender, RoutedEventArgs e) => Cancel(_zeroSmpCts, ZeroSmpStatusText);
 
-    // Enter or leaving the box commits what was typed; anything unreadable snaps back to the saved value.
-    private static void WireRamBox(TextBox box, Action commit)
+    private void SaveRam(RamField ramBox, string instanceId)
     {
-        box.LostFocus += (_, _) => commit();
-        box.KeyDown += (_, e) =>
-        {
-            if (e.Key != Key.Enter) return;
-            commit();
-            e.Handled = true;
-        };
-    }
-
-    private void CommitRamBox(TextBox ramBox, string instanceId, int fallbackMb)
-    {
-        if (_updatingRam) return;
-        _updatingRam = true;
-        try
-        {
-            var instance = ExperiencesService.GetInstance(DataDirectory, instanceId);
-            int current = instance is { MaxRamMb: > 0 } ? instance.MaxRamMb : fallbackMb;
-            int mb = ParseRamMb(ramBox.Text) ?? current;
-            ramBox.Text = FormatRamMb(mb);
-            ToolTip.SetTip(ramBox, $"{mb} MB");
-
-            if (instance != null && instance.MaxRamMb != mb)
-            {
-                instance.MaxRamMb = mb;
-                Modpacks.Save(instance);
-            }
-        }
-        finally
-        {
-            _updatingRam = false;
-        }
+        var instance = ExperiencesService.GetInstance(DataDirectory, instanceId);
+        if (instance == null || instance.MaxRamMb == ramBox.Mb) return;
+        instance.MaxRamMb = ramBox.Mb;
+        Modpacks.Save(instance);
     }
 
     private void SyncAccountSelector(MainWindow host, ComboBox? selector)
@@ -739,11 +689,9 @@ public partial class ExperiencesView : UserControl
                            ?? await ExperiencesService.InstallExperienceAsync(exp, DataDirectory, Report, token, Http, instanceId);
             }
 
-            if (ParseRamMb(card.RamBox.Text) is int cardMb)
-            {
-                instance.MaxRamMb = cardMb;
-                Modpacks.Save(instance);
-            }
+            card.RamBox.Commit();
+            instance.MaxRamMb = card.RamBox.Mb;
+            Modpacks.Save(instance);
 
             await ExperiencesService.ApplyPendingPatchesAsync(DataDirectory, instance.Id, Http, Report, token, ExperiencesService.BundledPatchesDirectory);
             // Patched mods can need a newer Fabric Loader than the one the instance was installed with.
@@ -921,11 +869,9 @@ public partial class ExperiencesView : UserControl
             }
 
             // Save user RAM setting if changed
-            if (ParseRamMb(ZeroSmpRamBox.Text) is int zeroMb)
-            {
-                instance.MaxRamMb = zeroMb;
-                Modpacks.Save(instance);
-            }
+            ZeroSmpRamBox.Commit();
+            instance.MaxRamMb = ZeroSmpRamBox.Mb;
+            Modpacks.Save(instance);
 
             // Pack patches (new mods, retired mods, key defaults, config) not applied yet, the launcher's bundled ones included; the Lads Core in the pack is brought to this
             // launcher's build by ModpackLauncher before the game starts.
