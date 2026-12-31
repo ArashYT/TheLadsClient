@@ -362,6 +362,12 @@ public static class ModpackLauncher
         // Arash & Ryleigh has its own Lads profile: separate settings and only the modules on its list (Core's PackProfile).
         if (ExperiencesService.CanonicalPackId(instance.Id) == ExperiencesService.ArashRyleigh.Id)
             options.ExtraJvmArguments = options.ExtraJvmArguments.Append(MArgument.FromCommandLine("-Dlads.packProfile=arash-ryleigh"));
+        // Advancement Master's Multiplayer screen is its one server (OneServerScreen in the Core).
+        var recording = ExperiencesService.Recording;
+        if (ExperiencesService.CanonicalPackId(instance.Id) == recording.Id)
+            options.ExtraJvmArguments = options.ExtraJvmArguments
+                .Append(MArgument.FromCommandLine("-Dlads.oneServerAddress=" + recording.ServerAddress))
+                .Append(MArgument.FromCommandLine("-Dlads.oneServerName=" + recording.Title.Replace(' ', '_')));
         if (own && Guid.TryParseExact(modSyncHost, "D", out _))
             options.ExtraJvmArguments = options.ExtraJvmArguments.Append(new MArgument(ModSyncService.JvmArgument(modSyncHost!)));
         LaunchService.ConfigureCachedNativesDirectory(launcher.MinecraftPath, versionId, options);
