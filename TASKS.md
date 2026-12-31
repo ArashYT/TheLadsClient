@@ -47,4 +47,4 @@ A1. [x] Baseline: Lads 26.4.1 + Antimatter jar in game on a QA PC (cyrax): one c
 A2. [x] Launcher: no forced swap. Antimatter steps its own features aside beside Sodium/Lithium/C2ME/Iris; both set-ups pass in world, so the bundled mods stay (rule reverted)
 A3. [x] Core: Kerria/Flerovium built-ins stand down beside Antimatter (a85401cb8); sweep 1848/0 with Antimatter live
 A4. [x] Anti-ban: AntimatterGuard holds its network features off outside singleplayer/allowed servers (unit tests 3/3, held at title, restored in singleplayer)
-A5. [ ] Build, tests, in-game pass with and without Antimatter, merge, dev launcher push
+A5. [x] Build, tests, in-game pass with and without Antimatter, merge, dev launcher push
