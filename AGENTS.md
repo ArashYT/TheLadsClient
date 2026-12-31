@@ -21,7 +21,7 @@ can give it high-level instructions without naming files yourself.
 ## QA PC Rule (PERMANENT, owner 2026-11-10)
 
 - Never run QA / in-game tests (game clients, test servers, `runClient`) on **Arash-HP**. It hosts the hub, servers and bots.
-- Order: **Arash-Legion** first, **Arash-PC** second, then **Cyrax-PC** if both are unavailable.
+- No QA on **Arash-PC** (owner 2026-12-30). Order: **Arash-Legion** first, then **Cyrax-PC**.
 - Arash-HP only as an absolute last resort when every other PC is offline, and then it must not hurt its performance: low priority, small heap, lowest settings, close it right after, and say so in the reply.
 
 ## How to work

@@ -47,7 +47,7 @@
     <Grid x:Name="LibraryPanel" Classes="reveal" RowDefinitions="Auto,Auto,Auto,*" Margin="28,24,28,12">
       <StackPanel Spacing="4">
         <TextBlock Classes="pageTitle" Text="Modpacks" />
-        <TextBlock Classes="pageSubtitle" Text="Each modpack is its own instance with its own mods, worlds and settings; your Lads profiles stay as they are. The Lads Core is added wherever it is supported." />
+        <TextBlock Classes="pageSubtitle" Text="Each modpack is its own instance with its own mods, worlds and settings; your Lads profiles stay as they are. You choose whether each new one gets the Lads Core." />
       </StackPanel>
       <TabControl x:Name="Tabs" Classes="pills" Padding="0" Grid.Row="1" Margin="0,16,0,0" HorizontalAlignment="Left" SelectionChanged="Tabs_Changed">
         <TabItem x:Name="MineTab" Header="My Modpacks" />

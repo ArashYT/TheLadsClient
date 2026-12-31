@@ -10,6 +10,7 @@ import com.thelads.core.client.ViaForce;
 import com.thelads.core.client.gui.ListContextMenu;
 import com.thelads.core.client.title.TitleScreenTheme;
 import com.thelads.core.v26_2.adapter.GuiGraphicsExtractorLadsAdapter;
+import com.thelads.core.v26_2.gui.OneServerScreen;
 import com.thelads.core.v26_2.gui.ServerDiscoveryScreen;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -28,6 +29,7 @@ import net.minecraft.client.multiplayer.ServerList;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -46,6 +48,7 @@ import java.util.List;
 @Mixin(value = JoinMultiplayerScreen.class, priority = 1100)
 public abstract class JoinMultiplayerScreenMixin extends Screen {
     @Shadow protected ServerSelectionList serverSelectionList;
+    @Shadow @Final private Screen lastScreen;
     @Shadow private Button editButton;
     @Shadow private Button deleteButton;
     @Shadow private void refreshServerList() {}
@@ -64,6 +67,11 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
 
     @Inject(method = "init", at = @At("TAIL"))
     private void ladsAddDiscoverButton(CallbackInfo ci) {
+        // An Experience with one server of its own shows that screen instead. After init: vanilla's removed() needs it done.
+        if (OneServerScreen.active() && minecraft != null) {
+            minecraft.gui.setScreen(new OneServerScreen(lastScreen));
+            return;
+        }
         ladsPurgeEssential();
         ladsMenu.close();
         ladsDiscoverButton = addRenderableWidget(Button.builder(Component.literal("Discover Servers"), b -> {

@@ -457,8 +457,12 @@ public class ProfileService : IProfileService
         _profiles.RemoveAll(dropped.Contains);
         _activeProfileId = container.ActiveProfileId ?? _profiles.FirstOrDefault()?.Id ?? "";
         var changed = dropped.Count > 0 || restored.Count > 0;
+        // Whoever plays the previous built-in primary moves on to the new one, once: the migration below takes its "(Primary)" off.
+        var wasOnOldPrimary = _profiles.Any(p => p.Id == _activeProfileId && p.Name == "The Lads Client 26.4 (Primary)" && !p.IsIsolated);
         foreach (var savedProfile in _profiles)
             changed |= MigrateSavedProfile(savedProfile);
+        // The same entry saved twice (a retired built-in that was kept twice and came back twice): one is enough.
+        changed |= RemoveRepeatedProfiles(_profiles) | RemoveRepeatedProfiles(_dropped);
         // Before 1.4.8 every 1.8.9 profile was forced to keep its own settings; it shares them now, like any profile
         // (once: the user may isolate it again).
         if (!container.Shared189)
@@ -475,6 +479,11 @@ public class ProfileService : IProfileService
             if (_profiles.Any(p => string.Equals(p.Id, added.Id, StringComparison.OrdinalIgnoreCase)))
                 added.Id = added.MinecraftVersion + "-" + Guid.NewGuid().ToString("N");
             _profiles.Add(added);
+            changed = true;
+        }
+        if (wasOnOldPrimary && _profiles.FirstOrDefault(p => p.MinecraftVersion == GameVersionPolicy.DefaultMinecraftVersion && IsValidStartupProfile(p)) is { } primary)
+        {
+            _activeProfileId = primary.Id;
             changed = true;
         }
         var active = _profiles.FirstOrDefault(p => string.Equals(p.Id, _activeProfileId, StringComparison.OrdinalIgnoreCase));
@@ -548,8 +557,7 @@ public class ProfileService : IProfileService
 
     /// <summary>The highest Minecraft version among the bundled profiles.</summary>
     public static string NewestVersion => CreateDefaultProfiles()
-        // Not the hotfix 26.4.1 (it runs the 26.4 Core): "Latest Release" stays on 26.4, the Lads Network's version.
-        .Select(p => p.MinecraftVersion).Where(v => v == GameVersionPolicy.CoreBundleVersion(v)).OrderByDescending(v => Version.Parse(v)).First();
+        .Select(p => p.MinecraftVersion).OrderByDescending(v => Version.Parse(v)).First();
 
     private static bool MigrateSavedProfile(LauncherProfile profile)
     {
@@ -567,6 +575,11 @@ public class ProfileService : IProfileService
         if (profile.MinecraftVersion == "26.4" && profile.Name == "The Lads Client 26.4 (Primary)" && GameVersionPolicy.DefaultMinecraftVersion != "26.4")
         {
             profile.Name = "The Lads Client 26.4";
+            changed = true;
+        }
+        if (profile.MinecraftVersion == "26.4.1" && profile.Name == "The Lads Client 26.4.1" && GameVersionPolicy.DefaultMinecraftVersion == "26.4.1")
+        {
+            profile.Name = "The Lads Client 26.4.1 (Primary)";
             changed = true;
         }
         if (profile.MinecraftVersion == "1.21.11" && profile.Name is "The Lads Client 1.21.11 (Stable)" or "The Lads Client 1.21.11 (Legacy)")
@@ -647,6 +660,13 @@ public class ProfileService : IProfileService
         return changed;
     }
 
+    /// <summary>Drops entries that repeat an earlier one: same id, Minecraft version and game folder. The first stays.</summary>
+    private static bool RemoveRepeatedProfiles(List<LauncherProfile> profiles)
+    {
+        var seen = new HashSet<(string, string, string)>();
+        return profiles.RemoveAll(p => !seen.Add((p.Id.ToLowerInvariant(), p.MinecraftVersion, p.CustomGameDir ?? ""))) > 0;
+    }
+
     private static bool IsValidStartupProfile(LauncherProfile profile)
     {
         try
@@ -681,7 +701,7 @@ public class ProfileService : IProfileService
             new()
             {
                 Id = "26.4.1",
-                Name = "The Lads Client 26.4.1",
+                Name = GameVersionPolicy.DefaultMinecraftVersion == "26.4.1" ? "The Lads Client 26.4.1 (Primary)" : "The Lads Client 26.4.1",
                 MinecraftVersion = "26.4.1",
                 FabricVersion = GameVersionPolicy.DefaultFabricLoader("26.4.1"),
                 JavaMajorVersion = 25,

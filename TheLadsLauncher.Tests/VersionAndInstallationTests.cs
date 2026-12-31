@@ -109,8 +109,8 @@ public class VersionAndInstallationTests
     [Theory]
     [InlineData("latest.release", null, "0.20.1")]
     [InlineData("latest-release", "0.16.9", "0.20.1")]
-    [InlineData("latest.release", "fabric-loader-0.16.9-latest.release", "fabric-loader-0.20.1-26.4")]
-    [InlineData("latest-release", "fabric-loader-0.21.0-latest-release", "fabric-loader-0.21.0-26.4")]
+    [InlineData("latest.release", "fabric-loader-0.16.9-latest.release", "fabric-loader-0.20.1-26.4.1")]
+    [InlineData("latest-release", "fabric-loader-0.21.0-latest-release", "fabric-loader-0.21.0-26.4.1")]
     public void ReleaseAliasMigratesInPlaceToRequestedVersion(string alias, string? loader, string expectedLoader)
     {
         using var dir = new TestDirectory();
@@ -126,10 +126,10 @@ public class VersionAndInstallationTests
         Assert.Equal(profile.Name, active.Name);
         Assert.Equal(world, active.CustomGameDir);
         Assert.Equal(profile.PackwizUrl, active.PackwizUrl);
-        Assert.Equal("26.4", active.MinecraftVersion);
+        Assert.Equal("26.4.1", active.MinecraftVersion);
         Assert.Equal(25, active.JavaMajorVersion);
         Assert.Equal(expectedLoader, active.FabricVersion);
-        Assert.EndsWith("-26.4", GameVersionPolicy.ResolveVersionId(active));
+        Assert.EndsWith("-26.4.1", GameVersionPolicy.ResolveVersionId(active));
         string migrated = File.ReadAllText(file);
         var reloaded = new ProfileService(new PathService(dir.Path), new SharedContentService(Path.Combine(dir.Path, "global")));
         Assert.Equal(profile.Id, reloaded.GetActiveProfile().Id);
@@ -203,6 +203,33 @@ public class VersionAndInstallationTests
         Assert.Equal(GameVersionPolicy.DefaultMinecraftVersion, service.GetActiveProfile().Id);
         Assert.Null(service.GetActiveProfile().CustomGameDir);
         GameVersionPolicy.ResolveVersionId(service.GetActiveProfile());
+    }
+
+    /// <summary>A built-in profile saved twice (seen on two PCs: 1.21.11 was kept twice while retired and came back twice)
+    /// is listed once, and the file is cleaned up.</summary>
+    [Fact]
+    public void ProfileSavedTwiceIsListedOnce()
+    {
+        using var dir = new TestDirectory();
+        LauncherProfile P(string v, int java, string? fabric = "0.20.1") => new() { Id = v, Name = "The Lads Client " + v, MinecraftVersion = v, FabricVersion = fabric, JavaMajorVersion = java };
+        string file = Path.Combine(dir.Path, "profiles.json");
+        File.WriteAllText(file, JsonSerializer.Serialize(new
+        {
+            ActiveProfileId = "1.21.11",
+            Profiles = new[] { P("1.8.9", 25, null), P("1.21.11", 21), P("1.21.11", 21) },
+            DroppedProfiles = new[] { P("26.2", 25), P("26.2", 25), P("1.21.1", 21), P("1.21.1", 21) },
+            Shared189 = true
+        }));
+
+        var service = new ProfileService(new PathService(dir.Path), new SharedContentService(Path.Combine(dir.Path, "global")));
+        Assert.Single(service.GetProfiles(), p => p.MinecraftVersion == "1.21.11");
+        Assert.Single(service.GetProfiles(), p => p.MinecraftVersion == "1.21.1");
+        Assert.Equal(service.GetProfiles().Count, service.GetProfiles().Select(p => p.Id).Distinct().Count());
+        Assert.Equal("1.21.11", service.GetActiveProfile().Id);
+
+        using var json = JsonDocument.Parse(File.ReadAllText(file));
+        Assert.Single(json.RootElement.GetProperty("Profiles").EnumerateArray(), p => p.GetProperty("MinecraftVersion").GetString() == "1.21.11");
+        Assert.Equal(1, json.RootElement.GetProperty("DroppedProfiles").GetArrayLength());
     }
 
     /// <summary>1.17.0 brings Minecraft 1.21.1 back: a 1.21.1 profile that 1.6.0-1.16 kept in DroppedProfiles comes back
@@ -402,6 +429,24 @@ public class VersionAndInstallationTests
         Assert.Equal(new[] { "27.0", "26.3", "26.2", "26.1.2", "26.1", "1.21.11", "1.20.1", "1.8.9", "1.7.10" }, list);
     }
 
+    [Theory]
+    [InlineData("26.4", "26.4.1")] // the old primary was selected: moves to the new one
+    [InlineData("26.3", "26.3")]   // any other choice stays
+    public void SavedPrimaryMovesToTheNewPrimaryOnce(string active, string expected)
+    {
+        using var dir = new TestDirectory();
+        var saved = new[] {
+            new LauncherProfile { Id = "26.4", Name = "The Lads Client 26.4 (Primary)", MinecraftVersion = "26.4", FabricVersion = "0.20.1", JavaMajorVersion = 25 },
+            new LauncherProfile { Id = "26.3", Name = "The Lads Client 26.3", MinecraftVersion = "26.3", FabricVersion = "0.19.5", JavaMajorVersion = 25 }
+        };
+        File.WriteAllText(Path.Combine(dir.Path, "profiles.json"), JsonSerializer.Serialize(new { ActiveProfileId = active, Profiles = saved }));
+        var shared = new SharedContentService(Path.Combine(dir.Path, "global"));
+        var service = new ProfileService(new PathService(dir.Path), shared);
+        Assert.Equal(expected, service.GetActiveProfile().Id);
+        service.SetActiveProfile("26.4");
+        Assert.Equal("26.4", new ProfileService(new PathService(dir.Path), shared).GetActiveProfile().Id);
+    }
+
     [Fact]
     public void Hotfix2641RunsThe264CoreOnJava25AndLoader0201()
     {
@@ -418,7 +463,7 @@ public class VersionAndInstallationTests
     }
 
     [Fact]
-    public void Hotfix2641HasABuiltInProfileWhile264StaysTheDefault()
+    public void Hotfix2641IsThePrimaryProfile()
     {
         using var dir = new TestDirectory();
         var service = new ProfileService(new PathService(dir.Path), new SharedContentService(Path.Combine(dir.Path, "global")));
@@ -426,8 +471,8 @@ public class VersionAndInstallationTests
         Assert.Equal("26.4.1", profile.MinecraftVersion);
         Assert.Equal("0.20.1", profile.FabricVersion);
         Assert.Equal(25, profile.JavaMajorVersion);
-        Assert.Equal("26.4", service.GetActiveProfile().Id);
-        Assert.Equal("26.4", GameVersionPolicy.CoreBundleVersion("26.4.1"));
+        Assert.Equal("26.4.1", service.GetActiveProfile().Id);
+        Assert.Equal("The Lads Client 26.4.1 (Primary)", profile.Name);
     }
 
     [Fact]

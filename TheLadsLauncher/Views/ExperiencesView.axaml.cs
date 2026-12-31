@@ -164,6 +164,7 @@ public partial class ExperiencesView : UserControl
             card.RamBox.Committed += () => SaveRam(card.RamBox, card.InstanceId);
             card.AccountSelector.SelectionChanged += (_, _) => SelectAccount(card.AccountSelector);
         }
+        ArashRyleighJoinBtn.Click += (_, _) => PlayInvite(_inviteCards.First(c => c.Exp == ExperiencesService.ArashRyleigh), joinServer: true);
         // The Play page's cards mirror these cards; every status message (install steps, launch) reaches them through here.
         foreach (var text in _inviteCards.Select(c => c.StatusText).Append(ZeroSmpStatusText))
             text.GetObservable(TextBlock.TextProperty).Subscribe(new Avalonia.Reactive.AnonymousObserver<string?>(_ => StateChanged?.Invoke()));
@@ -244,6 +245,10 @@ public partial class ExperiencesView : UserControl
                 card.Badge, card.BadgeText, card.StatusText, card.RamBox, card.FolderBtn, card.ReinstallBtn,
                 card.DropdownBtn, card.DropdownText, card.InstancesBar, card.QuickButtons, card.ProgressBar);
         }
+
+        // Join Server: only once installed, and clickable exactly when Play is.
+        ArashRyleighJoinBtn.IsVisible = ExperiencesService.IsInstalled(DataDirectory, ExperiencesService.ActiveInstanceId(ExperiencesService.ArashRyleigh));
+        ArashRyleighJoinBtn.IsEnabled = ArashRyleighPlayBtn.IsEnabled;
 
         // 2. Refresh Zero SMP card
         var zeroId = ZeroSmpInstanceId;
@@ -635,7 +640,7 @@ public partial class ExperiencesView : UserControl
 
     private const string UpdateLaterNote = " The pack update failed and will be tried again next time.";
 
-    private async void PlayInvite(InviteCard card)
+    private async void PlayInvite(InviteCard card, bool joinServer = false)
     {
         var relaunch = card.Relaunch;
         card.Relaunch = null;
@@ -701,7 +706,7 @@ public partial class ExperiencesView : UserControl
 
             Report($"Preparing Minecraft {exp.McVersion} & Fabric {exp.LoaderVersion}...");
             var process = await ModpackLauncher.LaunchAsync(DataDirectory, instance, session, host.ModpackSettings, JavaService.Instance, Http, Report, token,
-                relaunch?.Server, relaunch?.World);
+                relaunch?.Server ?? (joinServer && relaunch == null ? exp.ServerAddress : null), relaunch?.World);
             var launchedUtc = DateTime.UtcNow;
             InstanceAnalyticsService.RecordLaunch(instance.Directory, instance.Id);
 
@@ -752,7 +757,7 @@ public partial class ExperiencesView : UserControl
                     host.ModpackLog($"{exp.Title} [Crash Detection] {reason}");
                     if (!relaunchNow) return;
                     card.CrashNote = $"Relaunched after a crash (exit code {code}).";
-                    PlayInvite(card);
+                    PlayInvite(card, joinServer); // a crash after Join Server rejoins
                 }
             });
 

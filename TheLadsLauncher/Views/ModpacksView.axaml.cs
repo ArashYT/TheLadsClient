@@ -94,6 +94,7 @@ public partial class ModpacksView : UserControl
     private bool _addContentMore, _addContentLoading;
     private readonly List<ModSearchItem> _addContentHits = new(); // every hit loaded so far; "Hide installed" only filters what is shown
     private bool _browsed, _importing;
+    private (string Directory, CancellationTokenSource Cancel)? _externalImport; // Other Launchers: the one copy running
     private int _installing;
     private readonly bool _ready;
 
@@ -313,10 +314,19 @@ public partial class ModpacksView : UserControl
             }
         });
         if (files.Count == 0) return;
-        await ImportAsync(files[0].Path.LocalPath);
+        var (go, core) = await AskLadsCoreAsync();
+        if (go) await ImportAsync(files[0].Path.LocalPath, core);
     }
 
-    internal async Task ImportAsync(string file)
+    /// <summary>The Lads Core question for a new modpack. Go is false when the player backed out; no window, no question.</summary>
+    private async Task<(bool Go, bool? Core)> AskLadsCoreAsync()
+    {
+        if (Host == null) return (true, null);
+        var core = await Host.AskLadsCoreAsync();
+        return (core != null, core);
+    }
+
+    internal async Task ImportAsync(string file, bool? ladsCore = null)
     {
         _importing = true;
         void Report(string message) => Dispatcher.UIThread.Post(() => Status.Text = message);
@@ -325,7 +335,7 @@ public partial class ModpacksView : UserControl
             if (file.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) && CurseForgeModpack.IsCurseForgeModpack(file))
             {
                 Report("Reading CurseForge modpack " + System.IO.Path.GetFileName(file) + "...");
-                var cfInstance = await ModpackLauncher.InstallCurseForgeAsync(DataDirectory, file, Catalog(), null, null, Report, CancellationToken.None);
+                var cfInstance = await ModpackLauncher.InstallCurseForgeAsync(DataDirectory, file, Catalog(), null, null, Report, CancellationToken.None, ladsCore);
                 await LoadAsync();
                 Report($"Imported {cfInstance.Name}.");
                 return;
@@ -341,7 +351,7 @@ public partial class ModpacksView : UserControl
             }
             catch (HttpRequestException) { } // offline: imported without them
             var source = published == null ? null : new ModpackSource { ProjectId = published.ProjectId, VersionId = published.Id };
-            var instance = await ModpackLauncher.InstallAsync(DataDirectory, file, source, title, author, icon, Http, Report, CancellationToken.None);
+            var instance = await ModpackLauncher.InstallAsync(DataDirectory, file, source, title, author, icon, Http, Report, CancellationToken.None, ladsCore);
             await LoadAsync();
             Report($"Imported {instance.Name}.");
         }
@@ -456,11 +466,14 @@ public partial class ModpacksView : UserControl
         if (CreateConfirm.Content as string != "Creating…") CreateConfirm.IsEnabled = !noVersion;
         if (noVersion) { CreateSummary.Text = "No Minecraft version selected"; CreateCoreNote.Text = ""; return; }
         string version = CreateVersionText;
-        bool core = ModpackCoreSync.IsSupported(version, _createLoader, (IEnumerable<string>?)null, out var reason) || reason == ModpackCoreSync.NoFabricApiReason;
+        bool core = CoreOffered(version, _createLoader);
         CreateSummary.Text = _createLoader == "vanilla" ? $"Vanilla Minecraft {version}" : $"Newest {LoaderName(_createLoader)} for Minecraft {version}";
-        CreateCoreNote.Text = core ? "● The Lads Core is added" : "● No Lads Core for this loader or version";
+        CreateCoreNote.Text = core ? "● Create asks about the Lads Core" : "● No Lads Core for this loader or version";
         CreateCoreNote.Foreground = new SolidColorBrush(Color.Parse(core ? "#7BC86C" : "#9CA0AB"));
     }
+
+    private static bool CoreOffered(string version, string loader) =>
+        ModpackCoreSync.IsSupported(version, loader, (IEnumerable<string>?)null, out var reason) || reason == ModpackCoreSync.NoFabricApiReason;
 
     private void SetCreateStatus(string? text)
     {
@@ -480,12 +493,20 @@ public partial class ModpacksView : UserControl
         CreateConfirm.Content = "Creating…";
         try
         {
+            bool? core = null;
+            if (CoreOffered(version, loader))
+            {
+                var (go, choice) = await AskLadsCoreAsync();
+                if (!go) return;
+                core = choice;
+            }
             SetCreateStatus(loader == "vanilla" ? null : $"Finding the newest {LoaderName(loader)} for Minecraft {version}...");
             var loaderVersion = await ModrinthModpacks.LatestLoaderAsync(Http, loader, version, CancellationToken.None);
             var instance = Modpacks.NewInstance(DataDirectory, name);
             instance.McVersion = version;
             instance.Loader = loader;
             instance.LoaderVersion = loaderVersion;
+            instance.LadsCore = core;
             Modpacks.Save(instance);
             if (CreateImportControls.IsChecked == true)
             {
@@ -770,8 +791,58 @@ public partial class ModpacksView : UserControl
         actions.Children.Add(folderBtn);
 
         root.Children.Add(actions);
+
+        bool importingThis = _externalImport?.Directory == instance.Directory;
+        var importBtn = new Button
+        {
+            Content = importingThis ? "Cancel import" : "Import to My Modpacks",
+            Height = 32,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            HorizontalContentAlignment = HorizontalAlignment.Center,
+            IsEnabled = importingThis || problem == null && _externalImport == null && !launching && !running
+        };
+        Ico.SetName(importBtn, importingThis ? "cross" : "download");
+        ToolTip.SetShowOnDisabled(importBtn, true);
+        ToolTip.SetTip(importBtn, problem != null ? $"Cannot be imported: {problem}."
+            : launching || running ? "Close the game first."
+            : $"Copies {instance.Name} (mods, config, worlds, packs, options) into My Modpacks. The {launcherName} one stays as it is.");
+        importBtn.Click += async (_, _) =>
+        {
+            if (importingThis) _externalImport?.Cancel.Cancel();
+            else if (await AskLadsCoreAsync() is (true, var core)) await ImportExternalAsync(instance, core);
+        };
+        root.Children.Add(importBtn);
         card.Child = root;
         return card;
+    }
+
+    private async Task ImportExternalAsync(ExternalInstance instance, bool? ladsCore = null)
+    {
+        if (_externalImport != null) return;
+        using var cancel = new CancellationTokenSource();
+        _externalImport = (instance.Directory, cancel);
+        RenderExternalCards();
+        string data = DataDirectory;
+        var progress = new Progress<string>(text => Status.Text = text);
+        try
+        {
+            var imported = await Task.Run(() => ExternalImport.Import(data, instance, ((IProgress<string>)progress).Report, cancel.Token, ladsCore), cancel.Token);
+            _externalImport = null;
+            await LoadAsync();
+            Tabs.SelectedItem = MineTab;
+            Status.Text = $"Imported {imported.Name} into My Modpacks.";
+        }
+        catch (OperationCanceledException) { Status.Text = $"Import of {instance.Name} cancelled."; }
+        catch (Exception e)
+        {
+            Status.Text = $"Could not import {instance.Name}: {e.Message}";
+            Host?.ModpackLog($"Import of {instance.Directory} failed: {e}");
+        }
+        finally
+        {
+            _externalImport = null;
+            RenderExternalCards();
+        }
     }
 
     private static string RelativeTime(DateTime utc)
@@ -806,6 +877,8 @@ public partial class ModpacksView : UserControl
     // --preview-modpacks hooks.
     internal void ShowBrowse() => Tabs.SelectedItem = BrowseTab;
     internal void ShowExternal() => Tabs.SelectedItem = ExternalTab;
+    internal Task PressImportAsync() => _externalScan?.Instances.FirstOrDefault(i => ExternalInstances.DirectLaunchProblem(i) == null) is { } first
+        ? ImportExternalAsync(first) : Task.CompletedTask;
     internal void ShowManageOverview() => InstanceTabs.SelectedIndex = 0;
     internal void PressPlay() => Play_Click(null, new RoutedEventArgs());
 
@@ -843,7 +916,7 @@ public partial class ModpacksView : UserControl
     internal Process? RunningGame(string id) => _running.GetValueOrDefault(id);
     /// <summary>The modpack games started here, and whether a launch, update or import is running: a launcher update must not restart over them.</summary>
     internal IEnumerable<Process> RunningGames => _running.Values;
-    internal bool IsBusy => CalculateIsBusy(_launching?.Count ?? 0, _busy?.Count ?? 0, _importing, _installing);
+    internal bool IsBusy => CalculateIsBusy(_launching?.Count ?? 0, _busy?.Count ?? 0, _importing || _externalImport != null, _installing);
     public static bool CalculateIsBusy(int launchingCount, int busyCount, bool importing, int installingCount) =>
         launchingCount > 0 || busyCount > 0 || importing || installingCount > 0;
     internal bool BrowseLoaded => Results.Children.Count > 0;
@@ -966,6 +1039,8 @@ public partial class ModpacksView : UserControl
     /// <summary>The newest version of the pack for the Browse filters, installed as a new instance.</summary>
     private async Task InstallAsync(ModpackHit hit, Button install, ProgressBar progress, TextBlock status)
     {
+        var (go, core) = await AskLadsCoreAsync();
+        if (!go) return;
         _installing++;
         install.IsEnabled = false;
         progress.IsVisible = true;
@@ -978,7 +1053,7 @@ public partial class ModpacksView : UserControl
             var version = versions.FirstOrDefault(v => (gameVersion == null || v.GameVersions.Contains(gameVersion)) && (loader == null || v.Loaders.Contains(loader)))
                 ?? throw new InvalidOperationException("No version of this pack matches the Minecraft version and loader filters.");
             var instance = await WithDownloadedPackAsync(version, Report, file => ModpackLauncher.InstallAsync(DataDirectory, file,
-                new ModpackSource { ProjectId = version.ProjectId, VersionId = version.Id }, hit.Title, hit.Author, hit.IconUrl, Http, Report, CancellationToken.None));
+                new ModpackSource { ProjectId = version.ProjectId, VersionId = version.Id }, hit.Title, hit.Author, hit.IconUrl, Http, Report, CancellationToken.None, core));
             await LoadAsync();
             Report($"Installed {instance.Name} {instance.PackVersion} (Minecraft {instance.McVersion}, {LoaderName(instance.Loader)}). Open it in My Modpacks.");
         }
