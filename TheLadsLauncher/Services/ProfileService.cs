@@ -461,6 +461,8 @@ public class ProfileService : IProfileService
         var wasOnOldPrimary = _profiles.Any(p => p.Id == _activeProfileId && p.Name == "The Lads Client 26.4 (Primary)" && !p.IsIsolated);
         foreach (var savedProfile in _profiles)
             changed |= MigrateSavedProfile(savedProfile);
+        // The same entry saved twice (a retired built-in that was kept twice and came back twice): one is enough.
+        changed |= RemoveRepeatedProfiles(_profiles) | RemoveRepeatedProfiles(_dropped);
         // Before 1.4.8 every 1.8.9 profile was forced to keep its own settings; it shares them now, like any profile
         // (once: the user may isolate it again).
         if (!container.Shared189)
@@ -656,6 +658,13 @@ public class ProfileService : IProfileService
             changed = true;
         }
         return changed;
+    }
+
+    /// <summary>Drops entries that repeat an earlier one: same id, Minecraft version and game folder. The first stays.</summary>
+    private static bool RemoveRepeatedProfiles(List<LauncherProfile> profiles)
+    {
+        var seen = new HashSet<(string, string, string)>();
+        return profiles.RemoveAll(p => !seen.Add((p.Id.ToLowerInvariant(), p.MinecraftVersion, p.CustomGameDir ?? ""))) > 0;
     }
 
     private static bool IsValidStartupProfile(LauncherProfile profile)
