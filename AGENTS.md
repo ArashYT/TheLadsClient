@@ -48,6 +48,12 @@ Every patch note shows what changed when it can be seen: a before/after picture,
 
 - Patch notes (client, server, GitHub releases, Discord, site) call the 1.21.1 pack **Sunflower MC**. Never "Arash & Ryleigh", and never "private pack" / "private Experience". This includes picture captions and anything readable in the pictures and clips.
 
+## Couple content stays private (PERMANENT, owner 2026-12-30)
+
+- The cute couple content of Sunflower MC is only for Arash and Ryleigh. No patch note or other public post (client, server, GitHub releases, Discord, site, and the weekly Sunflower mod update) mentions or shows it.
+- That covers: the "For Arash & his puppy" tagline, the server MOTDs and server icons, kiss / hug / holding hands / cuddle / couple features, keys and wheel entries, the "Hugs" scoreboard row, the heart pack icon, "together" pack text, and anything like it.
+- In pictures and clips crop or blur it, and look at every frame. Never publish the owner's desktop. A change that is only couple content is left out of the note.
+
 ## Sunflower MC mod changes (PERMANENT, owner 2026-12-26)
 
 Every time a mod is added to or removed from the Sunflower MC pack, all of this happens in the same turn, before release. Everything has to be a polished experience.
