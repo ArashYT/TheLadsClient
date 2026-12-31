@@ -23,6 +23,7 @@
     "SmoothEntityMixin26",
     "SmoothServerMixin26",
     "SlowGrantCommandMixin26",
+    "SlowGrantFunctionMixin26",
     "SlowGrantAdvancementsMixin26",
     "SlowGrantServerMixin26",
     "SlowGrantTreeMixin26"

@@ -21,9 +21,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Big /advancement grant|revoke runs in a singleplayer / LAN world, spread over ticks. Vanilla does the whole list in one tick and
- * sends one chat line and one toast per advancement: with a few hundred thousand advancements (Advancement Master) that closes the
- * game. Integrated server thread only; nothing is sent that vanilla would not send.
+ * Big /advancement grant|revoke runs in a singleplayer / LAN world, spread over ticks. Vanilla does the whole list in one tick:
+ * with a few hundred thousand advancements (Advancement Master) that closes the game. The chat lines and toasts still come, like
+ * vanilla (owner 2026-12-31); -Dlads.slowgrant.quiet=true hides them and shows a progress line instead. Integrated server thread
+ * only; nothing is sent that vanilla would not send.
  */
 public final class SlowGrant26 {
     private static final Logger LOG = LoggerFactory.getLogger("Lads slow grant");
@@ -32,6 +33,22 @@ public final class SlowGrant26 {
     private static final int MS_PER_TICK = Integer.getInteger("lads.slowgrant.ms", 25);
     private static final int MAX_PER_TICK = Integer.getInteger("lads.slowgrant.max", 1000);
     private static final int HUSH_TICKS = 5;
+    private static final boolean QUIET = Boolean.getBoolean("lads.slowgrant.quiet");
+    /** A reward function that holds the tick longer than this during a slow grant is cut off (0 = never). */
+    private static final long FUNCTION_MAX_NS = Integer.getInteger("lads.slowgrant.functionMs", 3000) * 1_000_000L;
+    private static long stepStart; // server thread; 0 outside step()
+    private static boolean stepCut;
+
+    /** Server thread, once per command of a running function. Seen on the recording server: a macro loop that ran for 60 s. */
+    public static boolean overdue() {
+        long start = stepStart;
+        if (start == 0 || FUNCTION_MAX_NS <= 0 || System.nanoTime() - start < FUNCTION_MAX_NS) return false;
+        if (!stepCut) {
+            stepCut = true;
+            LOG.warn("Slow grant: a reward function ran over {} ms and was cut off", FUNCTION_MAX_NS / 1_000_000L);
+        }
+        return true;
+    }
 
     /** True only while tick() is granting or revoking: no chat announcements then. */
     public static boolean suppress;
@@ -81,11 +98,11 @@ public final class SlowGrant26 {
             ArrayDeque<Job> queue = jobs.computeIfAbsent(player.getUUID(), k -> new ArrayDeque<>());
             queue.removeIf(job -> job.grant != grant); // the opposite command stops what is still pending
             queue.add(new Job(player, source, grant, copy));
-            hush.put(player.getUUID(), HUSH_TICKS);
+            if (QUIET) hush.put(player.getUUID(), HUSH_TICKS);
         }
         String text = (grant ? "Granting " : "Revoking ") + number(copy.size()) + " advancements "
             + (grant ? "to " : "from ") + targets.size() + (targets.size() == 1 ? " player" : " players") + " in the background.";
-        source.sendSuccess(() -> Component.literal(text), true);
+        if (QUIET) source.sendSuccess(() -> Component.literal(text), true);
         LOG.info(text);
         return true;
     }
@@ -122,11 +139,11 @@ public final class SlowGrant26 {
                 continue;
             }
             job.thisTick = 0;
-            hush.put(job.uuid, HUSH_TICKS);
+            if (QUIET) hush.put(job.uuid, HUSH_TICKS);
             active.add(job);
         }
 
-        suppress = true;
+        suppress = QUIET;
         try {
             // A copy of the heads: a reward function may queue or cancel while we work.
             work:
@@ -140,7 +157,13 @@ public final class SlowGrant26 {
                         continue;
                     }
                     long before = System.nanoTime();
-                    if (job.left.hasNext()) step(server, player, job);
+                    stepStart = before;
+                    stepCut = false;
+                    try {
+                        if (job.left.hasNext()) step(server, player, job);
+                    } finally {
+                        stepStart = 0;
+                    }
                     long took = (System.nanoTime() - before) / 1_000_000L;
                     if (took >= 1000) LOG.info("One advancement took {} ms ({} of {})", took, number(job.done), number(job.total));
                     if (!job.left.hasNext()) {
@@ -158,7 +181,7 @@ public final class SlowGrant26 {
         if (lastRest >= 3_000_000_000L) LOG.info("Server tick took {} ms outside the grant", lastRest / 1_000_000L);
         lastTick = System.nanoTime();
 
-        if (++ticks % 20 != 0) return;
+        if (!QUIET || ++ticks % 20 != 0) return;
         for (ArrayDeque<Job> queue : jobs.values()) {
             Job job = queue.peek();
             ServerPlayer player = server.getPlayerList().getPlayer(job.uuid);
@@ -195,7 +218,10 @@ public final class SlowGrant26 {
             + (job.grant ? "to " : "from ") + job.name + " in "
             + String.format(Locale.US, "%.1f", (System.nanoTime() - job.start) / 1e9) + " s"
             + (job.errors == 0 ? "" : " (" + job.errors + " failed, see the log)");
-        if (job.source.getEntity() == player) player.sendSystemMessage(Component.literal(text));
+        if (!QUIET) { // the vanilla line
+            job.source.sendSuccess(() -> Component.translatable(job.grant ? "commands.advancement.grant.many.to.one.success"
+                : "commands.advancement.revoke.many.to.one.success", job.changed, player.getDisplayName()), true);
+        } else if (job.source.getEntity() == player) player.sendSystemMessage(Component.literal(text));
         else job.source.sendSuccess(() -> Component.literal(text), true);
         LOG.info(text);
     }
