@@ -63,6 +63,12 @@ public partial class MainWindow
             case "Logs": NavLogs_Click(null, none); break;
             default: Log($"[Preview] Unknown page '{page}'."); break;
         }
+        // The update popup over the page: LADS_PREVIEW_UPDATE_MESSAGE holds updater messages split by '|', reported 1.2 s apart (a download's time left needs two).
+        foreach (string updateMessage in (Environment.GetEnvironmentVariable("LADS_PREVIEW_UPDATE_MESSAGE") ?? "").Split('|', StringSplitOptions.RemoveEmptyEntries))
+        {
+            ReportUpdate(updateMessage);
+            await Task.Delay(1200);
+        }
         await Task.Delay(delay);
         SaveWindowScreenshot(Path.Combine(output, page.ToLowerInvariant() + ".png"));
         if (page == "PlayPicker") SavePlayPickerListScreenshot(output);

@@ -2,37 +2,37 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="420" d:DesignHeight="280"
+        mc:Ignorable="d" d:DesignWidth="420" d:DesignHeight="236"
         x:Class="TheLadsLauncher.Views.AddOfflineAccountDialog"
         Title="Add Offline Account"
-        Width="420" Height="280"
+        Width="420" Height="236"
         WindowStartupLocation="CenterOwner"
         CanResize="False"
         Background="#1D1E22">
 
 
 
-    <Border Padding="24" Background="#1D1E22" BorderBrush="#303137" BorderThickness="1" CornerRadius="4">
+    <Border Padding="16" Background="#1D1E22" BorderBrush="#303137" BorderThickness="1" CornerRadius="4">
         <Grid RowDefinitions="Auto,*,Auto">
             <!-- Header -->
-            <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,16">
-                <TextBlock Text="Add Offline Account" Foreground="White" FontSize="18" FontWeight="Bold"/>
+            <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,10">
+                <TextBlock Text="Add Offline Account" Foreground="White" FontSize="16" FontWeight="Bold"/>
                 <TextBlock Text="Create a local offline Minecraft player profile (Prism style)." Foreground="#A0A1AA" FontSize="12"/>
             </StackPanel>
 
             <!-- Input -->
-            <StackPanel Grid.Row="1" Spacing="8" VerticalAlignment="Center">
+            <StackPanel Grid.Row="1" Spacing="6" VerticalAlignment="Center">
                 <TextBlock Text="Minecraft Username:" Foreground="#CCCCCC" FontSize="13"/>
-                <TextBox x:Name="UsernameBox" Height="36" FontSize="14" 
+                <TextBox x:Name="UsernameBox" Height="32" FontSize="14" 
                          PlaceholderText="Enter player name (e.g. Steve)"
                          KeyDown="UsernameBox_KeyDown"/>
                 <TextBlock x:Name="ErrorLabel" Classes="reveal fade" Text="" Foreground="#E27676" FontSize="11" IsVisible="False"/>
             </StackPanel>
 
             <!-- Buttons -->
-            <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" Margin="0,16,0,0">
-                <Button c:Ico.Name="cross" Grid.Column="1" x:Name="CancelBtn" Classes="action" Content="Cancel" Width="80" Height="34" Margin="0,0,8,0" Click="Cancel_Click"/>
-                <Button c:Ico.Name="user-add" Grid.Column="2" x:Name="AddBtn" Classes="launch" Content="Add Account" Width="120" Height="34" Click="Add_Click"/>
+            <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" Margin="0,10,0,0">
+                <Button c:Ico.Name="cross" Grid.Column="1" x:Name="CancelBtn" Classes="action" Content="Cancel" Width="80" Height="30" Margin="0,0,8,0" Click="Cancel_Click"/>
+                <Button c:Ico.Name="user-add" Grid.Column="2" x:Name="AddBtn" Classes="launch" Content="Add Account" Width="120" Height="30" Click="Add_Click"/>
             </Grid>
         </Grid>
     </Border>

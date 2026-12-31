@@ -854,6 +854,7 @@ public partial class MainWindow : Window
             if (_windowClosed) return;
             ShowStartupStatus(message);
             UpdateBannerText.Text = message;
+            UpdateBannerLayout(message);
             UpdateBanner.IsVisible = !string.IsNullOrEmpty(message);
             if (!string.IsNullOrEmpty(message) && (message.StartsWith("Launcher is up to date") || message.StartsWith("Update server busy")))
             {
@@ -2004,7 +2005,7 @@ public partial class MainWindow : Window
             {
                 Text = "No accounts added yet. Add a Microsoft account, or a local account for development.",
                 Foreground = new SolidColorBrush(Color.Parse("#9AA7B8")), FontSize = 13,
-                TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4, 16)
+                TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4, 10)
             });
 
         for (int i = 0; i < allAccountNames.Count; i++)
@@ -2019,8 +2020,8 @@ public partial class MainWindow : Window
                 BorderBrush = new SolidColorBrush(Color.Parse(isActive ? "#C44343" : "#303137")),
                 BorderThickness = new Thickness(isActive ? 1.5 : 1),
                 CornerRadius = new CornerRadius(4),
-                Padding = new Thickness(12, 10),
-                Margin = new Thickness(0, 0, 0, 6)
+                Padding = new Thickness(10, 7),
+                Margin = new Thickness(0, 0, 0, 4)
             };
 
             var grid = new Grid
@@ -2041,7 +2042,7 @@ public partial class MainWindow : Window
             // Avatar Head
             var skinHead = new Avalonia.Controls.Shapes.Ellipse
             {
-                Width = 28, Height = 28,
+                Width = 24, Height = 24,
                 Fill = new SolidColorBrush(Color.Parse("#202125")),
                 Margin = new Thickness(0, 0, 10, 0),
                 VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
@@ -2464,7 +2465,7 @@ public partial class MainWindow : Window
             Background = new SolidColorBrush(Color.Parse("#17181B")),
             CanResize = false
         };
-        var panel = new StackPanel { Margin = new Thickness(20), Spacing = 12 };
+        var panel = new StackPanel { Margin = new Thickness(14), Spacing = 8 };
         panel.Children.Add(new TextBlock { Text = title, Foreground = Brushes.Orange, FontSize = 16, FontWeight = FontWeight.Bold, TextWrapping = TextWrapping.Wrap });
         panel.Children.Add(new ScrollViewer { MaxHeight = 420, Content = new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White, FontSize = 12, Margin = new Thickness(0, 0, 14, 0) } });
         var buttons = new WrapPanel { HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right };
@@ -2474,13 +2475,13 @@ public partial class MainWindow : Window
             var confirm = new Button
             {
                 Content = new TextBlock { Text = choices[i].Text, TextWrapping = TextWrapping.Wrap, MaxWidth = 300, Foreground = Brushes.White },
-                Classes = { choices[i].Danger ? "danger" : "launch" }, MinHeight = 32, Padding = new Thickness(14, 6),
+                Classes = { choices[i].Danger ? "danger" : "launch" }, MinHeight = 30, Padding = new Thickness(12, 4),
                 VerticalContentAlignment = Avalonia.Layout.VerticalAlignment.Center, IsEnabled = choices[i].Enabled, Margin = new Thickness(0, 0, 8, 0)
             };
             confirm.Click += (_, _) => dialog.Close(index);
             buttons.Children.Add(confirm);
         }
-        var cancel = new Button { Content = cancelText, MinWidth = 80, Height = 32, HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Center, VerticalContentAlignment = Avalonia.Layout.VerticalAlignment.Center };
+        var cancel = new Button { Content = cancelText, MinWidth = 80, Height = 30, HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Center, VerticalContentAlignment = Avalonia.Layout.VerticalAlignment.Center };
         Ico.SetName(cancel, "cross");
         cancel.Click += (_, _) => dialog.Close(-1);
         buttons.Children.Add(cancel);
@@ -3362,8 +3363,8 @@ public partial class MainWindow : Window
             var card = new Border
             {
                 Classes = { "card" },
-                Padding = new Thickness(18, 14),
-                Margin = new Thickness(0, 0, 0, 10)
+                Padding = new Thickness(12, 9),
+                Margin = new Thickness(0, 0, 0, 6)
             };
             if (isActive) card.Classes.Add("selected");
             if (GameVersionPolicy.IsPaused(profile.MinecraftVersion) || GameVersionPolicy.IsComingNever(profile.MinecraftVersion))
@@ -3378,7 +3379,7 @@ public partial class MainWindow : Window
             };
 
             // Left side details
-            var leftStack = new StackPanel { Spacing = 8 };
+            var leftStack = new StackPanel { Spacing = 5 };
 
             var titlePanel = new WrapPanel { VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
             string glyph = TheLadsLauncher.Services.ProfileIconService.GetGlyph(profile.IconKey);
@@ -3405,7 +3406,7 @@ public partial class MainWindow : Window
                 Text = (profile.IsFavorite ? "★ " : "") + profile.Name,
                 TextTrimming = TextTrimming.CharacterEllipsis,
                 Foreground = Brushes.White,
-                FontSize = 16,
+                FontSize = 14,
                 FontWeight = FontWeight.Bold,
                 Margin = new Thickness(0, 0, 10, 0),
                 VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
@@ -3497,7 +3498,7 @@ public partial class MainWindow : Window
             var rightStack = new StackPanel
             {
                 Orientation = Avalonia.Layout.Orientation.Horizontal,
-                Spacing = 8,
+                Spacing = 6,
                 VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
             };
 
@@ -3507,8 +3508,8 @@ public partial class MainWindow : Window
                 {
                     Content = "Switch to",
                     Classes = { "launch" },
-                    Height = 34,
-                    Padding = new Thickness(16, 0),
+                    Height = 29,
+                    Padding = new Thickness(12, 0),
                     FontSize = 12.5
                 };
                 Ico.SetName(selectBtn, "exchange");
@@ -3534,8 +3535,8 @@ public partial class MainWindow : Window
                 {
                     Content = "Delete",
                     Classes = { "danger" },
-                    Height = 34,
-                    Padding = new Thickness(12, 0),
+                    Height = 29,
+                    Padding = new Thickness(10, 0),
                     FontSize = 12
                 };
                 Ico.SetName(deleteBtn, "trash");
@@ -3555,7 +3556,7 @@ public partial class MainWindow : Window
                 var activeBadge = new Border
                 {
                     Classes = { "chip", "good" },
-                    Padding = new Thickness(12, 6),
+                    Padding = new Thickness(10, 4),
                     Child = new TextBlock
                     {
                         Text = "Active Profile",
@@ -3592,7 +3593,7 @@ public partial class MainWindow : Window
             CanResize = false
         };
 
-        var panel = new StackPanel { Margin = new Thickness(24), Spacing = 12 };
+        var panel = new StackPanel { Margin = new Thickness(16), Spacing = 8 };
         panel.Children.Add(new TextBlock
         {
             Text = "New Game Profile",
@@ -3601,13 +3602,13 @@ public partial class MainWindow : Window
             FontWeight = FontWeight.Bold
         });
 
-        var nameBox = new TextBox { PlaceholderText = $"Profile Name (e.g. My {GameVersionPolicy.DefaultMinecraftVersion})", Text = "New Profile", Height = 36 };
+        var nameBox = new TextBox { PlaceholderText = $"Profile Name (e.g. My {GameVersionPolicy.DefaultMinecraftVersion})", Text = "New Profile", Height = 32 };
         panel.Children.Add(nameBox);
 
         var versionBox = new ComboBox
         {
             HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
-            Height = 36
+            Height = 32
         };
         foreach (var ver in ProfileTools.PlayableVersions)
             versionBox.Items.Add(ver);
@@ -3626,7 +3627,7 @@ public partial class MainWindow : Window
         {
             Content = "Create Profile",
             Classes = { "launch" },
-            Height = 38,
+            Height = 32,
             HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
             HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Center,
             Foreground = Brushes.White,
@@ -4179,7 +4180,7 @@ public partial class MainWindow : Window
     {
         var button = new Button
         {
-            Content = text, Classes = { style }, Height = 30, FontSize = 11, Padding = new Thickness(10, 0),
+            Content = text, Classes = { style }, Height = 27, FontSize = 11, Padding = new Thickness(10, 0),
             HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Center, VerticalContentAlignment = Avalonia.Layout.VerticalAlignment.Center
         };
         Ico.SetName(button, text switch { "Project" => "external-link", "Update" => "cloud-download", "Enable" => "check", "Delete" => "trash", _ => style == "danger" ? "ban" : "puzzle-piece" });
@@ -4308,8 +4309,8 @@ public partial class MainWindow : Window
         var card = new Border
         {
             Background = new SolidColorBrush(Color.Parse("#1D1E22")), BorderBrush = new SolidColorBrush(Color.Parse("#303137")),
-            BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), Padding = new Thickness(16, 12),
-            Margin = new Thickness(0, 0, 8, 8), Child = body
+            BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), Padding = new Thickness(11, 8),
+            Margin = new Thickness(0, 0, 6, 6), Child = body
         };
 
         _modRows.Add(new ModRowView(entry, card, toggle, select, children, actionLabels, icon));
@@ -4342,7 +4343,7 @@ public partial class MainWindow : Window
         return new Border
         {
             Background = new SolidColorBrush(Color.Parse("#202125")), BorderBrush = new SolidColorBrush(Color.Parse("#3A3B42")),
-            BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(4), Padding = new Thickness(10, 6),
+            BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(4), Padding = new Thickness(8, 4),
             Margin = new Thickness(level * 16, 0, 0, 0), Child = grid
         };
     }
@@ -5220,14 +5221,14 @@ public partial class MainWindow : Window
         {
             var dialog = new Window
             {
-                Title = "Microsoft login setup required", Width = 600, Height = 300,
+                Title = "Microsoft login setup required", Width = 600, Height = 276,
                 WindowStartupLocation = WindowStartupLocation.CenterOwner, CanResize = false,
                 Background = new SolidColorBrush(Color.Parse("#1D1E22"))
             };
-            var panel = new StackPanel { Margin = new Thickness(24), Spacing = 16 };
+            var panel = new StackPanel { Margin = new Thickness(16), Spacing = 12 };
             panel.Children.Add(new TextBlock
             {
-                Text = "Microsoft login setup required", FontSize = 21,
+                Text = "Microsoft login setup required", FontSize = 18,
                 FontWeight = FontWeight.Bold, Foreground = Brushes.White
             });
             panel.Children.Add(new TextBlock
@@ -5244,16 +5245,16 @@ public partial class MainWindow : Window
                 });
             }
             var buttons = new Grid { ColumnDefinitions = ColumnDefinitions.Parse(IsDevOfflineAllowed ? "*,*,Auto" : "*,Auto") };
-            var setup = new Button { Content = "Set up Microsoft login", Height = 38, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch, HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
+            var setup = new Button { Content = "Set up Microsoft login", Height = 32, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch, HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
             Ico.SetName(setup, "settings");
-            var cancel = new Button { Content = "Cancel", Height = 38, Width = 80, HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Center };
+            var cancel = new Button { Content = "Cancel", Height = 32, Width = 80, HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Center };
             Ico.SetName(cancel, "cross");
             setup.Click += (_, _) => dialog.Close("setup");
             cancel.Click += (_, _) => dialog.Close("cancel");
             buttons.Children.Add(setup);
             if (IsDevOfflineAllowed)
             {
-                var offline = new Button { Content = "Add offline account", Height = 38, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch, HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
+                var offline = new Button { Content = "Add offline account", Height = 32, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch, HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
                 Ico.SetName(offline, "user-gear");
                 offline.Click += (_, _) => dialog.Close("offline");
                 Grid.SetColumn(offline, 1);
@@ -6476,19 +6477,19 @@ public partial class MainWindow : Window
         var window = new Window
         {
             Title = "Game Crashed",
-            Width = 550, Height = 300,
+            Width = 550, Height = 276,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
             Background = new SolidColorBrush(Color.Parse("#17181B")),
             CanResize = false
         };
 
-        var panel = new StackPanel { Margin = new Thickness(24), Spacing = 16 };
+        var panel = new StackPanel { Margin = new Thickness(16), Spacing = 12 };
 
         panel.Children.Add(new TextBlock
         {
             Text = "💥 Game Crashed",
             Foreground = new SolidColorBrush(Color.Parse("#E27676")),
-            FontSize = 22,
+            FontSize = 18,
             FontWeight = FontWeight.Bold
         });
 
@@ -6512,7 +6513,7 @@ public partial class MainWindow : Window
             Background = new SolidColorBrush(Color.Parse("#C44343")),
             Foreground = Brushes.White,
             FontWeight = FontWeight.Bold,
-            Height = 38, Width = 120,
+            Height = 32, Width = 120,
             HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Center,
             CornerRadius = new CornerRadius(8)
         };
@@ -6539,7 +6540,7 @@ public partial class MainWindow : Window
                 Content = "Open Report",
                 Background = new SolidColorBrush(Color.Parse("#303137")),
                 Foreground = new SolidColorBrush(Color.Parse("#AAAAAA")),
-                Height = 38, Width = 120,
+                Height = 32, Width = 120,
                 HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Center,
                 CornerRadius = new CornerRadius(8)
             };
@@ -6561,7 +6562,7 @@ public partial class MainWindow : Window
             Content = "View Mods",
             Background = new SolidColorBrush(Color.Parse("#303137")),
             Foreground = new SolidColorBrush(Color.Parse("#AAAAAA")),
-            Height = 38, Width = 120,
+            Height = 32, Width = 120,
             HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Center,
             CornerRadius = new CornerRadius(8)
         };
@@ -7228,7 +7229,7 @@ public partial class MainWindow : Window
                 Content = isInstalled ? "Installed" : "Install",
                 IsEnabled = !isInstalled,
                 Classes = { isInstalled ? "action" : "launch" },
-                Height = 30,
+                Height = 27,
                 Padding = new Thickness(12, 0),
                 HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Center,
                 VerticalContentAlignment = Avalonia.Layout.VerticalAlignment.Center,

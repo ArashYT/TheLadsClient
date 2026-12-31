@@ -49,16 +49,16 @@ public sealed class ClientImportWindow : Window
         Ico.SetName(chooseFolder, "folder-open");
         ToolTip.SetTip(chooseFolder, "Pick a .minecraft, Lunar, Badlion, Feather, LabyMod, Modrinth, CurseForge, Prism, MultiMC or custom instance folder.");
         chooseFolder.Click += async (_, _) => await PickFolder();
-        var left = new StackPanel { Spacing = 10, Width = 210, Children =
+        var left = new StackPanel { Spacing = 7, Width = 210, Children =
         {
             Label("CLIENTS FOUND"), _clients, chooseFolder,
             new TextBlock { Text = "Other clients' folders are only read. Accounts and logins are never touched.", Foreground = Brush("#868994"), FontSize = 11, TextWrapping = TextWrapping.Wrap }
         } };
 
-        var right = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*"), Margin = new Thickness(18, 0, 0, 0) };
+        var right = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*"), Margin = new Thickness(14, 0, 0, 0) };
         right.Children.Add(new StackPanel { Spacing = 8, Children = { Label("WHAT TO IMPORT"), _note } });
         Grid.SetRow(_categories, 1);
-        _categories.Margin = new Thickness(0, 10);
+        _categories.Margin = new Thickness(0, 7);
         right.Children.Add(_categories);
         var scroll = new ScrollViewer { Content = _preview, Background = Brush("#17181B") };
         Grid.SetRow(scroll, 2);
@@ -73,14 +73,14 @@ public sealed class ClientImportWindow : Window
         close.Click += (_, _) => Close();
         _import.Click += async (_, _) => await ImportChosen();
         _undo.Click += async (_, _) => await UndoLast();
-        var footer = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(0, 14, 0, 0) };
+        var footer = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(0, 10, 0, 0) };
         footer.Children.Add(_status);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { _undo, _import, close } };
         Grid.SetColumn(buttons, 1);
         footer.Children.Add(buttons);
 
-        var root = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto"), Margin = new Thickness(24) };
-        root.Children.Add(new TextBlock { Text = "Import from another client", Foreground = Brushes.White, FontSize = 18, FontWeight = FontWeight.Bold, Margin = new Thickness(0, 0, 0, 14) });
+        var root = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto"), Margin = new Thickness(16) };
+        root.Children.Add(new TextBlock { Text = "Import from another client", Foreground = Brushes.White, FontSize = 16, FontWeight = FontWeight.Bold, Margin = new Thickness(0, 0, 0, 14) });
         Grid.SetRow(body, 1);
         root.Children.Add(body);
         Grid.SetRow(footer, 2);
