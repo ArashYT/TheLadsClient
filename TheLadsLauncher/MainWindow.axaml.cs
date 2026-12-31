@@ -6957,7 +6957,7 @@ public partial class MainWindow : Window
                 mcVersion.Equals("all versions", StringComparison.OrdinalIgnoreCase)
                 ? ModsTarget().MinecraftVersion
                 : mcVersion;
-            string manifestPath = Path.Combine(AppContext.BaseDirectory, "game-mods", versionToCheck, "client-mods.json");
+            string manifestPath = Path.Combine(AppContext.BaseDirectory, "game-mods", ClientModInstaller.PackVersion(AppContext.BaseDirectory, versionToCheck), "client-mods.json");
             if (File.Exists(manifestPath))
             {
                 var manifest = ClientModInstaller.ReadManifest(File.ReadAllText(manifestPath));
