@@ -10,7 +10,7 @@ public static class GameVersionPolicy
     private static readonly Regex LoaderVersion = new(@"\A[0-9]+(?:\.[0-9]+)+(?:[-+][A-Za-z0-9.-]+)?\z");
 
     /// <summary>Default Minecraft version for new installs and when no version is chosen yet (single knob for release).</summary>
-    public const string DefaultMinecraftVersion = "26.4"; // owner 2026-12-09: client and Lads Network are native 26.4 (Core: VersionSwitch.LATEST)
+    public const string DefaultMinecraftVersion = "26.4.1"; // owner 2026-12-30: always the newest version, hotfixes included (Core: VersionSwitch.LATEST)
 
     /// <summary>Default and minimum Fabric loader for a supported Fabric Minecraft version.</summary>
     public static string DefaultFabricLoader(string minecraftVersion) =>
