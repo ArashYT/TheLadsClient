@@ -249,7 +249,7 @@ public class OneServerScreen extends Screen {
                 if (!part.isEmpty()) line.append(Component.literal(part).withStyle(style));
             }
             return java.util.Optional.empty();
-        }, net.minecraft.network.chat.Style.EMPTY);
+        }, Boolean.TRUE, net.minecraft.network.chat.Style.EMPTY);
         List<Component> out = new ArrayList<>();
         for (var line : lines) if (!line.getString().isBlank()) out.add(line);
         return out;
