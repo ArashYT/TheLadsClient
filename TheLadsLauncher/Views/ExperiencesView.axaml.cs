@@ -767,6 +767,8 @@ public partial class ExperiencesView : UserControl
                 try { start = process.StartTime.ToUniversalTime(); } catch { }
                 var sessionDuration = start != null ? DateTime.UtcNow - start.Value : (DateTime.UtcNow - launchedUtc);
                 InstanceAnalyticsService.RecordSessionExit(instance.Directory, instance.Id, sessionDuration);
+                if (host.ModpackSettings.SyncScreenshotsToGlobal)
+                    _ = Task.Run(() => InstanceScreenshots.Move(instance, SharedContentService.Instance.ScreenshotsDirectory));
                 card.Running.Remove(runningInst);
                 bool wasCancelled = GameSession.WasCancelled(process);
                 int code = process.ExitCode;
@@ -945,6 +947,8 @@ public partial class ExperiencesView : UserControl
                 try { start = process.StartTime.ToUniversalTime(); } catch { }
                 var sessionDuration = start != null ? DateTime.UtcNow - start.Value : (DateTime.UtcNow - launchedUtc);
                 InstanceAnalyticsService.RecordSessionExit(instance.Directory, instance.Id, sessionDuration);
+                if (host.ModpackSettings.SyncScreenshotsToGlobal)
+                    _ = Task.Run(() => InstanceScreenshots.Move(instance, SharedContentService.Instance.ScreenshotsDirectory));
                 _runningZeroSmp.Remove(runningInst);
                 bool wasCancelled = GameSession.WasCancelled(process);
                 int code = process.ExitCode;
