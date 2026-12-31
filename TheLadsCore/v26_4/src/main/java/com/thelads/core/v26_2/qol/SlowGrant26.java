@@ -63,6 +63,9 @@ public final class SlowGrant26 {
         }
     }
 
+    private static long lastTick; // end of the grant work in the last tick
+    private static long lastRest; // what the server did between two grant slices, ns
+
     private SlowGrant26() {}
 
     public static boolean quiet(UUID uuid) {
@@ -95,8 +98,18 @@ public final class SlowGrant26 {
         }
         hush.values().removeIf(n -> n <= 1);
         hush.replaceAll((uuid, n) -> n - 1);
-        if (jobs.isEmpty()) return;
-        long end = System.nanoTime() + Math.max(1, MS_PER_TICK) * 1_000_000L;
+        if (jobs.isEmpty()) {
+            lastTick = 0;
+            lastRest = 0;
+            return;
+        }
+        // A tick that already runs long (reward functions, the pack's own counters) would leave the grant a sliver of the time:
+        // it gets as much as the rest of the last tick took, up to a quarter second.
+        long budget = Math.max(1, MS_PER_TICK) * 1_000_000L;
+        if (lastTick != 0) budget = Math.max(budget, Math.min(250_000_000L, lastRest));
+        long began = System.nanoTime();
+        if (lastTick != 0) lastRest = began - lastTick;
+        long end = began + budget;
         int max = Math.max(1, MAX_PER_TICK);
 
         List<Job> active = new ArrayList<>();
@@ -126,7 +139,10 @@ public final class SlowGrant26 {
                         it.remove();
                         continue;
                     }
+                    long before = System.nanoTime();
                     if (job.left.hasNext()) step(server, player, job);
+                    long took = (System.nanoTime() - before) / 1_000_000L;
+                    if (took >= 1000) LOG.info("One advancement took {} ms ({} of {})", took, number(job.done), number(job.total));
                     if (!job.left.hasNext()) {
                         it.remove();
                         finish(player, job);
@@ -139,6 +155,8 @@ public final class SlowGrant26 {
         } finally {
             suppress = false;
         }
+        if (lastRest >= 3_000_000_000L) LOG.info("Server tick took {} ms outside the grant", lastRest / 1_000_000L);
+        lastTick = System.nanoTime();
 
         if (++ticks % 20 != 0) return;
         for (ArrayDeque<Job> queue : jobs.values()) {

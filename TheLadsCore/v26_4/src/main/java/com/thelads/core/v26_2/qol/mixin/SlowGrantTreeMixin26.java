@@ -16,4 +16,10 @@ abstract class SlowGrantTreeMixin26 {
     private void lads$quietForget(Logger logger, String message, Object id) {
         logger.debug(message, id);
     }
+
+    /** Children went with their parent, so vanilla warns "Told to remove advancement X but I don't know what that is" once per child. */
+    @Redirect(method = "remove(Ljava/util/Set;)V", at = @At(value = "INVOKE", target = "Lorg/slf4j/Logger;warn(Ljava/lang/String;Ljava/lang/Object;)V"), require = 0)
+    private void lads$quietUnknown(Logger logger, String message, Object id) {
+        logger.debug(message, id);
+    }
 }
