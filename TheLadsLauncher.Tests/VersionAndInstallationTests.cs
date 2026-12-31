@@ -205,6 +205,33 @@ public class VersionAndInstallationTests
         GameVersionPolicy.ResolveVersionId(service.GetActiveProfile());
     }
 
+    /// <summary>A built-in profile saved twice (seen on two PCs: 1.21.11 was kept twice while retired and came back twice)
+    /// is listed once, and the file is cleaned up.</summary>
+    [Fact]
+    public void ProfileSavedTwiceIsListedOnce()
+    {
+        using var dir = new TestDirectory();
+        LauncherProfile P(string v, int java, string? fabric = "0.20.1") => new() { Id = v, Name = "The Lads Client " + v, MinecraftVersion = v, FabricVersion = fabric, JavaMajorVersion = java };
+        string file = Path.Combine(dir.Path, "profiles.json");
+        File.WriteAllText(file, JsonSerializer.Serialize(new
+        {
+            ActiveProfileId = "1.21.11",
+            Profiles = new[] { P("1.8.9", 25, null), P("1.21.11", 21), P("1.21.11", 21) },
+            DroppedProfiles = new[] { P("26.2", 25), P("26.2", 25), P("1.21.1", 21), P("1.21.1", 21) },
+            Shared189 = true
+        }));
+
+        var service = new ProfileService(new PathService(dir.Path), new SharedContentService(Path.Combine(dir.Path, "global")));
+        Assert.Single(service.GetProfiles(), p => p.MinecraftVersion == "1.21.11");
+        Assert.Single(service.GetProfiles(), p => p.MinecraftVersion == "1.21.1");
+        Assert.Equal(service.GetProfiles().Count, service.GetProfiles().Select(p => p.Id).Distinct().Count());
+        Assert.Equal("1.21.11", service.GetActiveProfile().Id);
+
+        using var json = JsonDocument.Parse(File.ReadAllText(file));
+        Assert.Single(json.RootElement.GetProperty("Profiles").EnumerateArray(), p => p.GetProperty("MinecraftVersion").GetString() == "1.21.11");
+        Assert.Equal(1, json.RootElement.GetProperty("DroppedProfiles").GetArrayLength());
+    }
+
     /// <summary>1.17.0 brings Minecraft 1.21.1 back: a 1.21.1 profile that 1.6.0-1.16 kept in DroppedProfiles comes back
     /// with its CustomGameDir and game folder untouched, and its "(Legacy)" suffix cleaned up.</summary>
     [Fact]
