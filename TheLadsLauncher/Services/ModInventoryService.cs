@@ -99,7 +99,8 @@ public sealed class ModInventoryService
             throw new InvalidDataException($"Installed-mod receipt '{receiptPath}' is unreadable ({e.Message}). Move it aside; the next launch rebuilds it from the installed pack.", e);
         }
         var manifests = ReadManifests(bundle);
-        manifests.TryGetValue(version, out var manifest);
+        var packVersion = ClientModInstaller.PackVersion(bundle, version);
+        manifests.TryGetValue(packVersion, out var manifest);
         var pack = manifest?.Mods.ToDictionary(m => m.ModId, StringComparer.Ordinal) ?? new Dictionary<string, ClientModInstaller.Entry>();
         var retiredHashes = manifest == null ? new Dictionary<string, HashSet<string>>() : ClientModInstaller.RetiredHashes(manifest);
         var publishedHashes = manifest == null ? new Dictionary<string, HashSet<string>>() : ClientModInstaller.PublishedHashes(manifest);
@@ -254,7 +255,7 @@ public sealed class ModInventoryService
 
         // Mods shipped for other Minecraft versions only: listed with the version limitation, never hidden.
         var retiredAnywhere = manifests.Values.SelectMany(m => m.Retired ?? new()).Select(r => r.ModId).ToHashSet(StringComparer.Ordinal);
-        var others = manifests.Where(m => m.Key != version).OrderBy(m => System.Version.TryParse(m.Key, out var v) ? v : new Version())
+        var others = manifests.Where(m => m.Key != packVersion).OrderBy(m => System.Version.TryParse(m.Key, out var v) ? v : new Version())
             .SelectMany(m => m.Value.Mods.Select(mod => (Version: m.Key, Mod: mod)));
         foreach (var group in others.GroupBy(o => o.Mod.ModId, StringComparer.Ordinal))
         {

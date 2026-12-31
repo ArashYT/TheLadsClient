@@ -96,19 +96,20 @@ public static class ClientModInstaller
             System.Diagnostics.Trace.TraceWarning($"[Mods] Minecraft is running from '{game}': the mod pack is not installed now; the next launch installs it.");
             return null;
         }
-        var manifestPath = SafeChild(bundle, Path.Combine(bundle, "game-mods", minecraftVersion, "client-mods.json"));
+        var packVersion = PackVersion(bundle, minecraftVersion);
+        var manifestPath = SafeChild(bundle, Path.Combine(bundle, "game-mods", packVersion, "client-mods.json"));
         // No Lads pack for this version: an empty pack, so saved choices still rename the jars in Mods and dependencies are
         // checked. Nothing is retired: without a manifest the receipt says nothing about what left the pack.
         var packShipped = File.Exists(manifestPath);
         if (!packShipped)
         {
-            if (GameVersionPolicy.RequiresBundledCore(minecraftVersion))
+            if (GameVersionPolicy.RequiresBundledCore(packVersion))
                 throw new FileNotFoundException($"Client mod manifest for {minecraftVersion} is missing. Reinstall the complete launcher folder.", manifestPath);
             if (!Directory.Exists(Path.Combine(game, "mods"))) return null;
         }
         var manifest = packShipped ? ReadManifest(await File.ReadAllTextAsync(manifestPath, cancellationToken))
-            : new Manifest(minecraftVersion, new List<Entry>());
-        if (manifest.MinecraftVersion != minecraftVersion || manifest.Mods is null || manifest.Mods.Count > 256
+            : new Manifest(packVersion, new List<Entry>());
+        if (manifest.MinecraftVersion != packVersion || manifest.Mods is null || manifest.Mods.Count > 256
             || manifest.Mods.Any(m => m is null)
             || manifest.Mods.Select(m => m.ModId).Distinct(StringComparer.Ordinal).Count() != manifest.Mods.Count)
             throw new InvalidDataException("Client mod manifest does not match this Minecraft version or contains duplicate mod IDs.");
@@ -330,7 +331,7 @@ public static class ClientModInstaller
                 {
                     await slots.WaitAsync(cancellationToken);
                     try { if (!await Download(game, cache, item.Entry, client, status, cancellationToken,
-                        askModrinth, minecraftVersion)) askModrinth = false; }
+                        askModrinth, packVersion)) askModrinth = false; }
                     finally { slots.Release(); }
                 }));
 
@@ -748,6 +749,11 @@ public static class ClientModInstaller
         if (!ValidFileName(entry.FileName))
             throw new InvalidDataException($"Invalid client mod file name '{entry.FileName}' for {entry.ModId}.");
     }
+
+    /// <summary>The game-mods folder whose pack a version installs: its own, else its Core's (26.4.1 takes 26.4's).</summary>
+    internal static string PackVersion(string bundle, string minecraftVersion) =>
+        File.Exists(Path.Combine(bundle, "game-mods", minecraftVersion, "client-mods.json"))
+            ? minecraftVersion : GameVersionPolicy.CoreBundleVersion(minecraftVersion);
 
     private static async Task<List<LocalJar>> ReadInventory(string game, string mods, string minecraftVersion, CancellationToken token)
     {
