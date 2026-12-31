@@ -51,7 +51,7 @@ public partial class MainWindow
         SaveWindowScreenshot(Path.Combine(output, "startup-checking.png"));
         for (int percent = 0; percent <= 100; percent += 1)
         {
-            ReportUpdate($"Downloading v1.3.5: {percent}%");
+            ReportUpdate($"Downloading v1.3.5: {percent}% · 12.4 MB/s");
             await Task.Delay(60);
             if (percent == 46) { await Task.Delay(700); SaveWindowScreenshot(Path.Combine(output, "startup-downloading.png")); }
         }

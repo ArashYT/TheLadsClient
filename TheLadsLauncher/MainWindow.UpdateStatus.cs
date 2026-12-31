@@ -45,7 +45,7 @@ public partial class MainWindow
             || message.StartsWith("Update could not be installed", StringComparison.Ordinal)
             || message.StartsWith("Could not prepare", StringComparison.Ordinal);
         UpdateBanner.BorderBrush = Avalonia.Media.Brush.Parse(failed ? "#C44343" : "#3A3B41");
-        var download = Regex.Match(message, @"^Downloading v(\S+): (\d+)%$");
+        var download = Regex.Match(message, @"^Downloading v(\S+): (\d+)%(?: · (.+))?$");
         UpdateBannerTitle.Text = download.Success ? $"Downloading v{download.Groups[1].Value}" : "Automatic updates";
         UpdateBannerText.IsVisible = !download.Success;   // the raw "Downloading v…: 70%" line is kept only for the startup screen
         UpdateBannerProgress.IsVisible = download.Success;
@@ -54,13 +54,14 @@ public partial class MainWindow
         int percent = int.Parse(download.Groups[2].Value);
         string eta = UpdateDetail(message).Eta;
         UpdateBannerProgress.Value = percent;
-        UpdateBannerDetail.Text = eta.Length > 0 ? $"{percent}% · {eta}" : $"{percent}%";
+        string speed = download.Groups[3].Success ? $" · {download.Groups[3].Value}" : "";
+        UpdateBannerDetail.Text = eta.Length > 0 ? $"{percent}%{speed} · {eta}" : $"{percent}%{speed}";
     }
 
     /// <summary>The detail line and the time left, split so each has its own place on the screen.</summary>
     private (string Detail, string Eta) UpdateDetail(string message)
     {
-        var download = Regex.Match(message, @"^Downloading v\S+: (\d+)%$");
+        var download = Regex.Match(message, @"^Downloading v\S+: (\d+)%(?: · (.+))?$");
         if (!download.Success)
         {
             _updateDownloadClock = null;
@@ -74,7 +75,7 @@ public partial class MainWindow
         if (_updateDownloadClock == null) { _updateDownloadClock = Stopwatch.StartNew(); _updateDownloadStartPercent = percent; }
         double seconds = _updateDownloadClock.Elapsed.TotalSeconds;
         int done = percent - _updateDownloadStartPercent;
-        const string downloading = "Downloading the new launcher files";
+        string downloading = "Downloading the new launcher files" + (download.Groups[2].Success ? $" · {download.Groups[2].Value}" : "");
         if (done < 2 || seconds < 1) return (downloading, "");
         double left = (100 - percent) * seconds / done;
         return (downloading, left < 60 ? $"about {Math.Max(1, (int)Math.Ceiling(left))} s left" : $"about {(int)Math.Ceiling(left / 60)} min left");
