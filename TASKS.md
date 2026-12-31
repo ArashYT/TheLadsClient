@@ -71,3 +71,11 @@ S7. [x] Resource reload: DashLoader A/B on the rig, else own cache -> not shippe
 S8. [x] Baked Mixins / class archive experiment, ship only if stable -> not shipped: CDS archive -3 to -5 s but a 295 s dump run per mod change and 397 MB
 S9. [x] Boost selftest green; Legion A/B numbers per item; arash-pc Defender A/B before 19:00 -> done: SELFTEST ALL PASS; numbers measured on arash-pc
 S10. [x] Merge, release (version, note), dev launcher to arash-legion + arash-pc, rig cleanup, memory -> 1.17.59 published 12-31 10:29 UTC, dev launcher on both PCs, rigs deleted. Not seen live: Defender dialog in the launcher
+
+## Title + pause menu redesign (chat tbcc73b95, 2026-12-31)
+M1. [ ] Title option A (New layout): 5 equal buttons (Singleplayer, Multiplayer, The Lads Network, Lads Mods, Options) + one row of equal icon buttons (Friends, Cosmetics, Screenshots, Replays, Mods, Switch Versions, Quit, More when needed) with tooltips; Minecraft font kept
+M2. [ ] Title trim: Panorama + Layout header buttons into Lads Mods > Title Screen settings, tagline gone, one online count, chat tab gone
+M3. [ ] Title logo shine clearly visible
+M4. [ ] Pause: Flashback row (Start Recording | Replays; Finish | Pause | Cancel while recording), "Multiplayer" -> "Server List"
+M5. [ ] All versions build (Legion); in-game screenshots on 26.4 (title, pause idle, pause recording)
+M6. [ ] Merge, dev launcher to arash-legion + arash-pc, release + note with media
