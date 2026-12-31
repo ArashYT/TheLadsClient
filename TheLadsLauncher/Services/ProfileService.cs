@@ -548,7 +548,8 @@ public class ProfileService : IProfileService
 
     /// <summary>The highest Minecraft version among the bundled profiles.</summary>
     public static string NewestVersion => CreateDefaultProfiles()
-        .Select(p => p.MinecraftVersion).OrderByDescending(v => Version.Parse(v)).First();
+        // Not the hotfix 26.4.1 (it runs the 26.4 Core): "Latest Release" stays on 26.4, the Lads Network's version.
+        .Select(p => p.MinecraftVersion).Where(v => v == GameVersionPolicy.CoreBundleVersion(v)).OrderByDescending(v => Version.Parse(v)).First();
 
     private static bool MigrateSavedProfile(LauncherProfile profile)
     {
@@ -622,7 +623,7 @@ public class ProfileService : IProfileService
             changed = true;
         }
 
-        if (profile.MinecraftVersion is "1.20.1" or "1.21.1" or "1.21.11" or "26.3" or "26.4")
+        if (profile.MinecraftVersion is "1.20.1" or "1.21.1" or "1.21.11" or "26.3" or "26.4" or "26.4.1")
         {
             var requiredJava = GameVersionPolicy.GetRequiredJavaMajor(profile.MinecraftVersion);
             if (profile.JavaMajorVersion < requiredJava)
@@ -672,6 +673,17 @@ public class ProfileService : IProfileService
                 Name = GameVersionPolicy.DefaultMinecraftVersion == "26.4" ? "The Lads Client 26.4 (Primary)" : "The Lads Client 26.4",
                 MinecraftVersion = "26.4",
                 FabricVersion = GameVersionPolicy.DefaultFabricLoader("26.4"),
+                JavaMajorVersion = 25,
+                IsIsolated = false,
+                PackwizUrl = null,
+                IconKey = "stable"
+            },
+            new()
+            {
+                Id = "26.4.1",
+                Name = "The Lads Client 26.4.1",
+                MinecraftVersion = "26.4.1",
+                FabricVersion = GameVersionPolicy.DefaultFabricLoader("26.4.1"),
                 JavaMajorVersion = 25,
                 IsIsolated = false,
                 PackwizUrl = null,

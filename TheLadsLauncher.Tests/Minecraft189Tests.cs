@@ -210,8 +210,8 @@ public class Minecraft189Tests
             new LauncherProfile { Id = "old-189", Name = "Old 1.8.9", MinecraftVersion = "1.8.9", FabricVersion = null, JavaMajorVersion = 8 },
             new LauncherProfile { Id = "broken-264", Name = "Broken 26.4", MinecraftVersion = "26.4", FabricVersion = "custom-loader", JavaMajorVersion = 25 },
             new LauncherProfile { Id = "broken", Name = "Broken", MinecraftVersion = "26.3", FabricVersion = "custom-loader", JavaMajorVersion = 25 } } }));
-        // 26.4 and 26.3 are broken here and 26.2 is paused, so the first valid Fabric default (1.21.11) takes over.
-        Assert.Equal("1.21.11", new ProfileService(new PathService(broken), global).GetActiveProfile().Id);
+        // 26.4 and 26.3 are broken here and 26.2 is paused, so the first valid Fabric default (26.4.1) takes over.
+        Assert.Equal("26.4.1", new ProfileService(new PathService(broken), global).GetActiveProfile().Id);
 
         // A 1.8.9 profile an older launcher saved isolated (it was forced) shares its settings now, once: isolating it again sticks.
         var older = Path.Combine(dir.Path, "older");
@@ -1227,7 +1227,9 @@ public class Minecraft189Tests
         while (root != null && !File.Exists(Path.Combine(root.FullName, "Publish-Release.ps1"))) root = root.Parent;
         Assert.True(root != null, "No Publish-Release.ps1 above the test folder: run the tests from the repository.");
         var shipped = Directory.GetDirectories(Path.Combine(root!.FullName, "TheLadsLauncher", "game-mods"))
-            .Where(folder => File.Exists(Path.Combine(folder, "client-mods.json"))).Select(folder => Path.GetFileName(folder)).Order(StringComparer.Ordinal).ToList();
+            .Where(folder => File.Exists(Path.Combine(folder, "client-mods.json"))).Select(folder => Path.GetFileName(folder))
+            // 26.4.1 ships a manifest only (it runs the 26.4 Core jar), so the scripts check it outside their Core jar loop.
+            .Where(version => GameVersionPolicy.CoreBundleVersion(version) == version).Order(StringComparer.Ordinal).ToList();
         Assert.Contains("1.8.9", shipped);
         foreach (var script in new[] { "Publish-Release.ps1", "Build-LadsClient.ps1", Path.Combine("tools", "Install-LadsRelease.ps1") })
         {
@@ -1236,6 +1238,7 @@ public class Minecraft189Tests
                 .Select(loop => Regex.Matches(loop.Groups[1].Value, "'([^']*)'").Select(item => item.Groups[1].Value).ToList())
                 .Where(items => items.Count > 0 && items.All(item => Regex.IsMatch(item, @"\A\d+(\.\d+)+\z"))).ToList();
             Assert.Equal(shipped, Assert.Single(lists).Order(StringComparer.Ordinal));
+            if (!script.StartsWith("tools")) Assert.Contains("game-mods/26.4.1/client-mods.json", File.ReadAllText(Path.Combine(root.FullName, script)));
         }
     }
 
