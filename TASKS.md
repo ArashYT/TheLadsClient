@@ -40,3 +40,10 @@ L3. [x] Animations: theme transitions, reveal helper, dialogs, popups, toast, ta
 L4. [x] Build + launcher tests green
 L5. [x] Legion: after-measurement, page sweep screenshots, animation clip
 L6. [x] Merge, dev launcher to arash-legion + arash-pc, cleanup
+
+# Antimatter 0.6.1 compatibility, 26.4.1 (chat t9be350a8, 2026-12-30)
+A1. [ ] Baseline: Lads 26.4.1 + Antimatter jar in game on a QA PC, collect every crash / mixin clash / broken feature
+A2. [ ] Launcher: with Antimatter in the mods folder, leave out the bundled mods it replaces (and their dependants)
+A3. [ ] Core: fix each clash from A1 (no-Sodium paths, embedded mixins, HUD/menus/cosmetics)
+A4. [ ] Anti-ban: Antimatter's early loading-screen close + packet batcher forced off outside singleplayer/own servers
+A5. [ ] Build, tests, in-game pass with and without Antimatter, merge, dev launcher push
