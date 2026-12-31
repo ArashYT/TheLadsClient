@@ -222,6 +222,7 @@ public final class TitleScreenTheme {
         if (!g.drawImage(LEGACY_LOGO, x, y, width, height)) return false;
         logoGlow(g, LEGACY_LOGO_GLOW, x, y, width, height);
         g.drawCenteredText(TAGLINE, x + width / 2, y + height + 5, MUTED);
+        TitleSplash.draw(g, x, y, width, height, left, l.menuX() - 4);
         return true;
     }
 
@@ -260,6 +261,7 @@ public final class TitleScreenTheme {
         logoGlow(g, LEGACY_LOGO_GLOW, x, y, width, height);
         if (b[4] == 1) g.drawCenteredText(TAGLINE, x + width / 2, y + height + 5, MUTED);
         if (b[5] == 1) g.drawText(TAGLINE, x + width + 8, y + (height - g.fontHeight()) / 2, MUTED);
+        else TitleSplash.draw(g, x, y, width, height, 2, l.width() - 2);
         return true;
     }
 

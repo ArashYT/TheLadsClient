@@ -515,6 +515,11 @@ public class GuiGraphicsLadsAdapter121 implements LadsGraphics {
     }
 
     @Override
+    public void rotate(float degrees) {
+        guiGraphics.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees(degrees));
+    }
+
+    @Override
     public void scale(float sx, float sy) {
         guiGraphics.pose().scale(sx, sy, 1.0f);
     }

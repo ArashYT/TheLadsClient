@@ -11,12 +11,14 @@ import com.thelads.core.config.SliderOption;
 /** The title screen's settings, not a module to switch: the custom title screen is always on. */
 public class TitleScreenModule extends Module {
     public static final String LOGO_SCALE = "Logo Scale";
+    public static final String SPLASH_TEXT = "Splash Text";
     public static final String PANORAMA = "Panorama";
     public static final String PANORAMA_VERSION = "Panorama Version";
 
     public TitleScreenModule() {
         super("TitleScreen", "The title screen's layout, logo and account card. It is always on.");
         addOption(new DoubleOption(LOGO_SCALE, 1.0, 0.6, 1.6));
+        addOption(new BoolOption(SPLASH_TEXT, true));
         addOption(new SliderOption("Account Card Scale", 100, 50, 150, 5));
         addOption(new DropdownOption("Layout", 0, "New", "Legacy"));
         addOption(new BoolOption(PANORAMA, true));
@@ -64,6 +66,11 @@ public class TitleScreenModule extends Module {
     public static float logoScale() {
         Module module = ModuleManager.getInstance().getModule("TitleScreen");
         return module != null && module.getOption(LOGO_SCALE) instanceof DoubleOption scale ? (float) scale.get() : 1.0f;
+    }
+
+    public static boolean splashText() {
+        Module module = ModuleManager.getInstance().getModule("TitleScreen");
+        return !(module != null && module.getOption(SPLASH_TEXT) instanceof BoolOption opt) || opt.get();
     }
 
     /** The player's chosen title layout: the legacy one (TitleScreenTheme) over the default (TitleNoir). */

@@ -314,6 +314,11 @@ public class GuiGraphicsExtractorLadsAdapter implements LadsGraphics {
     }
 
     @Override
+    public void rotate(float degrees) {
+        g.pose().rotate((float)Math.toRadians(degrees));
+    }
+
+    @Override
     public void scale(float sx, float sy) {
         g.pose().scale(sx, sy);
     }

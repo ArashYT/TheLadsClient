@@ -331,6 +331,11 @@ public class GuiLadsAdapter implements LadsGraphics {
     }
 
     @Override
+    public void rotate(float degrees) {
+        GlStateManager.rotate(degrees, 0.0f, 0.0f, 1.0f);
+    }
+
+    @Override
     public void scale(float sx, float sy) {
         GlStateManager.scale(sx, sy, 1.0f);
     }
