@@ -1,25 +1,25 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:TheLadsLauncher.Controls" x:Class="TheLadsLauncher.Views.FriendsView">
-  <Grid RowDefinitions="Auto,Auto,*" Margin="28,24">
+  <Grid RowDefinitions="Auto,Auto,*" Margin="20,14">
     <StackPanel Spacing="4">
       <TextBlock Classes="pageTitle" Text="Friends" />
       <TextBlock Classes="pageSubtitle" HorizontalAlignment="Left"
                  Text="Chat with your Lads friends, send screenshots and GIFs, make a party, and join or invite them, straight from the launcher." />
     </StackPanel>
 
-    <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="2,16,0,0">
+    <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="2,8,0,0">
       <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="#4A4B55" VerticalAlignment="Center" />
       <TextBlock x:Name="StatusText" Grid.Column="1" Classes="muted" Margin="8,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
     </Grid>
 
-    <Grid Grid.Row="2" ColumnDefinitions="360,16,*" Margin="0,14,0,0">
+    <Grid Grid.Row="2" ColumnDefinitions="320,10,*" Margin="0,8,0,0">
       <!-- Left: invites, the party, the friends -->
       <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Spacing="14">
+        <StackPanel Spacing="8">
           <StackPanel x:Name="InvitesPanel" Classes="reveal" Spacing="8" IsVisible="False">
             <TextBlock Classes="muted" FontWeight="SemiBold" Text="Invites" />
             <StackPanel x:Name="InvitesList" Spacing="8" />
           </StackPanel>
-          <Border x:Name="PartyCard" Classes="card" Padding="12">
+          <Border x:Name="PartyCard" Classes="card" Padding="9">
             <StackPanel Spacing="8">
               <Grid ColumnDefinitions="*,Auto">
                 <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
@@ -53,9 +53,9 @@
                        Text="Messages, screenshots and GIFs reach them in game or in their launcher." />
           </StackPanel>
           <Grid x:Name="ChatPane" Classes="reveal" RowDefinitions="Auto,*,Auto,Auto" IsVisible="False">
-            <Border BorderBrush="#2A2B31" BorderThickness="0,0,0,1" Padding="14,10">
+            <Border BorderBrush="#2A2B31" BorderThickness="0,0,0,1" Padding="10,6">
               <Grid ColumnDefinitions="Auto,*,Auto">
-                <Image x:Name="ChatHead" Width="40" Height="40" Margin="0,0,12,0" RenderOptions.BitmapInterpolationMode="None" VerticalAlignment="Center" />
+                <Image x:Name="ChatHead" Width="32" Height="32" Margin="0,0,10,0" RenderOptions.BitmapInterpolationMode="None" VerticalAlignment="Center" />
                 <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                   <TextBlock x:Name="ChatName" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                   <TextBlock x:Name="ChatState" Classes="muted" FontSize="12" TextTrimming="CharacterEllipsis" />
@@ -67,10 +67,10 @@
               <StackPanel x:Name="ChatList" Spacing="6" Margin="14,10" />
             </ScrollViewer>
             <TextBlock x:Name="ChatError" Classes="reveal fade" Grid.Row="2" Foreground="#E5484D" FontSize="12" Margin="14,0,14,6" TextWrapping="Wrap" IsVisible="False" />
-            <Border Grid.Row="3" BorderBrush="#2A2B31" BorderThickness="0,1,0,0" Padding="10">
+            <Border Grid.Row="3" BorderBrush="#2A2B31" BorderThickness="0,1,0,0" Padding="7">
               <Grid ColumnDefinitions="Auto,Auto,*,Auto" >
-                <Button x:Name="PictureButton" Classes="action" c:Ico.Name="picture" Height="34" Width="38" Padding="0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" ToolTip.Tip="Send a screenshot or picture" />
-                <Button x:Name="GifButton" Grid.Column="1" Classes="action" Content="GIF" Height="34" Width="46" Padding="0" Margin="6,0,0,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                <Button x:Name="PictureButton" Classes="action" c:Ico.Name="picture" Height="30" Width="38" Padding="0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" ToolTip.Tip="Send a screenshot or picture" />
+                <Button x:Name="GifButton" Grid.Column="1" Classes="action" Content="GIF" Height="30" Width="46" Padding="0" Margin="6,0,0,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                         ToolTip.Tip="Send a GIF: paste a Tenor or Giphy link in the message box">
                   <Button.Flyout>
                     <Flyout Placement="TopEdgeAlignedLeft">
@@ -84,9 +84,9 @@
                     </Flyout>
                   </Button.Flyout>
                 </Button>
-                <TextBox x:Name="ChatInput" Grid.Column="2" Margin="8,0" MaxLength="256" VerticalAlignment="Center" VerticalContentAlignment="Center" Height="34" MinHeight="34"
+                <TextBox x:Name="ChatInput" Grid.Column="2" Margin="8,0" MaxLength="256" VerticalAlignment="Center" VerticalContentAlignment="Center" Height="30" MinHeight="30"
                          Watermark="Message (Enter sends; a Tenor or Giphy link sends a GIF)" />
-                <Button x:Name="SendButton" Grid.Column="3" Classes="launch" c:Ico.Name="send" Content="Send" Height="34" Padding="14,0" VerticalAlignment="Center" />
+                <Button x:Name="SendButton" Grid.Column="3" Classes="launch" c:Ico.Name="send" Content="Send" Height="30" Padding="14,0" VerticalAlignment="Center" />
               </Grid>
             </Border>
           </Grid>

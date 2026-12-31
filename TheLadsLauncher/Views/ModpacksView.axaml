@@ -44,51 +44,51 @@
   </UserControl.Styles>
   <Grid>
     <!-- My Modpacks, External Instances and Browse: header, sub-tabs and toolbar laid out as Profiles and Servers. -->
-    <Grid x:Name="LibraryPanel" Classes="reveal" RowDefinitions="Auto,Auto,Auto,*" Margin="28,24,28,12">
+    <Grid x:Name="LibraryPanel" Classes="reveal" RowDefinitions="Auto,Auto,Auto,*" Margin="20,14,20,8">
       <StackPanel Spacing="4">
         <TextBlock Classes="pageTitle" Text="Modpacks" />
         <TextBlock Classes="pageSubtitle" Text="Each modpack is its own instance with its own mods, worlds and settings; your Lads profiles stay as they are. You choose whether each new one gets the Lads Core." />
       </StackPanel>
-      <TabControl x:Name="Tabs" Classes="pills" Padding="0" Grid.Row="1" Margin="0,16,0,0" HorizontalAlignment="Left" SelectionChanged="Tabs_Changed">
+      <TabControl x:Name="Tabs" Classes="pills" Padding="0" Grid.Row="1" Margin="0,8,0,0" HorizontalAlignment="Left" SelectionChanged="Tabs_Changed">
         <TabItem x:Name="MineTab" Header="My Modpacks" />
         <TabItem x:Name="ExternalTab" Header="Other Launchers" />
         <TabItem x:Name="BrowseTab" Header="Browse" />
       </TabControl>
-      <Grid Grid.Row="2" Margin="0,12,0,12">
+      <Grid Grid.Row="2" Margin="0,8,0,8">
         <Grid x:Name="MineToolbar" Classes="reveal" ColumnDefinitions="*,160,140,Auto,Auto">
-          <TextBox x:Name="MineSearch" Height="34" PlaceholderText="Search my modpacks…" VerticalContentAlignment="Center" Margin="0,0,8,0" TextChanged="MineFilter_Changed" />
-          <ComboBox x:Name="MineSort" Grid.Column="1" Height="34" HorizontalAlignment="Stretch" Margin="0,0,8,0" SelectionChanged="MineFilter_Changed" />
-          <ComboBox x:Name="MineLoader" Grid.Column="2" Height="34" HorizontalAlignment="Stretch" Margin="0,0,8,0" SelectionChanged="MineFilter_Changed" />
-          <Button c:Ico.Name="file-import" Grid.Column="3" Classes="action" Content="Import…" ToolTip.Tip="Import a Modrinth .mrpack or CurseForge .zip" Height="34" Margin="0,0,8,0" Click="Import_Click" />
-          <Button c:Ico.Name="plus" Grid.Column="4" Classes="launch" Content="New Modpack" Height="34" Padding="16,0" Foreground="White" FontWeight="Bold" Click="Create_Click" />
+          <TextBox x:Name="MineSearch" Height="30" PlaceholderText="Search my modpacks…" VerticalContentAlignment="Center" Margin="0,0,8,0" TextChanged="MineFilter_Changed" />
+          <ComboBox x:Name="MineSort" Grid.Column="1" Height="30" HorizontalAlignment="Stretch" Margin="0,0,8,0" SelectionChanged="MineFilter_Changed" />
+          <ComboBox x:Name="MineLoader" Grid.Column="2" Height="30" HorizontalAlignment="Stretch" Margin="0,0,8,0" SelectionChanged="MineFilter_Changed" />
+          <Button c:Ico.Name="file-import" Grid.Column="3" Classes="action" Content="Import…" ToolTip.Tip="Import a Modrinth .mrpack or CurseForge .zip" Height="30" Margin="0,0,8,0" Click="Import_Click" />
+          <Button c:Ico.Name="plus" Grid.Column="4" Classes="launch" Content="New Modpack" Height="30" Padding="16,0" Foreground="White" FontWeight="Bold" Click="Create_Click" />
         </Grid>
         <Grid x:Name="ExternalToolbar" Classes="reveal" ColumnDefinitions="*,160,160,Auto,Auto" IsVisible="False">
-          <TextBox x:Name="ExternalSearch" Height="34" PlaceholderText="Search instances from other launchers…" VerticalContentAlignment="Center" Margin="0,0,8,0" TextChanged="ExternalFilter_Changed" />
-          <ComboBox x:Name="ExternalLauncherFilter" Grid.Column="1" Height="34" HorizontalAlignment="Stretch" Margin="0,0,8,0" SelectionChanged="ExternalFilter_Changed" />
-          <ComboBox x:Name="ExternalSort" Grid.Column="2" Height="34" HorizontalAlignment="Stretch" Margin="0,0,8,0" SelectionChanged="ExternalFilter_Changed" />
-          <Button c:Ico.Name="refresh" Grid.Column="3" Classes="action" Content="Rescan" Height="34" Margin="0,0,8,0" Click="RescanExternal_Click" />
-          <Button c:Ico.Name="add-folder" Grid.Column="4" Classes="action" Content="Add folder" Height="34" Click="AddExternalFolder_Click" />
+          <TextBox x:Name="ExternalSearch" Height="30" PlaceholderText="Search instances from other launchers…" VerticalContentAlignment="Center" Margin="0,0,8,0" TextChanged="ExternalFilter_Changed" />
+          <ComboBox x:Name="ExternalLauncherFilter" Grid.Column="1" Height="30" HorizontalAlignment="Stretch" Margin="0,0,8,0" SelectionChanged="ExternalFilter_Changed" />
+          <ComboBox x:Name="ExternalSort" Grid.Column="2" Height="30" HorizontalAlignment="Stretch" Margin="0,0,8,0" SelectionChanged="ExternalFilter_Changed" />
+          <Button c:Ico.Name="refresh" Grid.Column="3" Classes="action" Content="Rescan" Height="30" Margin="0,0,8,0" Click="RescanExternal_Click" />
+          <Button c:Ico.Name="add-folder" Grid.Column="4" Classes="action" Content="Add folder" Height="30" Click="AddExternalFolder_Click" />
         </Grid>
         <Grid x:Name="BrowseToolbar" Classes="reveal" ColumnDefinitions="*,240,130,150,Auto" IsVisible="False">
-          <TextBox x:Name="BrowseSearch" Height="34" PlaceholderText="Search Modrinth modpacks…" VerticalContentAlignment="Center" Margin="0,0,8,0" KeyDown="BrowseSearch_KeyDown" />
+          <TextBox x:Name="BrowseSearch" Height="30" PlaceholderText="Search Modrinth modpacks…" VerticalContentAlignment="Center" Margin="0,0,8,0" KeyDown="BrowseSearch_KeyDown" />
           <Grid Grid.Column="1" ColumnDefinitions="100,*" Margin="0,0,8,0">
-            <TextBox x:Name="BrowseVersionSearch" Height="34" VerticalContentAlignment="Center" PlaceholderText="e.g. 1.20" Margin="0,0,4,0" TextChanged="BrowseVersionSearch_Changed" KeyDown="BrowseVersionSearch_KeyDown" ToolTip.Tip="Search versions" AutomationProperties.Name="Search Minecraft versions" />
-            <ComboBox x:Name="BrowseVersion" Grid.Column="1" Height="34" HorizontalAlignment="Stretch" SelectionChanged="BrowseFilter_Changed" />
+            <TextBox x:Name="BrowseVersionSearch" Height="30" VerticalContentAlignment="Center" PlaceholderText="e.g. 1.20" Margin="0,0,4,0" TextChanged="BrowseVersionSearch_Changed" KeyDown="BrowseVersionSearch_KeyDown" ToolTip.Tip="Search versions" AutomationProperties.Name="Search Minecraft versions" />
+            <ComboBox x:Name="BrowseVersion" Grid.Column="1" Height="30" HorizontalAlignment="Stretch" SelectionChanged="BrowseFilter_Changed" />
           </Grid>
-          <ComboBox x:Name="BrowseLoader" Grid.Column="2" Height="34" HorizontalAlignment="Stretch" Margin="0,0,8,0" SelectionChanged="BrowseFilter_Changed" />
-          <ComboBox x:Name="BrowseSort" Grid.Column="3" Height="34" HorizontalAlignment="Stretch" Margin="0,0,8,0" SelectionChanged="BrowseFilter_Changed" />
-          <Button c:Ico.Name="search" Grid.Column="4" Classes="action" Content="Search" Height="34" Click="BrowseSearch_Click" />
+          <ComboBox x:Name="BrowseLoader" Grid.Column="2" Height="30" HorizontalAlignment="Stretch" Margin="0,0,8,0" SelectionChanged="BrowseFilter_Changed" />
+          <ComboBox x:Name="BrowseSort" Grid.Column="3" Height="30" HorizontalAlignment="Stretch" Margin="0,0,8,0" SelectionChanged="BrowseFilter_Changed" />
+          <Button c:Ico.Name="search" Grid.Column="4" Classes="action" Content="Search" Height="30" Click="BrowseSearch_Click" />
         </Grid>
       </Grid>
       <Grid Grid.Row="3" RowDefinitions="Auto,*">
-        <TextBlock x:Name="Status" Foreground="#A0A1AA" TextWrapping="Wrap" Margin="0,0,0,10" />
-        <ScrollViewer x:Name="MineScroll" Classes="reveal" Grid.Row="1"><StackPanel x:Name="Cards" Spacing="8" /></ScrollViewer>
+        <TextBlock x:Name="Status" Foreground="#A0A1AA" TextWrapping="Wrap" Margin="0,0,0,6" />
+        <ScrollViewer x:Name="MineScroll" Classes="reveal" Grid.Row="1"><StackPanel x:Name="Cards" Spacing="5" /></ScrollViewer>
         <ScrollViewer x:Name="ExternalScroll" Classes="reveal" Grid.Row="1" IsVisible="False">
           <WrapPanel x:Name="ExternalCards" />
         </ScrollViewer>
         <ScrollViewer x:Name="BrowseScroll" Classes="reveal" Grid.Row="1" IsVisible="False">
           <StackPanel>
-            <StackPanel x:Name="Results" Spacing="8" />
+            <StackPanel x:Name="Results" Spacing="5" />
             <Button c:Ico.Name="arrow-small-down" x:Name="MoreButton" Classes="action" Content="Load more" HorizontalAlignment="Center" Margin="0,10" IsVisible="False" Click="More_Click" />
           </StackPanel>
         </ScrollViewer>
@@ -96,22 +96,22 @@
     </Grid>
 
     <!-- One instance -->
-    <Grid x:Name="ManagePanel" Classes="reveal" IsVisible="False" RowDefinitions="Auto,Auto,*" Margin="24,18,24,12">
+    <Grid x:Name="ManagePanel" Classes="reveal" IsVisible="False" RowDefinitions="Auto,Auto,*" Margin="20,12,20,8">
       <!-- Top Header Area -->
       <Grid RowDefinitions="Auto,Auto" Margin="0,0,0,4">
         <!-- Top bar: Back button + Title actions -->
-        <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,12">
+        <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,8">
           <Button c:Ico.Name="arrow-small-left" Classes="action" Content="Modpacks" Height="32" Padding="12,0" VerticalAlignment="Center" Click="Back_Click" />
           <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-            <Button Classes="icon" ToolTip.Tip="Open modpack folder" Width="34" Height="34" Click="OpenFolder_Click" c:Ico.Name="folder-open" />
-            <Button Classes="icon" ToolTip.Tip="Instance RAM &amp; Settings" Width="34" Height="34" Click="OpenSettings_Click" c:Ico.Name="settings" />
-            <Button x:Name="DeleteButton" Classes="icon danger" ToolTip.Tip="Delete Modpack" Width="34" Height="34" Click="Delete_Click" c:Ico.Name="trash" />
+            <Button Classes="icon" ToolTip.Tip="Open modpack folder" Width="30" Height="30" Click="OpenFolder_Click" c:Ico.Name="folder-open" />
+            <Button Classes="icon" ToolTip.Tip="Instance RAM &amp; Settings" Width="30" Height="30" Click="OpenSettings_Click" c:Ico.Name="settings" />
+            <Button x:Name="DeleteButton" Classes="icon danger" ToolTip.Tip="Delete Modpack" Width="30" Height="30" Click="Delete_Click" c:Ico.Name="trash" />
           </StackPanel>
         </Grid>
 
         <!-- Instance Main Info Card / Header -->
         <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
-          <Border x:Name="ManageArt" Width="82" Height="82" CornerRadius="8" ClipToBounds="True" Margin="0,0,16,0" BorderBrush="#2D2F37" BorderThickness="1" />
+          <Border x:Name="ManageArt" Width="64" Height="64" CornerRadius="8" ClipToBounds="True" Margin="0,0,12,0" BorderBrush="#2D2F37" BorderThickness="1" />
           <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
               <TextBlock x:Name="ManageTitle" Classes="notranslate" FontSize="22" FontWeight="Bold" Foreground="White" TextTrimming="CharacterEllipsis" />
@@ -138,7 +138,7 @@
 
           <!-- The page's one primary button -->
           <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="6" HorizontalAlignment="Right">
-            <Button c:Ico.Name="play" x:Name="PlayButton" Classes="launch" Content="Play" MinWidth="130" Height="40" Foreground="White" FontWeight="Bold" HorizontalContentAlignment="Center" Click="Play_Click" />
+            <Button c:Ico.Name="play" x:Name="PlayButton" Classes="launch" Content="Play" MinWidth="112" Height="34" Foreground="White" FontWeight="Bold" HorizontalContentAlignment="Center" Click="Play_Click" />
           </StackPanel>
         </Grid>
       </Grid>
@@ -154,7 +154,7 @@
             <TabItem x:Name="TabLogs" Header="Logs" />
             <TabItem x:Name="TabScreenshots" Header="Screenshots" />
           </TabControl>
-          <Button c:Ico.Name="plus" x:Name="HeaderAddContentButton" Grid.Column="1" Classes="action" Content="Add Content" Height="34" Padding="16,0" FontWeight="SemiBold" VerticalAlignment="Center" Click="AddMods_Click" />
+          <Button c:Ico.Name="plus" x:Name="HeaderAddContentButton" Grid.Column="1" Classes="action" Content="Add Content" Height="30" Padding="16,0" FontWeight="SemiBold" VerticalAlignment="Center" Click="AddMods_Click" />
         </Grid>
 
         <!-- Main Tab Contents -->
@@ -178,7 +178,7 @@
                   <Grid ColumnDefinitions="*,Auto" Margin="0,6,0,0">
                     <Slider x:Name="RamSlider" Minimum="0" Maximum="32" Value="0" SmallChange="0.5" LargeChange="1.0"
                             ValueChanged="RamSlider_ValueChanged" VerticalAlignment="Center" />
-                    <NumericUpDown x:Name="RamBox" Grid.Column="1" ShowButtonSpinner="False" Width="110" Height="34" Background="#141519" BorderBrush="#2A2B31" CornerRadius="6" Minimum="0" Maximum="65536" Increment="512"
+                    <NumericUpDown x:Name="RamBox" Grid.Column="1" ShowButtonSpinner="False" Width="110" Height="30" Background="#141519" BorderBrush="#2A2B31" CornerRadius="6" Minimum="0" Maximum="65536" Increment="512"
                                    FormatString="0 MB" Margin="14,0,0,0" ValueChanged="RamBox_ValueChanged" />
                   </Grid>
 
@@ -198,8 +198,8 @@
                 <StackPanel Spacing="14">
                   <TextBlock Classes="sectionTitle" Text="INSTANCE SETTINGS" />
                   <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
-                    <TextBox x:Name="NameBox" PlaceholderText="Instance Name" Height="34" VerticalContentAlignment="Center" />
-                    <Button c:Ico.Name="picture" Grid.Column="1" Classes="action" Content="Change icon" Height="34" Margin="8,0,0,0" Click="Icon_Click" />
+                    <TextBox x:Name="NameBox" PlaceholderText="Instance Name" Height="30" VerticalContentAlignment="Center" />
+                    <Button c:Ico.Name="picture" Grid.Column="1" Classes="action" Content="Change icon" Height="30" Margin="8,0,0,0" Click="Icon_Click" />
                   </Grid>
 
                   <Border Height="1" Background="#2A2B31" Margin="0,2" />
@@ -448,7 +448,7 @@
 
           <!-- Controls bar (Kind dropdown, count, sort, categories, search button) -->
           <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto">
-            <ComboBox x:Name="AddContentKindBox" Width="140" Height="34" SelectionChanged="AddContentKind_Changed">
+            <ComboBox x:Name="AddContentKindBox" Width="140" Height="30" SelectionChanged="AddContentKind_Changed">
               <ComboBoxItem Content="Mods" />
               <ComboBoxItem Content="Data Packs" />
               <ComboBoxItem Content="Resource Packs" />
@@ -461,19 +461,19 @@
               <CheckBox x:Name="AddContentHideInstalled" Content="Hide installed" VerticalAlignment="Center" Margin="12,0,0,0" IsCheckedChanged="AddContentHideInstalled_Changed" />
               <CheckBox x:Name="AddContentFavoritesOnly" Content="Favorites" VerticalAlignment="Center" Margin="10,0,0,0" IsCheckedChanged="AddContentFavoritesOnly_Changed" />
             </StackPanel>
-            <ComboBox x:Name="AddContentProvider" SelectedIndex="0" Grid.Column="3" Width="110" Height="34" Margin="8,0,0,0" SelectionChanged="AddContentFilter_Changed">
+            <ComboBox x:Name="AddContentProvider" SelectedIndex="0" Grid.Column="3" Width="110" Height="30" Margin="8,0,0,0" SelectionChanged="AddContentFilter_Changed">
               <ComboBoxItem Content="Modrinth" />
               <ComboBoxItem Content="CurseForge" />
             </ComboBox>
-            <ComboBox x:Name="AddContentSort" SelectedIndex="0" Grid.Column="4" MinWidth="160" Height="34" Margin="8,0,0,0" SelectionChanged="AddContentFilter_Changed">
+            <ComboBox x:Name="AddContentSort" SelectedIndex="0" Grid.Column="4" MinWidth="160" Height="30" Margin="8,0,0,0" SelectionChanged="AddContentFilter_Changed">
               <ComboBoxItem Content="Most downloads" />
               <ComboBoxItem Content="Relevance" />
               <ComboBoxItem Content="Most follows" />
               <ComboBoxItem Content="Newest" />
               <ComboBoxItem Content="Recently updated" />
             </ComboBox>
-            <ComboBox x:Name="AddContentCategory" Grid.Column="5" MinWidth="130" Height="34" Margin="8,0,0,0" SelectionChanged="AddContentFilter_Changed" />
-            <Button c:Ico.Name="search" Grid.Column="6" Classes="action" Content="Search" Height="34" Margin="8,0,0,0" Click="AddContentSearch_Click" />
+            <ComboBox x:Name="AddContentCategory" Grid.Column="5" MinWidth="130" Height="30" Margin="8,0,0,0" SelectionChanged="AddContentFilter_Changed" />
+            <Button c:Ico.Name="search" Grid.Column="6" Classes="action" Content="Search" Height="30" Margin="8,0,0,0" Click="AddContentSearch_Click" />
           </Grid>
         </Grid>
 
@@ -497,7 +497,7 @@
         <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,14">
           <Button c:Ico.Name="arrow-small-left" Classes="action" Content="Back" Height="32" Padding="12,0" Click="ModDetailsBack_Click" />
           <TextBlock x:Name="ModDetailsBreadcrumb" Grid.Column="1" Foreground="#8F919C" FontSize="12.5" VerticalAlignment="Center" Margin="14,0,0,0" />
-          <Button Grid.Column="2" Classes="icon" Width="34" Height="34" Click="ModDetailsBack_Click" c:Ico.Name="cross-small" />
+          <Button Grid.Column="2" Classes="icon" Width="30" Height="30" Click="ModDetailsBack_Click" c:Ico.Name="cross-small" />
         </Grid>
 
         <!-- Mod Details Header (Icon, Title, Byline, Summary, Tags, Action Button) -->

@@ -177,10 +177,10 @@ public partial class ModpacksView : UserControl
     private Control Card(ModpackInstance instance)
     {
         var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto") };
-        row.Children.Add(new Border { Width = 56, Height = 56, CornerRadius = new CornerRadius(8), ClipToBounds = true, Margin = new Thickness(0, 0, 14, 0), Child = Art(instance, 56) });
+        row.Children.Add(new Border { Width = 40, Height = 40, CornerRadius = new CornerRadius(8), ClipToBounds = true, Margin = new Thickness(0, 0, 10, 0), Child = Art(instance, 40) });
 
         var title = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-        title.Children.Add(new TextBlock { Text = instance.Name, FontSize = 16, FontWeight = FontWeight.Bold, Foreground = Brushes.White, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center }.Untranslated());
+        title.Children.Add(new TextBlock { Text = instance.Name, FontSize = 14, FontWeight = FontWeight.Bold, Foreground = Brushes.White, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center }.Untranslated());
         bool running = _running.ContainsKey(instance.Id), launching = _launching.ContainsKey(instance.Id);
         if (running) title.Children.Add(Chip("Running", "good"));
         title.Children.Add(Chip("MC " + instance.McVersion));
@@ -188,7 +188,7 @@ public partial class ModpacksView : UserControl
         int mods = Modpacks.Mods(instance).Count(m => m.Enabled);
         title.Children.Add(Chip(mods == 1 ? "1 mod" : $"{mods} mods"));
         if (instance.ModSyncHost != null) title.Children.Add(Chip("Friend's world", "accent"));
-        var text = new StackPanel { Spacing = 4, VerticalAlignment = VerticalAlignment.Center };
+        var text = new StackPanel { Spacing = 1, VerticalAlignment = VerticalAlignment.Center };
         text.Children.Add(title);
         string played = instance.LastPlayedUtc is { } at ? "Played " + RelativeTime(at) : "Never played";
         text.Children.Add(new TextBlock { Classes = { "muted" }, Text = $"{Byline(instance)}  ·  {played}", TextTrimming = TextTrimming.CharacterEllipsis }.Untranslated(instance.Author is { Length: > 0 }));
@@ -198,14 +198,14 @@ public partial class ModpacksView : UserControl
         var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0) };
         var play = new Button
         {
-            Classes = { "launch" }, Content = launching ? "Cancel" : running ? "Running" : "Play", MinWidth = 104, Height = 34,
+            Classes = { "launch" }, Content = launching ? "Cancel" : running ? "Running" : "Play", MinWidth = 96, Height = 30,
             HorizontalContentAlignment = HorizontalAlignment.Center, Foreground = Brushes.White, FontWeight = FontWeight.Bold,
             IsEnabled = !_busy.Contains(instance.Id) && (!running || Host?.ModpackSettings.AllowMultiInstance == true)
         };
         Ico.SetName(play, launching ? "cross" : "play");
         AutomationProperties.SetName(play, $"Play {instance.Name}");
         play.Click += async (_, e) => { e.Handled = true; await PlayAsync(instance, retry: false); };
-        var manage = new Button { Classes = { "action" }, Content = "Manage", Height = 34 };
+        var manage = new Button { Classes = { "action" }, Content = "Manage", Height = 30 };
         Ico.SetName(manage, "settings");
         manage.Click += (_, e) => { e.Handled = true; OpenManage(instance); };
         actions.Children.Add(play);
@@ -213,7 +213,7 @@ public partial class ModpacksView : UserControl
         Grid.SetColumn(actions, 2);
         row.Children.Add(actions);
 
-        var card = new Border { Classes = { "card", "interactive" }, Padding = new Thickness(12), Cursor = new Cursor(StandardCursorType.Hand), Child = row };
+        var card = new Border { Classes = { "card", "interactive" }, Padding = new Thickness(10, 6), Cursor = new Cursor(StandardCursorType.Hand), Child = row };
         AutomationProperties.SetName(card, instance.Name);
         card.PointerReleased += (_, e) => { if (e.InitialPressMouseButton == MouseButton.Left) OpenManage(instance); };
         return card;
@@ -1087,7 +1087,7 @@ public partial class ModpacksView : UserControl
         _screenshotsCountShown = 60;
         LibraryPanel.IsVisible = false;
         ManagePanel.IsVisible = true;
-        ManageArt.Child = Art(instance, 82);
+        ManageArt.Child = Art(instance, 64);
         ManageTitle.Text = instance.Name;
         ManageByline.Text = Byline(instance);
         ManageVersionText.Text = string.IsNullOrEmpty(instance.PackVersion) ? (instance.Source != null ? instance.Source.VersionId : "") : $"v{instance.PackVersion}";

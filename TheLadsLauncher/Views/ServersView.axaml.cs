@@ -35,7 +35,7 @@ public partial class ServersView : UserControl
     private const string CopyIcon = "copy", TrashIcon = "trash", UpIcon = "angle-small-up", DownIcon = "angle-small-down", PlusIcon = "plus",
         CheckIcon = "check", CloseIcon = "cross-small", StarIcon = "star";
 
-    private const double TileMinWidth = 400, Gap = 12;
+    private const double TileMinWidth = 360, Gap = 8;
     private static readonly string[] SortNames = { "Most popular", "Most players", "Name" };
 
     /// <summary>One server's card (a saved row or a Browse tile) and the controls its status fills in.</summary>
@@ -175,7 +175,7 @@ public partial class ServersView : UserControl
         grid.Children.Add(status);
         Grid.SetColumn(actions, 4);
         grid.Children.Add(actions);
-        card.Root = new Border { Child = grid, Padding = new Thickness(12, 10) };
+        card.Root = new Border { Child = grid, Padding = new Thickness(10, 6) };
         card.Root.Classes.AddRange(new[] { "card", "server" });
         if (storedIcon != null) SetIcon(card, storedIcon);
         card.StatusTask = ShowStatusAsync(card);
@@ -185,7 +185,7 @@ public partial class ServersView : UserControl
     private ServerCard CreateTile(KnownServer server)
     {
         var card = new ServerCard(server.Name, server.Address, server);
-        card.Add = new Button { Classes = { "action" }, Height = 32, Padding = new Thickness(12, 0), VerticalAlignment = VerticalAlignment.Center };
+        card.Add = new Button { Classes = { "action" }, Height = 28, Padding = new Thickness(10, 0), VerticalAlignment = VerticalAlignment.Center };
         card.Add.Click += async (_, _) =>
         {
             if (Selected is not { } target) return;
@@ -202,20 +202,20 @@ public partial class ServersView : UserControl
         Grid.SetColumn(status, 2);
         top.Children.Add(status);
         var motd = MotdHost(card);
-        motd.Margin = new Thickness(0, 12, 0, 0);
+        motd.Margin = new Thickness(0, 8, 0, 0);
         card.VersionChip = Chip("", null);
         card.VersionChip.IsVisible = false;
         card.VersionChip.Child!.Untranslated();
         var chips = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center, ClipToBounds = true };
         chips.Children.Add(Chip(server.Category, "accent"));
         chips.Children.Add(card.VersionChip);
-        var bottom = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(0, 12, 0, 0) };
+        var bottom = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(0, 8, 0, 0) };
         bottom.Children.Add(chips);
         Grid.SetColumn(card.Add, 1);
         bottom.Children.Add(card.Add);
         var stack = new StackPanel();
         stack.Children.AddRange(new Control[] { top, motd, bottom });
-        card.Root = new Border { Child = stack, Padding = new Thickness(14), Margin = new Thickness(0, 0, Gap, Gap) };
+        card.Root = new Border { Child = stack, Padding = new Thickness(10), Margin = new Thickness(0, 0, Gap, Gap) };
         card.Root.Classes.AddRange(new[] { "card", "server" });
         SetMotdText(card, server.Description); // the curated blurb until the server's own MOTD arrives
         card.Skeleton.IsVisible = false;
