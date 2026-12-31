@@ -159,7 +159,7 @@ final class NativeMenuAccessProbe {
         PauseScreen pause = new PauseScreen(true);
         mc.setScreen(pause);
         try {
-            String multiplayer = Component.translatable("menu.multiplayer").getString();
+            String multiplayer = "Server List";
             check(button(pause, "Lads Client") != null && button(pause, multiplayer) != null, "the pause menu has the Lads Client and Multiplayer rows");
             button(pause, "Lads Client").onPress(null);
             check(mc.screen instanceof LadsSettingsScreen12111, "Lads Client opens the Lads menu");
@@ -454,7 +454,7 @@ final class NativeMenuAccessProbe {
             check(pause.children().stream().noneMatch(child -> child instanceof AbstractStringWidget), "the Lads logo replaces the Game Menu caption");
             check(pause.children().stream().noneMatch(child -> child.getClass().getName().startsWith("gg.essential.")),
                 "Essential's pause widgets are relocated, not drawn over the Lads grid");
-            check(button(pause, "Lads Client") != null && button(pause, Component.translatable("menu.multiplayer").getString()) != null,
+            check(button(pause, "Lads Client") != null && button(pause, "Server List") != null,
                 "the Lads Client and Multiplayer rows survive the relayout");
             check(!FlashbackScreens.available() || button(pause, "Replays") != null, "the pause menu has Replays with Flashback installed");
             apart(pause, "pause");

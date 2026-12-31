@@ -41,7 +41,7 @@ public abstract class GuiIngameMenuMixin extends GuiScreen implements LadsPauseB
     private void ladsAddPauseButtons(CallbackInfo ci) {
         ladsButton = new GuiButton(LADS_BUTTON_ID, width / 2 - 100, height / 4 + 144 - 16, "Lads Client");
         buttonList.add(ladsButton);
-        ladsMultiplayerButton = new GuiButton(LADS_BUTTON_ID + 4, width / 2 - 100, height / 4 + 168 - 16, I18n.format("menu.multiplayer"));
+        ladsMultiplayerButton = new GuiButton(LADS_BUTTON_ID + 4, width / 2 - 100, height / 4 + 168 - 16, "Server List");
         buttonList.add(ladsMultiplayerButton);
         ladsFriendsButton = new GuiButton(LADS_BUTTON_ID + 9, width / 2 - 100, height / 4 + 168 - 16, friendsButtonText());
         buttonList.add(ladsFriendsButton);

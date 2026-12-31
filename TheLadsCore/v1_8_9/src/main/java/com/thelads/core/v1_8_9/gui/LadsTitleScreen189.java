@@ -41,7 +41,7 @@ public final class LadsTitleScreen189 {
     private GuiMainMenu screen;
     private List<GuiButton> buttons;
     private GuiButton ladsButton, cosmeticsButton, friendsButton, moreButton, screenshotsButton, switchVersionButton, replaysButton, networkButton;
-    private CompactButton189 switchButton, fullscreenButton, languageButton, layoutToggle, panoramaButton, updateButton;
+    private CompactButton189 switchButton, fullscreenButton, languageButton, updateButton;
     private TitleNoir.Layout noirLayout;
     private boolean legacyMode;
     private java.lang.reflect.Method skybox;
@@ -75,8 +75,6 @@ public final class LadsTitleScreen189 {
         placed.add(switchButton);
         placed.add(fullscreenButton);
         placed.add(languageButton);
-        placed.add(layoutToggle);
-        if (panoramaButton.visible) placed.add(panoramaButton);
         if (updateButton.visible) placed.add(updateButton);
         return placed;
     }
@@ -143,13 +141,10 @@ public final class LadsTitleScreen189 {
         buttons.add(fullscreenButton = CompactButton189.fullscreen(LADS_ID + 3, screen.width));
         buttons.add(languageButton = new CompactButton189(LADS_ID + 5, screen.width - 50, 6, 20, 20, "Language", () -> "globe",
             () -> Minecraft.getMinecraft().displayGuiScreen(new GuiLanguage(title, Minecraft.getMinecraft().gameSettings, Minecraft.getMinecraft().getLanguageManager()))));
-        buttons.add(layoutToggle = new CompactButton189(LADS_ID + 7, 0, 6, 20, 20, TitleScreenTheme.layoutToggleLabel(), () -> "layout", this::openLayoutList));
-        buttons.add(panoramaButton = new CompactButton189(LADS_ID + 9, 0, 6, 20, 20, TitleScreenTheme.CHANGE_PANORAMA, () -> "mountain", this::openPanoramaList));
         buttons.add(updateButton = new CompactButton189(LADS_ID + 11, 0, 6, 20, 20, TitleScreenTheme.UPDATE, () -> "refresh",
             () -> com.thelads.core.client.LauncherUpdate.press(() -> Minecraft.getMinecraft().shutdown())));
         updateButton.visible = false;
         com.thelads.core.client.title.TitleOverlay.reset(); // the Panorama list and the chat sidebar start closed
-        com.thelads.core.client.title.TitleOverlay.enableChat();
 
         lastFrame = 0;
     }
@@ -169,7 +164,7 @@ public final class LadsTitleScreen189 {
         if (!switched && layout != null && layoutWidth == targetW && layoutHeight == targetH && seen.equals(buttons)) return;
         main.clear();
         for (GuiButton button : new ArrayList<>(buttons)) {
-            if (button == switchButton || button == fullscreenButton || button == languageButton || button == layoutToggle || button == panoramaButton || button == updateButton) continue;
+            if (button == switchButton || button == fullscreenButton || button == languageButton || button == updateButton) continue;
             if (button == ladsButton || button == cosmeticsButton || button == friendsButton || button == moreButton || button == screenshotsButton
                 || button == switchVersionButton || button == replaysButton || button == networkButton
                 || vanilla(button, 1, 11, 2, 0, 4, 6)) main.add(button);
@@ -181,10 +176,18 @@ public final class LadsTitleScreen189 {
                 } else if (!extras.contains(button)) extras.add(button);
             }
         }
+        if (extras.isEmpty()) { // nothing in it: no More button
+            main.remove(moreButton);
+            buttons.remove(moreButton);
+        } else if (!main.contains(moreButton)) {
+            main.add(moreButton);
+            buttons.add(moreButton);
+        }
         main.sort(Comparator.comparingInt(this::order));
+        int heroCount = (int) main.stream().filter(button -> order(button) <= 4).count(); // the rest are icon buttons
         int networkIndex = main.indexOf(networkButton);
         layout = TitleScreenTheme.layout(targetW, targetH, main.size(), networkIndex);
-        noirLayout = legacy ? null : TitleNoir.layout(targetW, targetH, main.size(), networkIndex);
+        noirLayout = legacy ? null : TitleNoir.layout(targetW, targetH, heroCount, main.size() - heroCount, networkIndex);
         layoutWidth = targetW;
         layoutHeight = targetH;
 
@@ -200,15 +203,8 @@ public final class LadsTitleScreen189 {
         int languageX = TitleScreenTheme.languageX(targetW, fullscreenWidth);
         place(languageButton, languageX, 6, 20, 20, ms);
         net.minecraft.client.gui.FontRenderer font = Minecraft.getMinecraft().fontRendererObj;
-        int toggleWidth = TitleScreenTheme.layoutToggleWidth(targetW, font.getStringWidth(TitleScreenTheme.LAYOUT));
-        layoutToggle.displayString = TitleScreenTheme.layoutToggleLabel();
-        place(layoutToggle, languageX - TitleScreenTheme.HEADER_GAP - toggleWidth, 6, toggleWidth, 20, ms);
-        int panoramaWidth = TitleScreenTheme.panoramaButtonWidth(targetW, font.getStringWidth(TitleScreenTheme.CHANGE_PANORAMA), legacyMode);
-        int panoramaX = languageX - 2 * TitleScreenTheme.HEADER_GAP - toggleWidth - panoramaWidth;
-        place(panoramaButton, panoramaX, 6, panoramaWidth, 20, ms);
-        panoramaButton.visible = TitleScreenModule.panorama();
         int updateWidth = TitleScreenTheme.panoramaButtonWidth(targetW, font.getStringWidth(TitleScreenTheme.UPDATE), legacyMode);
-        place(updateButton, TitleScreenTheme.updateButtonX(panoramaX, panoramaWidth, panoramaButton.visible, updateWidth), 6, updateWidth, 20, ms);
+        place(updateButton, TitleScreenTheme.updateButtonX(languageX, updateWidth), 6, updateWidth, 20, ms);
 
         seen.clear();
         seen.addAll(buttons);
@@ -223,21 +219,21 @@ public final class LadsTitleScreen189 {
         return noirLayout != null ? noirLayout.buttons() : layout.buttons();
     }
 
-    private int order(GuiButton button) {
-        if (button == networkButton) return 1; // after Multiplayer: the stable sort keeps the vanilla button (added first) ahead
-        if (button == ladsButton) return 2;
-        if (button == cosmeticsButton) return 4;
+    private int order(GuiButton button) { // up to 4: the full-width buttons
+        if (button == networkButton) return 2;
+        if (button == ladsButton) return 3;
         if (button == friendsButton) return 5;
+        if (button == cosmeticsButton) return 6;
+        if (button == screenshotsButton) return 7;
         if (button == replaysButton) return 8;
-        if (button == moreButton) return 9;
-        if (button.id == 4) return 10; // Quit Game
-        if (button == switchVersionButton) return 11;
+        if (button == switchVersionButton) return 10;
         switch (button.id) {
             case 1: case 11: return 0;
             case 2: return 1;
-            case 6: return 3; // Forge's Mods
-            case 0: return 5;
-            default: return button == screenshotsButton ? 6 : 11;
+            case 0: return 4;
+            case 6: return 9; // Forge's Mods
+            case 4: return 12; // Quit Game
+            default: return 11; // More
         }
     }
 
@@ -338,7 +334,7 @@ public final class LadsTitleScreen189 {
             try {
                 GlStateManager.scale(ms, ms, 1.0f);
 
-                GuiLadsAdapter g = new GuiLadsAdapter(mc.fontRendererObj, targetW, targetH);
+                GuiLadsAdapter g = new CanvasAdapter(mc.fontRendererObj, targetW, targetH, ms); // the logo's shine is cut in layout pixels
                 String version = "1.8.9" + (mc.isDemo() ? " Demo" : "");
                 switchBox = noirLayout != null
                     ? TitleNoir.renderBackdrop(g, noirLayout, mc.getSession().getUsername(), version, true, seconds)
@@ -353,6 +349,11 @@ public final class LadsTitleScreen189 {
                     TitleExtrasScreen189.drawButtonAt(g, button, rect.x(), rect.y(), rect.width(), rect.height(),
                         label(button), icon(button), vanilla(button, 1), scaledMouseX, scaledMouseY, elapsed);
                 }
+                for (int i = 0; noirLayout != null && i < main.size(); i++) {
+                    TitleScreenTheme.Rect rect = rects().get(i);
+                    if (scaledMouseX >= rect.x() && scaledMouseY >= rect.y() && scaledMouseX < rect.x() + rect.width() && scaledMouseY < rect.y() + rect.height())
+                        TitleNoir.renderIconTooltip(g, noirLayout, i, label(main.get(i)));
+                }
             } finally {
                 GlStateManager.popMatrix();
             }
@@ -362,8 +363,6 @@ public final class LadsTitleScreen189 {
             switchButton.drawButton(mc, event.mouseX, event.mouseY, ms);
             fullscreenButton.drawButton(mc, event.mouseX, event.mouseY, ms);
             if (languageButton != null) languageButton.drawButton(mc, event.mouseX, event.mouseY, ms);
-            layoutToggle.drawButton(mc, event.mouseX, event.mouseY, ms);
-            if (panoramaButton.visible) panoramaButton.drawButton(mc, event.mouseX, event.mouseY, ms);
             if (updateButton.visible) updateButton.drawButton(mc, event.mouseX, event.mouseY, ms);
             GlStateManager.pushMatrix();
             try {
@@ -415,7 +414,7 @@ public final class LadsTitleScreen189 {
         else if (event.button == networkButton)
             PauseMultiplayer189.joinNetwork(new GuiMultiplayer(screen));
         else if (event.button.id == 4) mc.displayGuiScreen(new QuitConfirmScreen189(screen));
-        else if (event.button == switchButton || event.button == fullscreenButton || event.button == languageButton || event.button == layoutToggle || event.button == panoramaButton || event.button == updateButton) ((CompactButton189) event.button).press();
+        else if (event.button == switchButton || event.button == fullscreenButton || event.button == languageButton || event.button == updateButton) ((CompactButton189) event.button).press();
         else return;
         if (clicked) event.button.playPressSound(mc.getSoundHandler());
         event.setCanceled(true);
@@ -476,21 +475,11 @@ public final class LadsTitleScreen189 {
         }
     }
 
-    /** QA scripts: the Layout button pressed. */
-    public void qaOpenLayoutList() { openLayoutList(); }
-
-    /** The Layout button: its Legacy / New list opens under it. */
-    private void openLayoutList() {
+    /** QA scripts: the Legacy / New list, opened under the language button. */
+    public void qaOpenLayoutList() {
         float ms = matrixScale();
-        com.thelads.core.client.title.TitleOverlay.openLayout(Math.round(layoutToggle.xPosition / ms), Math.round(layoutToggle.yPosition / ms),
-            Math.round(layoutToggle.width / ms), Math.round(layoutToggle.height / ms));
-    }
-
-    /** The Panorama button: its list opens under it (the button's place in layout pixels). */
-    private void openPanoramaList() {
-        float ms = matrixScale();
-        com.thelads.core.client.title.TitleOverlay.openPanorama(Math.round(panoramaButton.xPosition / ms), Math.round(panoramaButton.yPosition / ms),
-            Math.round(panoramaButton.width / ms), Math.round(panoramaButton.height / ms));
+        com.thelads.core.client.title.TitleOverlay.openLayout(Math.round(languageButton.xPosition / ms), Math.round(languageButton.yPosition / ms),
+            Math.round(languageButton.width / ms), Math.round(languageButton.height / ms));
     }
 
     /** The title's adapter under its layout scale: a scissor given in layout pixels is cut in GUI pixels. */

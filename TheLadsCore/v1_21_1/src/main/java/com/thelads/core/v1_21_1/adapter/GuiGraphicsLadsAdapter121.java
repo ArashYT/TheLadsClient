@@ -32,6 +32,7 @@ public class GuiGraphicsLadsAdapter121 implements LadsGraphics {
     private static final EquipmentSlot[] WORN = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     private final GuiGraphics guiGraphics;
     private final Font font;
+    private float scissorScale = 1;
     private static volatile Object metricsEpoch = new Object();
     private static Font metricsFont;
 
@@ -55,6 +56,11 @@ public class GuiGraphicsLadsAdapter121 implements LadsGraphics {
 
     public GuiGraphicsLadsAdapter121(GuiGraphics guiGraphics) {
         this(guiGraphics, Minecraft.getInstance().font);
+    }
+
+    /** For drawing under a scaled pose: this version cuts a scissor in GUI pixels, whatever the pose. */
+    public void setScissorScale(float scale) {
+        scissorScale = scale;
     }
 
     public GuiGraphics getVanilla() {
@@ -545,7 +551,7 @@ public class GuiGraphicsLadsAdapter121 implements LadsGraphics {
 
     @Override
     public void enableScissor(int minX, int minY, int maxX, int maxY) {
-        guiGraphics.enableScissor(minX, minY, maxX, maxY);
+        guiGraphics.enableScissor(Math.round(minX * scissorScale), Math.round(minY * scissorScale), Math.round(maxX * scissorScale), Math.round(maxY * scissorScale));
     }
 
     @Override

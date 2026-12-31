@@ -162,7 +162,7 @@ public final class TitleScreenTheme {
                 scaledText(g, "THE", brandX, brandY, 2.4f, TEXT);
                 scaledText(g, "LADS", brandX - 1, brandY + 27, 4.6f, TEXT);
                 g.drawText("C L I E N T", brandX + 2, brandY + 76, ACCENT);
-                g.drawText(TAGLINE, brandX + 2, brandY + 101, MUTED);
+                if (com.thelads.core.config.PackProfile.active()) g.drawText(TAGLINE, brandX + 2, brandY + 101, MUTED);
                 g.popPose();
             }
             int panelBottom = l.buttons().isEmpty() ? l.menuY() + 40 : l.buttons().get(l.buttons().size() - 1).y() + l.buttons().get(l.buttons().size() - 1).height();
@@ -176,7 +176,7 @@ public final class TitleScreenTheme {
                 (l.menuWidth() - 28f) / Math.max(1, g.textWidth("THE LADS")),
                 (h < 220 ? 21f : 23f) / g.fontHeight()));
             scaledText(g, "THE LADS", brandX + 27, brandY - 1, brandScale, TEXT);
-            if (h >= 220) g.drawText(fit(g, "C L I E N T  /  " + TAGLINE.toUpperCase(java.util.Locale.ROOT), l.menuWidth() - 28), brandX + 28, brandY + 23, MUTED);
+            if (h >= 220) g.drawText(fit(g, com.thelads.core.config.PackProfile.active() ? "C L I E N T  /  " + TAGLINE.toUpperCase(java.util.Locale.ROOT) : "C L I E N T", l.menuWidth() - 28), brandX + 28, brandY + 23, MUTED);
         }
         g.fill(16, h - 29, w - 16, h - 28, LadsPalette.pack(0x2933224A, 0x2944202A));
         String build = com.thelads.core.LadsVersion.clientName() + " (" + version + ")";
@@ -189,59 +189,63 @@ public final class TitleScreenTheme {
     }
 
     static final String LOGO_GLOW = com.thelads.core.config.PackProfile.active() ? "/assets/theladscore/logo/lads_client_2line_glow_sunflower.png" : "/assets/theladscore/logo/lads_client_2line_glow.png", LEGACY_LOGO_GLOW = com.thelads.core.config.PackProfile.active() ? LOGO_GLOW : "/assets/theladscore/logo/lads_client_1line_glow.png";
-    private static final double GLOW_SWEEP = 3.2, GLOW_PERIOD = 8.5; // seconds: one top-left to bottom-right pass, then the pause
+    /** The sheen's nested bands, widest first, as shares of its whole width. */
+    private static final double[] GLOW_LAYERS = {1, .7, .45, .25};
+    private static final double GLOW_SWEEP = 1.6, GLOW_PERIOD = 5; // seconds: one top-left to bottom-right pass, then the pause
 
     /**
-     * A very faint, slightly brighter red band sweeping slowly across the logo from its top-left to its bottom-right, then a pause. The glow
-     * picture holds only the logo's own pixels (low alpha), so the band shows on the letters and nowhere else. Frame-time (nanoTime) based.
+     * A bright diagonal sheen sweeping across the logo from its top-left to its bottom-right, then a pause. The glow picture holds only the
+     * logo's own pixels (low alpha), so the band shows on the letters and nowhere else; it is drawn again in ever narrower bands, which
+     * stack up to a bright core with soft edges. Frame-time (nanoTime) based.
      */
     static void logoGlow(LadsGraphics g, String glow, int x, int y, int width, int height) {
         double t = (System.nanoTime() / 1e9) % GLOW_PERIOD / GLOW_SWEEP;
         if (t >= 1 || width < 8 || height < 4) return;
         double eased = t * t * (3 - 2 * t), reach = width + height, band = Math.max(8, reach * .22);
         double centre = -band + (reach + 2 * band) * eased; // the band's x + y position
-        int steps = Math.max(1, Math.min(height, 24)); // horizontal strips follow the diagonal edge: each is clipped to its slice of the band
+        int layers = com.thelads.core.config.PackProfile.active() ? 1 : GLOW_LAYERS.length; // the purple glow picture is near opaque: one pass is bright already
+        int steps = Math.max(1, Math.min(height, 16)); // horizontal strips follow the diagonal edge: each is clipped to its slice of the band
         for (int i = 0; i < steps; i++) {
             int y0 = y + height * i / steps, y1 = y + height * (i + 1) / steps;
             double mid = (y0 + y1) / 2.0 - y;
-            int left = (int) Math.round(x + centre - band / 2 - mid), right = (int) Math.round(x + centre + band / 2 - mid);
-            left = Math.max(x, left);
-            right = Math.min(x + width, right);
-            if (right <= left) continue;
-            g.enableScissor(left, y0, right, y1);
-            g.drawImage(glow, x, y, width, height);
-            g.disableScissor();
+            for (int layer = 0; layer < layers; layer++) {
+                double half = band / 2 * GLOW_LAYERS[layer];
+                int left = Math.max(x, (int) Math.round(x + centre - half - mid)), right = Math.min(x + width, (int) Math.round(x + centre + half - mid));
+                if (right <= left) continue;
+                g.enableScissor(left, y0, right, y1);
+                for (int draw = 0; draw <= layer / 2; draw++) g.drawImage(glow, x, y, width, height);
+                g.disableScissor();
+            }
         }
     }
 
     /** The pre-1.13.3 one-line logo left of the legacy layout's menu panel, its width from Logo Scale within the room. False: the version could not draw it (the text artwork instead). */
     private static boolean wideLogo(LadsGraphics g, Layout l, int left) {
-        int roomWidth = l.menuX() - 28 - left, top = 30, roomHeight = l.height() - 34 - top; // the panel; the header; the account line
-        int width = Math.min(legacyLogoWidth(roomWidth, roomHeight - 14), Math.round(260 * com.thelads.core.modules.TitleScreenModule.logoScale())), height = legacyLogoHeight(width);
-        int x = left + (roomWidth - width) / 2, y = top + (roomHeight - height - 14) / 2;
+        int roomWidth = l.menuX() - 28 - left, top = 30, tag = com.thelads.core.config.PackProfile.active() ? 14 : 0, roomHeight = l.height() - 34 - top; // the panel; the header; the account line
+        int width = Math.min(legacyLogoWidth(roomWidth, roomHeight - tag), Math.round(260 * com.thelads.core.modules.TitleScreenModule.logoScale())), height = legacyLogoHeight(width);
+        int x = left + (roomWidth - width) / 2, y = top + (roomHeight - height - tag) / 2;
         if (!g.drawImage(LEGACY_LOGO, x, y, width, height)) return false;
         logoGlow(g, LEGACY_LOGO_GLOW, x, y, width, height);
-        g.drawCenteredText(TAGLINE, x + width / 2, y + height + 5, MUTED);
+        if (tag > 0) g.drawCenteredText(TAGLINE, x + width / 2, y + height + 5, MUTED);
         TitleSplash.draw(g, x, y, width, height, left, l.menuX() - 4);
         return true;
     }
 
-    /** Left edge of the title's top-right control row in the legacy layout (icon Panorama and Update, labelled Layout, globe, fullscreen). */
-    public static int headerLeft(int screenWidth, int layoutLabelWidth, boolean panoramaShown, boolean updateShown) {
-        int left = languageX(screenWidth, HEADER_SIZE) - HEADER_GAP - layoutToggleWidth(screenWidth, layoutLabelWidth);
-        if (panoramaShown) left -= HEADER_GAP + HEADER_SIZE;
+    /** Left edge of the title's top-right control row in the legacy layout (Update while there is one, globe, fullscreen). */
+    public static int headerLeft(int screenWidth, boolean updateShown) {
+        int left = languageX(screenWidth, HEADER_SIZE);
         if (updateShown) left -= HEADER_GAP + HEADER_SIZE;
         return left;
     }
 
-    /** The narrow legacy logo box {x, y, width, height, under, beside}: centred over the menu, and pushed below the control row (never over it) when it would reach it. */
+    /** The narrow legacy logo box {x, y, width, height, under, beside}: centred over the menu, and pushed below the control row (never over it) when it would reach it. {@code taglineWidth}: 0 for no tagline. */
     public static int[] narrowLogoBox(int sw, int sh, int menuY, int menuWidth, int taglineWidth, float scale, int toolbarLeft) {
         int top = 4;
         int[] box = null;
         for (int pass = 0; pass < 2; pass++) {
-            int room = menuY - 4 - top, logoRoom = room >= 36 ? room - 14 : room;
+            int room = menuY - 4 - top, logoRoom = taglineWidth > 0 && room >= 36 ? room - 14 : room;
             int width = Math.max(1, Math.round(legacyLogoWidth(menuWidth, logoRoom) * Math.min(1f, scale))), height = legacyLogoHeight(width);
-            boolean under = room - height >= 14, beside = !under && sh >= 220 && width + 8 + taglineWidth <= menuWidth;
+            boolean under = taglineWidth > 0 && room - height >= 14, beside = taglineWidth > 0 && !under && sh >= 220 && width + 8 + taglineWidth <= menuWidth;
             int x = (sw - width - (beside ? 8 + taglineWidth : 0)) / 2, y = top + (room - height - (under ? 14 : 0)) / 2;
             if (pass == 1 && width < 24) break; // no room under the row: keep the first box
             box = new int[] {x, y, width, height, under ? 1 : 0, beside ? 1 : 0};
@@ -253,8 +257,8 @@ public final class TitleScreenTheme {
 
     /** The pre-1.13.3 one-line logo over the legacy layout's narrow menu, the tagline under it or, where only a row fits, beside it. False: the version could not draw it. */
     private static boolean narrowLogo(LadsGraphics g, Layout l) {
-        int left = headerLeft(l.width(), g.textWidth(LAYOUT), com.thelads.core.modules.TitleScreenModule.panoramaButton(), com.thelads.core.client.LauncherUpdate.available() != null);
-        int text = g.textWidth(TAGLINE);
+        int left = headerLeft(l.width(), com.thelads.core.client.LauncherUpdate.available() != null);
+        int text = com.thelads.core.config.PackProfile.active() ? g.textWidth(TAGLINE) : 0;
         int[] b = narrowLogoBox(l.width(), l.height(), l.menuY(), l.menuWidth(), text, com.thelads.core.modules.TitleScreenModule.logoScale(), left);
         int x = b[0], y = b[1], width = b[2], height = b[3];
         if (!g.drawImage(LEGACY_LOGO, x, y, width, height)) return false;
@@ -470,11 +474,11 @@ public final class TitleScreenTheme {
     }
 
     /** The Update button, shown only while the launcher has an update ready (LauncherUpdate): as wide as panoramaButtonWidth makes its
-     *  label, left of Panorama or in its place when that is hidden. */
+     *  label, left of the language globe. */
     public static final String UPDATE = "Update", UPDATE_TOOLTIP = "Update The Lads Client: the game closes, updates and starts again";
 
-    public static int updateButtonX(int panoramaX, int panoramaWidth, boolean panoramaShown, int width) {
-        return (panoramaShown ? panoramaX - HEADER_GAP : panoramaX + panoramaWidth) - width;
+    public static int updateButtonX(int languageX, int width) {
+        return languageX - HEADER_GAP - width;
     }
 
     /** The pause menu's button icons: their size and gap to the label, centred together with it. */
@@ -640,6 +644,26 @@ public final class TitleScreenTheme {
                 g.fill(x + 2, y + 5, x + 7, y + 7, c);
                 g.fill(x + 1, y + 7, x + 3, y + 9, c);
                 g.fill(x + 6, y + 7, x + 8, y + 9, c);
+            }
+            case "record" -> { // always red, as on every recorder
+                for (int row = 0; row < size; row++) {
+                    double dy = row + .5 - size / 2.0;
+                    int half = (int) Math.round(Math.sqrt(size * size / 4.0 - dy * dy)), middle = x + size / 2;
+                    g.fill(middle - half, y + row, middle + half, y + row + 1, 0xFFFF3B55);
+                }
+            }
+            case "stop" -> g.fill(x + 1, y + 1, x + size - 1, y + size - 1, c);
+            case "pause" -> {
+                int bar = Math.max(2, size * 3 / 10);
+                g.fill(x + 1, y + 1, x + 1 + bar, y + size - 1, c);
+                g.fill(x + size - 1 - bar, y + 1, x + size - 1, y + size - 1, c);
+            }
+            case "close" -> {
+                for (int i = 1; i < size - 1; i++) {
+                    int a = Math.min(i, size - 3);
+                    g.fill(x + a, y + i, x + a + 2, y + i + 1, c);
+                    g.fill(x + size - 2 - a, y + i, x + size - a, y + i + 1, c);
+                }
             }
             default -> {
                 for (int row = 0; row < 2; row++) for (int col = 0; col < 2; col++)
