@@ -230,8 +230,12 @@ public final class TitleNoir {
      * Where the logo goes: at Title Scale 1 it fills the rail or the height above the buttons, centred over them with room for the
      * tagline when it fits; more may leave the rail, as far as the header and the buttons allow.
      */
+    /** The share of the room the logo takes at Title Scale 1. */
+    private static final float LOGO_FIT = .85f;
+
     public static Rect logoBox(Layout l, float titleScale) {
         int x = 12, inner = l.railWidth() - x - 10, room = l.wordRoom();
+        titleScale *= LOGO_FIT;
         int width = Math.round(Math.min(TitleScreenTheme.logoWidth(inner, room) * titleScale, TitleScreenTheme.logoWidth(Math.max(inner, l.width() - 150 - x), room)));
         int height = TitleScreenTheme.logoHeight(width), text = room - height >= 14 ? 14 : 0;
         return new Rect(x + Math.max(0, (inner - width) / 2), l.wordY() + (room - height - text) / 2, width, height);
@@ -249,6 +253,7 @@ public final class TitleNoir {
                 int heartX = center + g.textWidth(TitleScreenTheme.TAGLINE) / 2 + 3;
                 if (heartX + 8 < l.railWidth()) SunflowerDecor.heart(g, heartX, y, 8);
             }
+            TitleSplash.draw(g, logo.x(), logo.y(), logo.width(), logo.height(), 2, Math.max(l.railWidth() - 2, logo.x() + logo.width()));
             return;
         }
         // The version cannot draw pictures or the logo cannot be read: the voxel wordmark.

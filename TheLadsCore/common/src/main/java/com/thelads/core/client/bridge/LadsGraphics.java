@@ -36,6 +36,9 @@ public interface LadsGraphics {
 
     void scale(float sx, float sy);
 
+    /** Turns the pose by {@code degrees}, clockwise on screen. */
+    default void rotate(float degrees) {}
+
     void enableScissor(int minX, int minY, int maxX, int maxY);
 
     void disableScissor();
