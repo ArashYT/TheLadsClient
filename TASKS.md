@@ -55,4 +55,6 @@ M2. [x] Media view: png/static shown, animated webp streamed frame by frame (no 
 M3. [x] ReleaseNotesWindow: current version's media under the highlights, old notes' media inline, loaded on expand
 M4. [x] Build + launcher tests green; decode speed and memory measured on the biggest clip (1.17.5/emotes.webp)
 M5. [x] Legion: launcher window seen with a picture and a playing clip, old note too
-M6. [ ] Merge, dev launcher to arash-legion + arash-pc, cleanup
+M6. [x] Merge, dev launcher to arash-legion + arash-pc, cleanup
+M7. [x] 1.17.57: version + note, release-candidate dev build on Legion, 60 fps clip of the notes window (mp4 + webp) on patch-media and bot images
+M8. [ ] 1.17.57: merge, tag, CI, sign, publish, bot note, site version; dev launcher 1.17.57 on arash-legion + arash-pc; cleanup
