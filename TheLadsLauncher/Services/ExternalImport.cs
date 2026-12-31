@@ -13,7 +13,7 @@ public static class ExternalImport
 
     /// <summary>A new modpack with <paramref name="source"/>'s game folder (mods, config, worlds, packs, options), version, loader and
     /// memory. instance.json is written last, so a copy that did not finish is never listed; one that fails or is cancelled is removed.</summary>
-    public static ModpackInstance Import(string dataDirectory, ExternalInstance source, Action<string>? status, CancellationToken token)
+    public static ModpackInstance Import(string dataDirectory, ExternalInstance source, Action<string>? status, CancellationToken token, bool? ladsCore = null)
     {
         if (ExternalInstances.DirectLaunchProblem(source) is { } problem)
             throw new InvalidOperationException($"{source.Name} cannot be imported: {problem}.");
@@ -55,6 +55,8 @@ public static class ExternalImport
                 File.Copy(icon, Path.Combine(instance.Directory, "icon.png"), overwrite: true);
                 instance.IconPath = "icon.png";
             }
+            instance.LadsCore = ladsCore;
+            if (ladsCore == false) ModpackCoreSync.Sync(instance); // a copied Core is switched off right away
             Modpacks.Save(instance);
             return instance;
         }
