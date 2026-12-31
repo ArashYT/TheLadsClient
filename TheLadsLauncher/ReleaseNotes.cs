@@ -10,6 +10,24 @@ public sealed record ReleaseNote(string Version, string Markdown);
 
 public static class ReleaseNotes
 {
+    public const string MediaPrefix = "https://raw.githubusercontent.com/ArashYT/TheLadsClient/patch-media/";
+
+    /// <summary>A "![caption](url)" line whose picture the launcher may fetch: our patch-media branch only.</summary>
+    public static bool TryParseMedia(string line, out string caption, out string url)
+    {
+        var match = Regex.Match(line, @"^!\[([^\]]*)\]\(([^()\s]+)\)\z");
+        caption = match.Success ? match.Groups[1].Value.Trim() : "";
+        url = match.Success ? match.Groups[2].Value : "";
+        if (IsMediaUrl(url)) return true;
+        caption = url = "";
+        return false;
+    }
+
+    // The path also names the cache file: plain names only (no "..", "%", "?", "#" or backslash).
+    internal static bool IsMediaUrl(string url) => url.StartsWith(MediaPrefix, StringComparison.Ordinal)
+        && !url.Contains("..", StringComparison.Ordinal)
+        && Regex.IsMatch(url[MediaPrefix.Length..], @"^(?:[A-Za-z0-9._-]+/)*[A-Za-z0-9._-]+\.(?:png|jpe?g|webp|gif)\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
     /// <summary>Short plain-text highlights; the original Markdown remains available in full.</summary>
     public static IReadOnlyList<string> Highlights(ReleaseNote note)
     {
