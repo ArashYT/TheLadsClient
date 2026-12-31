@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.thelads.core.v26_2.fieldnotes.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["FieldnotesLiveMixin26"],
+  "injectors": { "defaultRequire": 0 }
+}
