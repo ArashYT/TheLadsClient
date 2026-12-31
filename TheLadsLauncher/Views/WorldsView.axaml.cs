@@ -26,7 +26,7 @@ namespace TheLadsLauncher.Views;
 
 public partial class WorldsView : UserControl
 {
-    private const double MinCardWidth = 440, Gap = 12, Thumb = 80;
+    private const double MinCardWidth = 400, Gap = 8, Thumb = 56;
     private static readonly string[] Sorts = { "Sort: Last played", "Sort: Name", "Sort: Size" };
     // Shared across visits: icons keyed by path + write time (a re-saved world gets its new icon), sizes until Refresh.
     private static readonly ConcurrentDictionary<string, (DateTime Stamp, Bitmap? Image)> Icons = new(StringComparer.OrdinalIgnoreCase);
@@ -136,7 +136,7 @@ public partial class WorldsView : UserControl
             Background = Brush("#121315"), Child = image
         };
 
-        var name = new TextBlock { Text = world.Name, FontSize = 15, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis, MaxLines = 1 }.Untranslated();
+        var name = new TextBlock { Text = world.Name, FontSize = 14, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis, MaxLines = 1 }.Untranslated();
         ToolTip.SetTip(name, new TextBlock { Text = world.Name + "\n" + world.Folder, TextWrapping = TextWrapping.Wrap, MaxWidth = 520 }.Untranslated());
 
         var played = new TextBlock { Text = "Played " + WorldCatalogService.Relative(world.LastPlayed, DateTime.UtcNow), Classes = { "muted" } };
@@ -163,7 +163,7 @@ public partial class WorldsView : UserControl
         name.VerticalAlignment = VerticalAlignment.Center;
         name.Margin = new Thickness(0, 0, 8, 0);
         meta.Margin = new Thickness(0, 2, 0, 0);
-        chips.Margin = new Thickness(0, 6, 0, 0);
+        chips.Margin = new Thickness(0, 3, 0, 0);
 
         var open = IconButton("folder-open", "Open world folder");
         open.Click += (_, _) => OpenFolder(world.Folder);
@@ -184,7 +184,7 @@ public partial class WorldsView : UserControl
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
         grid.Children.Add(thumb);
         Grid.SetColumn(body, 1); grid.Children.Add(body);
-        var card = new Border { Classes = { "card", "interactive" }, Padding = new Thickness(12), Child = grid, Focusable = true };
+        var card = new Border { Classes = { "card", "interactive" }, Padding = new Thickness(8), Child = grid, Focusable = true };
         card.KeyDown += (_, e) =>
         {
             if (e.Key is Avalonia.Input.Key.Enter or Avalonia.Input.Key.Space)

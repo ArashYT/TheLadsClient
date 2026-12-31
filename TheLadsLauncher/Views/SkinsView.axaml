@@ -8,18 +8,18 @@
       <Setter Property="BorderBrush" Value="#303137" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="4" />
-      <Setter Property="Padding" Value="16" />
+      <Setter Property="Padding" Value="11" />
     </Style>
   </UserControl.Styles>
-  <Grid RowDefinitions="Auto,Auto,*" Margin="28,24">
+  <Grid RowDefinitions="Auto,Auto,*" Margin="20,14">
     <Grid ColumnDefinitions="Auto,*">
       <Border x:Name="CurrentPreview" Width="32" Height="64" Margin="0,0,14,0" VerticalAlignment="Center" ToolTip.Tip="The skin this account uses now" />
       <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
-        <TextBlock Text="Skins" FontSize="22" FontWeight="Bold" />
+        <TextBlock Text="Skins" FontSize="19" FontWeight="Bold" />
         <TextBlock x:Name="AccountText" Foreground="#A0A1AA" TextWrapping="Wrap" />
       </StackPanel>
     </Grid>
-    <TextBlock x:Name="Status" Grid.Row="1" Foreground="#C9CAD2" TextWrapping="Wrap" Margin="0,12,0,12" />
+    <TextBlock x:Name="Status" Grid.Row="1" Foreground="#C9CAD2" TextWrapping="Wrap" Margin="0,6,0,6" />
     <Grid Grid.Row="2" ColumnDefinitions="270,*">
       <Border Classes="card">
         <Grid RowDefinitions="Auto,Auto,Auto,*">
@@ -32,8 +32,8 @@
           <ListBox x:Name="SkinList" Grid.Row="3" Background="Transparent" SelectionChanged="SkinList_SelectionChanged" />
         </Grid>
       </Border>
-      <ScrollViewer x:Name="DetailScroll" Grid.Column="1" Margin="16,0,0,0">
-        <StackPanel Spacing="14">
+      <ScrollViewer x:Name="DetailScroll" Grid.Column="1" Margin="10,0,0,0">
+        <StackPanel Spacing="8">
           <Border Classes="card">
             <Grid ColumnDefinitions="Auto,*">
               <StackPanel>

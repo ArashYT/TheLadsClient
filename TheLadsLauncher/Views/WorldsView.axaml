@@ -2,20 +2,20 @@
   <UserControl.Styles>
     <!-- Every toolbar control shares one 36 px line. -->
     <Style Selector="Grid#Toolbar > :is(Control)">
-      <Setter Property="Height" Value="36"/>
+      <Setter Property="Height" Value="30"/>
       <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
     <Style Selector="Grid#Toolbar ComboBox">
       <Setter Property="HorizontalAlignment" Value="Stretch"/>
     </Style>
     <Style Selector="Button.icon.tool">
-      <Setter Property="Width" Value="36"/>
-      <Setter Property="Height" Value="36"/>
+      <Setter Property="Width" Value="30"/>
+      <Setter Property="Height" Value="30"/>
       <Setter Property="Background" Value="#202125"/>
       <Setter Property="BorderBrush" Value="#3A3B42"/>
     </Style>
   </UserControl.Styles>
-  <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="28,24">
+  <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="20,14">
     <StackPanel Spacing="4">
       <StackPanel Orientation="Horizontal" Spacing="10">
         <TextBlock Text="Worlds" Classes="pageTitle" VerticalAlignment="Center" />
@@ -24,7 +24,7 @@
       <TextBlock Text="Every save in Global .minecraft, your profiles and added instance folders. Read-only — worlds are never moved or changed." Classes="pageSubtitle" />
     </StackPanel>
 
-    <Grid x:Name="Toolbar" Grid.Row="1" Margin="0,18,0,0" ColumnDefinitions="*,8,Auto,8,Auto,8,Auto,8,Auto,8,Auto">
+    <Grid x:Name="Toolbar" Grid.Row="1" Margin="0,10,0,0" ColumnDefinitions="*,8,Auto,8,Auto,8,Auto,8,Auto,8,Auto">
       <TextBox x:Name="Search" PlaceholderText="Search worlds, versions or instances…" MinWidth="160" TextChanged="FilterChanged">
         <TextBox.InnerLeftContent>
           <c:Glyph Kind="search" Size="14" Foreground="#8F919C" Margin="11,0,2,0" VerticalAlignment="Center" />
@@ -44,9 +44,9 @@
 
     <TextBlock x:Name="Status" Grid.Row="2" Classes="muted reveal fade" Foreground="#D9A35C" TextWrapping="Wrap" Margin="0,10,0,0" IsVisible="False" />
 
-    <Panel Grid.Row="3" Margin="0,14,0,0">
+    <Panel Grid.Row="3" Margin="0,8,0,0">
       <ScrollViewer x:Name="Scroller" Classes="reveal" Margin="0,0,-18,0" SizeChanged="ScrollerSizeChanged" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel x:Name="Cards" Spacing="12" VerticalAlignment="Top" Margin="0,0,18,8" />
+        <StackPanel x:Name="Cards" Spacing="7" VerticalAlignment="Top" Margin="0,0,18,8" />
       </ScrollViewer>
       <StackPanel x:Name="Empty" Classes="reveal fade" IsVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10" MaxWidth="420" Margin="0,0,0,40">
         <Border Width="56" Height="56" CornerRadius="14" Background="#1B1C20" BorderBrush="#2A2B31" BorderThickness="1" HorizontalAlignment="Center">
@@ -54,7 +54,7 @@
         </Border>
         <TextBlock x:Name="EmptyTitle" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" />
         <TextBlock x:Name="EmptyHint" Classes="muted" TextAlignment="Center" TextWrapping="Wrap" HorizontalAlignment="Center" />
-        <Button x:Name="EmptyAction" Classes="action" HorizontalAlignment="Center" Margin="0,6,0,0" Height="36" Padding="16,0" Click="EmptyActionClick" />
+        <Button x:Name="EmptyAction" Classes="action" HorizontalAlignment="Center" Margin="0,6,0,0" Height="30" Padding="16,0" Click="EmptyActionClick" />
       </StackPanel>
     </Panel>
   </Grid>

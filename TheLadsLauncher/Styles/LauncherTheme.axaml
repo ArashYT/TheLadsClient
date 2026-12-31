@@ -284,10 +284,10 @@
     <Setter Property="AllowAutoHide" Value="True"/>
   </Style>
   <Style Selector="TabItem">
-    <Setter Property="FontSize" Value="16"/>
+    <Setter Property="FontSize" Value="14"/>
     <Setter Property="FontWeight" Value="SemiBold"/>
-    <Setter Property="Padding" Value="20,12"/>
-    <Setter Property="MinHeight" Value="42"/>
+    <Setter Property="Padding" Value="14,7"/>
+    <Setter Property="MinHeight" Value="32"/>
     <Setter Property="Foreground" Value="#A0A1AA"/>
   </Style>
   <Style Selector="TabItem:selected">
@@ -298,7 +298,7 @@
        Segmented "pills" tabs: a rounded dark track; the chosen tab is a raised chip with a short accent bar.
        Use <TabControl Classes="pills"> for every sub-tab strip (Mods, Packs, Settings, modpack details, Servers). -->
   <Style Selector="TabControl.pills">
-    <Setter Property="Padding" Value="0,14,0,0"/>
+    <Setter Property="Padding" Value="0,8,0,0"/>
     <Setter Property="ItemsPanel">
       <ItemsPanelTemplate>
         <StackPanel Orientation="Horizontal" Spacing="4"/>
@@ -320,13 +320,13 @@
     </Setter>
   </Style>
   <Style Selector="TabControl.pills > TabItem">
-    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="FontSize" Value="13"/>
     <Setter Property="FontWeight" Value="SemiBold"/>
     <Setter Property="Foreground" Value="#9EA0AA"/>
     <Setter Property="Background" Value="Transparent"/>
-    <Setter Property="Padding" Value="18,0"/>
-    <Setter Property="MinHeight" Value="38"/>
-    <Setter Property="Height" Value="38"/>
+    <Setter Property="Padding" Value="14,0"/>
+    <Setter Property="MinHeight" Value="32"/>
+    <Setter Property="Height" Value="32"/>
     <Setter Property="Margin" Value="0"/>
     <Setter Property="Cursor" Value="Hand"/>
     <Setter Property="Template">
@@ -359,8 +359,8 @@
 
   <!-- Page headers. -->
   <Style Selector="TextBlock.pageTitle">
-    <Setter Property="FontSize" Value="24"/>
-    <Setter Property="LineHeight" Value="30"/>
+    <Setter Property="FontSize" Value="19"/>
+    <Setter Property="LineHeight" Value="24"/>
     <Setter Property="LetterSpacing" Value="-0.3"/>
     <Setter Property="FontWeight" Value="Bold"/>
     <Setter Property="Foreground" Value="#FFFFFF"/>
@@ -390,7 +390,7 @@
     <Setter Property="BorderBrush" Value="#2A2B31"/>
     <Setter Property="BorderThickness" Value="1"/>
     <Setter Property="CornerRadius" Value="10"/>
-    <Setter Property="Padding" Value="16"/>
+    <Setter Property="Padding" Value="11"/>
   </Style>
   <Style Selector="Window.motion Border.card.interactive">
     <Setter Property="Transitions">

@@ -225,7 +225,7 @@ public partial class FriendsView : UserControl
         bool picked = f.Uuid == SelectedUuid;
         var row = new Border
         {
-            Child = grid, Padding = new Thickness(10, 8), Cursor = new Cursor(StandardCursorType.Hand),
+            Child = grid, Padding = new Thickness(8, 5), Cursor = new Cursor(StandardCursorType.Hand),
             Background = picked ? Selected : Brush.Parse("#1B1C20"), BorderBrush = picked ? SelectedBorder : Brush.Parse("#2A2B31"),
             BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8),
         };
@@ -437,7 +437,7 @@ public partial class FriendsView : UserControl
         Grid.SetRow(actions, 1);
         Grid.SetColumn(actions, 1);
         grid.Children.Add(actions);
-        var row = new Border { Child = grid, Padding = new Thickness(12, 10) };
+        var row = new Border { Child = grid, Padding = new Thickness(9, 6) };
         row.Classes.Add("card");
         return row;
     }
@@ -459,7 +459,7 @@ public partial class FriendsView : UserControl
 
     private static Button Action(string text, string icon, string tip)
     {
-        var button = new Button { Content = text, Height = 32, Padding = new Thickness(14, 0) };
+        var button = new Button { Content = text, Height = 28, Padding = new Thickness(12, 0) };
         button.Classes.Add("action");
         TheLadsLauncher.Controls.Ico.SetName(button, icon);
         ToolTip.SetTip(button, tip);
@@ -469,7 +469,7 @@ public partial class FriendsView : UserControl
 
     private static Button Icon(string icon, string tip)
     {
-        var button = new Button { Height = 30, Width = 32, Padding = new Thickness(0) };
+        var button = new Button { Height = 28, Width = 30, Padding = new Thickness(0) };
         button.Classes.Add("action");
         TheLadsLauncher.Controls.Ico.SetName(button, icon);
         ToolTip.SetTip(button, tip);
