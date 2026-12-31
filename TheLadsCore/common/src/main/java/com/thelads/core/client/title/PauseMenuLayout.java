@@ -42,7 +42,7 @@ public final class PauseMenuLayout {
             case RECORD -> "record";
             case REC_FINISH -> "stop";
             case REC_PAUSE -> "pause";
-            case REC_CANCEL -> "close";
+            case REC_CANCEL -> "cross";
             case QUIT -> "quit";
         };
     }
