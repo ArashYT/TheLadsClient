@@ -231,7 +231,7 @@ public final class TitleNoir {
      * tagline when it fits; more may leave the rail, as far as the header and the buttons allow.
      */
     /** The share of the room the logo takes at Title Scale 1. */
-    private static final float LOGO_FIT = .85f;
+    private static final float LOGO_FIT = .72f;
 
     public static Rect logoBox(Layout l, float titleScale) {
         int x = 12, inner = l.railWidth() - x - 10, room = l.wordRoom();
