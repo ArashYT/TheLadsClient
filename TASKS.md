@@ -50,9 +50,9 @@ A4. [x] Anti-ban: AntimatterGuard holds its network features off outside singlep
 A5. [x] Build, tests, in-game pass with and without Antimatter, merge, dev launcher push
 
 # Launcher release notes: pictures and clips (chat t5c7ded54, 2026-12-31)
-M1. [ ] Parse `![caption](url)` lines; media service: download from patch-media, disk cache, size cap
-M2. [ ] Media view: png/static shown, animated webp streamed frame by frame (no all-frames cache), pauses when hidden
-M3. [ ] ReleaseNotesWindow: current version's media under the highlights, old notes' media inline, loaded on expand
-M4. [ ] Build + launcher tests green; decode speed and memory measured on the biggest clip (1.17.5/emotes.webp)
-M5. [ ] Legion: launcher window seen with a picture and a playing clip, old note too
+M1. [x] Parse `![caption](url)` lines; media service: download from patch-media, disk cache, size cap
+M2. [x] Media view: png/static shown, animated webp streamed frame by frame (no all-frames cache), pauses when hidden
+M3. [x] ReleaseNotesWindow: current version's media under the highlights, old notes' media inline, loaded on expand
+M4. [x] Build + launcher tests green; decode speed and memory measured on the biggest clip (1.17.5/emotes.webp)
+M5. [x] Legion: launcher window seen with a picture and a playing clip, old note too
 M6. [ ] Merge, dev launcher to arash-legion + arash-pc, cleanup
