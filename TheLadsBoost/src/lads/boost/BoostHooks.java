@@ -30,6 +30,10 @@ public final class BoostHooks {
     static boolean cacheOn, perJar, preloadOn, eager, cachedOnly, safeSupers, debug;
     static int preloadThreads;
     static String trigger;
+    static final String MAIN = "net.minecraft.client.main.Main";
+    /** -Dlads.boost.preloadTrigger=early: Knot pre-loads from the first class after its transformers are up, instead of from
+     *  Main. Off by default: on Sunflower MC (arash-pc, 12-31) it was 2.5 s slower, Mixin holds the pre-load back anyway. */
+    static boolean early;
     static Path dir;
     static Path seedDir;
     static byte[] envKey;
@@ -110,6 +114,9 @@ public final class BoostHooks {
     // finished with as many configs as the recorded start had (they would otherwise define a target ahead of its config).
     static MethodHandle mxConfigs, mxUnvisited;
     static volatile boolean mxResolved, mxPreloadOk;
+    /** Knot: original transform calls in flight on game threads. While one runs, Mixin may be preparing configs it has
+     *  already marked visited, so the config count looks settled too early: the pre-load never starts inside that window. */
+    static final java.util.concurrent.atomic.AtomicInteger origActive = new java.util.concurrent.atomic.AtomicInteger();
     static volatile int mxCleanSize = -1;
     static int mxExpect = -1; // config count of the recorded start (order file), -1 = unknown / no Mixin
     static final LongAdder mxPending = new LongAdder();
@@ -145,27 +152,42 @@ public final class BoostHooks {
             safeSupers = bool("lads.boost.preloadSafeSupers", true);
             debug = bool("lads.boost.debug", false);
             preloadThreads = Math.max(1, Integer.getInteger("lads.boost.preloadThreads",
-                    Math.min(4, Math.max(1, Runtime.getRuntime().availableProcessors() / 2))));
-            trigger = System.getProperty("lads.boost.preloadTrigger", "net.minecraft.client.main.Main");
+                    Math.min(6, Math.max(1, Runtime.getRuntime().availableProcessors() / 2))));
+            trigger = System.getProperty("lads.boost.preloadTrigger", MAIN);
+            early = "early".equalsIgnoreCase(trigger);
+            if (early) trigger = MAIN; // RetroFuturaBootstrap (1.8.9) has no such point: it keeps Main
             Path game = gameDir();
             dir = dataDir().toAbsolutePath().normalize();
             Files.createDirectories(dir);
+            openLogFile();
             String sd = System.getProperty("lads.boost.seedDir");
             if (perJar && sd != null && !sd.isBlank()) {
                 Path candidate = Paths.get(sd).toAbsolutePath().normalize();
                 if (!candidate.equals(dir) && Files.isDirectory(candidate)) seedDir = candidate;
             }
-            // Crash guard: the marker lives from start to the first flush. Still there = the last run died before it
-            // (crash, hang killed by the player): start from nothing once rather than replay what that run left.
+            // Crash guard: the marker lives from start to the first flush and counts the runs that never got there.
+            // A run that was only closed or killed early leaves the cache as its last good flush wrote it: keep it.
+            // Start from nothing once when that run left a crash report, or when two runs in a row ended that way.
             Path pend = dir.resolve("pending");
             String guard = "";
             boolean crashedLastRun = false;
+            int unfinished = 0;
             if (Files.exists(pend)) {
-                crashedLastRun = true;
-                guard = " (last run ended before its flush: cache reset)";
-                for (String f : new String[] {"cache.idx", "order.txt"}) Files.deleteIfExists(dir.resolve(f));
+                try { unfinished = Math.max(1, Integer.parseInt(new String(Files.readAllBytes(pend), StandardCharsets.US_ASCII).trim())); }
+                catch (Throwable t) { unfinished = 1; }
+                String why = unfinished >= 2 ? unfinished + " runs in a row ended before their flush"
+                        : crashEvidence(game, Files.getLastModifiedTime(pend).toMillis());
+                if (why != null) {
+                    crashedLastRun = true;
+                    unfinished = 0;
+                    guard = " (" + why + ": cache reset)";
+                    for (String f : new String[] {"cache.idx", "order.txt", "resindex.bin"}) Files.deleteIfExists(dir.resolve(f));
+                } else {
+                    guard = " (last run ended before its flush, no crash report: cache kept)";
+                }
             }
-            Files.write(pend, new byte[0]);
+            Files.write(pend, String.valueOf(unfinished + 1).getBytes(StandardCharsets.US_ASCII));
+            ResIndex.init(dir);
             envKey = computeEnvKey(game);
             legacyKey = perJar ? new byte[32] : computeLegacyKey(game);
             keyHex = hex(perJar ? envKey : legacyKey);
@@ -180,7 +202,7 @@ public final class BoostHooks {
                     + (c == null ? 0 : c.idx.size()) + ", mapped=" + (c == null ? 0 : c.buf.capacity()) + ") prepare="
                     + (eager ? "eager" : "lazy") + " preload=" + preloadOn + " threads=" + preloadThreads
                     + " cachedOnly=" + cachedOnly + " safeSupers=" + safeSupers + " order=" + (loadedOrder == null ? 0 : loadedOrder.size())
-                    + " trigger=" + trigger + " dir=" + dir + (seedDir != null ? " seedDir=" + seedDir : "") + guard);
+                    + " trigger=" + (early ? "early" : trigger) + " classIndex=" + ResIndex.on + " dir=" + dir + (seedDir != null ? " seedDir=" + seedDir : "") + guard);
             Runtime.getRuntime().addShutdownHook(new Thread(BoostHooks::finish, "lads-boost-flush"));
             int sec = Integer.getInteger("lads.boost.flushAfterSec", 90);
             Thread tm = new Thread(() -> {
@@ -192,6 +214,26 @@ public final class BoostHooks {
         } catch (Throwable t) {
             fail("init", t);
         }
+    }
+
+    /** A crash report or JVM crash log written after the unfinished run started, or null. */
+    static String crashEvidence(Path game, long since) {
+        try {
+            Path cr = game.resolve("crash-reports");
+            if (Files.isDirectory(cr)) try (DirectoryStream<Path> ds = Files.newDirectoryStream(cr, "*.txt")) {
+                for (Path f : ds) if (Files.getLastModifiedTime(f).toMillis() >= since) return "last run left " + f.getFileName();
+            }
+            Set<Path> roots = new LinkedHashSet<>();
+            roots.add(game);
+            roots.add(Paths.get(System.getProperty("user.dir", ".")).toAbsolutePath());
+            for (Path r : roots) {
+                if (!Files.isDirectory(r)) continue;
+                try (DirectoryStream<Path> ds = Files.newDirectoryStream(r, "hs_err_pid*.log")) {
+                    for (Path f : ds) if (Files.getLastModifiedTime(f).toMillis() >= since) return "last run left " + f.getFileName();
+                }
+            }
+            return null;
+        } catch (Throwable t) { return "crash check failed"; } // cannot tell: the safe side
     }
 
     static boolean bool(String k, boolean def) { return Boolean.parseBoolean(System.getProperty(k, String.valueOf(def))); }
@@ -381,6 +423,31 @@ public final class BoostHooks {
                 log("cache file unusable, rebuilding: " + t);
             }
         }
+        // Only the Lads jar changed (a client release): keep everything that jar cannot have touched.
+        if (!localCorrupt && local != null && local.perJar && !local.entries.isEmpty() && Arrays.equals(local.envKey, envKey)) {
+            try {
+                Set<String> drop = Delta.plan(dir, local.manifest, currentManifest);
+                if (drop != null) {
+                    use(dir, local, local.file);
+                    Cache c = cache;
+                    Map<String, String[]> sup = new HashMap<>(c.idx.size() * 2);
+                    for (String n : c.idx.keySet()) {
+                        byte[] b = read(c, n);
+                        String[] x = b == null ? null : Supers.of(b);
+                        if (b == null) drop.add(n); else if (x != null) sup.put(n, x);
+                    }
+                    Delta.closure(drop, sup);
+                    int all = c.idx.size();
+                    c.idx.keySet().removeAll(drop);
+                    repair.clear();
+                    needsRewrite = true;
+                    return "delta: Lads jar changed, kept " + c.idx.size() + " of " + all;
+                }
+            } catch (Throwable t) {
+                cache = null; keyOk = false;
+                log("delta reuse failed, rebuilding: " + t);
+            }
+        }
         if (usable(seed)) {
             try {
                 use(seedDir, seed, null);
@@ -459,12 +526,21 @@ public final class BoostHooks {
 
     // ---------------------------------------------------------------- hooks
     public static byte[] lookup(Object delegate, String name, boolean init) {
+        byte[] r = lookup0(delegate, name, init);
+        if (r == null && init && !(delegate instanceof ClassLoader) && !(Thread.currentThread() instanceof PreloadThread)) origActive.incrementAndGet();
+        return r;
+    }
+
+    private static byte[] lookup0(Object delegate, String name, boolean init) {
         if (disabled) return null;
         long s = System.nanoTime();
         try {
             if (preloadOn && name != null && !(Thread.currentThread() instanceof PreloadThread)) {
-                if (trigger != null && !triggered.get() && name.startsWith(trigger) && triggered.compareAndSet(false, true)) {
+                if (trigger != null && !triggered.get()
+                        && (early && init && !(delegate instanceof ClassLoader) || name.startsWith(trigger))
+                        && triggered.compareAndSet(false, true)) {
                     order.add(MARK);
+                    log("preload trigger: " + name);
                     startPreload(delegate, name);
                 }
                 if (seen.add(name)) order.add(name);
@@ -472,6 +548,7 @@ public final class BoostHooks {
             if (!init || !cacheOn || name == null) return null; // pre-transform phase: exactly as before
             if (eager && !eagerDone.get() && canTransform(delegate, name) && eagerDone.compareAndSet(false, true)) {
                 misses.increment();
+                log("first transform (original path): " + name);
                 dbg("EAGER-ORIG " + name);
                 return null;
             }
@@ -500,10 +577,11 @@ public final class BoostHooks {
     }
 
     public static void store(Object delegate, String name, byte[] bytes, boolean init) {
+        boolean outer = !init || delegate instanceof ClassLoader || Thread.currentThread() instanceof PreloadThread || origActive.decrementAndGet() <= 0;
         if (disabled || !init || !cacheOn || bytes == null || name == null) return;
         try {
             // An original transform has finished here: every config it saw is prepared.
-            if (!mxPreloadOk && mixinCount(delegate) >= mxExpect && mixinSettled(delegate)) mxPreloadOk = true;
+            if (!mxPreloadOk && outer && mixinCount(delegate) >= mxExpect && mixinSettled(delegate)) mxPreloadOk = true;
             Cache c = cache;
             if (c != null && c.idx.containsKey(name) && !repair.contains(name)) return; // already cached (eager call): no rewrite
             if (refsGenerated(bytes)) { skipped.increment(); dbg("SKIP-GENERATED " + name); return; }
@@ -582,19 +660,22 @@ public final class BoostHooks {
     static void startPreload(Object delegate, String triggerName) {
         List<String> all = loadedOrder;
         if (all == null) return;
-        int m = all.indexOf(MARK);
-        if (m < 0) return;
         ClassLoader cl = knotLoader(delegate);
         if (cl == null) { log("preload skipped: no class loader"); return; }
         Cache c = cache;
-        List<String> todo = new ArrayList<>();
-        for (String n : all.subList(m + 1, all.size())) {
-            if (cachedOnly && (c == null || !c.idx.containsKey(n))) continue;
-            todo.add(n);
-        }
         // Loaded (or being loaded by this thread's callers) before the trigger: a pre-load never has to load these.
         Set<String> before = new HashSet<>(seen);
         before.remove(triggerName);
+        // Everything the recorded start loaded, in its order, wherever that start put its mark: what is not cached
+        // (loaded before the transformers were up) or already loaded is left out.
+        int m = all.indexOf(MARK);
+        List<String> todo = new ArrayList<>();
+        for (int i = cachedOnly || m < 0 ? 0 : m + 1; i < all.size(); i++) {
+            String n = all.get(i);
+            if (n.equals(MARK) || before.contains(n)) continue;
+            if (cachedOnly && (c == null || !c.idx.containsKey(n))) continue;
+            todo.add(n);
+        }
         Map<String, Boolean> memo = new ConcurrentHashMap<>();
         long st = System.nanoTime();
         int nt = preloadThreads;
@@ -603,17 +684,17 @@ public final class BoostHooks {
             PreloadThread th = new PreloadThread(() -> {
                 try {
                     // Nothing may load before Mixin prepared its configs (eager original call on the loading thread).
-                    for (int w = 0; eager && !eagerDone.get() && !disabled && w < 20000; w++) Thread.sleep(1);
+                    for (int w = 0; eager && !eagerDone.get() && !disabled && w < 60000; w++) Thread.sleep(1);
                     if (!eagerDone.get() && eager) { log("preload skipped: eager original call never came"); return; }
                     long ws = System.nanoTime();
                     // No original transform after the last config (all hits): accept a count that stayed settled for 200 ms.
-                    for (int w = 0, steady = 0; !mxPreloadOk && !disabled && w < 20000; w++) {
+                    for (int w = 0, steady = 0; !mxPreloadOk && !disabled && w < 60000; w++) {
                         Thread.sleep(1);
-                        steady = mixinCount(delegate) >= mxExpect && mixinSettled(delegate) ? steady + 1 : 0;
+                        steady = origActive.get() <= 0 && mixinCount(delegate) >= mxExpect && mixinSettled(delegate) ? steady + 1 : 0;
                         if (steady >= 200) mxPreloadOk = true;
                     }
                     if (!mxPreloadOk) {
-                        if (off == 0) log("preload skipped: mixin configs " + mixinCount(delegate) + " of " + mxExpect + " never settled");
+                        if (off == 0) log("preload skipped: mixin configs " + mixinCount(delegate) + " of " + mxExpect + " never settled, transforms in flight " + origActive.get());
                         return;
                     }
                     if (off == 0) mxWaitMs = (System.nanoTime() - ws) / 1_000_000;
@@ -708,11 +789,13 @@ public final class BoostHooks {
         long s = System.nanoTime();
         try {
             if (cacheOn && (!fresh.isEmpty() || needsRewrite)) writeCache();
+            else if (cacheOn && perJar && cache != null && Delta.on && !Files.exists(dir.resolve(Delta.FILE))) Delta.write(dir, currentManifest); // cache of an older agent
             if (preloadOn && (loadedOrder == null || !Files.exists(dir.resolve("order.txt"))) && triggered.get()) {
                 int osz = order.size();
                 if (osz > lastWrittenOrder) { writeOrder(); lastWrittenOrder = osz; }
             }
             if (!finishedOnce) { finishedOnce = true; Files.deleteIfExists(dir.resolve("pending")); }
+            ResIndex.finish();
             dbgFlush();
             Cache c = cache;
             log("final hits=" + hits + " misses=" + misses + " bad=" + bad + " stored=" + (c == null ? 0 : c.idx.size()) + " skippedGenerated=" + skipped + " lookupMs=" + lookupNs.sum() / 1_000_000
@@ -773,6 +856,8 @@ public final class BoostHooks {
         }
         Path dp = dir.resolve(file);
         Files.move(dt, dp, StandardCopyOption.ATOMIC_MOVE);
+        // Before the index: an owned.bin that is newer than the index names jars the index does not have, which reads as "cold".
+        if (perJar) Delta.write(dir, currentManifest);
         Files.move(it, dir.resolve("cache.idx"), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         cache = new Cache(map(dp, pos), ent, file);
         keyOk = true;
@@ -801,7 +886,36 @@ public final class BoostHooks {
         }
     }
 
-    static void log(String s) { ERR.println(P + s); }
+    static void log(String s) {
+        ERR.println(P + s);
+        Writer w = logFile;
+        if (w != null) try { synchronized (w) { w.write("+" + sinceStart() + "ms " + s + "\n"); w.flush(); } } catch (Throwable ignored) { }
+    }
+
+    // The game's stderr is not kept for every launch (modpack launches do not redirect it): the same lines, with the time
+    // since the JVM started, go to boost.log in the data dir.
+    static volatile Writer logFile;
+    static final long JVM_START = jvmStart();
+
+    static long jvmStart() {
+        try { return ProcessHandle.current().info().startInstant().map(java.time.Instant::toEpochMilli).orElseGet(System::currentTimeMillis); }
+        catch (Throwable t) { return System.currentTimeMillis(); }
+    }
+
+    static long sinceStart() { return System.currentTimeMillis() - JVM_START; }
+
+    static void openLogFile() {
+        try {
+            Path f = dir.resolve("boost.log");
+            if (Files.exists(f) && Files.size(f) > 256 * 1024) { // keep the tail
+                byte[] b = Files.readAllBytes(f);
+                Files.write(f, Arrays.copyOfRange(b, b.length - 64 * 1024, b.length));
+            }
+            Writer w = Files.newBufferedWriter(f, StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+            w.write("--- " + java.time.Instant.now() + "\n");
+            logFile = w;
+        } catch (Throwable ignored) { }
+    }
 
     static void dbg(String s) {
         BufferedWriter w = dbg;

@@ -166,7 +166,7 @@ Check "no mods found: cache off, same bytes" ($sp5.Out -match 'cache off' -and $
 # mapped generation file, old generations swept
 $r6c = Run "run6c warm again" @()
 Check "data file mapped, one generation left" ($r6c.Out -match 'mapped=\d{3,}' -and @(Get-ChildItem "$t\boost" -Filter 'cache*.dat*').Count -eq 1)
-Check "default threads = min(4, cores/2)" ($r6c.Out -match "threads=$([Math]::Min(4, [Math]::Max(1, [int]([Environment]::ProcessorCount / 2))))")
+Check "default threads = min(6, cores/2)" ($r6c.Out -match "threads=$([Math]::Min(6, [Math]::Max(1, [int]([Environment]::ProcessorCount / 2))))")
 
 # corruption
 $f = (Get-ChildItem "$t\boost" -Filter 'cache-*.dat' | Select-Object -First 1).FullName
@@ -183,11 +183,40 @@ Check "truncated -> rebuild, original path works" ($r7.Out -match 'unusable' -an
 $r9 = Run "run9 garbage cache.idx" @()
 Check "garbage idx -> rebuild" ($r9.Out -match 'unusable' -and $r9.Sha -eq $baseSha)
 
-# crash guard: a run that never reached its flush leaves "pending"; the next start drops the cache once
+# crash guard: a run that never reached its flush leaves "pending". Killed once without a crash report: cache kept.
+# With a crash report or JVM crash log newer than the marker, or two such runs in a row: the next start drops the cache once.
 $null = Run "run9b rebuild" @()
 Set-Content "$t\boost\pending" ""
-$rp = Run "run-pending" @()
-Check "pending marker -> cache reset, full miss, same bytes" ($rp.Out -match 'cache reset' -and $rp.Orig -eq 2000 -and $rp.Sha -eq $baseSha -and -not (Test-Path "$t\boost\pending"))
+$rk = Run "run-pending-old-marker" @()
+Check "pending (empty marker of an older agent), no crash report -> cache kept" ($rk.Out -match 'cache kept' -and $rk.Orig -eq 1 -and $rk.Sha -eq $baseSha -and -not (Test-Path "$t\boost\pending"))
+Set-Content "$t\boost\pending" "1" -NoNewline
+$rk1 = Run "run-pending-1" @()
+Check "pending=1, no crash report -> cache kept, warm" ($rk1.Out -match 'cache kept' -and $rk1.Orig -eq 1 -and $rk1.Out -match 'hits=1999 ' -and $rk1.Sha -eq $baseSha)
+Set-Content "$t\boost\pending" "2" -NoNewline
+$rk2 = Run "run-pending-2" @()
+Check "pending=2 (two unfinished runs) -> cache reset, full miss, same bytes" ($rk2.Out -match '2 runs in a row.*cache reset' -and $rk2.Orig -eq 2000 -and $rk2.Sha -eq $baseSha -and -not (Test-Path "$t\boost\pending"))
+Set-Content "$t\boost\pending" "1" -NoNewline
+New-Item -ItemType Directory -Force "$t\game\crash-reports" | Out-Null
+Start-Sleep -Milliseconds 1100
+Set-Content "$t\game\crash-reports\crash-2026-12-31_00.00.00-client.txt" "boom"
+$rc1 = Run "run-pending-crash-report" @()
+Check "pending + crash report -> cache reset, full miss, same bytes" ($rc1.Out -match 'crash-2026.*cache reset' -and $rc1.Orig -eq 2000 -and $rc1.Sha -eq $baseSha)
+Set-Content "$t\boost\pending" "1" -NoNewline
+Start-Sleep -Milliseconds 1100
+$rc2 = Run "run-pending-old-crash-report" @()
+Check "pending + crash report older than the marker -> cache kept" ($rc2.Out -match 'cache kept' -and $rc2.Orig -eq 1)
+Remove-Item -Recurse -Force "$t\game\crash-reports"
+Set-Content "$t\boost\pending" "1" -NoNewline
+Start-Sleep -Milliseconds 1100
+Set-Content "$t\game\hs_err_pid1234.log" "jvm crash"
+$rc3 = Run "run-pending-hs-err" @()
+Check "pending + hs_err log -> cache reset" ($rc3.Out -match 'hs_err_pid1234.log: cache reset' -and $rc3.Orig -eq 2000 -and $rc3.Sha -eq $baseSha)
+Remove-Item -Force "$t\game\hs_err_pid1234.log"
+Check "boost.log holds the lines with times" ((Get-Content "$t\boost\boost.log" -Raw) -match '\+\d+ms init cache=' -and (Get-Content "$t\boost\boost.log" -Raw) -match '\+\d+ms final hits=')
+$et = Run "run-early-trigger" @("-Dlads.boost.preloadTrigger=early")
+Check "early trigger: preload starts at the first class after the transformers are up" ($et.Out -match 'trigger=early' -and $et.Out -match 'preload trigger: (?!net\.minecraft\.client\.main\.Main)')
+$mt = Run "run-main-trigger" @()
+Check "preloadTrigger=<class>: preload starts at that class" ($mt.Out -match 'preload trigger: net\.minecraft\.client\.main\.Main' -and $mt.Sha -eq $baseSha)
 
 # kill switches
 $k1 = Run "run-kill-prop" @("-Dlads.boost=false")
@@ -221,6 +250,35 @@ Check "order file records the mixin config count" ((Get-Content "$t\boost\order.
 $lc = Run "run-late-warm" @("-Dfake.lateConfig=900")
 Check "late config: the next load goes through the original path, then hits again, same bytes" ($lc.Orig -eq 2 -and $lc.Out -match 'mixinPending=1\b' -and $lc.Out -match 'hits=1\d{3} ' -and $lc.Sha -eq $baseSha)
 
+# only the Lads jar changed (every client release): the classes it can have touched go through the original path again, the
+# rest of the cache stays
+Fresh
+function DJ($out, $targets, $value, $aw, $own) { & $java -cp "$t\classes;$asm" DeltaJar $out $targets $value $aw $own }
+DJ "$t\game\mods\theladscore.jar" "net.minecraft.C5" "-" "net.minecraft.C9" "net.minecraft.C11"
+$dc = (& $java -cp "$t\classes;$asm;$agent" lads.boost.DeltaCheck "$t\game\mods\theladscore.jar") -join "`n"
+Write-Host $dc
+Check "delta: jar names = own classes, nested mixin targets, access widener classes" ($dc -match 'AFFECTED \[lads\.mix\.M, net\.minecraft\.C11, net\.minecraft\.C5, net\.minecraft\.C9\]')
+Check "delta: classes below a dropped class or interface are dropped too" ($dc -match 'CLOSURE \[a\.Base, a\.Iface2, a\.Impl, a\.Sub, a\.SubSub\]')
+Check "delta: only the Lads mod jar is owned" ($dc -match 'OWNED truetruefalsefalse')
+$null = Run "run-delta-cold" @()
+$dw = Run "run-delta-warm" @()
+Check "delta: warm before the change" ($dw.Orig -eq 1 -and (Test-Path "$t\boost\owned.bin"))
+DJ "$t\game\mods\theladscore.jar" "-" "net.minecraft.C7" "-" "net.minecraft.C13"
+$d1 = Run "run-delta-lads-jar-changed" @()
+Check "delta: Lads jar changed -> 5 touched classes + 1 eager go original, the rest hits, same bytes" ($d1.Out -match 'delta: Lads jar changed, kept 1995 of 2000' -and $d1.Orig -eq 6 -and $d1.Sha -eq $baseSha)
+$d2 = Run "run-delta-after" @()
+Check "delta: next run is fully warm again" ($d2.Out -match '\(mapped, key ok, entries=2000' -and $d2.Orig -eq 1 -and $d2.Sha -eq $baseSha)
+DJ "$t\game\mods\theladscore.jar" "-" "net.minecraft.C8" "-" "net.minecraft.C13"
+$d3 = Run "run-delta-off" @("-Dlads.boost.delta=false")
+Check "delta off: Lads jar changed -> everything original" ($d3.Orig -eq 2000 -and $d3.Sha -eq $baseSha)
+$null = Run "run-delta-rebuild" @()
+DJ "$t\game\mods\theladscore.jar" "-" "net.minecraft.C7" "-" "net.minecraft.C13"
+Set-Content "$t\game\mods\a.jar" "mod a changed"
+$d4 = Run "run-delta-other-mod-too" @()
+Check "delta: another mod changed as well -> everything original" ($d4.Out -notmatch 'delta: ' -and $d4.Orig -eq 2000 -and $d4.Sha -eq $baseSha)
+Set-Content "$t\game\mods\a.jar" "mod a"; Remove-Item -Force "$t\game\mods\theladscore.jar"
+Fresh
+
 # broken hook must disable, not break: unreadable boost dir is a file
 $bad = "$t\boostfile"; Set-Content $bad "x"
 $r13 = & $java -javaagent:$agent "-Dlads.boost.dir=$bad\sub" "-Dlads.boost.gameDir=$t\game" -cp "$t\classes;$asm" Main 0 0 2>&1
@@ -238,12 +296,30 @@ if ($jdk17Dir) {
 & $java -cp "$t\classes;$agent" lads.boost.RefsCheck
 if ($LASTEXITCODE) { $fail++ ; Write-Host "FAIL RefsCheck" }
 
+# class index: same answers as the JDK's own lookup (made-up jars + real ones), second run reuses the stored hashes
+$ix = Join-Path $t "index"
+$fl20 = J "net.fabricmc\fabric-loader\0.20.1"
+foreach ($pass in 0, 1) {
+  & $java -cp "$t\classes;$agent" lads.boost.IndexCheck $ix $pass $fl $fl20 $mixin $asm $tree $ana $util 2>&1 | ForEach-Object { Write-Host "  $_" }
+  if ($LASTEXITCODE) { $fail++ ; Write-Host "FAIL IndexCheck pass $pass" }
+}
+& $java -cp "$t\classes;$agent" lads.boost.IndexPullCheck (Join-Path $t "indexpull") 2>&1 | ForEach-Object { Write-Host "  $_" }
+if ($LASTEXITCODE) { $fail++ ; Write-Host "FAIL IndexPullCheck" }
+
 # real class
 $rc = Join-Path $t "real"
 & $java -cp "$t\classes;$agent;$asm;$tree;$ana;$util" RealCheck knot $rc $fl $mixin $asm
 if ($LASTEXITCODE) { $fail++ ; Write-Host "FAIL RealCheck knot" }
-& $java -cp "$t\classes;$agent;$asm;$tree;$ana;$util" RealCheck rfb $rc $rfbJar $log4j $asm
-if ($LASTEXITCODE) { $fail++ ; Write-Host "FAIL RealCheck rfb" }
+if ($rfbJar -and (Test-Path $rfbJar)) {
+  & $java -cp "$t\classes;$agent;$asm;$tree;$ana;$util" RealCheck rfb $rc $rfbJar $log4j $asm
+  if ($LASTEXITCODE) { $fail++ ; Write-Host "FAIL RealCheck rfb" }
+} else { Write-Host "SKIP RealCheck rfb (no RetroFuturaBootstrap jar on this PC; pass -RfbJar)" }
+foreach ($loaderJar in $fl, $fl20) {
+  & $java -cp "$t\classes;$agent;$asm;$tree;$ana;$util" RealCheck urlcl (Join-Path $rc "urlcl") $loaderJar $agent $asm
+  if ($LASTEXITCODE) { $fail++ ; Write-Host "FAIL RealCheck urlcl $loaderJar" }
+  & $java -cp "$t\classes;$agent;$asm;$tree;$ana;$util" RealCheck knot (Join-Path $rc "knot2") $loaderJar $mixin $asm
+  if ($LASTEXITCODE) { $fail++ ; Write-Host "FAIL RealCheck knot $loaderJar" }
+}
 & "$Jdk\bin\javap.exe" -p -c -cp $rc net.minecraft.launchwrapper.LaunchClassLoader | Select-String -Pattern 'lads\$|runTransformers|runRfbTransformers' | ForEach-Object { Write-Host "  javap: $($_.Line.Trim())" }
 & "$Jdk\bin\javap.exe" -p -c -cp $rc net.fabricmc.loader.impl.launch.knot.KnotClassDelegate | Select-String -Pattern 'getPostMixinClassByteArray' | ForEach-Object { Write-Host "  javap: $($_.Line.Trim())" }
 & "$Jdk\bin\javap.exe" -p -c -cp $rc net.fabricmc.loader.impl.launch.knot.KnotClassDelegate | Out-File "$t\real-javap.txt" -Encoding utf8
