@@ -821,7 +821,7 @@ public partial class MainWindow : Window
     /// <summary>The startup screen splits "Downloading v1.3.5: 42%" (VelopackUpdateBackend's wording) into a status line and a large percentage.</summary>
     private void ShowStartupStatus(string message)
     {
-        var download = System.Text.RegularExpressions.Regex.Match(message, @"^Downloading (v\S+): (\d+)%$");
+        var download = System.Text.RegularExpressions.Regex.Match(message, @"^Downloading (v\S+): (\d+)%(?: · .+)?$");
         if (download.Success)
         {
             _startupDownload = Math.Clamp(int.Parse(download.Groups[2].Value) / 100.0, 0, 1);

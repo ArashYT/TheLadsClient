@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Net;
 using System.Net.Http;
@@ -28,6 +29,69 @@ public interface ILauncherUpdateBackend
     Task KeepUpdateExeHighAsync(CancellationToken stop);
 }
 
+/// <summary>Counts the bytes the updater reads off the network, so the download can show its speed in megabytes per second.</summary>
+public sealed class MeteredDownloader : HttpClientFileDownloader
+{
+    private long _bytes, _sampleBytes;
+    private long _sampleAt = Stopwatch.GetTimestamp();
+    private double _speed;
+
+    /// <summary>Forgets earlier traffic (the feed, a previous package).</summary>
+    public void Restart() { _sampleBytes = Interlocked.Read(ref _bytes); _sampleAt = Stopwatch.GetTimestamp(); _speed = 0; }
+
+    /// <summary>" · 12.3 MB/s" over the last half second or more; empty until there is a measurement.</summary>
+    public string SpeedSuffix()
+    {
+        double seconds = Stopwatch.GetElapsedTime(_sampleAt).TotalSeconds;
+        long bytes = Interlocked.Read(ref _bytes);
+        if (seconds >= 0.5)
+        {
+            _speed = (bytes - _sampleBytes) / seconds / (1024.0 * 1024.0);
+            _sampleBytes = bytes;
+            _sampleAt = Stopwatch.GetTimestamp();
+        }
+        return _speed > 0 ? string.Create(CultureInfo.InvariantCulture, $" · {_speed:F1} MB/s") : "";
+    }
+
+    protected override HttpClient CreateHttpClient(IDictionary<string, string>? headers, double timeout)
+    {
+        using var plain = base.CreateHttpClient(headers, timeout); // Velopack's own headers (user agent) and timeout
+        var client = new HttpClient(new CountingHandler(this, CreateHttpClientHandler()), true) { Timeout = plain.Timeout };
+        foreach (var header in plain.DefaultRequestHeaders) client.DefaultRequestHeaders.TryAddWithoutValidation(header.Key, header.Value);
+        return client;
+    }
+
+    private sealed class CountingHandler(MeteredDownloader owner, HttpMessageHandler inner) : DelegatingHandler(inner)
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var response = await base.SendAsync(request, cancellationToken);
+            var content = new StreamContent(new CountingStream(owner, await response.Content.ReadAsStreamAsync(cancellationToken)));
+            foreach (var header in response.Content.Headers) content.Headers.TryAddWithoutValidation(header.Key, header.Value);
+            response.Content = content;
+            return response;
+        }
+    }
+
+    private sealed class CountingStream(MeteredDownloader owner, Stream inner) : Stream
+    {
+        private int Count(int read) { Interlocked.Add(ref owner._bytes, read); return read; }
+        public override int Read(byte[] buffer, int offset, int count) => Count(inner.Read(buffer, offset, count));
+        public override async Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken token) => Count(await inner.ReadAsync(buffer.AsMemory(offset, count), token));
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken token = default) => Count(await inner.ReadAsync(buffer, token));
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+        public override void Flush() { }
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        protected override void Dispose(bool disposing) { if (disposing) inner.Dispose(); base.Dispose(disposing); }
+    }
+}
+
 public sealed class VelopackUpdateBackend : ILauncherUpdateBackend
 {
     public const string RepositoryUrl = "https://github.com/ArashYT/TheLadsClient";
@@ -38,6 +102,7 @@ public sealed class VelopackUpdateBackend : ILauncherUpdateBackend
     private readonly UpdateManager _fullOnly;
     private readonly Func<string, string, Task<byte[]>> _fetchSigned;
     private readonly IReadOnlyList<string> _publicKeys;
+    private readonly MeteredDownloader? _meter; // null for a local feed
     private string? _verified; // the downloaded version whose signature this process checked
     private UpdateSignature.Manifest? _rejected; // a signed package whose download did not match it: this process never fetches it again
 
@@ -50,7 +115,9 @@ public sealed class VelopackUpdateBackend : ILauncherUpdateBackend
         (_, name) => File.ReadAllBytesAsync(Path.Combine(feed, name)),
         new[] { Environment.GetEnvironmentVariable("LADS_QA_UPDATE_KEY") ?? throw new InvalidOperationException("LADS_QA_UPDATE_KEY is not set.") }) { }
 #else
-    public VelopackUpdateBackend() : this(new SimpleWebSource(FeedUrl)) { }
+    public VelopackUpdateBackend() : this(new MeteredDownloader()) { }
+
+    private VelopackUpdateBackend(MeteredDownloader meter) : this(new SimpleWebSource(FeedUrl, meter)) => _meter = meter;
 
     private VelopackUpdateBackend(SimpleWebSource source) : this(new UpdateManager(source),
         new UpdateManager(source, new UpdateOptions { MaximumDeltasBeforeFallback = -1 }),
@@ -102,7 +169,8 @@ public sealed class VelopackUpdateBackend : ILauncherUpdateBackend
         string package = Path.Combine(VelopackLocator.Current.PackagesDir!, asset.FileName);
         // A package left by an earlier run (closed before it was applied) may be a delta rebuild: Velopack reuses it without downloading.
         bool leftover = File.Exists(package);
-        try { await manager.DownloadUpdatesAsync(update, percent => report($"Downloading v{version}: {percent}%")); }
+        _meter?.Restart();
+        try { await manager.DownloadUpdatesAsync(update, percent => report($"Downloading v{version}: {percent}%{_meter?.SpeedSuffix()}")); }
         catch (ChecksumFailedException ex) // the file on the server is not the one its feed (and so the signature) names
         {
             _rejected = statement;
