@@ -1,4 +1,5 @@
-<UserControl xmlns="https://github.com/avaloniaui" xmlns:c="using:TheLadsLauncher.Controls"
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:v="clr-namespace:TheLadsLauncher.Views"
+             xmlns:c="using:TheLadsLauncher.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:models="using:TheLadsLauncher.Models"
              x:Class="TheLadsLauncher.Views.ExperiencesView">
@@ -86,7 +87,7 @@
               <Button c:Ico.Name="refresh" x:Name="LadsSmpRebornReinstallBtn" Classes="action" Content="Reinstall" Height="36" />
               <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                 <TextBlock Text="RAM:" Foreground="#8F919C" FontSize="12" VerticalAlignment="Center" />
-                <TextBox x:Name="LadsSmpRebornRamBox" Width="110" Height="36" Text="8 GB" TextAlignment="Center" VerticalContentAlignment="Center" ToolTip.Tip="Type GB (4.5) or MB (2048MB), then press Enter" />
+                <v:RamField x:Name="LadsSmpRebornRamBox" Mb="8192" />
               </StackPanel>
             </WrapPanel>
           </Grid>
@@ -171,7 +172,7 @@
               <Button c:Ico.Name="refresh" x:Name="ArashRyleighReinstallBtn" Classes="action" Content="Reinstall" Height="36" />
               <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                 <TextBlock Text="RAM:" Foreground="#8F919C" FontSize="12" VerticalAlignment="Center" />
-                <TextBox x:Name="ArashRyleighRamBox" Width="110" Height="36" Text="10 GB" TextAlignment="Center" VerticalContentAlignment="Center" ToolTip.Tip="Type GB (4.5) or MB (2048MB), then press Enter" />
+                <v:RamField x:Name="ArashRyleighRamBox" Mb="10240" />
               </StackPanel>
             </WrapPanel>
           </Grid>
@@ -255,7 +256,7 @@
               <Button c:Ico.Name="refresh" x:Name="RecordingReinstallBtn" Classes="action" Content="Reinstall" Height="36" />
               <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                 <TextBlock Text="RAM:" Foreground="#8F919C" FontSize="12" VerticalAlignment="Center" />
-                <TextBox x:Name="RecordingRamBox" Width="110" Height="36" Text="6 GB" TextAlignment="Center" VerticalContentAlignment="Center" ToolTip.Tip="Type GB (4.5) or MB (2048MB), then press Enter" />
+                <v:RamField x:Name="RecordingRamBox" Mb="6144" />
               </StackPanel>
             </WrapPanel>
           </Grid>
@@ -369,7 +370,7 @@
               <Button c:Ico.Name="refresh" x:Name="ZeroSmpReinstallBtn" Classes="action" Content="Reinstall" Height="36" Click="ZeroSmpReinstall_Click" />
               <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                 <TextBlock Text="RAM:" Foreground="#8F919C" FontSize="12" VerticalAlignment="Center" />
-                <TextBox x:Name="ZeroSmpRamBox" Width="110" Height="36" Text="6 GB" TextAlignment="Center" VerticalContentAlignment="Center" ToolTip.Tip="Type GB (4.5) or MB (2048MB), then press Enter" />
+                <v:RamField x:Name="ZeroSmpRamBox" Mb="6144" />
               </StackPanel>
             </WrapPanel>
           </Grid>
