@@ -246,14 +246,16 @@ public final class TitleNoir {
         if (logo.x() >= 17 || logo.y() >= 17) SunflowerDecor.corner(g, 4, 4, 12); // skipped where the logo fills the corner
         if (g.drawImage(TitleScreenTheme.LOGO, logo.x(), logo.y(), logo.width(), logo.height())) {
             if (waveEnabled) TitleScreenTheme.logoGlow(g, TitleScreenTheme.LOGO_GLOW, logo.x(), logo.y(), logo.width(), logo.height());
+            int below = Integer.MAX_VALUE; // the tagline's top, when it shows
             if (logo.y() + logo.height() + 14 <= l.wordY() + l.wordRoom())
             {
                 int center = logo.x() + logo.width() / 2, y = logo.y() + logo.height() + 4;
+                below = y - 1;
                 g.drawCenteredText(TitleScreenTheme.TAGLINE, center, y, RED_TEXT, false);
                 int heartX = center + g.textWidth(TitleScreenTheme.TAGLINE) / 2 + 3;
                 if (heartX + 8 < l.railWidth()) SunflowerDecor.heart(g, heartX, y, 8);
             }
-            TitleSplash.draw(g, logo.x(), logo.y(), logo.width(), logo.height(), 2, Math.max(l.railWidth() - 2, logo.x() + logo.width()));
+            TitleSplash.draw(g, logo.x(), logo.y(), logo.width(), logo.height(), 2, Math.max(l.railWidth() - 2, logo.x() + logo.width()), below);
             return;
         }
         // The version cannot draw pictures or the logo cannot be read: the voxel wordmark.

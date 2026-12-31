@@ -82,6 +82,8 @@ final class RecordingGraphics implements LadsGraphics {
     @Override public void popPose() { float[] p = poses.poll(); if (p != null) { sx = p[0]; sy = p[1]; tx = p[2]; ty = p[3]; } mark0("pop"); ops.add(LadsGraphics::popPose); }
     @Override public void translate(float x, float y) { tx += x * sx; ty += y * sy; mark("translate", 0, Float.floatToIntBits(x), Float.floatToIntBits(y)); ops.add(g -> g.translate(x, y)); }
     @Override public void scale(float sx, float sy) { this.sx *= sx; this.sy *= sy; mark("scale", 0, Float.floatToIntBits(sx), Float.floatToIntBits(sy)); ops.add(g -> g.scale(sx, sy)); }
+    // The box ignores the turn: nothing under the cap rotates, the call only has to replay.
+    @Override public void rotate(float degrees) { mark("rotate", 0, Float.floatToIntBits(degrees)); ops.add(g -> g.rotate(degrees)); }
     @Override public void enableScissor(int minX, int minY, int maxX, int maxY) { mark("scissor", 0, minX, minY, maxX, maxY); ops.add(g -> g.enableScissor(minX, minY, maxX, maxY)); }
     @Override public void disableScissor() { mark0("unscissor"); ops.add(LadsGraphics::disableScissor); }
     // Menus and dialogs draw through their own graphics, not a recorded HUD build: nothing to replay, the layer just runs.

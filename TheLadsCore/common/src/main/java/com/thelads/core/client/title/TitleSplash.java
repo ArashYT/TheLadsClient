@@ -46,16 +46,18 @@ public final class TitleSplash {
         return out;
     }
 
-    /** Tilted over the logo's bottom right corner, kept between {@code minX} and {@code maxX}. */
-    static void draw(LadsGraphics g, int logoX, int logoY, int logoWidth, int logoHeight, int minX, int maxX) {
+    /** Tilted over the logo's bottom right corner, kept between {@code minX} and {@code maxX} and above {@code maxY}. */
+    static void draw(LadsGraphics g, int logoX, int logoY, int logoWidth, int logoHeight, int minX, int maxX, int maxY) {
         if (!TitleScreenModule.splashText() || logoWidth < 50 || text().isEmpty()) return;
         int textWidth = g.textWidth(text());
         double pulse = 1.8 - Math.abs(Math.sin(System.nanoTime() / 1_000_000 % 1000 / 1000.0 * Math.PI * 2) * .1);
         float size = (float)(pulse * 100 / (textWidth + 32) * Math.max(.5, Math.min(1.2, logoWidth / 200.0)));
         float half = textWidth * size / 2;
         float x = Math.max(minX + half, Math.min(maxX - half, logoX + logoWidth * .84f));
+        // The tilt drops a long line's left end by half its width * sin 20: lift it clear of the line under the logo.
+        float y = Math.min(logoY + logoHeight * .88f, maxY - half * .342f - g.fontHeight() * size / 2);
         g.pushPose();
-        g.translate(x, logoY + logoHeight * .88f);
+        g.translate(x, y);
         g.rotate(-20);
         g.scale(size, size);
         g.drawCenteredText(text(), 0, -g.fontHeight() / 2, 0xFFFFFF00, true);
