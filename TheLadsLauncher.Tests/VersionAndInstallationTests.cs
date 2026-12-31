@@ -196,7 +196,7 @@ public class VersionAndInstallationTests
         File.WriteAllText(Path.Combine(dir.Path, "profiles.json"),
             JsonSerializer.Serialize(new { ActiveProfileId = "1.21.11", Profiles = saved }));
         var service = new ProfileService(new PathService(dir.Path), new SharedContentService(Path.Combine(dir.Path, "global")));
-        Assert.Equal(7, service.GetProfiles().Count); // the two saved ones (own game folders, so not retired) plus the 26.4, 26.3, 1.21.1, 1.20.1 and 1.8.9 defaults
+        Assert.Equal(8, service.GetProfiles().Count); // the two saved ones (own game folders, so not retired) plus the 26.4, 26.4.1, 26.3, 1.21.1, 1.20.1 and 1.8.9 defaults
         Assert.Equal("existing-world", service.GetProfile("1.21.11")!.CustomGameDir);
         Assert.Equal(saved[0].FabricVersion, service.GetProfile("1.21.11")!.FabricVersion);
         Assert.Equal(saved[1].FabricVersion, service.GetProfile("26.2")!.FabricVersion);
@@ -412,9 +412,22 @@ public class VersionAndInstallationTests
         Assert.Equal("0.20.1", GameVersionPolicy.DefaultFabricLoader("26.4.1"));
         Assert.True(GraphicsRenderer.SupportsVulkan("26.4.1"));
         Assert.True(StartupBoost.Supports("26.4.1"));
-        // Modpack-only: no built-in profile of its own.
-        Assert.False(GameVersionPolicy.RequiresBundledCore("26.4.1"));
-        Assert.DoesNotContain("26.4.1", ProfileTools.PlayableVersions);
+        // Has a built-in profile of its own, on the 26.4 core.
+        Assert.True(GameVersionPolicy.RequiresBundledCore("26.4.1"));
+        Assert.Contains("26.4.1", ProfileTools.PlayableVersions);
+    }
+
+    [Fact]
+    public void Hotfix2641HasABuiltInProfileWhile264StaysTheDefault()
+    {
+        using var dir = new TestDirectory();
+        var service = new ProfileService(new PathService(dir.Path), new SharedContentService(Path.Combine(dir.Path, "global")));
+        var profile = Assert.Single(service.GetProfiles(), p => p.Id == "26.4.1");
+        Assert.Equal("26.4.1", profile.MinecraftVersion);
+        Assert.Equal("0.20.1", profile.FabricVersion);
+        Assert.Equal(25, profile.JavaMajorVersion);
+        Assert.Equal("26.4", service.GetActiveProfile().Id);
+        Assert.Equal("26.4", GameVersionPolicy.CoreBundleVersion("26.4.1"));
     }
 
     [Fact]

@@ -31,6 +31,8 @@ if ($Launcher -or $Install) {
         $manifestPath = Join-Path $publishDirectory "game-mods/$version/client-mods.json"
         if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) { throw "Missing client mod manifest for $version." }
     }
+    # 26.4.1 runs the 26.4 core jar, so it ships only its own client mod manifest.
+    if (-not (Test-Path -LiteralPath (Join-Path $publishDirectory 'game-mods/26.4.1/client-mods.json') -PathType Leaf)) { throw 'Missing client mod manifest for 26.4.1.' }
     foreach ($jar in Get-ChildItem -LiteralPath $publishedGameMods -Filter 'theladscore.jar' -Recurse -File -ErrorAction SilentlyContinue) {
         $verDir = Split-Path -Leaf (Split-Path -Parent $jar.FullName)
         if ($seenVersions -notcontains $verDir) {

@@ -23,15 +23,17 @@ public static class ProfileTools
 
     /// <summary>The versions the Play screen offers; profiles for other versions are listed greyed out (26.2 is no longer supported, see GameVersionPolicy).</summary>
     public static readonly string[] PlayableVersions = GameVersionPolicy.DefaultMinecraftVersion == "26.3"
-        ? new[] { "26.3", "26.4", "1.21.11", "1.21.1", "1.20.1", "1.8.9" }
-        : new[] { "26.4", "26.3", "1.21.11", "1.21.1", "1.20.1", "1.8.9" };
+        ? new[] { "26.3", "26.4", "26.4.1", "1.21.11", "1.21.1", "1.20.1", "1.8.9" }
+        : new[] { "26.4", "26.4.1", "26.3", "1.21.11", "1.21.1", "1.20.1", "1.8.9" };
 
     /// <summary>The version filter choices on the Profiles page (26.2 is hidden).</summary>
-    public static readonly string[] FilterVersions = { "All versions", "26.4", "26.3", "1.21.11", "1.21.1", "1.20.1", "1.8.9" };
+    public static readonly string[] FilterVersions = { "All versions", "26.4", "26.4.1", "26.3", "1.21.11", "1.21.1", "1.20.1", "1.8.9" };
 
     /// <summary>Newest Minecraft version first (1.8.9 last); "Latest Release" ahead of the profile it matches.</summary>
     public static IEnumerable<LauncherProfile> NewestFirst(IEnumerable<LauncherProfile> profiles) =>
-        profiles.OrderByDescending(p => Version.TryParse(p.MinecraftVersion, out var v) ? v : new Version(0, 0))
+        // A hotfix on another version's Core (26.4.1) sorts right under that version, so the primary profile stays on top.
+        profiles.OrderByDescending(p => Version.TryParse(GameVersionPolicy.CoreBundleVersion(p.MinecraftVersion), out var v) ? v : new Version(0, 0))
+            .ThenByDescending(p => p.MinecraftVersion == GameVersionPolicy.CoreBundleVersion(p.MinecraftVersion))
             .ThenByDescending(p => p.Name == ProfileService.LatestReleaseName)
             .ThenBy(p => p.Name, StringComparer.OrdinalIgnoreCase);
 
@@ -70,7 +72,7 @@ public static class ProfileTools
             || preset.Settings.Sum(p => (long)System.Text.Encoding.UTF8.GetByteCount(p.Value)) > MaximumBytes)
             throw new InvalidDataException("Invalid or unsupported settings preset.");
         if (GameVersionPolicy.IsDropped(preset.MinecraftVersion))
-            throw new InvalidDataException($"Minecraft {preset.MinecraftVersion} is no longer supported; The Lads Client offers 1.8.9, 1.20.1, 1.21.1, 1.21.11, 26.3 and 26.4.");
+            throw new InvalidDataException($"Minecraft {preset.MinecraftVersion} is no longer supported; The Lads Client offers 1.8.9, 1.20.1, 1.21.1, 1.21.11, 26.3, 26.4 and 26.4.1.");
         if (GameVersionPolicy.IsPaused(preset.MinecraftVersion))
             throw new InvalidOperationException(GameVersionPolicy.PausedMessage);
         if (GameVersionPolicy.IsComingNever(preset.MinecraftVersion))

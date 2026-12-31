@@ -81,7 +81,7 @@ public static class GameVersionPolicy
     public static string CoreBundleVersion(string minecraftVersion) => minecraftVersion == "26.4.1" ? "26.4" : minecraftVersion;
 
     public static bool RequiresBundledCore(string minecraftVersion) =>
-        minecraftVersion is "1.20.1" or "1.21.1" or "1.21.11" or "26.3" or "26.4" or ForgeMinecraftVersion;
+        minecraftVersion is "1.20.1" or "1.21.1" or "1.21.11" or "26.3" or "26.4" or "26.4.1" or ForgeMinecraftVersion;
 
     /// <summary>A version The Lads Client no longer offers. Saved profiles of it are kept in
     /// profiles.json, and their game folders untouched, but they are not listed or launched (see ProfileService).

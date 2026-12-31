@@ -17,12 +17,20 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(MouseHandler.class)
 public class MouseHandlerMixin {
+    @org.spongepowered.asm.mixin.Unique private int ladsClicksLogged;
+
     @Inject(method = "onButton(JLnet/minecraft/client/input/MouseButtonInfo;I)V", at = @At("HEAD"), cancellable = true, require = 1)
     private void ladsMouse(long window, MouseButtonInfo info, int action, CallbackInfo ci) {
         Minecraft mc = Minecraft.getInstance();
         if (window != mc.getWindow().handle()) return;
         MouseButtonEvent event = new MouseButtonEvent(mc.mouseHandler.getScaledXPos(mc.getWindow()),
             mc.mouseHandler.getScaledYPos(mc.getWindow()), info);
+        // "Title screen ignores the mouse" reports: a click missing from the log never reached the game.
+        if (action == InputConstants.PRESS && ladsClicksLogged < 20 && mc.gui.screen() instanceof net.minecraft.client.gui.screens.TitleScreen) {
+            ladsClicksLogged++;
+            org.slf4j.LoggerFactory.getLogger("TheLadsCore").info("title click: button {} at {},{} overlay {} windowActive {}",
+                info.button(), (int) event.x(), (int) event.y(), mc.gui.overlay(), mc.isWindowActive());
+        }
         if (action == InputConstants.PRESS && mc.gui.screen() != null) {
             if (com.thelads.core.client.hud.ServerRulesNotice.mouseClicked((int) event.x(), (int) event.y(), info.button())) {
                 ci.cancel();

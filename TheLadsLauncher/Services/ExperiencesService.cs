@@ -30,7 +30,9 @@ public sealed record ExperienceDefinition(
     string PackArchiveUrl = "",
     string PackArchiveSha256 = "",
     bool InviteOnly = false,
-    bool ShadersOnDemand = false
+    bool ShadersOnDemand = false,
+    // The player's own Minecraft settings (options.txt, key binds), shared with the Lads Client profiles both ways.
+    bool UsesMainSettings = false
 );
 
 /// <summary>
@@ -114,7 +116,8 @@ public static class ExperiencesService
         RecommendedRamMb: 6144,
         // A new pack build changes this one line (file name and checksum).
         PackArchiveUrl: "https://bot.arashyt.ca/packs/recording-26.4.1-1.0.0-05bf572cd6765391.zip", PackArchiveSha256: "05BF572CD6765391D302ABF048D10E2AD9E0AF12688F817A22519E91ED20FBD8",
-        InviteOnly: true
+        InviteOnly: true,
+        UsesMainSettings: true
     );
 
     public static readonly IReadOnlyList<ExperienceDefinition> AllExperiences = new[] { LadsSmpReborn, ZeroSmp, ArashRyleigh, Recording };

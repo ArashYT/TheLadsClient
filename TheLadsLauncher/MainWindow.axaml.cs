@@ -165,6 +165,13 @@ public partial class MainWindow : Window
             RequestAnimationFrame(_ => RequestAnimationFrame(_ => Dispatcher.UIThread.Post(_launcherShown.FramePresented, DispatcherPriority.Background)));
             DispatcherTimer.RunOnce(() => { if (_launcherShown.Fallback()) Log("[Updater] No frame 2 s after opening; told the update bridge anyway."); },
                 TimeSpan.FromSeconds(2), DispatcherPriority.Background);
+            // Modpack screenshots left in an instance (a pack without Lads Core, or the launcher closed mid-game).
+            if (settings.SyncScreenshotsToGlobal)
+                _ = Task.Run(() =>
+                {
+                    try { InstanceScreenshots.MoveAll(_pathService.BaseDirectory, SharedContentService.Instance.ScreenshotsDirectory); }
+                    catch (Exception ex) { Log($"[Sync] Modpack screenshots were not moved: {ex.Message}"); }
+                });
         };
         _autoUpdater.PrepareRestart = PrepareUpdateRestart;
 
