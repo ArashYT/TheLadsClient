@@ -24,6 +24,7 @@
     "SmoothServerMixin26",
     "SlowGrantCommandMixin26",
     "SlowGrantAdvancementsMixin26",
-    "SlowGrantServerMixin26"
+    "SlowGrantServerMixin26",
+    "SlowGrantTreeMixin26"
   ]
 }
