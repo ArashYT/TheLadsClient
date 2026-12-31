@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 
 public class TheLadsCoreClient26 implements ClientModInitializer {
     private static final Logger LOGGER = LoggerFactory.getLogger("TheLadsCore-26.4");
+    private static final boolean ANTIMATTER = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("antimatter");
 
     @Override
     public void onInitializeClient() {
@@ -39,6 +40,13 @@ public class TheLadsCoreClient26 implements ClientModInitializer {
         com.thelads.core.modules.ExtraModules.registerAll(com.thelads.core.config.ModuleManager.getInstance()); // 1.14.4 optimizer modules, before the config loads
         com.thelads.core.config.ModuleSupport.registerBuiltIn("Mace Optimizer", "Pearl Optimizer", "Sword Optimizer", "Low Latency", "Input Optimizer", "Audio Engine", "Rentities");
         ConfigManager.load();
+        // Anti-ban: Antimatter's network features are off before the first connection, then follow the server's rules every tick.
+        if (ANTIMATTER) {
+            LOGGER.info("Lads antimatter guard: active");
+            com.thelads.core.perf.AntimatterGuard.tick(true, false);
+            net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.START_CLIENT_TICK.register(client ->
+                com.thelads.core.perf.AntimatterGuard.tick(true, LadsGameBridge.get().isIngame()));
+        }
         java.util.concurrent.CompletableFuture.runAsync(() -> com.thelads.core.client.util.LogPruner.pruneIfEnabled(new java.io.File("logs")));
         com.thelads.core.v26_2.render.Render26.init();
         com.thelads.core.v26_2.feature.LocalSkins.initialize();

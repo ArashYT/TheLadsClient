@@ -653,6 +653,10 @@ public final class LadsSettingsScreen {
                 && option != null && "Packet Flush Batching".equalsIgnoreCase(option.getName())) {
             return com.thelads.core.perf.FlushBatching.GATE;
         }
+        if (optionOwner() != null && "Performance".equalsIgnoreCase(optionOwner().getName())
+                && option != null && com.thelads.core.perf.AntimatterGuard.OPTION.equalsIgnoreCase(option.getName())) {
+            return com.thelads.core.perf.AntimatterGuard.GATE;
+        }
         return null;
     }
 
