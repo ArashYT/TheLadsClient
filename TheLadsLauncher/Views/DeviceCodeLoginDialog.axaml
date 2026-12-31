@@ -12,24 +12,24 @@
 
 
 
-    <Border Padding="24" Background="#1D1E22" BorderBrush="#303137" BorderThickness="1" CornerRadius="4">
+    <Border Padding="16" Background="#1D1E22" BorderBrush="#303137" BorderThickness="1" CornerRadius="4">
         <Grid RowDefinitions="Auto,*,Auto">
             <!-- Header -->
-            <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,16">
-                <TextBlock Text="Microsoft Account Sign-In" Foreground="White" FontSize="20" FontWeight="Bold"/>
+            <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,10">
+                <TextBlock Text="Microsoft Account Sign-In" Foreground="White" FontSize="17" FontWeight="Bold"/>
                 <TextBlock Text="Complete Microsoft sign-in in your browser" Foreground="#A0A1AA" FontSize="12"/>
             </StackPanel>
 
             <!-- Content Card -->
-            <Border Grid.Row="1" Background="#121315" CornerRadius="4" Padding="16" BorderBrush="#303137" BorderThickness="1">
-                <StackPanel Spacing="12" VerticalAlignment="Center">
+            <Border Grid.Row="1" Background="#121315" CornerRadius="4" Padding="12" BorderBrush="#303137" BorderThickness="1">
+                <StackPanel Spacing="8" VerticalAlignment="Center">
                     <TextBlock Text="1. Your sign-in code has been generated:" Foreground="#CCCCCC" FontSize="13"/>
 
                     <!-- Code Display Box -->
                     <Grid ColumnDefinitions="*,Auto">
-                        <Border Background="#12121E" CornerRadius="4" BorderBrush="#C44343" BorderThickness="1" Padding="12">
+                        <Border Background="#12121E" CornerRadius="4" BorderBrush="#C44343" BorderThickness="1" Padding="8">
                             <SelectableTextBlock x:Name="UserCodeText" Classes="notranslate" Text="XXXX-XXXX"
-                                       Foreground="#FFD700" FontSize="22" FontWeight="Bold"
+                                       Foreground="#FFD700" FontSize="20" FontWeight="Bold"
                                        FontFamily="Consolas, monospace"
                                        HorizontalAlignment="Center" VerticalAlignment="Center"
                                        LetterSpacing="1"/>
@@ -48,7 +48,7 @@
 
                     <!-- Open Browser Button -->
                     <Button c:Ico.Name="link" x:Name="OpenBrowserBtn" Classes="launch" Content="Open Link &amp; Copy Code to Browser"
-                            Height="40" FontSize="13" Click="OpenBrowser_Click"/>
+                            Height="32" FontSize="13" Click="OpenBrowser_Click"/>
 
                     <TextBlock x:Name="StatusLabel" Text="⏳ Waiting for you to complete sign-in in browser..."
                                Foreground="#00FF88" FontSize="12" HorizontalAlignment="Center" Margin="0,4,0,0"/>
@@ -56,9 +56,9 @@
             </Border>
 
             <!-- Bottom Actions -->
-            <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,16,0,0">
+            <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,10,0,0">
                 <TextBlock Text="This window closes automatically once signed in." Foreground="#90929D" FontSize="11" VerticalAlignment="Center"/>
-                <Button c:Ico.Name="cross" Grid.Column="1" x:Name="CancelBtn" Classes="danger" Content="Cancel" Width="90" Height="34" Click="Cancel_Click"/>
+                <Button c:Ico.Name="cross" Grid.Column="1" x:Name="CancelBtn" Classes="danger" Content="Cancel" Width="90" Height="30" Click="Cancel_Click"/>
             </Grid>
         </Grid>
     </Border>
