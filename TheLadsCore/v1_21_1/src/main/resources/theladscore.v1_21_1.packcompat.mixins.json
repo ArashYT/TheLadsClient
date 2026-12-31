@@ -5,10 +5,15 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "AmendmentsEtchedDiscMixin",
+    "ArrayVoxelShapeInvoker",
     "BetterEndFlashbackMixin",
     "CardinalComponentsFlashbackMixin",
+    "CobblemonMolangTokenMixin",
     "FinalBreathFlashbackMixin",
+    "HomestyleShapeUtilMixin",
+    "HomestyleStudioFurnitureMixin",
     "SupplementariesFlashbackMixin",
-    "VanillaBackportLocatorMixin"
+    "VanillaBackportLocatorMixin",
+    "VoxelShapeAccessor"
   ]
 }

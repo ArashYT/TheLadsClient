@@ -58,3 +58,16 @@ M5. [x] Legion: launcher window seen with a picture and a playing clip, old note
 M6. [x] Merge, dev launcher to arash-legion + arash-pc, cleanup
 M7. [x] 1.17.57: version + note, release-candidate dev build on Legion, 60 fps clip of the notes window (mp4 + webp) on patch-media and bot images
 M8. [x] 1.17.57: merge, tag, CI, sign, publish, bot note, site version; dev launcher 1.17.57 on arash-legion + arash-pc; cleanup
+
+## Sunflower MC startup time (t71d28729, 2026-12-31)
+Baseline Legion: no Boost 86 s, Boost warm 70-72 s. arash-pc QA allowed today until 19:00.
+S1. [x] Launcher: Defender exclusion for the instance folder (opt-in, one UAC prompt) - Gemini lane, I review -> done: opt-in dialog for Experiences with 100+ mods; saves 4-14 s only on the first start after install/update
+S2. [x] Boost: preload starts at transformer init instead of Main, up to 6 threads; phase timestamps in the log -> done: 6 threads; early trigger measured slower (58-60 s vs 57 s), kept opt-in (-Dlads.boost.preloadTrigger=early)
+S3. [x] Boost: a killed run keeps the cache (reset only on crash evidence or 2 unfinished runs in a row); boost.log file -> done (selftest)
+S4. [x] Boost seed for a pack version so the first launch after an update is warm -> done as delta reuse instead of a hosted seed: Lads jar change kept 37,437 of 44,717 classes (arash-pc d2)
+S5. [x] Boost: class-to-jar index instead of scanning every jar (DynamicURLClassLoader.findResource) -> done, no measurable gain, kill switch -Dlads.boost.resIndex=false
+S6. [x] Disk/memo cache for block shapes and Cobblemon Molang (profile callers first) -> done: Homestyle shape cache (JFR shapes 270 -> 79 samples, 0 verify mismatches) + Molang bySymbol map (46 -> 14); warm 59.7 -> 55.5 s, cold 70.6 -> 63.6 s
+S7. [x] Resource reload: DashLoader A/B on the rig, else own cache -> not shipped: DashLoader 5.1.0-beta.8 crashes at start in this pack (HyphenException class_804); own cache not built
+S8. [x] Baked Mixins / class archive experiment, ship only if stable -> not shipped: CDS archive -3 to -5 s but a 295 s dump run per mod change and 397 MB
+S9. [x] Boost selftest green; Legion A/B numbers per item; arash-pc Defender A/B before 19:00 -> done: SELFTEST ALL PASS; numbers measured on arash-pc
+S10. [ ] Merge, release (version, note), dev launcher to arash-legion + arash-pc, rig cleanup, memory

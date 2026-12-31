@@ -640,6 +640,78 @@ public partial class ExperiencesView : UserControl
 
     private const string UpdateLaterNote = " The pack update failed and will be tried again next time.";
 
+    private static async Task EnsureDefenderExclusionAsync(MainWindow host, ModpackInstance instance, Action<string> report, CancellationToken token)
+    {
+        if (!OperatingSystem.IsWindows() || instance.IsExternal) return;
+
+        try
+        {
+            var settings = host.ModpackSettings;
+            string choice = settings.DefenderExclusionChoice ?? "";
+            if (string.Equals(choice, "no", StringComparison.OrdinalIgnoreCase)) return;
+
+            string gameDir = instance.GameDirectory;
+            if (!DefenderExclusion.IsSafeTarget(gameDir, DataDirectory)) return;
+            if (settings.DefenderExcludedPaths.Any(p => !string.IsNullOrWhiteSpace(p) && SafeFileOps.PathsEqual(p, gameDir))) return;
+
+            string modsDir = Path.Combine(gameDir, "mods");
+            if (!Directory.Exists(modsDir) || Directory.EnumerateFiles(modsDir, "*.jar").Take(100).Count() < 100) return;
+
+            if (!await Task.Run(DefenderExclusion.IsRealtimeProtectionOn, token)) return;
+
+            if (string.IsNullOrEmpty(choice))
+            {
+                bool confirmed = await host.ConfirmModpackAsync(
+                    "Faster loading",
+                    "Windows Defender scans every mod file the first time the game starts after an install or update. Excluding this pack's folder makes that start about 10 seconds faster. Files in that folder will no longer be scanned. Windows will ask for permission once.",
+                    "Exclude folder",
+                    "Not now",
+                    danger: false);
+
+                if (!confirmed)
+                {
+                    settings.DefenderExclusionChoice = "no";
+                    settings.Save();
+                    return;
+                }
+
+                settings.DefenderExclusionChoice = "yes";
+                settings.Save();
+            }
+            else if (!string.Equals(choice, "yes", StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            if (await DefenderExclusion.AddAsync(gameDir, DataDirectory))
+            {
+                string fullPath = Path.TrimEndingDirectorySeparator(Path.GetFullPath(gameDir));
+                if (!settings.DefenderExcludedPaths.Any(p => !string.IsNullOrWhiteSpace(p) && SafeFileOps.PathsEqual(p, fullPath)))
+                    settings.DefenderExcludedPaths.Add(fullPath);
+                settings.Save();
+                host.ModpackLog($"Added Windows Defender exclusion for '{fullPath}'.");
+            }
+            else
+            {
+                settings.DefenderExclusionChoice = "no";
+                settings.Save();
+                string message = $"Could not add Windows Defender exclusion for '{gameDir}'; continuing launch.";
+                report(message);
+                host.ModpackLog(message);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            string message = $"Windows Defender exclusion skipped: {ex.Message}";
+            report(message);
+            host.ModpackLog(message);
+        }
+    }
+
     private async void PlayInvite(InviteCard card, bool joinServer = false)
     {
         var relaunch = card.Relaunch;
@@ -703,6 +775,8 @@ public partial class ExperiencesView : UserControl
 
             Report("Signing in...");
             var session = await host.ResolveModpackSessionAsync(token, instance.GameDirectory);
+
+            await EnsureDefenderExclusionAsync(host, instance, Report, token);
 
             Report($"Preparing Minecraft {exp.McVersion} & Fabric {exp.LoaderVersion}...");
             var process = await ModpackLauncher.LaunchAsync(DataDirectory, instance, session, host.ModpackSettings, JavaService.Instance, Http, Report, token,
@@ -881,6 +955,8 @@ public partial class ExperiencesView : UserControl
 
             Report("Signing in...");
             var session = await host.ResolveModpackSessionAsync(token, instance.GameDirectory);
+
+            await EnsureDefenderExclusionAsync(host, instance, Report, token);
 
             Report($"Preparing Minecraft {ExperiencesService.ZeroSmp.McVersion} & {FormatLoader(ExperiencesService.ZeroSmp.Loader)} {ExperiencesService.ZeroSmp.LoaderVersion}...");
             string? joinServer = host.ModpackSettings.ZeroSmpAutoJoin ? ExperiencesService.ZeroSmp.ServerAddress : null;

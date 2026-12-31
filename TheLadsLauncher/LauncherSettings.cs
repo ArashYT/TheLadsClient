@@ -114,6 +114,10 @@ public class LauncherSettings
     /// <summary>Our startup agent (cached class transforms + preload) on 26.3, 1.20.1 and 1.8.9. See Services/StartupBoost.cs.</summary>
     public bool StartupBoost { get; set; } = true;
     public string QuickLaunchServerIp { get; set; } = "";  // server to join on launch ("" = auto from logs)
+    /// <summary>Player's choice on excluding heavy Experience folders from Windows Defender: "" (not asked), "yes", or "no".</summary>
+    public string DefenderExclusionChoice { get; set; } = "";
+    /// <summary>Instance folders already added to Windows Defender exclusions so UAC is never prompted twice for the same folder.</summary>
+    public List<string> DefenderExcludedPaths { get; set; } = new();
 
     // Sync
     // Retired in 1.2.3 and ignored: resource packs are shared through the global folder. Kept so older settings.json files load.
@@ -154,6 +158,8 @@ public class LauncherSettings
                     if (!loaded.RamChosenByUser) loaded.MaxRamMb = RecommendedRamMb(TotalMemoryBytes());
                     loaded.ProfileLastPlayedUtc ??= new(); // an older file, or "null" in it
                     loaded.StartupSceneBag ??= new();
+                    loaded.DefenderExclusionChoice ??= "";
+                    loaded.DefenderExcludedPaths ??= new();
                     return loaded;
                 }
                 catch (IOException) { System.Threading.Thread.Sleep(100); }

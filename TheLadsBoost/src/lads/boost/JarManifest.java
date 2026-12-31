@@ -180,7 +180,7 @@ final class JarManifest {
         return new JarInfo(name, abs, size, mtime, sha256File(p));
     }
 
-    private static byte[] sha256File(Path p) throws Exception {
+    static byte[] sha256File(Path p) throws Exception {
         MessageDigest md = MessageDigest.getInstance("SHA-256");
         byte[] buf = new byte[65536];
         try (InputStream in = Files.newInputStream(p)) {

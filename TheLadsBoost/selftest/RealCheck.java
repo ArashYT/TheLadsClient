@@ -13,18 +13,19 @@ import java.nio.file.Paths;
 import java.util.jar.JarFile;
 import java.util.zip.ZipEntry;
 
-/** args: knot|rfb outDir jarWithTheClass [more jars for type resolution...]. Patches the REAL class and verifies it. */
+/** args: knot|rfb|urlcl outDir jarWithTheClass [more jars for type resolution...]. Patches the REAL class and verifies it. */
 public class RealCheck {
     public static void main(String[] a) throws Exception {
         boolean rfb = a[0].equals("rfb");
-        String cls = rfb ? "net/minecraft/launchwrapper/LaunchClassLoader" : "net/fabricmc/loader/impl/launch/knot/KnotClassDelegate";
+        boolean urlcl = a[0].equals("urlcl");
+        String cls = urlcl ? "net/fabricmc/loader/impl/launch/knot/KnotClassLoader$DynamicURLClassLoader" : rfb ? "net/minecraft/launchwrapper/LaunchClassLoader" : "net/fabricmc/loader/impl/launch/knot/KnotClassDelegate";
         Path out = Paths.get(a[1]);
         byte[] in;
         try (JarFile j = new JarFile(a[2])) {
             ZipEntry e = j.getEntry(cls + ".class");
             in = j.getInputStream(e).readAllBytes();
         }
-        byte[] patched = rfb ? RfbPatcher.patch(in) : KnotPatcher.patch(in);
+        byte[] patched = urlcl ? lads.boost.UrlLoaderPatcher.patch(in) : rfb ? RfbPatcher.patch(in) : KnotPatcher.patch(in);
         Path f = out.resolve(cls + ".class");
         Files.createDirectories(f.getParent());
         Files.write(f, patched);
