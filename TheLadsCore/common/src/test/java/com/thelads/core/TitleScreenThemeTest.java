@@ -36,7 +36,7 @@ class TitleScreenThemeTest {
         for (int[] size : new int[][] {{427, 240}, {640, 360}, {480, 270}, {960, 540}})
           for (boolean update : new boolean[] {false, true}) {
             var l = TitleScreenTheme.layout(size[0], size[1], 12);
-            int left = TitleScreenTheme.headerLeft(size[0], 40, true, update);
+            int left = TitleScreenTheme.headerLeft(size[0], update);
             int[] b = TitleScreenTheme.narrowLogoBox(size[0], size[1], l.menuY(), l.menuWidth(), 100, 1f, left);
             boolean overRow = b[1] < 28 && b[0] + b[2] > left - 4;
             assertFalse(overRow, "logo over the control row at " + size[0] + "x" + size[1] + " update=" + update);
@@ -59,8 +59,6 @@ class TitleScreenThemeTest {
                 int fsWidth = TitleScreenTheme.fullscreenWidth(w, Math.max(g.textWidth(TitleScreenTheme.FULLSCREEN), g.textWidth(TitleScreenTheme.WINDOWED)));
                 boxes.add(new TitleScreenTheme.Rect(TitleScreenTheme.fullscreenX(w, fsWidth), 6, fsWidth, 20));
                 boxes.add(new TitleScreenTheme.Rect(TitleScreenTheme.languageX(w, fsWidth), 6, 20, 20));
-                int toggleWidth = TitleScreenTheme.layoutToggleWidth(w, g.textWidth(TitleScreenTheme.LAYOUT));
-                boxes.add(new TitleScreenTheme.Rect(TitleScreenTheme.languageX(w, fsWidth) - TitleScreenTheme.HEADER_GAP - toggleWidth, 6, toggleWidth, 20));
                 boxes.add(switchBox);
                 for (int i = 0; i < boxes.size(); i++) {
                     var a = boxes.get(i);
@@ -236,15 +234,15 @@ class TitleScreenThemeTest {
         var g = new LadsGraphicsTest.MockGraphics();
         for (int w = 320; w <= 1000; w += 20)
           for (int h = 240; h <= 560; h += 20)
-            for (int count : new int[] {2, 5, 8, 12, 13, 16, 20})
+            for (int[] counts : new int[][] {{2, 0}, {2, 4}, {4, 6}, {5, 1}, {5, 6}, {5, 8}})
               for (int network : new int[] {-1, 2}) {
-                String at = count + " buttons, network " + network + " at " + w + "x" + h;
-                var l = TitleNoir.layout(w, h, count, network);
-                assertEquals(count, l.buttons().size(), at);
-                assertEquals(count, l.tiers().size(), at);
+                String at = counts[0] + " buttons, " + counts[1] + " icons, network " + network + " at " + w + "x" + h;
+                var l = TitleNoir.layout(w, h, counts[0], counts[1], network);
+                assertEquals(counts[0] + counts[1], l.buttons().size(), at);
+                assertEquals(counts[0] + counts[1], l.tiers().size(), at);
                 var boxes = new java.util.ArrayList<>(l.buttons());
                 for (var b : l.buttons()) {
-                    assertTrue(b.height() >= 12 && b.width() >= 40, at);
+                    assertTrue(b.height() >= 20 && b.width() >= 16, at);
                     assertTrue(b.x() + b.width() <= l.railWidth() && b.y() + b.height() <= l.stripTop(), "inside the slab, above the strip, " + at);
                 }
                 assertTrue(l.wordY() + TitleNoir.wordHeight(l.block()) + (l.tagline() ? 14 : 0) <= l.buttons().get(0).y(), "wordmark above the buttons, " + at);
@@ -255,28 +253,57 @@ class TitleScreenThemeTest {
                 assertTrue(box.y() >= l.stripTop() && box.y() + box.height() <= h, "Switch inside the strip, " + at);
                 int fsWidth = TitleScreenTheme.fullscreenWidth(w, 9 * 6);
                 int languageX = TitleScreenTheme.languageX(w, fsWidth);
-                int toggleWidth = TitleScreenTheme.layoutToggleWidth(w, g.textWidth(TitleScreenTheme.LAYOUT));
                 boxes.add(new TitleScreenTheme.Rect(TitleScreenTheme.fullscreenX(w, fsWidth), 6, fsWidth, 20));
                 boxes.add(new TitleScreenTheme.Rect(languageX, 6, 20, 20));
-                boxes.add(new TitleScreenTheme.Rect(languageX - TitleScreenTheme.HEADER_GAP - toggleWidth, 6, toggleWidth, 20));
                 assertApart(boxes, w, h, at);
               }
     }
 
-    /** The Update button ends a gap left of Change panorama, or at that button's right edge when it is hidden. */
-    @Test void theUpdateButtonSitsLeftOfChangePanorama() {
-        assertEquals(300 - TitleScreenTheme.HEADER_GAP - 44, TitleScreenTheme.updateButtonX(300, 90, true, 44));
-        assertEquals(300 + 90 - 44, TitleScreenTheme.updateButtonX(300, 90, false, 44));
+    /** Five equal full-width buttons, then one row of equal icon buttons that ends flush with them, nothing touching, all on screen. */
+    @Test void newLayoutIsFiveEqualButtonsOverOneIconRow() {
+        for (int[] size : new int[][] {{320, 240}, {427, 240}, {640, 360}, {960, 540}})
+          for (int icons : new int[] {5, 6, 7, 8}) {
+            int w = size[0], h = size[1];
+            String at = icons + " icons at " + w + "x" + h;
+            var l = TitleNoir.layout(w, h, 5, icons, 2);
+            var heroes = l.buttons().subList(0, 5);
+            var row = l.buttons().subList(5, 5 + icons);
+            var first = heroes.get(0);
+            for (var b : heroes) {
+                assertEquals(first.width(), b.width(), at);
+                assertEquals(first.height(), b.height(), at);
+                assertEquals(first.x(), b.x(), at);
+            }
+            var cell = row.get(0);
+            for (var b : row) {
+                assertEquals(cell.width(), b.width(), at);
+                assertEquals(cell.height(), b.height(), at);
+                assertEquals(cell.y(), b.y(), at);
+            }
+            var last = row.get(icons - 1);
+            assertEquals(first.x(), cell.x(), at);
+            assertEquals(first.x() + first.width(), last.x() + last.width(), "the row fills the menu width, " + at);
+            assertTrue(heroes.get(4).y() + heroes.get(4).height() <= cell.y(), "the row is under the buttons, " + at);
+            assertTrue(cell.y() + cell.height() <= l.stripTop(), "above the strip, " + at);
+            var boxes = new java.util.ArrayList<>(l.buttons());
+            boxes.add(TitleNoir.logoBox(l, 1f));
+            assertApart(boxes, w, h, at);
+          }
+    }
+
+    /** The Update button ends a gap left of the language globe. */
+    @Test void theUpdateButtonSitsLeftOfTheLanguageButton() {
+        assertEquals(300 - TitleScreenTheme.HEADER_GAP - 44, TitleScreenTheme.updateButtonX(300, 44));
     }
 
     /** The logo keeps its shape and stays clear of the buttons and the header at every Title Scale, in both layouts; without pictures the old artwork draws. */
     @Test void theLogoStaysClearOfTheMenus() {
         for (int w = 320; w <= 1000; w += 20)
           for (int h = 240; h <= 560; h += 20)
-            for (int count : new int[] {2, 8, 13, 20})
+            for (int count : new int[] {2, 4, 5})
               for (float scale : new float[] {.6f, 1f, 1.6f}) {
                 String at = count + " buttons, scale " + scale + " at " + w + "x" + h;
-                var l = TitleNoir.layout(w, h, count, -1);
+                var l = TitleNoir.layout(w, h, count, 7, -1);
                 var logo = TitleNoir.logoBox(l, scale);
                 if (logo.width() >= 50) assertEquals(934 / 584d, (double) logo.width() / logo.height(), .05, at);
                 assertTrue(logo.x() >= 0 && logo.y() >= 0 && logo.x() + logo.width() <= w, at);
@@ -294,7 +321,7 @@ class TitleScreenThemeTest {
         boolean waveBefore = TitleNoir.waveEnabled();
         TitleNoir.setWaveEnabled(false); // the glow pass draws the logo again; another test may have left the wave on
         try {
-            TitleNoir.renderBackdrop(noirPictures, TitleNoir.layout(640, 360, 12, 2), "LadsQA", "26.3", true);
+            TitleNoir.renderBackdrop(noirPictures, TitleNoir.layout(640, 360, 5, 7, 2), "LadsQA", "26.3", true);
         } finally {
             TitleNoir.setWaveEnabled(waveBefore);
         }
@@ -303,7 +330,7 @@ class TitleScreenThemeTest {
         var images = new java.util.ArrayList<TitleScreenTheme.Rect>();
         var pictures = new LadsGraphicsTest.MockGraphics() {
             @Override public boolean drawImage(String source, int x, int y, int width, int height) {
-                if (source.endsWith("_glow.png")) return true; // logoGlow's sweep (first 3.2 s of every 8.5 s by nanoTime) redraws the logo's glow picture
+                if (source.endsWith("_glow.png")) return true; // logoGlow's sweep (first 1.6 s of every 5 s by nanoTime) redraws the logo's glow picture
                 assertEquals(TitleScreenTheme.LEGACY_LOGO, source, "Legacy layout draws pre-1.13.3 one-line logo");
                 images.add(new TitleScreenTheme.Rect(x, y, width, height));
                 return true;
@@ -325,18 +352,17 @@ class TitleScreenThemeTest {
         assertTrue(noPictures.drawCalls.stream().anyMatch(c -> c.contains("LADS")));
     }
 
-    @Test void newLayoutRanksSingleplayerAndMultiplayerOverTheRest() {
-        var l = TitleNoir.layout(640, 360, 13, 2);
+    @Test void newLayoutTiersFollowTheButtonsPlaces() {
+        var l = TitleNoir.layout(640, 360, 5, 7, 2);
         assertEquals(TitleNoir.Tier.PRIMARY, l.tiers().get(0));
         assertEquals(TitleNoir.Tier.HERO, l.tiers().get(1));
         assertEquals(TitleNoir.Tier.NETWORK, l.tiers().get(2));
-        for (int i = 3; i < 13; i++) assertEquals(TitleNoir.Tier.LINK, l.tiers().get(i));
-        assertTrue(l.buttons().get(0).height() > l.buttons().get(2).height() && l.buttons().get(2).height() > l.buttons().get(3).height());
-        // A modpack: no network row, and the first text link takes its turn.
-        var pack = TitleNoir.layout(640, 360, 12, -1);
-        assertFalse(pack.tiers().contains(TitleNoir.Tier.NETWORK));
-        // Demo: no Multiplayer, the network row follows the one loud button.
-        assertEquals(TitleNoir.Tier.NETWORK, TitleNoir.layout(640, 360, 5, 1).tiers().get(1));
+        for (int i = 3; i < 5; i++) assertEquals(TitleNoir.Tier.HERO, l.tiers().get(i));
+        for (int i = 5; i < 12; i++) assertEquals(TitleNoir.Tier.ICON, l.tiers().get(i));
+        // A modpack: no network row.
+        assertFalse(TitleNoir.layout(640, 360, 4, 7, -1).tiers().contains(TitleNoir.Tier.NETWORK));
+        // Demo: no Multiplayer, the network row follows the red button.
+        assertEquals(TitleNoir.Tier.NETWORK, TitleNoir.layout(640, 360, 4, 6, 1).tiers().get(1));
     }
 
     @Test void newLayoutPicksAWholeCanvasScale() {
@@ -396,7 +422,7 @@ class TitleScreenThemeTest {
         var option = (com.thelads.core.config.BoolOption) module.getOption(TitleScreenModule.PANORAMA);
         boolean own = option.getOwn();
         try {
-            var layout = TitleNoir.layout(640, 360, 12, 2);
+            var layout = TitleNoir.layout(640, 360, 5, 7, 2);
             option.set(true);
             var panoOn = new LadsGraphicsTest.MockGraphics();
             TitleNoir.renderBackdrop(panoOn, layout, "LadsQA", "26.3", true, 1.5);
@@ -416,7 +442,7 @@ class TitleScreenThemeTest {
     @Test void noirBurgundyWaveMovesTopToBottomWithBoundedFills() {
         boolean before = TitleNoir.waveEnabled();
         try {
-            var layout = TitleNoir.layout(640, 360, 12, 2);
+            var layout = TitleNoir.layout(640, 360, 5, 7, 2);
             TitleNoir.setWaveEnabled(true);
             var t0 = new LadsGraphicsTest.MockGraphics();
             var t1 = new LadsGraphicsTest.MockGraphics();
@@ -438,7 +464,7 @@ class TitleScreenThemeTest {
 
     /** Outside the new layout's frame the title buttons draw the legacy way; inside, its buttons draw through it. */
     @Test void buttonsDrawTheNewWayOnlyDuringItsFrame() {
-        var l = TitleNoir.layout(640, 360, 3, -1);
+        var l = TitleNoir.layout(640, 360, 3, 0, -1);
         var b = l.buttons().get(0);
         var legacy = new LadsGraphicsTest.MockGraphics();
         TitleScreenTheme.renderButton(legacy, b.x(), b.y(), b.width(), b.height(), "Singleplayer", "play", true, false, false, true, 0);
@@ -491,7 +517,7 @@ class TitleScreenThemeTest {
 
     @Test void noirNetworkStatusPillIsClickableAndClearOfSwitchAndBuild() {
         var g = new LadsGraphicsTest.MockGraphics();
-        var l = TitleNoir.layout(640, 360, 12, 2);
+        var l = TitleNoir.layout(640, 360, 5, 7, 2);
         var switchBox = TitleNoir.renderStrip(g, l, "Arash", "26.3", true, "18 online");
         var pill = TitleNoir.lastNetworkPill();
         assertNotNull(pill);
@@ -541,9 +567,9 @@ class TitleScreenThemeTest {
                 LadsNetworkStatus.setCachedForTest(snap);
                 // 1. Voxel Noir (default) layout across all supported canvas sizes
                 for (int[] size : new int[][] {{320, 240}, {427, 240}, {480, 270}, {640, 360}, {960, 540}}) {
-                    for (int count : new int[] {5, 7, 12, 13}) {
-                        int netIdx = count == 5 ? 1 : 2;
-                        var noir = TitleNoir.layout(size[0], size[1], count, netIdx);
+                    for (int count : new int[] {4, 5}) {
+                        int netIdx = count == 4 ? 1 : 2; // a demo has no Multiplayer
+                        var noir = TitleNoir.layout(size[0], size[1], count, 7, netIdx);
                         var rect = noir.buttons().get(netIdx);
                         var icons = new java.util.ArrayList<Integer>();
                         var g = new LadsGraphicsTest.MockGraphics() {

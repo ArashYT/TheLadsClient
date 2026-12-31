@@ -6,13 +6,14 @@ import com.thelads.core.client.LadsNetwork;
 import com.thelads.core.client.LadsNetworkStatus;
 import com.thelads.core.client.bridge.LadsGraphics;
 import com.thelads.core.client.title.TitleScreenTheme.Rect;
+import com.thelads.core.config.PackProfile;
 import com.thelads.core.modules.TitleScreenModule;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * The default title layout, in the site's Voxel Noir: the real panorama as the backdrop, a hard dark slab down the left whose edge
- * breaks into blocks, the Blockbench logo, Singleplayer and Multiplayer as the two loud buttons, everything else as quiet text, and one
+ * breaks into blocks, the Blockbench logo, the main actions as equal full-width buttons, everything else as one row of icon buttons, and one
  * status strip. All versions share this layout and drawing; TitleScreenTheme keeps the legacy layout.
  *
  * <p>While a version draws this layout's frame (beginFrame to endFrame, render thread), TitleScreenTheme.renderButton and
@@ -27,7 +28,7 @@ public final class TitleNoir {
         LINE_ACCENT = pick(0xFFFF2438, 0xFFB39FE6), EDGE = pick(0xFF050304, 0xFF040306), GREEN = 0xFF4ADE80,
         FOCUS = pick(0xFFFF8395, 0xFFD3C2FF), BEVEL = pick(0x73FF8291, 0x73C9B3FF), DISABLED = pick(0xFF6F6168, 0xFF665C78);
     /** The Sunflower MC pack swaps the signature red for purple (#b39fe6 family); everywhere else the red stays. */
-    private static int pick(int red, int purple) { return com.thelads.core.config.PackProfile.active() ? purple : red; }
+    private static int pick(int red, int purple) { return PackProfile.active() ? purple : red; }
     private static final int SLAB = pick(0xF00B0708, 0xF009070D);
     /** The smallest canvas the layout is made for; smaller windows draw it scaled down. */
     public static final int MIN_WIDTH = 320, MIN_HEIGHT = 240;
@@ -47,7 +48,7 @@ public final class TitleNoir {
         {"##..#", "###.#", "#####", "##.##", "##.##", "##.##", "##.##"},
         {"#####", ".###.", ".###.", ".###.", ".###.", ".###.", ".###."}};
 
-    public enum Tier { PRIMARY, HERO, NETWORK, LINK }
+    public enum Tier { PRIMARY, HERO, NETWORK, ICON }
 
     /** Canvas size, the slab, the status strip's top, the voxel wordmark's block sizes and top, the height above the buttons, and each button's place and tier. */
     public record Layout(int width, int height, int railWidth, int stripTop, int block, int clientBlock, int wordY, int wordRoom,
@@ -88,48 +89,31 @@ public final class TitleNoir {
     }
 
     /**
-     * Buttons in the versions' order: the first (at most two, and only those before the network entry) are the loud ones, the
-     * entry at {@code networkIndex} (-1: none) is the network row, the rest are text links in columns above the strip.
+     * The {@code heroCount} full-width buttons first (all one size; the entry at {@code networkIndex}, -1 for none, shows the network
+     * status), then {@code iconCount} icon buttons in one row under them, all one size and filling the same width.
      */
-    public static Layout layout(int width, int height, int count, int networkIndex) {
+    public static Layout layout(int width, int height, int heroCount, int iconCount, int networkIndex) {
         width = Math.max(MIN_WIDTH, width);
         height = Math.max(MIN_HEIGHT, height);
-        count = Math.max(0, count);
+        heroCount = Math.max(0, heroCount);
+        iconCount = Math.max(0, iconCount);
         int rail = Math.max(200, Math.min(280, width * 38 / 100));
         int x = 12, inner = rail - x - 10;
         int strip = height >= 280 ? 18 : 16, stripTop = height - strip;
-        int heroHeight = height >= 330 ? 28 : height >= 280 ? 24 : 22, gap = height >= 280 ? 4 : 2;
-        int networkHeight = height >= 280 ? 18 : 16, rowHeight = height >= 330 ? 14 : 12;
-        int heroes = Math.min(count, networkIndex >= 0 ? Math.min(2, networkIndex) : 2);
-        boolean network = networkIndex >= 0 && networkIndex == heroes && networkIndex < count;
-        int links = count - heroes - (network ? 1 : 0);
-        int above = heroes * (heroHeight + gap) + (network ? networkHeight + gap : 0) + (links > 0 ? 3 : 0);
+        int buttonHeight = height >= 330 ? 23 : height >= 280 ? 22 : 20, gap = height >= 330 ? 4 : height >= 280 ? 3 : 2;
+        int iconY = stripTop - (height >= 280 ? 6 : 5) - (iconCount > 0 ? buttonHeight : 0);
+        int top = iconY - heroCount * (buttonHeight + gap);
 
-        int columns = 2, rows = (links + columns - 1) / columns;
-        // Many mods' buttons: more columns before the wordmark would have no room.
-        while (columns < 4 && stripTop - 5 - rows * rowHeight - above < 55) {
-            columns++;
-            rows = (links + columns - 1) / columns;
+        List<Rect> buttons = new ArrayList<>(heroCount + iconCount);
+        List<Tier> tiers = new ArrayList<>(heroCount + iconCount);
+        for (int i = 0; i < heroCount; i++) {
+            buttons.add(new Rect(x, top + i * (buttonHeight + gap), inner, buttonHeight));
+            tiers.add(i == networkIndex ? Tier.NETWORK : i == 0 ? Tier.PRIMARY : Tier.HERO);
         }
-        int linksTop = stripTop - 5 - rows * rowHeight;
-        int top = linksTop - above;
-
-        List<Rect> buttons = new ArrayList<>(count);
-        List<Tier> tiers = new ArrayList<>(count);
-        int y = top;
-        for (int i = 0; i < heroes; i++) {
-            buttons.add(new Rect(x, y, inner, heroHeight));
-            tiers.add(i == 0 ? Tier.PRIMARY : Tier.HERO);
-            y += heroHeight + gap;
-        }
-        if (network) {
-            buttons.add(new Rect(x, y, inner, networkHeight));
-            tiers.add(Tier.NETWORK);
-        }
-        int columnWidth = (inner - (columns - 1) * 4) / columns;
-        for (int i = 0; i < links; i++) {
-            buttons.add(new Rect(x + (i % columns) * (columnWidth + 4), linksTop + (i / columns) * rowHeight, columnWidth, rowHeight));
-            tiers.add(Tier.LINK);
+        int cell = iconCount == 0 ? 0 : (inner - (iconCount - 1) * 4) / iconCount;
+        for (int i = 0; i < iconCount; i++) { // the pixels left over go into the gaps, so the row ends flush with the buttons
+            buttons.add(new Rect(x + (iconCount == 1 ? 0 : i * (inner - cell) / (iconCount - 1)), iconY, cell, buttonHeight));
+            tiers.add(Tier.ICON);
         }
 
         int wordY = height >= 300 ? 18 : 6, room = top - wordY - 4;
@@ -140,7 +124,8 @@ public final class TitleNoir {
                 break;
             }
         }
-        return new Layout(width, height, rail, stripTop, block, clientBlock(block), wordY, Math.max(1, room), room >= wordHeight(block) + 14,
+        return new Layout(width, height, rail, stripTop, block, clientBlock(block), wordY, Math.max(1, room),
+            PackProfile.active() && room >= wordHeight(block) + 14,
             List.copyOf(buttons), List.copyOf(tiers));
     }
 
@@ -170,10 +155,10 @@ public final class TitleNoir {
         renderWordmark(g, l);
         String note = PanoramaPicker.message(); // a picked panorama that failed or does not exist: the current one stays
         if (note != null) g.drawText(note, l.width() - g.textWidth(note) - 6, 6, TEXT, true);
-        return renderStrip(g, l, username, version, withSwitch, LadsNetwork.titleButton() ? networkText() : null);
+        return renderStrip(g, l, username, version, withSwitch, null); // the network button already shows who is online
     }
 
-    /** What the network row and the strip say. */
+    /** What the network button says. */
     public static String networkText() {
         if (!LadsNetworkStatus.online()) return "offline";
         int players = LadsNetworkStatus.players();
@@ -228,7 +213,7 @@ public final class TitleNoir {
 
     /**
      * Where the logo goes: at Title Scale 1 it fills the rail or the height above the buttons, centred over them with room for the
-     * tagline when it fits; more may leave the rail, as far as the header and the buttons allow.
+     * Sunflower MC tagline when it fits; more may leave the rail, as far as the header and the buttons allow.
      */
     /** The share of the room the logo takes at Title Scale 1. */
     private static final float LOGO_FIT = .72f;
@@ -237,7 +222,7 @@ public final class TitleNoir {
         int x = 12, inner = l.railWidth() - x - 10, room = l.wordRoom();
         titleScale *= LOGO_FIT;
         int width = Math.round(Math.min(TitleScreenTheme.logoWidth(inner, room) * titleScale, TitleScreenTheme.logoWidth(Math.max(inner, l.width() - 150 - x), room)));
-        int height = TitleScreenTheme.logoHeight(width), text = room - height >= 14 ? 14 : 0;
+        int height = TitleScreenTheme.logoHeight(width), text = PackProfile.active() && room - height >= 14 ? 14 : 0;
         return new Rect(x + Math.max(0, (inner - width) / 2), l.wordY() + (room - height - text) / 2, width, height);
     }
 
@@ -246,14 +231,16 @@ public final class TitleNoir {
         if (logo.x() >= 17 || logo.y() >= 17) SunflowerDecor.corner(g, 4, 4, 12); // skipped where the logo fills the corner
         if (g.drawImage(TitleScreenTheme.LOGO, logo.x(), logo.y(), logo.width(), logo.height())) {
             if (waveEnabled) TitleScreenTheme.logoGlow(g, TitleScreenTheme.LOGO_GLOW, logo.x(), logo.y(), logo.width(), logo.height());
-            if (logo.y() + logo.height() + 14 <= l.wordY() + l.wordRoom())
+            int below = Integer.MAX_VALUE; // the tagline's top, when it shows
+            if (PackProfile.active() && logo.y() + logo.height() + 14 <= l.wordY() + l.wordRoom())
             {
                 int center = logo.x() + logo.width() / 2, y = logo.y() + logo.height() + 4;
+                below = y - 1;
                 g.drawCenteredText(TitleScreenTheme.TAGLINE, center, y, RED_TEXT, false);
                 int heartX = center + g.textWidth(TitleScreenTheme.TAGLINE) / 2 + 3;
                 if (heartX + 8 < l.railWidth()) SunflowerDecor.heart(g, heartX, y, 8);
             }
-            TitleSplash.draw(g, logo.x(), logo.y(), logo.width(), logo.height(), 2, Math.max(l.railWidth() - 2, logo.x() + logo.width()));
+            TitleSplash.draw(g, logo.x(), logo.y(), logo.width(), logo.height(), 2, Math.max(l.railWidth() - 2, logo.x() + logo.width()), below);
             return;
         }
         // The version cannot draw pictures or the logo cannot be read: the voxel wordmark.
@@ -339,16 +326,17 @@ public final class TitleNoir {
         if (index < 0) return false;
         TitleScreenTheme.hoverScale(g, x, y, width, height, hover);
         switch (frame.tiers().get(index)) {
-            case PRIMARY -> hero(g, x, y, width, height, label, icon, true, focused, active, hover);
-            case HERO -> hero(g, x, y, width, height, label, icon, false, focused, active, hover);
-            case NETWORK -> networkRow(g, x, y, width, height, label, icon, focused, active, hover);
-            default -> link(g, x, y, width, height, label, icon, focused, active, hover);
+            case PRIMARY -> hero(g, x, y, width, height, label, icon, true, null, focused, active, hover);
+            case HERO -> hero(g, x, y, width, height, label, icon, false, null, focused, active, hover);
+            case NETWORK -> hero(g, x, y, width, height, label, icon, false, networkText(), focused, active, hover);
+            default -> iconCell(g, x, y, width, height, icon, focused, active, hover);
         }
         g.popPose();
         return true;
     }
 
-    private static void hero(LadsGraphics g, int x, int y, int w, int h, String label, String icon, boolean primary, boolean focused, boolean active, float hover) {
+    /** A full-width button. {@code status}: the network state shown at the right end instead of the arrow, null for none. */
+    private static void hero(LadsGraphics g, int x, int y, int w, int h, String label, String icon, boolean primary, String status, boolean focused, boolean active, float hover) {
         int lip = 3, faceHeight = h - lip, faceBottom = y + faceHeight;
         if (focused && active) outline(g, x - 1, y - 1, w + 2, h + 2, FOCUS);
         if (!active) {
@@ -364,22 +352,24 @@ public final class TitleNoir {
             g.fill(x, y, x + 4, faceBottom, RED);
         }
         int color = active ? TEXT : DISABLED;
-        int textX = x + 11, room = w - 11 - 16;
-        if (icon != null) { // before the label: as tall as the doubled text where that fits, else a small one
-            int big = 2 * (g.fontHeight() - 1), size = faceHeight >= big && 2 * g.textWidth(label) + big + 6 <= room ? big : Math.min(10, faceHeight - 4);
-            TitleScreenTheme.icon(g, icon, textX, y + (faceHeight - size) / 2, size, color);
-            textX += size + (size == big ? 6 : 5);
-            room -= size + (size == big ? 6 : 5);
+        int textX = x + 11, room = w - 11 - 16, textY = y + (faceHeight - g.fontHeight()) / 2 + 1;
+        if (icon != null) {
+            TitleScreenTheme.icon(g, icon, textX, y + (faceHeight - 10) / 2, 10, color);
+            textX += 15;
+            room -= 15;
         }
-        if (2 * g.textWidth(label) <= room && faceHeight >= 2 * (g.fontHeight() - 1)) {
-            g.pushPose();
-            g.translate(textX, y + (faceHeight - 2 * (g.fontHeight() - 1)) / 2);
-            g.scale(2, 2);
-            g.drawText(label, 0, 0, color, true);
-            g.popPose();
-        } else {
-            g.drawText(TitleScreenTheme.fit(g, label, room), textX, y + (faceHeight - g.fontHeight()) / 2 + 1, color, true);
+        if (status != null) {
+            boolean up = !"offline".equals(status);
+            int right = x + w - 7, statusRoom = right - 8 - textX - g.textWidth(label) - 6;
+            String shown = g.textWidth(status) <= statusRoom ? status : status.replace(" online", ""); // tight: the number alone, then the dot
+            if (g.textWidth(shown) > statusRoom) shown = "";
+            int statusX = right - g.textWidth(shown), dotX = shown.isEmpty() ? right - 5 : statusX - 8;
+            g.fill(dotX, textY + 1, dotX + 5, textY + 6, up ? GREEN : DISABLED);
+            if (!shown.isEmpty()) g.drawText(shown, statusX, textY, up ? TEXT : MUTED, false);
+            g.drawText(TitleScreenTheme.fit(g, label, dotX - 4 - textX), textX, textY, color, true);
+            return;
         }
+        g.drawText(TitleScreenTheme.fit(g, label, room), textX, textY, color, true);
         int cx = x + w - 11, cy = y + faceHeight / 2;
         g.pushPose();
         TitleScreenTheme.qaArrow("new", hover * hover * (3 - 2 * hover) * 2);
@@ -388,38 +378,29 @@ public final class TitleNoir {
         g.popPose();
     }
 
-    private static void networkRow(LadsGraphics g, int x, int y, int w, int h, String label, String icon, boolean focused, boolean active, float hover) {
-        g.fill(x, y, x + w, y + h, mix(PANEL, PANEL_ALT, hover));
-        outline(g, x, y, w, h, focused && active ? FOCUS : hover > .5f ? LINE_ACCENT : LINE);
-        int textY = y + (h - g.fontHeight()) / 2 + 1;
-        int lead = icon == null ? 0 : 13;
-        int labelWidth = g.textWidth(label);
-        String status = networkText();
-        boolean up = !"offline".equals(status);
-        int maxStatusWidth = w - 8 - lead - labelWidth - 10 - 6;
-        String shown = g.textWidth(status) <= maxStatusWidth ? status : "";
-        if (shown.isEmpty() && up) {
-            String compact = status.replace(" online", "");
-            if (!compact.equals(status) && g.textWidth(compact) <= maxStatusWidth) shown = compact;
+    /** An icon-only button in the row under the full-width ones, in their style; its label is the tooltip. */
+    private static void iconCell(LadsGraphics g, int x, int y, int w, int h, String icon, boolean focused, boolean active, float hover) {
+        int faceHeight = h - 3, faceBottom = y + faceHeight;
+        if (focused && active) outline(g, x - 1, y - 1, w + 2, h + 2, FOCUS);
+        if (active) {
+            g.fill(x, y, x + w, faceBottom, mix(PANEL_ALT, pick(0xFF34161E, 0xFF2A1D42), hover));
+            g.fill(x, faceBottom, x + w, y + h, EDGE);
+            outline(g, x, y, w, faceHeight, hover > .5f ? LINE_ACCENT : LINE);
+        } else {
+            g.fill(x, y, x + w, y + h, PANEL);
         }
-        int statusX = x + w - 6 - g.textWidth(shown);
-        g.fill(statusX - 8, textY + 1, statusX - 3, textY + 6, up ? GREEN : DISABLED);
-        if (!shown.isEmpty()) g.drawText(shown, statusX, textY, up ? TEXT : MUTED, false);
-        if (icon != null) TitleScreenTheme.icon(g, icon, x + 8, y + (h - 9) / 2, 9, active ? TEXT : DISABLED);
-        g.drawText(TitleScreenTheme.fit(g, label, statusX - 10 - x - 8 - lead), x + 8 + lead, textY, active ? TEXT : DISABLED, false);
+        TitleScreenTheme.icon(g, icon, x + (w - 10) / 2, y + (faceHeight - 10) / 2, 10, active ? TEXT : DISABLED);
     }
 
-    private static void link(LadsGraphics g, int x, int y, int w, int h, String label, String icon, boolean focused, boolean active, float hover) {
-        if (hover > .01f || focused) {
-            g.fill(x, y, x + w, y + h, pick(0x2ECC1427, 0x2E9C7FD6));
-            g.fill(x, y, x + 2, y + h, focused && active ? FOCUS : RED);
-        }
-        int color = !active ? DISABLED : hover > .5f || focused ? TEXT : MUTED;
-        int lead = icon == null ? 0 : 13; // the icons share one column, the labels start after it
-        if (icon != null) TitleScreenTheme.icon(g, icon, x + 5, y + (h - 9) / 2, 9, color);
-        // A narrow column (the 854x480 window) cuts "Switch Versions" to "Switch Versi...": the icon already says switch.
-        if (label != null && label.equals("Switch Versions") && g.textWidth(label) > w - 5 - lead) label = "Versions";
-        g.drawText(TitleScreenTheme.fit(g, label, w - 5 - lead), x + 4 + lead, y + (h - g.fontHeight()) / 2 + 1, color, false);
+    /** The label of the icon button at {@code index}, in a small box above it; for the version without vanilla tooltips. */
+    public static void renderIconTooltip(LadsGraphics g, Layout l, int index, String label) {
+        if (index < 0 || index >= l.tiers().size() || l.tiers().get(index) != Tier.ICON) return;
+        Rect cell = l.buttons().get(index);
+        int w = g.textWidth(label) + 8, h = g.fontHeight() + 5;
+        int x = Math.max(4, Math.min(l.width() - w - 4, cell.x() + (cell.width() - w) / 2)), y = cell.y() - h - 2;
+        g.fill(x, y, x + w, y + h, PANEL);
+        outline(g, x, y, w, h, LINE_ACCENT);
+        g.drawText(label, x + 4, y + 3, TEXT, false);
     }
 
     /** During this layout's frame: a hard-edged compact button (header controls, Switch). False: no frame. */

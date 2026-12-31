@@ -24,7 +24,7 @@ public final class NativeRequestProbe {
             for(String key:List.of("menu.sendFeedback","menu.reportBugs","menu.playerReporting")){
                 require(pause.children().stream().noneMatch(c->c instanceof AbstractWidget w&&w.getMessage().getString().equals(Component.translatable(key).getString())),"pause removes "+key);passed++;
             }
-            var multiplayer=pause.children().stream().filter(c->c instanceof Button b&&b.getMessage().getString().equals(Component.translatable("menu.multiplayer").getString())).map(c->(Button)c).findFirst().orElseThrow();
+            var multiplayer=pause.children().stream().filter(c->c instanceof Button b&&b.getMessage().getString().equals("Server List")).map(c->(Button)c).findFirst().orElseThrow();
             require(multiplayer.active,"pause exposes Multiplayer action");passed++;
             if(mc.allowsMultiplayer()&&mc.level!=null) {
                 FixesCapture.localServersOnly(); // the list pings every entry

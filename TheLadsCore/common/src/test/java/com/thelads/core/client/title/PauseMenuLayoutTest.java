@@ -51,4 +51,43 @@ class PauseMenuLayoutTest {
         var alone = PauseMenuLayout.arrange(List.of(BACK, OPTIONS, LADS, SCREENSHOTS, QUIT), 640, 90, 300);
         assertEquals(320, alone.get(3).width(), "Screenshots alone spans the row");
     }
+
+    @Test void idleRecordingRowFollowsFriendsAndCosmetics() {
+        var boxes = PauseMenuLayout.arrange(List.of(BACK, FRIENDS, COSMETICS, SCREENSHOTS, REPLAYS, EXTRAS, RECORD, QUIT), 640, 90, 300);
+        var record = boxes.get(6); var replays = boxes.get(4);
+        assertEquals(record.y(), replays.y(), "Start Recording and Replays share a row");
+        assertEquals(record.width(), replays.width());
+        assertTrue(record.x() < replays.x());
+        assertTrue(record.y() > boxes.get(1).y() && record.y() < boxes.get(3).y(), "between Friends and Screenshots");
+        assertEquals(boxes.get(3).y(), boxes.get(5).y(), "Screenshots then pairs with Extras");
+        assertNoOverlaps(boxes);
+    }
+
+    @Test void whileRecordingThreeControlsShareOneRow() {
+        var boxes = PauseMenuLayout.arrange(List.of(BACK, FRIENDS, COSMETICS, SCREENSHOTS, REPLAYS, REC_CANCEL, REC_FINISH, REC_PAUSE, QUIT), 640, 90, 300);
+        var finish = boxes.get(6); var pause = boxes.get(7); var cancel = boxes.get(5);
+        assertTrue(finish.y() == pause.y() && pause.y() == cancel.y(), "one row");
+        assertTrue(finish.width() == pause.width() && pause.width() == cancel.width(), "equal widths");
+        assertTrue(finish.x() < pause.x() && pause.x() < cancel.x(), "Finish, Pause, Cancel");
+        assertEquals(boxes.get(0).x(), finish.x());
+        assertEquals(boxes.get(0).x() + boxes.get(0).width(), cancel.x() + cancel.width(), "spanning the menu");
+        assertEquals(boxes.get(3).y(), boxes.get(4).y(), "Replays pairs with Screenshots again");
+        assertTrue(finish.y() < boxes.get(3).y());
+        assertNoOverlaps(boxes);
+    }
+
+    @Test void narrowScreensStackTheRecordingControls() {
+        var boxes = PauseMenuLayout.arrange(List.of(BACK, REC_FINISH, REC_PAUSE, REC_CANCEL, QUIT), 300, 60, 260);
+        for (int i = 1; i < boxes.size(); i++) assertTrue(boxes.get(i).y() > boxes.get(i - 1).y());
+        assertTrue(boxes.stream().allMatch(b -> b.width() == 268));
+    }
+
+    private static void assertNoOverlaps(List<PauseMenuLayout.Box> boxes) {
+        for (int i = 0; i < boxes.size(); i++)
+            for (int j = i + 1; j < boxes.size(); j++) {
+                var a = boxes.get(i); var b = boxes.get(j);
+                assertFalse(a.x() < b.x() + b.width() && b.x() < a.x() + a.width()
+                    && a.y() < b.y() + b.height() && b.y() < a.y() + a.height(), a + " overlaps " + b);
+            }
+    }
 }

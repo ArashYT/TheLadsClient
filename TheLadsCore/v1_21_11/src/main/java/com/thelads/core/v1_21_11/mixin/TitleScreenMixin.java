@@ -40,8 +40,6 @@ public abstract class TitleScreenMixin extends Screen implements com.thelads.cor
     @Unique private List<AbstractWidget> ladsTitleWidgets = new ArrayList<>();
     @Unique private TitleNoir.Layout ladsNoirLayout;
     @Unique private boolean ladsLegacy;
-    @Unique private Button ladsLayoutToggle;
-    @Unique private Button ladsPanoramaButton;
     @Unique private Button ladsUpdateButton;
     @Unique private TitleScreenTheme.Layout ladsTitleLayout;
     @Unique private boolean ladsCustomTitle;
@@ -108,12 +106,6 @@ public abstract class TitleScreenMixin extends Screen implements com.thelads.cor
             () -> "globe", button -> minecraft.setScreen(new net.minecraft.client.gui.screens.options.LanguageSelectScreen(this, minecraft.options, minecraft.getLanguageManager()))));
         ladsLanguageButton.setTooltip(Tooltip.create(Component.translatable("options.language")));
         ladsLanguageButton.setTabOrderGroup(202);
-        ladsLayoutToggle = addRenderableWidget(new CompactButton12111(0, 6, 20, 20, Component.literal(TitleScreenTheme.layoutToggleLabel()),
-            () -> "layout", button -> com.thelads.core.client.title.TitleOverlay.openLayout(button.getX(), button.getY(), button.getWidth(), button.getHeight())));
-        ladsLayoutToggle.setTabOrderGroup(203);
-        ladsPanoramaButton = addRenderableWidget(new CompactButton12111(0, 6, 20, 20, Component.literal(TitleScreenTheme.CHANGE_PANORAMA),
-            () -> "mountain", button -> com.thelads.core.client.title.TitleOverlay.openPanorama(button.getX(), button.getY(), button.getWidth(), button.getHeight())));
-        ladsPanoramaButton.setTabOrderGroup(204);
         ladsUpdateButton = addRenderableWidget(new CompactButton12111(0, 6, 20, 20, Component.literal(TitleScreenTheme.UPDATE),
             () -> "refresh", button -> com.thelads.core.client.LauncherUpdate.press(() -> minecraft.stop())));
         ladsUpdateButton.setTabOrderGroup(205);
@@ -123,7 +115,6 @@ public abstract class TitleScreenMixin extends Screen implements com.thelads.cor
         // Fabric screen events and other init mixins may still add or move widgets after this callback.
         // Leave their native geometry intact until the first draw has the complete widget set.
         com.thelads.core.client.title.TitleOverlay.reset(); // the Panorama list starts closed
-        com.thelads.core.client.title.TitleOverlay.enableChat();
         ladsLastFrameNanos = 0;
         com.thelads.core.config.BuiltInIntegrations.verifyLoadedAdapters();
         com.thelads.core.config.IntegrationRuntimeProbe.run();
@@ -199,26 +190,23 @@ public abstract class TitleScreenMixin extends Screen implements com.thelads.cor
                 }
             }
         }
+        if (ladsExtraWidgets.isEmpty()) { // nothing in it: no More button
+            ladsTitleWidgets.remove(ladsMoreButton);
+            removeWidget(ladsMoreButton);
+        } else if (!ladsTitleWidgets.contains(ladsMoreButton)) {
+            ladsTitleWidgets.add(ladsMoreButton);
+        }
         ladsTitleWidgets.sort(Comparator.comparingInt(this::ladsButtonOrder));
+        int heroCount = (int) ladsTitleWidgets.stream().filter(widget -> ladsButtonOrder(widget) <= 4).count(); // the rest are icon buttons
         int networkIndex = ladsTitleWidgets.indexOf(ladsNetworkButton);
         ladsTitleLayout = TitleScreenTheme.layout(targetW, targetH, ladsTitleWidgets.size(), networkIndex);
-        ladsNoirLayout = legacy ? null : TitleNoir.layout(targetW, targetH, ladsTitleWidgets.size(), networkIndex);
+        ladsNoirLayout = legacy ? null : TitleNoir.layout(targetW, targetH, heroCount, ladsTitleWidgets.size() - heroCount, networkIndex);
         ladsLayoutWidth = targetW;
         ladsLayoutHeight = targetH;
         ladsFullscreenButton.setRectangle(20, 20, targetW - 26, 6);
         ladsLanguageButton.setRectangle(20, 20, targetW - 50, 6);
-        Component toggleLabel = Component.literal(TitleScreenTheme.layoutToggleLabel());
-        int toggleWidth = TitleScreenTheme.layoutToggleWidth(targetW, font.width(TitleScreenTheme.LAYOUT));
-        ladsLayoutToggle.setMessage(toggleLabel);
-        ladsLayoutToggle.setRectangle(toggleWidth, 20, targetW - 50 - TitleScreenTheme.HEADER_GAP - toggleWidth, 6);
-        ladsLayoutToggle.setTooltip(toggleWidth <= 20 ? Tooltip.create(toggleLabel) : null);
-        Component panoramaLabel = Component.literal(TitleScreenTheme.CHANGE_PANORAMA);
-        int panoramaWidth = TitleScreenTheme.panoramaButtonWidth(targetW, font.width(panoramaLabel), legacy);
-        ladsPanoramaButton.setRectangle(panoramaWidth, 20, targetW - 50 - 2 * TitleScreenTheme.HEADER_GAP - toggleWidth - panoramaWidth, 6);
-        ladsPanoramaButton.setTooltip(panoramaWidth <= 20 ? Tooltip.create(panoramaLabel) : null);
-        ladsPanoramaButton.visible = TitleScreenModule.panorama();
         int updateWidth = TitleScreenTheme.panoramaButtonWidth(targetW, font.width(TitleScreenTheme.UPDATE), legacy);
-        ladsUpdateButton.setRectangle(updateWidth, 20, TitleScreenTheme.updateButtonX(ladsPanoramaButton.getX(), panoramaWidth, ladsPanoramaButton.visible, updateWidth), 6);
+        ladsUpdateButton.setRectangle(updateWidth, 20, TitleScreenTheme.updateButtonX(targetW - 50, updateWidth), 6);
         boolean primaryAssigned = false;
         for (AbstractWidget widget : ladsTitleWidgets) removeWidget(widget);
         for (int i = 0; i < ladsTitleWidgets.size(); i++) {
@@ -229,6 +217,7 @@ public abstract class TitleScreenMixin extends Screen implements com.thelads.cor
             widget.setWidth(rect.width());
             widget.setHeight(rect.height());
             widget.setTabOrderGroup(i);
+            if (i >= heroCount && (ladsNoirLayout != null || switched)) widget.setTooltip(ladsNoirLayout != null ? Tooltip.create(widget.getMessage()) : null);
             addRenderableWidget(widget);
             boolean primary = !primaryAssigned && "menu.singleplayer".equals(ladsMessageKey(widget));
             primaryAssigned |= primary;
@@ -246,22 +235,21 @@ public abstract class TitleScreenMixin extends Screen implements com.thelads.cor
     }
 
     @Unique
-    private int ladsButtonOrder(AbstractWidget widget) {
-        if (widget == ladsNetworkButton) return 1; // after Multiplayer: the stable sort keeps the vanilla button (added first) ahead
-        if (widget == ladsSettingsButton) return 2;
-        if (ladsIsModMenuWidget(widget)) return 3;
-        if (widget == ladsFriendsButton) return 4;
-        if (widget == ladsCosmeticsButton) return 5;
-        if (widget == ladsReplaysButton) return 7;
-        if (widget == ladsMoreButton) return 8;
-        if (widget == ladsQuitButton || "menu.quit".equals(ladsMessageKey(widget))) return 9;
+    private int ladsButtonOrder(AbstractWidget widget) { // up to 4: the full-width buttons
+        if (widget == ladsNetworkButton) return 2;
+        if (widget == ladsSettingsButton) return 3;
+        if (widget == ladsFriendsButton) return 5;
+        if (widget == ladsCosmeticsButton) return 6;
+        if (widget == ladsReplaysButton) return 8;
+        if (ladsIsModMenuWidget(widget)) return 9;
         if (widget == ladsSwitchVersionButton) return 10;
+        if (widget == ladsQuitButton || "menu.quit".equals(ladsMessageKey(widget))) return 12;
         return switch (ladsMessageKey(widget)) {
             case "menu.singleplayer", "menu.playdemo" -> 0;
             case "menu.multiplayer" -> 1;
-            case "menu.options" -> 5;
-            case "screen.lads_screenshots.manage_screenshots" -> 6;
-            default -> 11;
+            case "menu.options" -> 4;
+            case "screen.lads_screenshots.manage_screenshots" -> 7;
+            default -> 11; // More
         };
     }
 
@@ -290,8 +278,7 @@ public abstract class TitleScreenMixin extends Screen implements com.thelads.cor
 
     @Unique
     private boolean ladsOwnControl(AbstractWidget widget) {
-        return widget == ladsSwitchButton || widget == ladsFullscreenButton || widget == ladsLanguageButton
-            || widget == ladsLayoutToggle || widget == ladsPanoramaButton || widget == ladsUpdateButton;
+        return widget == ladsSwitchButton || widget == ladsFullscreenButton || widget == ladsLanguageButton || widget == ladsUpdateButton;
     }
 
     /** 26.x Screen.isInputCaptured: the chat sidebar's filter box takes typed text. */

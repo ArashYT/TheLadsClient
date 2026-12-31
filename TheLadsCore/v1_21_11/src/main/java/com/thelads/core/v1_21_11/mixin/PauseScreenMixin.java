@@ -24,6 +24,7 @@ public abstract class PauseScreenMixin extends Screen {
     @Unique private Button ladsExtrasButton;
     @Unique private Button ladsFullscreenButton,ladsSwitchButton;
     @Unique private boolean ladsLayoutReady;
+    @Unique private final java.util.Map<Button,com.thelads.core.client.title.PauseMenuLayout.Slot> ladsRecording=new java.util.HashMap<>();
 
     protected PauseScreenMixin() {
         super(Component.empty());
@@ -34,6 +35,15 @@ public abstract class PauseScreenMixin extends Screen {
         boolean changed=!ladsLayoutReady;
         for(var child:java.util.List.copyOf(children()))if(child instanceof AbstractWidget widget
             &&widget!=ladsFullscreenButton&&widget!=ladsSwitchButton) {
+            if(widget.getClass().getName().equals(com.thelads.core.client.title.RecordingControls.CAPTION_CLASS)){removeWidget(widget);changed=true;continue;}
+            // Flashback's controls become Lads buttons that press the originals, instead of landing in Extras.
+            if(widget instanceof Button original&&original.getMessage().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents words
+                &&com.thelads.core.client.title.RecordingControls.slot(words.getKey())!=null){
+                removeWidget(original);changed=true;
+                Button own=Button.builder(Component.literal(com.thelads.core.client.title.RecordingControls.label(words.getKey())),b->original.onPress(null)).width(204).build();
+                ladsRecording.put(own,com.thelads.core.client.title.RecordingControls.slot(words.getKey()));addRenderableWidget(own);
+                continue;
+            }
             if(widget.getClass().getName().startsWith("gg.essential.")
                 ||widget.getClass().getName().startsWith("io.github.lgatodu47.screenshot_viewer.")) {
                 widget.visible=false;removeWidget(widget);changed=true;
@@ -53,12 +63,14 @@ public abstract class PauseScreenMixin extends Screen {
         for(int i=0;i<buttons.size();i++) {
             var widget=buttons.get(i);var box=boxes.get(i);
             widget.setX(box.x());widget.setY(box.y());widget.setWidth(box.width());widget.setHeight(box.height());
-            String icon=widget.getMessage().getString().startsWith("Friends")?"friends":com.thelads.core.client.title.PauseMenuLayout.icon(slots.get(i));
+            String icon=widget.getMessage().getString().startsWith("Friends")?"friends":widget.getMessage().getString().equals("Resume")?"play":com.thelads.core.client.title.PauseMenuLayout.icon(slots.get(i));
             com.thelads.core.client.title.ButtonLift.enable(widget,icon);
         }
     }
     @Unique private com.thelads.core.client.title.PauseMenuLayout.Slot ladsSlot(Button button){
+        if(ladsRecording.containsKey(button))return ladsRecording.get(button);
         String text=button.getMessage().getString();
+        if(text.equals("Server List"))return com.thelads.core.client.title.PauseMenuLayout.Slot.MULTIPLAYER;
         if(button==ladsExtrasButton)return com.thelads.core.client.title.PauseMenuLayout.Slot.EXTRAS;
         if(text.equals("Lads Client"))return com.thelads.core.client.title.PauseMenuLayout.Slot.LADS;
         if(text.equals("Screenshots"))return com.thelads.core.client.title.PauseMenuLayout.Slot.SCREENSHOTS;
@@ -80,6 +92,7 @@ public abstract class PauseScreenMixin extends Screen {
         g.fill(0,0,width,2,0xFFCF1535);
         var adapter=new com.thelads.core.v1_21_11.adapter.GuiGraphicsLadsAdapter(g,font);
         com.thelads.core.client.title.TitleScreenTheme.renderLogo(adapter,width/2,12,Math.min(64,height/6));
+        com.thelads.core.client.title.RecordingControls.draw(adapter,width/2,16+Math.min(64,height/6));
         g.fill(16,height-29,width-16,height-28,0x2944202A);
         com.thelads.core.client.title.TitleScreenTheme.renderAccount(adapter,height,minecraft.getUser().getName(),Math.min(170,width-32));
         var switchBox=com.thelads.core.client.title.TitleScreenTheme.pauseSwitch(adapter,ladsFullscreenButton.getX());
@@ -93,7 +106,7 @@ public abstract class PauseScreenMixin extends Screen {
 
     @Inject(method="init",at=@At("TAIL"),require=1)
     private void ladsRemoveReportButtons(CallbackInfo ci){
-        ladsLayoutReady=false;ladsExtras.clear();ladsExtrasButton=null;
+        ladsLayoutReady=false;ladsExtras.clear();ladsRecording.clear();ladsExtrasButton=null;
         ladsFullscreenButton=null;ladsSwitchButton=null;
         if(((PauseScreen)(Object)this).showsPauseMenu()){
             ladsFullscreenButton=addRenderableWidget(new com.thelads.core.v1_21_11.gui.CompactButton12111(width-26,6,20,20,Component.translatable("options.fullscreen"),
@@ -145,7 +158,7 @@ public abstract class PauseScreenMixin extends Screen {
         // This method is not called by PauseScreen(false), which intentionally has no menu.
         ladsPauseRows.addChild(Button.builder(Component.literal("Lads Client"),
             button -> minecraft.setScreen(new LadsSettingsScreen12111(this))).width(204).build(), 2);
-        ladsPauseRows.addChild(Button.builder(Component.translatable("menu.multiplayer"),
+        ladsPauseRows.addChild(Button.builder(Component.literal("Server List"),
             button -> com.thelads.core.v1_21_11.gui.PauseMultiplayer.open(this)).width(204).build(), 2);
         String ladsNetwork=com.thelads.core.client.LadsNetwork.pauseLabel(com.thelads.core.v1_21_11.gui.PauseMultiplayer::serverHas);
         if(ladsNetwork!=null)
