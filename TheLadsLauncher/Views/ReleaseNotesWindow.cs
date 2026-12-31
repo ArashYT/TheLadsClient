@@ -48,14 +48,23 @@ public sealed class ReleaseNotesWindow : Window
             row.Children.Add(label);
             content.Children.Add(new Border { Background = Brush("#1A1B21"), CornerRadius = new CornerRadius(8), Padding = new Thickness(15, 12), Child = row });
         }
+        // This version's pictures sit in the open, under the highlights.
+        foreach (string line in (selected?.Markdown ?? "").Split('\n'))
+            if (ReleaseNotes.TryParseMedia(line.Trim(), out string caption, out string url))
+                content.Children.Add(new ReleaseNoteMediaView(url, caption));
         if (VisibleHighlights.Count == 0)
             content.Children.Add(new TextBlock { Text = selected == null ? "You're up to date. Release notes will appear here with your next update." : "This update includes improvements across the client. Read the full notes below.", TextWrapping = TextWrapping.Wrap, Foreground = Brush("#B5B8C1"), Margin = new Thickness(0, 10) });
         Details = new Expander { Header = "Full release notes", IsExpanded = false, HorizontalAlignment = HorizontalAlignment.Stretch, Foreground = Brush("#ADB0BB"), Margin = new Thickness(0, 10, 0, 0),
-            Content = FullText(selected?.Markdown ?? "No bundled notes for this release.", skipHighlights: VisibleHighlights.Count > 0) };
+            Content = FullText(selected?.Markdown ?? "No bundled notes for this release.", skipHighlights: VisibleHighlights.Count > 0, skipMedia: true) };
         content.Children.Add(Details);
         var previous = new StackPanel { Spacing = 8 };
         foreach (var note in notes.Where(n => n != selected))
-            previous.Children.Add(new Expander { Header = "Version " + note.Version, IsExpanded = false, HorizontalAlignment = HorizontalAlignment.Stretch, Content = FullText(note.Markdown) });
+        {
+            var older = new Expander { Header = "Version " + note.Version, IsExpanded = false, HorizontalAlignment = HorizontalAlignment.Stretch };
+            // Built when first opened: there are many versions, and their pictures load from here.
+            older.PropertyChanged += (_, e) => { if (e.Property == Expander.IsExpandedProperty && older.IsExpanded) older.Content ??= FullText(note.Markdown); };
+            previous.Children.Add(older);
+        }
         History = new Expander { Header = "Previous updates", IsExpanded = false, HorizontalAlignment = HorizontalAlignment.Stretch, Foreground = Brush("#ADB0BB"), Content = previous, IsVisible = previous.Children.Count > 0 };
         content.Children.Add(History);
         var done = new Button { Content = "Let's play", HorizontalAlignment = HorizontalAlignment.Right, HorizontalContentAlignment = HorizontalAlignment.Center,
@@ -76,9 +85,10 @@ public sealed class ReleaseNotesWindow : Window
 
     /// <summary>
     /// Renders the notes' Markdown subset: "# title" (the version is already shown), "## sections", "- bullets", **bold**, `code`
-    /// and [links](url). skipHighlights drops the Highlights section already shown as cards above.
+    /// [links](url) and ![pictures](url) on their own line. skipHighlights drops the Highlights section already shown as cards
+    /// above, skipMedia the pictures already shown there.
     /// </summary>
-    private static StackPanel FullText(string markdown, bool skipHighlights = false)
+    private static StackPanel FullText(string markdown, bool skipHighlights = false, bool skipMedia = false)
     {
         var panel = new StackPanel { Spacing = 4, Margin = new Thickness(0, 10, 0, 12) };
         bool skipping = false;
@@ -93,7 +103,13 @@ public sealed class ReleaseNotesWindow : Window
                     panel.Children.Add(new TextBlock { Text = heading, FontSize = 14, FontWeight = FontWeight.Bold, Foreground = Brush("#F5B8BE"), Margin = new Thickness(0, panel.Children.Count == 0 ? 0 : 12, 0, 2) });
                 continue;
             }
-            if (skipping || line.Length == 0 || line.StartsWith("# ", StringComparison.Ordinal) || line.StartsWith("![", StringComparison.Ordinal)) continue; // ![pictures] show on GitHub and Discord
+            if (skipping || line.Length == 0 || line.StartsWith("# ", StringComparison.Ordinal)) continue;
+            if (line.StartsWith("![", StringComparison.Ordinal))
+            {
+                if (!skipMedia && ReleaseNotes.TryParseMedia(line, out string caption, out string url))
+                    panel.Children.Add(new ReleaseNoteMediaView(url, caption));
+                continue;
+            }
             bool bullet = line.StartsWith("- ", StringComparison.Ordinal) || line.StartsWith("* ", StringComparison.Ordinal);
             var text = Formatted(bullet ? line[2..] : line);
             if (!bullet) { panel.Children.Add(text); continue; }
