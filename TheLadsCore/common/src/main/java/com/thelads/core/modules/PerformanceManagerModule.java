@@ -5,6 +5,7 @@ import com.thelads.core.config.BoolOption;
 import com.thelads.core.config.Module;
 import com.thelads.core.config.ModuleSupport;
 import com.thelads.core.config.Option;
+import com.thelads.core.perf.AntimatterGuard;
 import com.thelads.core.perf.ChatAsync;
 import com.thelads.core.perf.ChunkPriority;
 import com.thelads.core.perf.FlushBatching;
@@ -52,6 +53,7 @@ public class PerformanceManagerModule extends Module {
         addOption(new Mirrored("Aggressive Memory Cleaner", false, v -> MemoryGuard.aggressiveCleaner = v));
         addOption(new Mirrored("Memory Guard", true, v -> MemoryGuard.enabled = v));
         addOption(new Mirrored("Packet Flush Batching", true, v -> FlushBatching.enabled = v));
+        if (AntimatterGuard.modPresent()) addOption(new Mirrored(AntimatterGuard.OPTION, true, v -> AntimatterGuard.enabled = v));
         addOption(new BoolOption("Reduce Background FPS", true));
         addOption(new BoolOption(TEXT_WIDTH_CACHING, true) {
             @Override
