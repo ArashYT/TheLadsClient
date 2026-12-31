@@ -2,6 +2,7 @@
 // Adapted from Screenshot Viewer 1.3.6 (LGatodu47). See ScreenshotViewer-LICENSE.txt.
 package com.thelads.core.v1_21_1.feature.screenshots.screen.manage_screenshots;
 
+import com.thelads.core.client.gui.LadsPalette;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
@@ -281,7 +282,7 @@ public class ManageScreenshotsScreen extends Screen implements ConfigListener {
       }
 
       context.drawCenteredString(this.font, this.title, this.width / 2, 8, 16777215);
-      if (list != null && !fastDelete && !isCtrlDown) context.drawCenteredString(this.font, list.status(), this.width / 2, this.height - 43, 0xffc5b7bf);
+      if (list != null && !fastDelete && !isCtrlDown) context.drawCenteredString(this.font, list.status(), this.width / 2, this.height - 43, LadsPalette.pack(0xffbdb5c9, 0xffc5b7bf));
       this.renderActionText(context);
       ScreenshotViewerUtils.forEachDrawable(this, drawable -> drawable.render(context, mouseX, mouseY, delta));
       PoseStack matrices = context.pose();

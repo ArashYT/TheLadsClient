@@ -278,7 +278,7 @@ public final class LadsSettingsScreen {
         // The running world shows dimmed behind the menu; without one (title screen) the backdrop is solid.
         // The live drawer leaves the running world undimmed beside it: the HUDs there are the ones it lets the player drag.
         boolean worldOn = worldLoaded.getAsBoolean();
-        if (!(worldOn && drawerShown())) g.fill(0, 0, width, height, worldOn ? LadsPalette.MENU_DIM : 0xFF080506);
+        if (!(worldOn && drawerShown())) g.fill(0, 0, width, height, worldOn ? LadsPalette.MENU_DIM : LadsPalette.pack(0xFF060508, 0xFF080506));
         // While More is open, nothing under it highlights or reacts.
         int lx = moreOpen ? -100000 : mouseX, ly = moreOpen ? -100000 : mouseY;
         if (!modsView && detail == null) {
@@ -601,7 +601,12 @@ public final class LadsSettingsScreen {
         if (moreX >= pad + g.textWidth("The Lads") + 8) g.drawText("The Lads", pad, 15, ACCENT);
         String title = modsView ? "Installed mods" : "Module settings";
         int titleX = pad + g.textWidth("The Lads") + 12;
-        if (width >= 400) g.drawText(fit(g, title, moreX - 8 - titleX), titleX, 15, LadsPalette.MENU_MUTED);
+        if (width >= 400) {
+            String shown = fit(g, title, moreX - 8 - titleX);
+            g.drawText(shown, titleX, 15, LadsPalette.MENU_MUTED);
+            int flowerX = titleX + g.textWidth(shown) + 4;
+            if (flowerX + 12 <= moreX - 4) SunflowerDecor.corner(g, flowerX, 13, 12);
+        }
         button(g, "more", "More", new Rect(moreX, 8, 52, 23), this::openMore, true, mx, my, moreOpen);
         button(g, "close", "Done", new Rect(doneX, 8, 52, 23), this::close, true, mx, my, false);
     }

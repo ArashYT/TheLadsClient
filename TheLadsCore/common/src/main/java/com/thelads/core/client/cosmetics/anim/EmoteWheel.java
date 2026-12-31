@@ -72,7 +72,7 @@ public final class EmoteWheel {
         for (int i = 0; i < spanCount; i += 4) {
             int kind = spans[i + 3], color;
             if (kind < SEP) color = kind == hover ? LadsPalette.PRIMARY : kind == selected ? LadsPalette.PRIMARY_PRESSED
-                : slots[kind] != null ? 0xF21B1015 : 0xE6130B10;
+                : slots[kind] != null ? LadsPalette.pack(0xF217101F, 0xF21B1015) : LadsPalette.pack(0xE6100B16, 0xE6130B10);
             else if (kind == SEP) color = LadsPalette.BORDER;
             else if (kind == CENTER) color = 0xF2070709;
             else color = kind - RIM == hover || kind - RIM == selected ? LadsPalette.ACCENT : LadsPalette.BORDER;

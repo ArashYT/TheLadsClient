@@ -1,5 +1,7 @@
 package com.thelads.core.client.bridge;
 
+import com.thelads.core.client.gui.LadsPalette;
+
 /**
  * Universal graphics abstraction layer providing 100% rendering parity
  * across Minecraft 1.21.11 (GuiGraphics / render pipeline) and 26.2 (GuiGraphicsExtractor / Vulkan render pipeline).
@@ -48,7 +50,7 @@ public interface LadsGraphics {
     void blit(String texture, int x, int y, int u, int v, int width, int height);
 
     default void drawModIcon(String id, int x, int y, int size) {
-        fill(x, y, x + size, y + size, 0xFF532131);
+        fill(x, y, x + size, y + size, LadsPalette.pack(0xFF3A2A55, 0xFF532131));
         drawCenteredText(id.isEmpty() ? "?" : id.substring(0, 1).toUpperCase(java.util.Locale.ROOT), x + size / 2, y + (size - fontHeight()) / 2, -1);
     }
 

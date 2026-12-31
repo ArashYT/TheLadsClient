@@ -357,7 +357,7 @@ public final class SoundLibraryDialog {
         int mid = wave.y() + wave.height() / 2, half = wave.height() / 2 - 3;
         int sx = pixelAt(start), ex = pixelAt(end);
         g.enableScissor(wave.x(), wave.y(), wave.x() + wave.width(), wave.y() + wave.height());
-        g.fill(Math.max(wave.x(), sx), wave.y(), Math.min(wave.x() + wave.width(), ex), wave.y() + wave.height(), 0x40FF6666);
+        g.fill(Math.max(wave.x(), sx), wave.y(), Math.min(wave.x() + wave.width(), ex), wave.y() + wave.height(), LadsPalette.pack(0x40C79BFF, 0x40FF6666));
         double bucketSeconds = BUCKET / (double) pcm.format().getSampleRate();
         for (int c = 0; c < wave.width(); c++) {
             double t0 = timeAt(wave.x() + c), t1 = timeAt(wave.x() + c + 1);
@@ -366,7 +366,7 @@ public final class SoundLibraryDialog {
             for (int b = b0; b < b1; b++) peak = Math.max(peak, peaks[b]);
             int bar = Math.max(1, Math.round(peak / 32767f * half));
             double t = (t0 + t1) / 2;
-            g.fill(wave.x() + c, mid - bar, wave.x() + c + 1, mid + bar, t >= start && t <= end ? ACCENT : 0xFF6E4A52);
+            g.fill(wave.x() + c, mid - bar, wave.x() + c + 1, mid + bar, t >= start && t <= end ? ACCENT : LadsPalette.pack(0xFF5A4A6E, 0xFF6E4A52));
         }
         for (int handle : new int[] {sx, ex}) { // the handles: a line and a grip at the top
             g.fill(handle - 1, wave.y(), handle + 1, wave.y() + wave.height(), TEXT);

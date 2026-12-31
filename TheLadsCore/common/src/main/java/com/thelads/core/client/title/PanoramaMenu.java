@@ -1,5 +1,6 @@
 package com.thelads.core.client.title;
 
+import com.thelads.core.client.gui.LadsPalette;
 import com.thelads.core.client.bridge.LadsGraphics;
 import com.thelads.core.client.title.TitleOverlayLayout.Dropdown;
 import com.thelads.core.client.title.TitleScreenTheme.Rect;
@@ -12,8 +13,9 @@ import java.util.List;
  * and Enter work. Drawn through LadsGraphics in canvas pixels; sends nothing.
  */
 final class PanoramaMenu {
-    private static final int PANEL = 0xF2160D10, LINE = 0xFF422029, HOVER = 0xFF2A171D, TEXT = 0xFFFFF8F8, MUTED = 0xFFC6B2B8,
-        ACCENT = 0xFFFF5C70, SHADOW = 0x66000000;
+    private static final int PANEL = LadsPalette.pack(0xF2140F1F, 0xF2160D10), LINE = LadsPalette.pack(0xFF33224A, 0xFF422029),
+        HOVER = LadsPalette.pack(0xFF251836, 0xFF2A171D), TEXT = LadsPalette.pack(0xFFFAF7FF, 0xFFFFF8F8), MUTED = LadsPalette.pack(0xFFBBAFCB, 0xFFC6B2B8),
+        ACCENT = LadsPalette.pack(0xFFC8B6F0, 0xFFFF5C70), SHADOW = 0x66000000;
     static final int KEY_ESC = 256, KEY_ENTER = 257, KEY_KP_ENTER = 335, KEY_UP = 265, KEY_DOWN = 264, KEY_HOME = 268, KEY_END = 269,
         KEY_PAGE_UP = 266, KEY_PAGE_DOWN = 267;
 

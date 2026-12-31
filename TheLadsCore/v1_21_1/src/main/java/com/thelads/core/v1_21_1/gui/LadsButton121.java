@@ -1,5 +1,6 @@
 package com.thelads.core.v1_21_1.gui;
 
+import com.thelads.core.client.gui.LadsPalette;
 import com.thelads.core.client.title.ButtonLift;
 import com.thelads.core.client.title.TitleScreenTheme;
 import com.thelads.core.v1_21_1.adapter.GuiGraphicsLadsAdapter121;
@@ -19,6 +20,6 @@ public final class LadsButton121 extends Button {
         TitleScreenTheme.renderButtonSurface(new GuiGraphicsLadsAdapter121(g), getX(), getY(), getWidth(), getHeight(),
             isHoveredOrFocused(), isFocused(), active, alpha, ButtonLift.eased(this));
         g.drawCenteredString(Minecraft.getInstance().font, getMessage(), getX() + getWidth() / 2,
-            getY() + (getHeight() - 9) / 2, active ? 0xFFFCECF3 : 0xFF86717B);
+            getY() + (getHeight() - 9) / 2, active ? LadsPalette.pack(0xFFF3ECFC, 0xFFFCECF3) : LadsPalette.pack(0xFF77718B, 0xFF86717B));
     }
 }
