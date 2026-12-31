@@ -186,6 +186,9 @@ public partial class MainWindow
         ModpacksPage.ShowExternal(); // LADS_EXTERNAL_ROOTS points the scan at sandbox instances
         await Task.Delay(3000);
         SaveWindowScreenshot(Path.Combine(output, "modpacks-external.png"));
+        await ModpacksPage.PressImportAsync();
+        await Task.Delay(1000);
+        SaveWindowScreenshot(Path.Combine(output, "modpacks-imported.png"));
         if (Modpacks.List(_pathService.BaseDirectory).FirstOrDefault() is { } first)
         {
             ModpacksPage.OpenManage(first);

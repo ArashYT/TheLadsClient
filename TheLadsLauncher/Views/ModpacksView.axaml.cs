@@ -94,6 +94,7 @@ public partial class ModpacksView : UserControl
     private bool _addContentMore, _addContentLoading;
     private readonly List<ModSearchItem> _addContentHits = new(); // every hit loaded so far; "Hide installed" only filters what is shown
     private bool _browsed, _importing;
+    private (string Directory, CancellationTokenSource Cancel)? _externalImport; // Other Launchers: the one copy running
     private int _installing;
     private readonly bool _ready;
 
@@ -770,8 +771,58 @@ public partial class ModpacksView : UserControl
         actions.Children.Add(folderBtn);
 
         root.Children.Add(actions);
+
+        bool importingThis = _externalImport?.Directory == instance.Directory;
+        var importBtn = new Button
+        {
+            Content = importingThis ? "Cancel import" : "Import to My Modpacks",
+            Height = 32,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            HorizontalContentAlignment = HorizontalAlignment.Center,
+            IsEnabled = importingThis || problem == null && _externalImport == null && !launching && !running
+        };
+        Ico.SetName(importBtn, importingThis ? "cross" : "download");
+        ToolTip.SetShowOnDisabled(importBtn, true);
+        ToolTip.SetTip(importBtn, problem != null ? $"Cannot be imported: {problem}."
+            : launching || running ? "Close the game first."
+            : $"Copies {instance.Name} (mods, config, worlds, packs, options) into My Modpacks. The {launcherName} one stays as it is.");
+        importBtn.Click += async (_, _) =>
+        {
+            if (importingThis) _externalImport?.Cancel.Cancel();
+            else await ImportExternalAsync(instance);
+        };
+        root.Children.Add(importBtn);
         card.Child = root;
         return card;
+    }
+
+    private async Task ImportExternalAsync(ExternalInstance instance)
+    {
+        if (_externalImport != null) return;
+        using var cancel = new CancellationTokenSource();
+        _externalImport = (instance.Directory, cancel);
+        RenderExternalCards();
+        string data = DataDirectory;
+        var progress = new Progress<string>(text => Status.Text = text);
+        try
+        {
+            var imported = await Task.Run(() => ExternalImport.Import(data, instance, ((IProgress<string>)progress).Report, cancel.Token), cancel.Token);
+            _externalImport = null;
+            await LoadAsync();
+            Tabs.SelectedItem = MineTab;
+            Status.Text = $"Imported {imported.Name} into My Modpacks.";
+        }
+        catch (OperationCanceledException) { Status.Text = $"Import of {instance.Name} cancelled."; }
+        catch (Exception e)
+        {
+            Status.Text = $"Could not import {instance.Name}: {e.Message}";
+            Host?.ModpackLog($"Import of {instance.Directory} failed: {e}");
+        }
+        finally
+        {
+            _externalImport = null;
+            RenderExternalCards();
+        }
     }
 
     private static string RelativeTime(DateTime utc)
@@ -806,6 +857,8 @@ public partial class ModpacksView : UserControl
     // --preview-modpacks hooks.
     internal void ShowBrowse() => Tabs.SelectedItem = BrowseTab;
     internal void ShowExternal() => Tabs.SelectedItem = ExternalTab;
+    internal Task PressImportAsync() => _externalScan?.Instances.FirstOrDefault(i => ExternalInstances.DirectLaunchProblem(i) == null) is { } first
+        ? ImportExternalAsync(first) : Task.CompletedTask;
     internal void ShowManageOverview() => InstanceTabs.SelectedIndex = 0;
     internal void PressPlay() => Play_Click(null, new RoutedEventArgs());
 
@@ -843,7 +896,7 @@ public partial class ModpacksView : UserControl
     internal Process? RunningGame(string id) => _running.GetValueOrDefault(id);
     /// <summary>The modpack games started here, and whether a launch, update or import is running: a launcher update must not restart over them.</summary>
     internal IEnumerable<Process> RunningGames => _running.Values;
-    internal bool IsBusy => CalculateIsBusy(_launching?.Count ?? 0, _busy?.Count ?? 0, _importing, _installing);
+    internal bool IsBusy => CalculateIsBusy(_launching?.Count ?? 0, _busy?.Count ?? 0, _importing || _externalImport != null, _installing);
     public static bool CalculateIsBusy(int launchingCount, int busyCount, bool importing, int installingCount) =>
         launchingCount > 0 || busyCount > 0 || importing || installingCount > 0;
     internal bool BrowseLoaded => Results.Children.Count > 0;
