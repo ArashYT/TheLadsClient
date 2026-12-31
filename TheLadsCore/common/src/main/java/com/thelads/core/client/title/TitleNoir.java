@@ -1,5 +1,6 @@
 package com.thelads.core.client.title;
 
+import com.thelads.core.client.gui.SunflowerDecor;
 import com.thelads.core.LadsVersion;
 import com.thelads.core.client.LadsNetwork;
 import com.thelads.core.client.LadsNetworkStatus;
@@ -19,13 +20,15 @@ import java.util.List;
  */
 public final class TitleNoir {
     /** Colours of ladsclient-site/public/style.css. */
-    private static final int BG = 0xFF0B0708, PANEL = 0xFF160D10, PANEL_ALT = 0xFF211217, TEXT = 0xFFFFF8F8, MUTED = 0xFFC6B2B8,
+    private static final int BG = pick(0xFF0B0708, 0xFF09070D), PANEL = pick(0xFF160D10, 0xFF140F1F), PANEL_ALT = pick(0xFF211217, 0xFF1E1629),
+        TEXT = pick(0xFFFFF8F8, 0xFFFAF7FF), MUTED = pick(0xFFC6B2B8, 0xFFBBAFCB),
         RED = pick(0xFFCC1427, 0xFF9C7FD6), RED_HOVER = pick(0xFFE01C31, 0xFFB39FE6), RED_DEEP = pick(0xFF59050F, 0xFF3D2A6E),
-        RED_TEXT = pick(0xFFFF5C70, 0xFFC8B6F0), LINE = 0xFF422029,
-        LINE_ACCENT = pick(0xFFFF2438, 0xFFB39FE6), EDGE = 0xFF050304, GREEN = 0xFF4ADE80, FOCUS = 0xFFFF8395, BEVEL = 0x73FF8291, DISABLED = 0xFF6F6168;
+        RED_TEXT = pick(0xFFFF5C70, 0xFFC8B6F0), LINE = pick(0xFF422029, 0xFF33224A),
+        LINE_ACCENT = pick(0xFFFF2438, 0xFFB39FE6), EDGE = pick(0xFF050304, 0xFF040306), GREEN = 0xFF4ADE80,
+        FOCUS = pick(0xFFFF8395, 0xFFD3C2FF), BEVEL = pick(0x73FF8291, 0x73C9B3FF), DISABLED = pick(0xFF6F6168, 0xFF665C78);
     /** The Sunflower MC pack swaps the signature red for purple (#b39fe6 family); everywhere else the red stays. */
     private static int pick(int red, int purple) { return com.thelads.core.config.PackProfile.active() ? purple : red; }
-    private static final int SLAB = 0xF00B0708;
+    private static final int SLAB = pick(0xF00B0708, 0xF009070D);
     /** The smallest canvas the layout is made for; smaller windows draw it scaled down. */
     public static final int MIN_WIDTH = 320, MIN_HEIGHT = 240;
     private static final int CELL = 6;
@@ -180,7 +183,7 @@ public final class TitleNoir {
     private static void renderSlab(LadsGraphics g, Layout l, double seconds) {
         int w = l.width(), bottom = l.stripTop(), rail = l.railWidth();
         if (TitleScreenModule.panorama()) {
-            g.fill(0, 0, w, bottom, 0x330B0708);
+            g.fill(0, 0, w, bottom, pick(0x330B0708, 0x3309070D));
         } else {
             if (cachedRidgeHeight != bottom || cachedFarRidge == null || cachedNearRidge == null) {
                 int[][] ridges = TitleScreenTheme.computeRidges(bottom);
@@ -202,14 +205,14 @@ public final class TitleNoir {
                 double crest = wave * wave * wave;
                 int alpha = (int) (54.0 * crest);
                 if (alpha >= 2) {
-                    g.fill(3, y, rail, endY, (alpha << 24) | 0x8A1024);
+                    g.fill(3, y, rail, endY, (alpha << 24) | pick(0x8A1024, 0x4B2A8A));
                 }
             }
         }
         // The site's faint dot grid.
         int step = Math.max(16, bottom / 24);
         for (int y = 8; y < bottom; y += step)
-            for (int x = 8; x < rail; x += step) g.fill(x, y, x + 1, y + 1, 0x24FF3C50);
+            for (int x = 8; x < rail; x += step) g.fill(x, y, x + 1, y + 1, pick(0x24FF3C50, 0x24A878FF));
         // The slab's edge breaks up into blocks, fewer with each column; fixed, never animated.
         for (int y = 0; y < bottom; y += CELL) {
             int row = y / CELL, end = Math.min(bottom, y + CELL);
@@ -236,10 +239,16 @@ public final class TitleNoir {
 
     private static void renderWordmark(LadsGraphics g, Layout l) {
         Rect logo = logoBox(l, TitleScreenModule.logoScale());
+        if (logo.x() >= 17 || logo.y() >= 17) SunflowerDecor.corner(g, 4, 4, 12); // skipped where the logo fills the corner
         if (g.drawImage(TitleScreenTheme.LOGO, logo.x(), logo.y(), logo.width(), logo.height())) {
             if (waveEnabled) TitleScreenTheme.logoGlow(g, TitleScreenTheme.LOGO_GLOW, logo.x(), logo.y(), logo.width(), logo.height());
             if (logo.y() + logo.height() + 14 <= l.wordY() + l.wordRoom())
-                g.drawCenteredText(TitleScreenTheme.TAGLINE, logo.x() + logo.width() / 2, logo.y() + logo.height() + 4, RED_TEXT, false);
+            {
+                int center = logo.x() + logo.width() / 2, y = logo.y() + logo.height() + 4;
+                g.drawCenteredText(TitleScreenTheme.TAGLINE, center, y, RED_TEXT, false);
+                int heartX = center + g.textWidth(TitleScreenTheme.TAGLINE) / 2 + 3;
+                if (heartX + 8 < l.railWidth()) SunflowerDecor.heart(g, heartX, y, 8);
+            }
             return;
         }
         // The version cannot draw pictures or the logo cannot be read: the voxel wordmark.
@@ -267,9 +276,9 @@ public final class TitleNoir {
                         if (letter[row].charAt(col) != '#') continue;
                         int px = cx + col * b, py = y + row * b;
                         if (pass == 0) g.fill(px - o, py - o, px + b + o, py + b + depth + o, EDGE);
-                        else if (pass == 1) g.fill(px, py + b, px + b, py + b + depth, 0xFF3A0309);
+                        else if (pass == 1) g.fill(px, py + b, px + b, py + b + depth, pick(0xFF3A0309, 0xFF1E1240));
                         else {
-                            g.fill(px, py, px + b, py + b, mix(0xFF7E0310, 0xFF9E0816, (float) row / (letter.length - 1)));
+                            g.fill(px, py, px + b, py + b, mix(pick(0xFF7E0310, 0xFF4A2E8C), pick(0xFF9E0816, 0xFF5E3CA8), (float) row / (letter.length - 1)));
                             if (!filled(letter, row - 1, col)) g.fill(px, py, px + b, py + rim, LINE_ACCENT);
                             if (!filled(letter, row + 1, col)) g.fill(px, py + b - rim, px + b, py + b, LINE_ACCENT);
                             if (!filled(letter, row, col - 1)) g.fill(px, py, px + rim, py + b, LINE_ACCENT);
@@ -344,7 +353,7 @@ public final class TitleNoir {
             g.fill(x, faceBottom, x + w, y + h, RED_DEEP);
             g.fill(x, y, x + w, y + 1, BEVEL);
         } else {
-            g.fill(x, y, x + w, faceBottom, mix(PANEL_ALT, 0xFF34161E, hover));
+            g.fill(x, y, x + w, faceBottom, mix(PANEL_ALT, pick(0xFF34161E, 0xFF2A1D42), hover));
             g.fill(x, faceBottom, x + w, y + h, EDGE);
             outline(g, x, y, w, faceHeight, hover > .5f ? LINE_ACCENT : LINE);
             g.fill(x, y, x + 4, faceBottom, RED);
@@ -397,7 +406,7 @@ public final class TitleNoir {
 
     private static void link(LadsGraphics g, int x, int y, int w, int h, String label, String icon, boolean focused, boolean active, float hover) {
         if (hover > .01f || focused) {
-            g.fill(x, y, x + w, y + h, 0x2ECC1427);
+            g.fill(x, y, x + w, y + h, pick(0x2ECC1427, 0x2E9C7FD6));
             g.fill(x, y, x + 2, y + h, focused && active ? FOCUS : RED);
         }
         int color = !active ? DISABLED : hover > .5f || focused ? TEXT : MUTED;
@@ -412,7 +421,7 @@ public final class TitleNoir {
     static boolean renderCompact(LadsGraphics g, int x, int y, int w, int h, String icon, String label, boolean focused, boolean active, float hover) {
         if (frame == null) return false;
         TitleScreenTheme.hoverScale(g, x, y, w, h, hover);
-        g.fill(x, y, x + w, y + h, mix(0xE6160D10, 0xF0301319, hover));
+        g.fill(x, y, x + w, y + h, mix(pick(0xE6160D10, 0xE6140F1F), pick(0xF0301319, 0xF0271A3E), hover));
         outline(g, x, y, w, h, focused && active ? FOCUS : hover > .5f ? LINE_ACCENT : LINE);
         int color = active ? TEXT : DISABLED;
         if (label == null) {

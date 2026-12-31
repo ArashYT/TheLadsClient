@@ -1,5 +1,6 @@
 package com.thelads.core.client.title;
 
+import com.thelads.core.client.gui.SunflowerDecor;
 import com.thelads.core.client.bridge.IconAtlas;
 import com.thelads.core.client.bridge.LadsGraphics;
 import com.thelads.core.client.gui.LadsPalette;
@@ -104,10 +105,10 @@ public final class TitleScreenTheme {
 
     /** The two-line Blockbench logo for TitleNoir (docs/art/logo), the pre-1.13.3 one-line logo for the legacy layout, and the line under it. */
     public static final String LOGO = com.thelads.core.config.PackProfile.active() ? "/assets/theladscore/logo/lads_client_2line_sunflower.png" : "/assets/theladscore/logo/lads_client_2line.png",
-        LEGACY_LOGO = "/assets/theladscore/logo/lads_client_1line.png",
+        LEGACY_LOGO = com.thelads.core.config.PackProfile.active() ? LOGO : "/assets/theladscore/logo/lads_client_1line.png", // the pack has no red one-line logo
         TAGLINE = com.thelads.core.config.PackProfile.active() ? "For Arash & his puppy" : "Built for the lads.";
     private static final int LOGO_WIDTH = 934, LOGO_HEIGHT = 584;
-    private static final int LEGACY_LOGO_WIDTH = 2006, LEGACY_LOGO_HEIGHT = 320;
+    private static final int LEGACY_LOGO_WIDTH = com.thelads.core.config.PackProfile.active() ? LOGO_WIDTH : 2006, LEGACY_LOGO_HEIGHT = com.thelads.core.config.PackProfile.active() ? LOGO_HEIGHT : 320;
     static int logoWidth(int maxWidth, int maxHeight) { return Math.max(1, Math.min(maxWidth, maxHeight * LOGO_WIDTH / LOGO_HEIGHT)); }
     static int logoHeight(int width) { return Math.max(1, width * LOGO_HEIGHT / LOGO_WIDTH); }
     static int legacyLogoWidth(int maxWidth, int maxHeight) { return Math.max(1, Math.min(maxWidth, maxHeight * LEGACY_LOGO_WIDTH / LEGACY_LOGO_HEIGHT)); }
@@ -120,7 +121,7 @@ public final class TitleScreenTheme {
     static void renderBackdropScene(LadsGraphics g, int w, int h, boolean wide, int[] farRidge, int[] nearRidge, double seconds) {
         for (int i = 0; i < 32; i++) {
             int top = i * h / 32, bottom = (i + 1) * h / 32;
-            g.fill(0, top, w, bottom, mix(LadsPalette.BACKGROUND, 0xFF30111C, i / 31f));
+            g.fill(0, top, w, bottom, mix(LadsPalette.BACKGROUND, LadsPalette.pack(0xFF1F1333, 0xFF30111C), i / 31f));
         }
         // A restrained moving light ribbon: 20 translucent quads, no shaders or textures.
         int glowX = wide ? w / 3 : w * 3 / 4;
@@ -128,21 +129,21 @@ public final class TitleScreenTheme {
             int x = glowX - w / 4 + i * w / 38;
             int y = (int)(h * .22 + Math.sin(i * .18 + seconds * .12) * h * .045);
             g.fill(x, y, x + Math.max(2, w / 38), y + h / 4,
-                alpha(0x00C73A48, 4 + (int)(10 * Math.sin(Math.PI * i / 20))));
+                alpha(LadsPalette.pack(0x008C5CD6, 0x00C73A48), 4 + (int)(10 * Math.sin(Math.PI * i / 20))));
         }
         for (int i = 0; i < 24; i++) {
             int x = (i * 137 + 31) % w;
             int y = 15 + (i * 47 + 9) % Math.max(20, h / 3);
             int strength = 60 + (int)(28 * (1 + Math.sin(seconds * .35 + i)));
-            g.fill(x, y, x + 1, y + 1, alpha(0x00FFF1F1, strength));
+            g.fill(x, y, x + 1, y + 1, alpha(LadsPalette.TEXT & 0xFFFFFF, strength));
         }
         int moonX = wide ? w / 3 : w * 4 / 5, moonY = h / 5;
-        disk(g, moonX, moonY, Math.max(13, h / 17), 0x14FF6666);
-        disk(g, moonX, moonY, Math.max(10, h / 23), 0xFFEDC9C9);
-        ridge(g, farRidge, w, h, 0xFF200C15);
-        ridge(g, nearRidge, w, h, 0xFF10080C);
+        disk(g, moonX, moonY, Math.max(13, h / 17), LadsPalette.pack(0x14C79BFF, 0x14FF6666));
+        disk(g, moonX, moonY, Math.max(10, h / 23), LadsPalette.pack(0xFFD8C9ED, 0xFFEDC9C9));
+        ridge(g, farRidge, w, h, LadsPalette.pack(0xFF170F24, 0xFF200C15));
+        ridge(g, nearRidge, w, h, LadsPalette.pack(0xFF0C0812, 0xFF10080C));
         for (int y = h * 4 / 5; y < h; y += Math.max(1, h / 30))
-            g.fill(0, y, w, Math.min(h, y + Math.max(1, h / 30)), alpha(0x00070005, Math.min(160, (y - h * 4 / 5) * 400 / h)));
+            g.fill(0, y, w, Math.min(h, y + Math.max(1, h / 30)), alpha(LadsPalette.pack(0x00030007, 0x00070005), Math.min(160, (y - h * 4 / 5) * 400 / h)));
     }
 
     public static Rect renderBackground(LadsGraphics g, Layout l, String username,
@@ -165,9 +166,10 @@ public final class TitleScreenTheme {
                 g.popPose();
             }
             int panelBottom = l.buttons().isEmpty() ? l.menuY() + 40 : l.buttons().get(l.buttons().size() - 1).y() + l.buttons().get(l.buttons().size() - 1).height();
-            roundRect(g, l.menuX() - 12, l.menuY() - 30, l.menuWidth() + 24, panelBottom - l.menuY() + 42, 9, 0xCC130B10);
+            roundRect(g, l.menuX() - 12, l.menuY() - 30, l.menuWidth() + 24, panelBottom - l.menuY() + 42, 9, LadsPalette.pack(0xCC100B16, 0xCC130B10));
             g.drawText("LET'S PLAY", l.menuX(), l.menuY() - 18, MUTED);
             g.fill(l.menuX() + l.menuWidth() - 22, l.menuY() - 16, l.menuX() + l.menuWidth(), l.menuY() - 15, ACCENT);
+            SunflowerDecor.corner(g, l.menuX() + l.menuWidth() - 12, l.menuY() - 29, 12);
         } else if (!narrowLogo(g, l)) {
             mark(g, brandX, brandY, ACCENT);
             float brandScale = Math.min(2.05f * com.thelads.core.modules.TitleScreenModule.logoScale(), Math.min(
@@ -176,7 +178,7 @@ public final class TitleScreenTheme {
             scaledText(g, "THE LADS", brandX + 27, brandY - 1, brandScale, TEXT);
             if (h >= 220) g.drawText(fit(g, "C L I E N T  /  " + TAGLINE.toUpperCase(java.util.Locale.ROOT), l.menuWidth() - 28), brandX + 28, brandY + 23, MUTED);
         }
-        g.fill(16, h - 29, w - 16, h - 28, 0x2944202A);
+        g.fill(16, h - 29, w - 16, h - 28, LadsPalette.pack(0x2933224A, 0x2944202A));
         String build = com.thelads.core.LadsVersion.clientName() + " (" + version + ")";
         int room = w - g.textWidth(build) - 58, labelled = g.textWidth(SWITCH) + COMPACT_PADDING;
         int switchWidth = !withSwitch ? 0 : room >= labelled + 66 ? labelled : 16; // the label while the name keeps a few letters
@@ -186,7 +188,7 @@ public final class TitleScreenTheme {
         return withSwitch ? new Rect(switchX, h - 25, switchWidth, 16) : null;
     }
 
-    static final String LEGACY_LOGO_GLOW = "/assets/theladscore/logo/lads_client_1line_glow.png", LOGO_GLOW = com.thelads.core.config.PackProfile.active() ? "/assets/theladscore/logo/lads_client_2line_glow_sunflower.png" : "/assets/theladscore/logo/lads_client_2line_glow.png";
+    static final String LOGO_GLOW = com.thelads.core.config.PackProfile.active() ? "/assets/theladscore/logo/lads_client_2line_glow_sunflower.png" : "/assets/theladscore/logo/lads_client_2line_glow.png", LEGACY_LOGO_GLOW = com.thelads.core.config.PackProfile.active() ? LOGO_GLOW : "/assets/theladscore/logo/lads_client_1line_glow.png";
     private static final double GLOW_SWEEP = 3.2, GLOW_PERIOD = 8.5; // seconds: one top-left to bottom-right pass, then the pause
 
     /**
@@ -309,7 +311,7 @@ public final class TitleScreenTheme {
         if(focused&&active)roundRect(g,x-1,y-1,width+2,height+2,5,(ACCENT&0xFFFFFF)|a<<24);
         roundRect(g,x,y+2,width,height,5,(a/3)<<24);
         roundRect(g,x,y,width,height,5,((active?(hovered?LadsPalette.HOVER:LadsPalette.CARD):LadsPalette.PANEL)&0xFFFFFF)|a<<24);
-        if(width>10)g.fill(x+5,y,x+width-5,y+1,(0x00FF6666)|((hovered?a/2:a/6)<<24));
+        if(width>10)g.fill(x+5,y,x+width-5,y+1,(LadsPalette.pack(0x00C79BFF, 0x00FF6666))|((hovered?a/2:a/6)<<24));
     }
     public static void renderLogo(LadsGraphics g,int centerX,int top,int height) {
         float scale=Math.max(.5f,height/42f);
@@ -333,9 +335,9 @@ public final class TitleScreenTheme {
         if (focused && active) roundRect(g, x - 2, y - 2, width + 4, height + 4, 7, ACCENT);
         int base = primary ? LadsPalette.PRIMARY : LadsPalette.CARD;
         int target = primary ? LadsPalette.PRIMARY_HOVER : LadsPalette.HOVER;
-        roundRect(g, x, y + 2, width, height, 5, 0x51060003);
+        roundRect(g, x, y + 2, width, height, 5, LadsPalette.pack(0x51030006, 0x51060003));
         roundRect(g, x, y, width, height, 5, active ? mix(base, target, hover) : LadsPalette.PANEL);
-        g.fill(x + 5, y, x + width - 5, y + 1, primary ? 0x66FF6666 : alpha(0x00FF6666, active ? 28 + (int)(hover * 62) : 12));
+        g.fill(x + 5, y, x + width - 5, y + 1, primary ? LadsPalette.pack(0x66C79BFF, 0x66FF6666) : alpha(LadsPalette.pack(0x00C79BFF, 0x00FF6666), active ? 28 + (int)(hover * 62) : 12));
         int color = !active ? LadsPalette.DISABLED : TEXT;
         int iconSize = 10;
         int inset = width < 100 ? 8 : 12;
@@ -364,7 +366,7 @@ public final class TitleScreenTheme {
         float breathe = .82f + .18f * (float) Math.sin(System.nanoTime() / 1e9 * 4.2);
         int[] alphas = {70, 42, 22, 10};
         for (int i = alphas.length; i >= 1; i--)
-            roundRect(g, x - i, y - i, width + 2 * i, height + 2 * i, radius + i, alpha(0x00E0303A, Math.round(alphas[i - 1] * lift * breathe)));
+            roundRect(g, x - i, y - i, width + 2 * i, height + 2 * i, radius + i, alpha(LadsPalette.pack(0x008A4FE0, 0x00E0303A), Math.round(alphas[i - 1] * lift * breathe)));
     }
 
     /**
@@ -386,7 +388,7 @@ public final class TitleScreenTheme {
         g.translate(-(x + width / 2f), -(y + height / 2f));
         glow(g, x, y, width, height, 5, lift);
         if (focused && active) roundRect(g, x - 2, y - 2, width + 4, height + 4, 7, ACCENT);
-        roundRect(g, x, y + 2, width, height, 5, 0x51060003);
+        roundRect(g, x, y + 2, width, height, 5, LadsPalette.pack(0x51030006, 0x51060003));
         roundRect(g, x, y, width, height, 5, active ? mix(LadsPalette.CARD, LadsPalette.HOVER, hover) : LadsPalette.PANEL);
         int color = active ? TEXT : LadsPalette.DISABLED;
         if (label == null) icon(g, icon, x + (width - 10) / 2, y + (height - 10) / 2, 10, color);

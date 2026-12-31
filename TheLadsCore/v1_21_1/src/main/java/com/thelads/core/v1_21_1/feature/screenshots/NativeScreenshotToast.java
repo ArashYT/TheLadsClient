@@ -73,8 +73,8 @@ public class NativeScreenshotToast implements Toast {
         int h = height();
 
         // Background card
-        graphics.fill(0, 0, w, h, 0xF0130B10);
-        graphics.fill(1, 1, w - 1, h - 1, 0xF01E1219);
+        graphics.fill(0, 0, w, h, LadsPalette.pack(0xF0100B16, 0xF0130B10));
+        graphics.fill(1, 1, w - 1, h - 1, LadsPalette.pack(0xF019132A, 0xF01E1219));
         // Top accent line
         graphics.fill(0, 0, w, 2, LadsPalette.ACCENT);
 

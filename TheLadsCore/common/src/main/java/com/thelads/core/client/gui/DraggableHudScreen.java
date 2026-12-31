@@ -211,7 +211,7 @@ public class DraggableHudScreen {
                 if(guideX!=null){int sx=(int)Math.round(screenX(guideX));g.fill(sx,p.y(),sx+1,p.bottom(),LadsPalette.ACCENT);}
                 if(guideY!=null){int sy=(int)Math.round(screenY(guideY));g.fill(p.x(),sy,p.right(),sy+1,LadsPalette.ACCENT);}
             }
-            if(marquee){Rect box=toScreen(marqueeBounds());g.fill(box.x(),box.y(),box.right(),box.bottom(),0x226F1624);border(g,box,LadsPalette.ACCENT);}
+            if(marquee){Rect box=toScreen(marqueeBounds());g.fill(box.x(),box.y(),box.right(),box.bottom(),LadsPalette.pack(0x22402670, 0x226F1624));border(g,box,LadsPalette.ACCENT);}
         }finally{g.disableScissor();}
         if(contextOpen||isDragging()||marquee||!p.contains(mx,my))return;
         var order=paintOrder();

@@ -144,7 +144,7 @@ public final class LadsNetworkHubDialog {
         boolean hoverMain = joinMainBtn.contains(mx, my);
         round(g, joinMainBtn.x(), joinMainBtn.y(), joinMainBtn.width(), joinMainBtn.height(),
             hoverMain ? LadsPalette.PRIMARY_HOVER : LadsPalette.PRIMARY);
-        g.fill(joinMainBtn.x(), joinMainBtn.y(), joinMainBtn.x() + 3, joinMainBtn.y() + joinMainBtn.height(), 0xFFFF6B81);
+        g.fill(joinMainBtn.x(), joinMainBtn.y(), joinMainBtn.x() + 3, joinMainBtn.y() + joinMainBtn.height(), LadsPalette.pack(0xFFC79BFF, 0xFFFF6B81));
         String hubCmd = LadsNetwork.hubCommand();
         String effectiveHub = hubCmd != null ? hubCmd : "/server lobby";
         String mainLabel = connected

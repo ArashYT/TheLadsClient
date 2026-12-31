@@ -89,7 +89,7 @@ final class MenuTiles {
         } else round(g, r.x(), r.y(), r.width(), r.height(), bg, 5);
         int fh = g.fontHeight(), icon = r.height() >= 64 ? 24 : 18, gap = r.height() >= 64 ? 10 : 6;
         int pad = (r.height() - icon - gap - fh) / 2;
-        int iconColor = e.blocked() ? 0xFF9C4A4F : e.on() ? MenuChrome.TEXT : LadsPalette.MENU_DIM_TEXT;
+        int iconColor = e.blocked() ? LadsPalette.pack(0xFF8A72AD, 0xFF9C4A4F) : e.on() ? MenuChrome.TEXT : LadsPalette.MENU_DIM_TEXT;
         MenuChrome.moduleIcon(g, e.icon(), r.x() + (r.width() - icon) / 2, r.y() + pad, icon, iconColor);
         int nameColor = e.blocked() ? MenuChrome.ACCENT : e.on() ? MenuChrome.TEXT : MenuChrome.MUTED;
         g.drawCenteredText(fit(g, e.title(), r.width() - 6), r.x() + r.width() / 2, r.y() + pad + icon + gap, nameColor);

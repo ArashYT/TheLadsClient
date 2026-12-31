@@ -29,7 +29,8 @@ final class MenuChrome {
     /** Badge icon + "The Lads" in the accent color. Returns its width. */
     static int logo(LadsGraphics g, int x, int y, int h) {
         int cell = com.thelads.core.client.bridge.IconAtlas.cell("module:Lads Badge");
-        if (cell >= 0) g.drawIcon(cell, x, y + (h - 12) / 2, 12, ACCENT);
+        if (LadsPalette.PACK) SunflowerDecor.corner(g, x, y + (h - 12) / 2, 12); // the pack's badge
+        else if (cell >= 0) g.drawIcon(cell, x, y + (h - 12) / 2, 12, ACCENT);
         g.drawText(LOGO, x + 17, textY(g, y, h), ACCENT);
         return logoWidth(g);
     }
@@ -116,7 +117,7 @@ final class MenuChrome {
 
     /** 20x10 switch: green when on; a blocked module gets a dark red track with a red knob. */
     static void toggleSwitch(LadsGraphics g, int x, int y, boolean on, boolean blocked) {
-        round(g, x, y, 20, 10, blocked ? 0xFF5E1A21 : on ? LadsPalette.MENU_ON : LadsPalette.SWITCH_OFF, 5);
+        round(g, x, y, 20, 10, blocked ? LadsPalette.CARD_OFF : on ? LadsPalette.MENU_ON : LadsPalette.SWITCH_OFF, 5);
         int knob = blocked ? ACCENT : on ? 0xFFFFFFFF : LadsPalette.SWITCH_KNOB_OFF, kx = on && !blocked ? x + 12 : x + 2;
         g.fill(kx + 1, y + 2, kx + 5, y + 8, knob);
         g.fill(kx, y + 3, kx + 6, y + 7, knob);
