@@ -38,6 +38,25 @@ public partial class MainWindow
         };
     }
 
+    /// <summary>The popup under the Lads menu: a download shows its version, a bar, and the percent with time left. Only failures turn red.</summary>
+    private void UpdateBannerLayout(string message)
+    {
+        bool failed = message.StartsWith("Automatic update failed", StringComparison.Ordinal)
+            || message.StartsWith("Update could not be installed", StringComparison.Ordinal)
+            || message.StartsWith("Could not prepare", StringComparison.Ordinal);
+        UpdateBanner.BorderBrush = Avalonia.Media.Brush.Parse(failed ? "#C44343" : "#3A3B41");
+        var download = Regex.Match(message, @"^Downloading v(\S+): (\d+)%$");
+        UpdateBannerTitle.Text = download.Success ? $"Downloading v{download.Groups[1].Value}" : "Automatic updates";
+        UpdateBannerText.IsVisible = !download.Success;   // the raw "Downloading v…: 70%" line is kept only for the startup screen
+        UpdateBannerProgress.IsVisible = download.Success;
+        UpdateBannerDetail.IsVisible = download.Success;
+        if (!download.Success) return;
+        int percent = int.Parse(download.Groups[2].Value);
+        string eta = UpdateDetail(message).Eta;
+        UpdateBannerProgress.Value = percent;
+        UpdateBannerDetail.Text = eta.Length > 0 ? $"{percent}% · {eta}" : $"{percent}%";
+    }
+
     /// <summary>The detail line and the time left, split so each has its own place on the screen.</summary>
     private (string Detail, string Eta) UpdateDetail(string message)
     {

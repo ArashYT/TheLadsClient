@@ -854,6 +854,7 @@ public partial class MainWindow : Window
             if (_windowClosed) return;
             ShowStartupStatus(message);
             UpdateBannerText.Text = message;
+            UpdateBannerLayout(message);
             UpdateBanner.IsVisible = !string.IsNullOrEmpty(message);
             if (!string.IsNullOrEmpty(message) && (message.StartsWith("Launcher is up to date") || message.StartsWith("Update server busy")))
             {
