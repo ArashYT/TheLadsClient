@@ -459,7 +459,9 @@ public abstract class TitleScreenMixin extends Screen {
             MouseButtonEvent scaledEvent = matrixScale != 1.0f
                 ? new MouseButtonEvent(sx, sy, event.buttonInfo())
                 : event;
-            cir.setReturnValue(super.mouseClicked(scaledEvent, doubleClick));
+            boolean handled = super.mouseClicked(scaledEvent, doubleClick);
+            if (!handled) LoggerFactory.getLogger("TheLadsCore").info("title click hit no widget: {},{} scale {} screen {}x{}", (int) sx, (int) sy, matrixScale, width, height);
+            cir.setReturnValue(handled);
         }
     }
 }
