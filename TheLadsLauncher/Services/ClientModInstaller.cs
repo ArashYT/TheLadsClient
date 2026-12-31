@@ -146,6 +146,12 @@ public static class ClientModInstaller
             string? packNotice = null;
             if (preferences.Error != null) status?.Invoke(preferences.Error);
             var inventory = await ReadInventory(game, mods, minecraftVersion, cancellationToken);
+            var bundledIds = manifest.Mods.Select(m => m.ModId).ToHashSet(StringComparer.Ordinal);
+            var replaced = ModReplacements.Find(inventory.Where(j => j.Info != null).Select(j => (j.Info!, j.Disabled)).ToList(),
+                id => preferences.GetEnabled(id, null), bundledIds);
+            var replacedMarker = SafeChild(game, Path.Combine(cache, ModReplacements.Marker));
+            var switchedOff = ModReplacements.ReadSwitchedOff(cache);
+            var keptOn = new List<string>();
             // The planned final Mods folder. Every change updates it in commit order, so later checks see earlier moves.
             var final = inventory.ToDictionary(j => j.Path, Paths);
             var changes = new List<Change>();
@@ -201,8 +207,9 @@ public static class ClientModInstaller
                 // No choice yet: the disk state, else the pack's default (an opt-in entry is off and not downloaded). An Ionium the
                 // resource pack check below switched off is not a disk state of yours: the default again.
                 bool ionium = entry.ModId == OptiFineInstaller.IoniumModId;
+                // A jar a replacement rule switched off is not a disk state of yours either: on again once the rule is gone.
                 var wantEnabled = preferences.GetEnabled(entry.ModId, entry.ProjectId)
-                    ?? (copies.Count == 0 || ionium && File.Exists(packMarker) ? DefaultFor(entry, game) : !copies.All(j => j.Disabled));
+                    ?? (switchedOff.Contains(entry.ModId) ? true : copies.Count == 0 || ionium && File.Exists(packMarker) ? DefaultFor(entry, game) : !copies.All(j => j.Disabled));
                 // Ionium needs Pylon's LWJGL 3: with Pylon off it stays off (OptiFine renders instead).
                 if (ionium && wantEnabled && PylonOff(manifest, preferences, final.Values))
                 {
@@ -217,12 +224,18 @@ public static class ClientModInstaller
                     packNotice = notice;
                     status?.Invoke(notice);
                 }
+                var intended = wantEnabled; // Before the renderer suspends it: what a replacement rule gives back.
                 if (rendererBlocked.Contains(entry.ModId))
                 {
                     if (preferences.GetEnabled(entry.ModId, entry.ProjectId) == null)
                         rendererChoices[entry.ModId] = (wantEnabled, entry.ProjectId);
                     wantEnabled = false;
                     status?.Invoke(entry.Name + (GraphicsRenderer.SupportsVulkan(minecraftVersion) ? ": suspended for Vulkan; available with OpenGL." : ": suspended while shaders are off; turn them on in Video settings."));
+                }
+                if (replaced.ContainsKey(entry.ModId))
+                {
+                    if (intended && preferences.GetEnabled(entry.ModId, entry.ProjectId) == null) keptOn.Add(entry.ModId);
+                    wantEnabled = false;
                 }
                 // Keep one copy: enabling prefers an enabled copy, then Lads-managed bytes; disabling prefers the managed copy (it is
                 // renamed; your own extra disabled copy may stay), then a disabled one. Then the original, legacy and other names.
@@ -335,8 +348,24 @@ public static class ClientModInstaller
                     finally { slots.Release(); }
                 }));
 
-            foreach (var (entry, destination, previousHash) in pending)
+            // A mod downloaded just now can turn out to need a left-out one: it is installed switched off.
+            var late = new HashSet<string>(StringComparer.Ordinal);
+            if (replaced.Count > 0)
             {
+                var known = inventory.Where(j => j.Info != null).Select(j => j.Info!).ToList();
+                foreach (var (entry, _, _) in pending)
+                    if (ReadMod(SafeChild(game, Path.Combine(cache, entry.Sha512 + ".jar")), minecraftVersion, cancellationToken) is { } info)
+                        known.Add(info);
+                var before = replaced.Keys.ToHashSet(StringComparer.Ordinal);
+                ModReplacements.AddDependents(replaced, known, bundledIds);
+                late = replaced.Keys.Where(id => !before.Contains(id)).ToHashSet(StringComparer.Ordinal);
+            }
+
+            foreach (var (entry, target, previousHash) in pending)
+            {
+                var off = previousHash == null && late.Contains(entry.ModId);
+                var destination = off ? SafeChild(game, target + DisabledSuffix) : target;
+                if (off && preferences.GetEnabled(entry.ModId, entry.ProjectId) == null) keptOn.Add(entry.ModId);
                 if (Occupied(destination, final, inventory))
                     throw new IOException($"Cannot replace unrecognized file '{destination}'. Move it aside and retry.");
                 var temp = SafeChild(game, destination + "." + Guid.NewGuid().ToString("N") + ".tmp");
@@ -356,9 +385,11 @@ public static class ClientModInstaller
                 if (info?.Id != entry.ModId) throw new InvalidDataException($"Wrong mod downloaded for {entry.Name}.");
                 receipt[entry.ModId] = entry.Sha512;
                 changes.Add(new(destination, temp, previousHash, actual, "previous-" + entry.ModId, $"Installed {entry.Name}."));
-                final[destination] = new(destination, actual, false, info);
+                final[destination] = new(destination, actual, off, info);
             }
 
+            foreach (var group in manifest.Mods.Where(m => replaced.ContainsKey(m.ModId)).GroupBy(m => replaced[m.ModId]))
+                status?.Invoke($"{group.Key} is installed: left out {string.Join(", ", group.Select(m => m.Name))} (it replaces them).");
             ValidateDependencies(final.Values, disabledByChoice);
             bool updatePreferences = keepDisabled.Count > 0 || rendererChoices.Count > 0 || rendererJars.Count > 0;
             if (updatePreferences)
@@ -448,6 +479,8 @@ public static class ClientModInstaller
             {
                 if (packNotice != null) File.WriteAllText(packMarker, "");
                 else if (File.Exists(packMarker)) File.Delete(packMarker);
+                if (keptOn.Count > 0) File.WriteAllLines(replacedMarker, keptOn);
+                else if (File.Exists(replacedMarker)) File.Delete(replacedMarker);
             }
 
             // A rename is a Change whose staged side is the existing jar; that path is never registered for cleanup.

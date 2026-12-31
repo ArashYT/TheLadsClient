@@ -115,9 +115,10 @@ public sealed class ModInventoryService
             .OrderBy(p => p, StringComparer.OrdinalIgnoreCase).AsParallel().AsOrdered().WithCancellation(token)
             .Select(p => (Path: p, Disabled: p.EndsWith(".disabled", StringComparison.OrdinalIgnoreCase), Scan: ForLoader(Scan(p, token, game), p, forge))).ToList();
         var copies = files.Where(f => f.Scan.Info != null).ToLookup(f => f.Scan.Info!.Id, StringComparer.Ordinal);
-        // Without an explicit choice an id keeps its disk state; LadsCore defaults to enabled (BundledModInstaller installs it).
+        var switchedOff = ModReplacements.ReadSwitchedOff(cache);
+        // Without an explicit choice an id keeps its disk state (on again if only a replacement rule switched it off); LadsCore defaults to enabled (BundledModInstaller installs it).
         bool Requested(string id, string? projectId) => preferences.GetEnabled(id, projectId)
-            ?? (id == CoreId || !(copies[id].Any(f => f.Disabled) && copies[id].All(f => f.Disabled)));
+            ?? (id == CoreId || switchedOff.Contains(id) || !(copies[id].Any(f => f.Disabled) && copies[id].All(f => f.Disabled)));
         bool? LoadedNow(string id) => running ? loadedIds.Contains(id) : null;
 
         var hasCore = copies[CoreId].Any() || File.Exists(Path.Combine(bundle, "game-mods", GameVersionPolicy.CoreBundleVersion(version), "theladscore.jar"))
@@ -285,6 +286,16 @@ public sealed class ModInventoryService
             ? e with { RequestedEnabled = false, CanToggle = false, ToggleBlockedReason = blockedReason,
                 Status = e.Status == ModEntryStatus.PendingDownload ? ModEntryStatus.NotDownloaded : e.Status,
                 Note = blockedReason, RestartRequired = running && e.LoadedNow == true } : e).ToList();
+        var replaced = ModReplacements.Find(files.Where(f => f.Scan.Info != null).Select(f => (f.Scan.Info!, f.Disabled)).ToList(),
+            id => preferences.GetEnabled(id, null), pack.Keys.ToHashSet(StringComparer.Ordinal));
+        entries = entries.Select(e =>
+        {
+            if (!replaced.TryGetValue(e.Id, out var replacer)) return e;
+            var reason = $"Left out while {replacer} is installed (it replaces it); your mod choice is preserved.";
+            return e with { RequestedEnabled = false, CanToggle = false, ToggleBlockedReason = reason,
+                Status = e.Status == ModEntryStatus.PendingDownload ? ModEntryStatus.NotDownloaded : e.Status,
+                Note = reason, RestartRequired = running && e.LoadedNow == true };
+        }).ToList();
         var ordered = entries.OrderBy(Group).ThenBy(e => e.DisplayName, StringComparer.OrdinalIgnoreCase).ToList();
         var counts = new ModInventoryCounts(files.Count(f => !f.Disabled), files.Count(f => f.Disabled),
             ordered.Count(e => e.Status == ModEntryStatus.PendingDownload),
