@@ -34,6 +34,21 @@ public final class SlowGrant26 {
     private static final int MAX_PER_TICK = Integer.getInteger("lads.slowgrant.max", 1000);
     private static final int HUSH_TICKS = 5;
     private static final boolean QUIET = Boolean.getBoolean("lads.slowgrant.quiet");
+    /** A reward function that holds the tick longer than this during a slow grant is cut off (0 = never). */
+    private static final long FUNCTION_MAX_NS = Integer.getInteger("lads.slowgrant.functionMs", 3000) * 1_000_000L;
+    private static long stepStart; // server thread; 0 outside step()
+    private static boolean stepCut;
+
+    /** Server thread, once per command of a running function. Seen on the recording server: a macro loop that ran for 60 s. */
+    public static boolean overdue() {
+        long start = stepStart;
+        if (start == 0 || FUNCTION_MAX_NS <= 0 || System.nanoTime() - start < FUNCTION_MAX_NS) return false;
+        if (!stepCut) {
+            stepCut = true;
+            LOG.warn("Slow grant: a reward function ran over {} ms and was cut off", FUNCTION_MAX_NS / 1_000_000L);
+        }
+        return true;
+    }
 
     /** True only while tick() is granting or revoking: no chat announcements then. */
     public static boolean suppress;
@@ -142,7 +157,13 @@ public final class SlowGrant26 {
                         continue;
                     }
                     long before = System.nanoTime();
-                    if (job.left.hasNext()) step(server, player, job);
+                    stepStart = before;
+                    stepCut = false;
+                    try {
+                        if (job.left.hasNext()) step(server, player, job);
+                    } finally {
+                        stepStart = 0;
+                    }
                     long took = (System.nanoTime() - before) / 1_000_000L;
                     if (took >= 1000) LOG.info("One advancement took {} ms ({} of {})", took, number(job.done), number(job.total));
                     if (!job.left.hasNext()) {
