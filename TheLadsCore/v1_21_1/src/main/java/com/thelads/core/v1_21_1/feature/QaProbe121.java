@@ -451,6 +451,10 @@ public final class QaProbe121 {
             }
             case "modrow", "pseudo", "uidlg", "uirow", "screenrow", "screenverify", "hudrow", "hudcheck", "hudoff", "keyrow", "keyverify", "chatlink", "regdup" -> QaAreaA121.step(mc, s); // weekly-maintenance area A rows
             case "srv" -> ServerListQa121.step(mc, s);
+            case "wake" -> { // Sunflower MC's waiting screen: its phase and time
+                if (!(mc.screen instanceof com.thelads.core.v1_21_1.gui.SunflowerWakeScreen121 w)) throw new IllegalStateException("wake: the waiting screen is not open (" + mc.screen + ")");
+                LOGGER.info("Lads qa wake: phase={} elapsed={}", w.phase(), w.elapsedSeconds());
+            }
             case "friendso" -> friendso(mc);
             case "textui" -> { if ("tab".equals(arg(s, 1))) ((com.thelads.core.v1_21_1.social.FriendsScreen121) mc.screen).ui().setTab(com.thelads.core.client.social.ui.FriendsScreenLogic.Tab.valueOf(arg(s, 2).toUpperCase(Locale.ROOT))); else if (!com.thelads.core.client.qa.SocialQa.step(s, 1)) throw new IllegalArgumentException("textui: " + arg(s, 1)); } // sidebar, best, pin, party
             case "titlelayout" -> com.thelads.core.modules.TitleScreenModule.toggleLayout();

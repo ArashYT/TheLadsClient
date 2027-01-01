@@ -1,6 +1,7 @@
 package com.thelads.core.v1_21_1.gui;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import com.thelads.core.client.SunflowerWake;
 import com.thelads.core.client.gui.SunflowerDecor;
 import com.thelads.core.client.gui.LadsPalette;
 import com.thelads.core.client.social.FriendEntry;
@@ -43,7 +44,7 @@ public class SunflowerServerScreen121 extends Screen {
     private long lastPing, firstPing;
     // The last answer, kept here: every new ping blanks the entry's own text until the server answers again
     private volatile long lastPong;
-    private volatile boolean pingFailed, pongSeen;
+    private volatile boolean pingFailed, pongSeen, asleep;
     private Object seenAnswer;
     private volatile List<Component> motd = List.of();
     private volatile String players = "";
@@ -109,6 +110,12 @@ public class SunflowerServerScreen121 extends Screen {
         if (join == null) return;
         FriendEntry f = selectedFriend();
         join.active = !friendsTab || (f != null && SocialState.get().canJoin(f).ok());
+        join.setMessage(Component.literal(!friendsTab && asleep && answering() ? "Wake up & Join" : "Join"));
+    }
+
+    /** The last answer is recent and no ping has failed since. */
+    private boolean answering() {
+        return !pingFailed && lastPong != 0 && System.currentTimeMillis() - lastPong < PING_STALE_MS;
     }
 
     /** QA: which tab is shown, and the row of a hosting friend (-1 when not listed). */
@@ -126,7 +133,8 @@ public class SunflowerServerScreen121 extends Screen {
 
     private void onJoin() {
         if (!friendsTab) {
-            ConnectScreen.startConnecting(this, minecraft, ServerAddress.parseString(server.ip), server, false, null);
+            if (answering() && !asleep) ConnectScreen.startConnecting(this, minecraft, ServerAddress.parseString(server.ip), server, false, null);
+            else minecraft.setScreen(new SunflowerWakeScreen121(this, server));
         } else if (selectedFriend() != null) {
             if (SocialState.get().joinQuestion(selected) != null) {
                 minecraft.setScreen(new FriendsScreen121(this)); // "Leave X and join Y?" is asked on the Friends screen
@@ -171,6 +179,7 @@ public class SunflowerServerScreen121 extends Screen {
     }
 
     private void answered() {
+        asleep = server.version != null && SunflowerWake.asleep(server.version.getString());
         var count = server.players;
         players = count != null ? count.online() + " of " + count.max() + " online" : "Online";
         pingFailed = false;
@@ -210,7 +219,7 @@ public class SunflowerServerScreen121 extends Screen {
                 for (int i = 0; i < lines.size() && i < 2; i++, y += 10) g.drawCenteredString(font, lines.get(i), cx, y, LadsPalette.MUTED);
             }
             if (refreshing && (pingFailed || now - firstPing > PING_GIVE_UP_MS && firstPing != 0)) { refreshing = false; lastPong = 0; }
-            String status = refreshing ? "Checking…" : online ? players + (pongSeen ? " · " + server.ping + " ms" : "")
+            String status = refreshing ? "Checking…" : online && asleep ? "Asleep" : online ? players + (pongSeen ? " · " + server.ping + " ms" : "")
                 : pingFailed || lastPong != 0 || (firstPing != 0 && now - firstPing > PING_GIVE_UP_MS) ? "Server is asleep. Join still tries." : "Checking…";
             g.drawCenteredString(font, status, cx, Math.min(y + 2, height - 74), LadsPalette.TEXT);
         } else if (hosting.isEmpty()) {
