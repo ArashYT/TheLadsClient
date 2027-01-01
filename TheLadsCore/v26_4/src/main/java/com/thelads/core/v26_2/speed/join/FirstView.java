@@ -9,7 +9,7 @@ import java.util.concurrent.TimeUnit;
  * of a world. That view opens when the client starts waiting for the world and ends shortly after the wait is over.
  *
  * <p>The loading screen ends once the player's own section is visible enough, and the "player loaded" packet follows it. So
- * leaving out the fade also moves that packet, and the server gate is asked here although the feature is not marked network.
+ * leaving out the fade also moves that packet, and the feature is marked network: {@code on()} asks the server gate.
  */
 public final class FirstView {
     private static final long LONGEST_WAIT = TimeUnit.SECONDS.toNanos(30), AFTERWARDS = TimeUnit.SECONDS.toNanos(3);

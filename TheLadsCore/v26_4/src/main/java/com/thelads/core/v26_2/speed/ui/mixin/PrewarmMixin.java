@@ -8,7 +8,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** The last moment of "Loading terrain". Vanilla still decides when that is; the screen is never closed early. */
+/**
+ * The last moment of "Loading terrain". Vanilla still decides when that is; the screen is never closed early. The "player loaded"
+ * packet leaves later in the same tick and so waits for this work: a network feature.
+ */
 @SpeedMixin(feature = "ui.prewarm")
 @Mixin(LevelLoadingScreen.class)
 public abstract class PrewarmMixin {

@@ -82,7 +82,7 @@ public final class LazyFixers {
         return files;
     }
 
-    /** What the file converter's constructor asks for; never used, {@link Files} forwards every call. */
+    /** What the file converter's constructor asks for. {@link Files#fix} converts level.dat with {@link #data()} from here. */
     private static final class EmptyResult extends DataFixerBuilder.Result {
         EmptyResult(DataFixerBuilder builder) {
             builder.super(null);

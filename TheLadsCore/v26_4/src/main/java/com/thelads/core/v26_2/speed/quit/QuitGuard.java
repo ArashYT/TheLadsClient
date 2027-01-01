@@ -10,13 +10,17 @@ import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.ForkJoinPool;
+import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.util.Util;
 
 /**
  * Method by vancevoj (Antimatter), rebuilt for Lads: ends a game whose close or shutdown hooks hang. The count starts when
  * Minecraft.close begins (the disconnect and its wait for the server are over by then) or when the JVM runs its shutdown
- * hooks, and starts again for as long as any world is being saved: a save is never cut short. A report is written first.
+ * hooks, and starts again for as long as a server thread lives or anything is being written: a save is never cut short. A report is written first.
  */
 public final class QuitGuard {
     /** Well past vanilla's own 15 s watchdog, which cannot end a JVM whose shutdown hooks hang. */
@@ -84,14 +88,39 @@ public final class QuitGuard {
     }
 
     /**
-     * A background save of FastQuit, a server thread we saw start, or any thread by vanilla's server name (in case the server
-     * mixin was not applied).
+     * Anything that can still be writing a world. A server thread normally ends only after all is on disk, but one that dies
+     * of an error leaves chunks queued on the game's pools, and a few files (level.dat, world upgrades) are written by other
+     * threads. In doubt the answer is yes: then nothing is cut and the game hangs as vanilla does.
      */
     private static boolean saving() {
         if (FastQuit.anySaving()) return true;
         for (Thread thread : SERVERS) if (thread.isAlive()) return true;
-        for (Thread thread : Thread.getAllStackTraces().keySet()) {
-            if (thread.isAlive() && "Server thread".equals(thread.getName())) return true;
+        if (busy(Util.ioPool().service()) || busy(Util.backgroundExecutor().service())) return true;
+        for (Map.Entry<Thread, StackTraceElement[]> entry : Thread.getAllStackTraces().entrySet()) {
+            // By vanilla's name too, in case the server mixin was not applied
+            if (entry.getKey().isAlive() && "Server thread".equals(entry.getKey().getName())) return true;
+            if (writes(entry.getValue())) return true;
+        }
+        return false;
+    }
+
+    /** Chunks are packed on the background pool and written on the IO pool. A pool that was shut down counts until it ended. */
+    static boolean busy(ExecutorService pool) {
+        if (pool.isTerminated()) return false;
+        if (pool.isShutdown()) return true;
+        if (pool instanceof ThreadPoolExecutor p) return p.getActiveCount() > 0 || !p.getQueue().isEmpty();
+        if (pool instanceof ForkJoinPool p) return !p.isQuiescent();
+        return true;
+    }
+
+    /** Is this thread inside vanilla's world storage, or writing any file? */
+    static boolean writes(StackTraceElement[] stack) {
+        for (StackTraceElement frame : stack) {
+            String type = frame.getClassName();
+            if (type.startsWith("net.minecraft.world.level.storage.") || type.startsWith("net.minecraft.world.level.chunk.storage.")
+                || type.startsWith("net.minecraft.util.worldupdate.")) return true;
+            if ((type.equals("sun.nio.ch.FileChannelImpl") || type.equals("java.io.RandomAccessFile") || type.equals("java.io.FileOutputStream"))
+                && (frame.getMethodName().startsWith("write") || frame.getMethodName().startsWith("force"))) return true;
         }
         return false;
     }

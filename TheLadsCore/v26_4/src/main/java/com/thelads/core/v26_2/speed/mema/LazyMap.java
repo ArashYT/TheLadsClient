@@ -14,7 +14,7 @@ import java.util.function.BiFunction;
 /**
  * A map whose values are made from {@code sources} when they are first asked for, on the thread that asks. Anything that needs
  * the whole map (its size, going through it, removing) makes the rest first, so readers of the whole map see what they expect.
- * A source that gives null counts as absent and is not tried again.
+ * A source that gives null or an error counts as absent, or as the value {@link #putIfAbsent} offered, and is not tried again.
  */
 final class LazyMap<K, S, V> extends AbstractMap<K, V> {
     private final ConcurrentHashMap<K, V> made = new ConcurrentHashMap<>();
@@ -23,6 +23,8 @@ final class LazyMap<K, S, V> extends AbstractMap<K, V> {
     private final ReentrantReadWriteLock gate = new ReentrantReadWriteLock();
     private volatile Map<K, S> sources; // null once closed
     private volatile BiFunction<K, S, V> maker;
+    /** What {@link #putIfAbsent} offered for values still to be made: one for all, the game fills every gap with the same. */
+    private volatile V fallback;
 
     LazyMap(Map<K, S> sources, BiFunction<K, S, V> maker) {
         this.sources = sources;
@@ -46,19 +48,22 @@ final class LazyMap<K, S, V> extends AbstractMap<K, V> {
             S source = from == null ? null : from.get(key);
             if (source == null) return made.get(key);
             V value = maker.apply((K) key, source);
-            if (value == null) {
-                failed.add(key);
-                return made.get(key);
-            }
+            if (value == null) return failed((K) key);
             V first = made.putIfAbsent((K) key, value);
             return first != null ? first : value;
         } catch (Throwable t) {
-            failed.add(key);
             SpeedFeature.fail(SpeedFeature.MEM_LAZY_MODELS, t);
-            return null;
+            return failed((K) key);
         } finally {
             gate.readLock().unlock();
         }
+    }
+
+    private V failed(K key) {
+        failed.add(key); // before reading the fallback: putIfAbsent sets that first and then looks here
+        V offered = fallback;
+        if (offered != null) made.putIfAbsent(key, offered);
+        return made.get(key);
     }
 
     /** Makes everything that is still missing and lets go of the sources. */
@@ -97,11 +102,17 @@ final class LazyMap<K, S, V> extends AbstractMap<K, V> {
         return made.put(key, value);
     }
 
-    /** For a value that is still to be made this returns {@code value}: callers ask only whether there was one. */
+    /**
+     * For a value that is still to be made this returns {@code value}: callers ask only whether there was one. Should making it
+     * fail later, {@code value} takes its place.
+     */
     @Override
     public V putIfAbsent(K key, V value) {
         Map<K, S> from = sources;
-        if (from != null && !made.containsKey(key) && !failed.contains(key) && from.containsKey(key)) return value;
+        if (from != null && !made.containsKey(key) && from.get(key) != null) {
+            if (fallback == null) fallback = value;
+            if (!failed.contains(key)) return value;
+        }
         return made.putIfAbsent(key, value);
     }
 

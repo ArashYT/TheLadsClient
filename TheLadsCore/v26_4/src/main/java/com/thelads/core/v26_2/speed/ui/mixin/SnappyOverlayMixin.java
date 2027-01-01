@@ -11,15 +11,10 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** No fades and no minimum hold on the loading picture: a clock that has started reports its end. */
+/** No minimum hold on the loading picture. The fades stay: the Lads loading screen draws its own from the same start times. */
 @SpeedMixin(feature = "ui.snappy")
 @Mixin(LoadingOverlay.class)
 public abstract class SnappyOverlayMixin {
-    @ModifyReturnValue(method = {"fadeInAnim", "fadeOutAnim"}, at = @At("RETURN"))
-    private float lads$speed$ui$endFade(float progress) {
-        return progress >= 0.0F && SpeedFeature.UI_SNAPPY.on() ? 2.0F : progress;
-    }
-
     @ModifyReturnValue(method = "isReadyToFadeOut", at = @At("RETURN"))
     private boolean lads$speed$ui$noHold(boolean ready) {
         return ready || SpeedFeature.UI_SNAPPY.on() && lads$speed$ui$noServerWaiting();

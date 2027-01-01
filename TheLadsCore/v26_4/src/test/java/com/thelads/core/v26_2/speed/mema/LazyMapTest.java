@@ -37,6 +37,22 @@ class LazyMapTest {
     }
 
     @Test
+    void whatCannotBeMadeBecomesTheFilledGap() {
+        map.putIfAbsent("bad", "missing");
+        assertEquals("missing", map.get("bad"));
+        assertEquals("missing", map.getOrDefault("bad", "none"));
+        assertNull(map.get("unknown"));
+        assertEquals("missing", Map.copyOf(map).get("bad"));
+    }
+
+    @Test
+    void aGapFoundBeforeItIsFilledIsFilledToo() {
+        assertNull(map.get("bad"));
+        assertNull(map.putIfAbsent("bad", "missing"));
+        assertEquals("missing", map.get("bad"));
+    }
+
+    @Test
     void readingItAllMakesItAll() {
         map.put("b", "own");
         assertEquals(Map.of("a", "a1", "b", "own"), Map.copyOf(map));

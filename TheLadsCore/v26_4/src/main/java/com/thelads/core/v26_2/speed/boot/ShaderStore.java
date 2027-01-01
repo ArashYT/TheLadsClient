@@ -41,8 +41,8 @@ public final class ShaderStore {
         return out;
     }
 
-    /** Writes to a second file first, so the old one stays whole until the new one is. */
-    public static void save(Path file, String stamp, Map<String, byte[]> entries) throws IOException {
+    /** Writes to a second file first, so the old one stays whole until the new one is. One at a time: they share its name. */
+    public static synchronized void save(Path file, String stamp, Map<String, byte[]> entries) throws IOException {
         Files.createDirectories(file.getParent());
         Path fresh = file.resolveSibling(file.getFileName() + "." + ProcessHandle.current().pid() + ".tmp");
         try {

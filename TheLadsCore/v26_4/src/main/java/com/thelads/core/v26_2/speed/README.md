@@ -44,7 +44,8 @@ Every injected method, field and `@Unique` member is named `lads$speed$<group>$<
 member name conflict silently. Prefer `@WrapOperation` / `@Inject` to `@Redirect`; no `@Overwrite`.
 
 ## Anti-ban (permanent rule)
-`ui.instantKeys`, `join.fastExit`, `pacing.mouseResample` and `pacing.mouseLate` change what or when the client sends. Their `on()`
+`ui.instantKeys`, `ui.prewarm`, `join.fastExit`, `join.firstView`, `pacing.mouseResample` and `pacing.mouseLate` change what or
+when the client sends. Their `on()`
 includes the server gate `LadsSpeedNetwork`: false in the menus, on banned and on unknown servers. Ask `on()` at the moment of
 acting, never store it. If another method turns out to change packets, their order or timing, do not ship it: report it, so it
 gets the `network` flag.

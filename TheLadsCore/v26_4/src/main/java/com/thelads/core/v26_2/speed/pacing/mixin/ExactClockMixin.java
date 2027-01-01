@@ -12,8 +12,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** The game counts its ticks itself; only what the frame shows is set afterwards. Replay mods drive this clock themselves. */
-@SpeedMixin(feature = "pacing.exactClock", rivals = {"flashback", "replaymod"})
+/** The game counts its ticks itself; only what the frame shows is set afterwards. Flashback is asked in every frame. */
+@SpeedMixin(feature = "pacing.exactClock", rivals = {"replaymod"})
 @Mixin(Minecraft.class)
 abstract class ExactClockMixin {
     @Inject(method = "runTick", at = @At("HEAD"))

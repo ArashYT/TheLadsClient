@@ -6,7 +6,7 @@ import net.minecraft.util.Util;
 /**
  * pacing.exactClock between {@link MotionClock} and the game. The game places everything by whole milliseconds; here each frame
  * gets its exact moment. Only what is drawn changes: when ticks run, and so when packets leave, stays the game's own count.
- * Render thread only.
+ * While Flashback records or replays, all of it is the game's own ({@link ReplayClock}). Render thread only.
  */
 public final class ExactClock {
     private static final MotionClock CLOCK = new MotionClock();
@@ -16,18 +16,22 @@ public final class ExactClock {
 
     private ExactClock() {}
 
+    private static boolean active() {
+        return SpeedFeature.PACING_EXACT_CLOCK.on() && !ReplayClock.inUse();
+    }
+
     public static void begin() {
         fresh = false;
-        if (SpeedFeature.PACING_EXACT_CLOCK.on()) CLOCK.begin(System.nanoTime());
+        if (active()) CLOCK.begin(System.nanoTime());
     }
 
     public static void present() {
-        if (SpeedFeature.PACING_EXACT_CLOCK.on()) CLOCK.present(System.nanoTime());
+        if (active()) CLOCK.present(System.nanoTime());
     }
 
     /** The game has counted its ticks for this frame. */
     public static void ticksCounted(ExactTimer timer, int ticks, boolean vsync) {
-        if (!SpeedFeature.PACING_EXACT_CLOCK.on()) return;
+        if (!active()) return;
         try {
             long now = System.nanoTime(), gameNow = Util.getNanos(); // two clocks, read together
             long moment = CLOCK.pick(now, vsync);
@@ -41,12 +45,12 @@ public final class ExactClock {
     }
 
     public static void realTimeCounted(ExactTimer timer) {
-        if (fresh && SpeedFeature.PACING_EXACT_CLOCK.on()) timer.lads$speed$pacing$showReal(gameMs);
+        if (fresh && active()) timer.lads$speed$pacing$showReal(gameMs);
         fresh = false;
     }
 
     /** The moment this frame shows (System.nanoTime), or now while none is chosen. */
     static long momentOrNow() {
-        return fresh && SpeedFeature.PACING_EXACT_CLOCK.on() ? CLOCK.shown() : System.nanoTime();
+        return fresh && active() ? CLOCK.shown() : System.nanoTime();
     }
 }

@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 
 /** Lends the tick remainder a finer value for one frame; the game's own is back before it counts on. */
-@SpeedMixin(feature = "pacing.exactClock", rivals = {"flashback", "replaymod"})
+@SpeedMixin(feature = "pacing.exactClock", rivals = {"replaymod"})
 @Mixin(DeltaTracker.Timer.class)
 abstract class ExactTimerMixin implements ExactTimer {
     @Shadow private float deltaTicks;
