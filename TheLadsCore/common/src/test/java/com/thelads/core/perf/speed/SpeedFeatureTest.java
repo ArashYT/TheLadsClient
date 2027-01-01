@@ -95,7 +95,7 @@ class SpeedFeatureTest {
     @Test void jvmSwitches() {
         property("lads.speed.ui.snappy", "false");
         assertFalse(SpeedFeature.UI_SNAPPY.on());
-        assertTrue(SpeedFeature.UI_PREWARM.on());
+        assertTrue(SpeedFeature.UI_BOOT_FADE.on());
         property("lads.speed.ui.snappy", "true");
         option(SpeedFeature.UI_SNAPPY.title).set(false);
         assertTrue(SpeedFeature.UI_SNAPPY.on(), "the JVM switch beats the saved one");
