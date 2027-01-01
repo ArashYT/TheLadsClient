@@ -20,6 +20,7 @@ import com.thelads.core.modules.CrosshairModule;
 import com.thelads.core.modules.KillBannerModule;
 import com.thelads.core.modules.OldAnimationsModule;
 import com.thelads.core.modules.ToggleSprintModule;
+import com.thelads.core.perf.speed.Speed;
 import com.thelads.core.client.ladsapi.LadsApiUi;
 import com.thelads.core.client.ladsapi.ModuleState;
 import com.thelads.core.client.ladsapi.OptionRule;
@@ -308,6 +309,8 @@ public final class LadsSettingsScreen {
                 String serverName = ServerPolicy.active() != null ? ServerPolicy.active().serverName() : "";
                 String text = LadsApiUi.formatOptionTooltip(serverName, tipOptionRule, tipOption);
                 g.overlay(() -> tooltip(g, text, pointerX, pointerY));
+            } else if (tipOption instanceof Speed.SpeedOption speed) {
+                g.overlay(() -> tooltip(g, speed.tooltip(), pointerX, pointerY));
             } else if (tipModule != null) {
                 ServerPolicy policy = ServerPolicy.active();
                 ModuleState serverState = policy != null ? policy.module(tipModule.getName()) : ModuleState.INHERIT;
@@ -657,6 +660,10 @@ public final class LadsSettingsScreen {
                 && option != null && com.thelads.core.perf.AntimatterGuard.OPTION.equalsIgnoreCase(option.getName())) {
             return com.thelads.core.perf.AntimatterGuard.GATE;
         }
+        if (optionOwner() != null && "Performance".equalsIgnoreCase(optionOwner().getName())
+                && option != null && Speed.NETWORK_OPTION.equalsIgnoreCase(option.getName())) {
+            return com.thelads.core.perf.speed.SpeedGate.GATE;
+        }
         return null;
     }
 
@@ -750,23 +757,17 @@ public final class LadsSettingsScreen {
         int picker = (showPreview && detail instanceof KillBannerModule banner)
             ? killBannerPicker(g, banner, x, top - renderScroll, colW, mx, my) : 0;
 
-        int rowCount = (options.size() + cols - 1) / cols;
+        List<List<Option>> optionRows = optionRows(options, cols);
         int rows = 0;
-        for (int r = 0; r < rowCount; r++) {
-            int i0 = r * cols;
-            int rh = rowHeight(options.get(i0));
-            if (cols == 2 && i0 + 1 < options.size()) rh = Math.max(rh, rowHeight(options.get(i0 + 1)));
-            rows += rh;
-        }
+        for (List<Option> row : optionRows) rows += rowHeight(row);
 
         maxScroll = Math.max(0, picker + rows + 32 - viewport.height);
         scrollOffset = Math.min(scrollOffset, maxScroll);
         if (revealOption != null) {
             int above = picker;
-            for (int r = 0; r < rowCount && !options.subList(r * cols, Math.min(options.size(), (r + 1) * cols)).contains(revealOption); r++) {
-                int rh = rowHeight(options.get(r * cols));
-                if (cols == 2 && r * cols + 1 < options.size()) rh = Math.max(rh, rowHeight(options.get(r * cols + 1)));
-                above += rh;
+            for (List<Option> row : optionRows) {
+                if (row.contains(revealOption)) break;
+                above += rowHeight(row);
             }
             scrollOffset = Math.min(above, maxScroll); displayedScroll = scrollOffset; renderScroll = scrollOffset;
             focusId = "option:" + revealOption.getName();
@@ -774,18 +775,12 @@ public final class LadsSettingsScreen {
         }
         int resetY = top + picker - renderScroll;
 
-        for (int r = 0; r < rowCount; r++) {
-            int i0 = r * cols;
-            Option opt0 = options.get(i0);
-            Option opt1 = cols == 2 && i0 + 1 < options.size() ? options.get(i0 + 1) : null;
-            int rh = rowHeight(opt0);
-            if (opt1 != null) rh = Math.max(rh, rowHeight(opt1));
+        for (List<Option> row : optionRows) {
+            int rh = rowHeight(row);
 
             if (resetY + rh > top && resetY < top + viewport.height) {
-                optionRow(g, opt0, x, resetY, colW, mx, my);
-                if (opt1 != null) {
-                    optionRow(g, opt1, x + colW + gap, resetY, colW, mx, my);
-                }
+                if (row.get(0) instanceof LabelOption label) labelRow(g, label, x, resetY, cols == 2 ? 2 * colW + gap : colW);
+                else for (int c = 0; c < row.size(); c++) optionRow(g, row.get(c), x + c * (colW + gap), resetY, colW, mx, my);
             }
             resetY += rh;
         }
@@ -1602,10 +1597,29 @@ public final class LadsSettingsScreen {
     }
     /** An option row is 43 px; a sound list, and Combo Sounds' sets, add 24 px for each entry. */
     private int rowHeight(Option option) {
+        if (option instanceof LabelOption label) return label.isHeading() ? 22 : 32;
         if (option instanceof CrosshairModule.ProfilesOption) return 62;
         if (option instanceof SoundListOption list) return 43 + list.size() * 24;
         if (option instanceof ComboSoundsModule.SoundSets && detail instanceof ComboSoundsModule combo) return 43 + combo.soundSets().size() * 24;
         return 43;
+    }
+    private int rowHeight(List<Option> row) { return row.stream().mapToInt(this::rowHeight).max().orElse(0); }
+    /** The options in page order, {@code cols} beside each other; a label has a row to itself. */
+    static List<List<Option>> optionRows(List<Option> options, int cols) {
+        List<List<Option>> rows = new ArrayList<>();
+        boolean open = false;
+        for (Option option : options) {
+            boolean label = option instanceof LabelOption;
+            if (!open || label || rows.get(rows.size() - 1).size() >= cols) rows.add(new ArrayList<>());
+            rows.get(rows.size() - 1).add(option);
+            open = !label;
+        }
+        return rows;
+    }
+    private void labelRow(LadsGraphics g, LabelOption label, int x, int y, int w) {
+        if (label.isHeading()) { g.drawText(fit(g, label.getText(), w), x + 2, y + 8, ACCENT); return; }
+        List<String> lines = MenuGraphics.lines(g, label.getText(), w - 4, 2);
+        for (int i = 0; i < lines.size(); i++) g.drawText(lines.get(i), x + 2, y + 3 + i * 12, MUTED);
     }
     private static String displayValue(SliderOption s) {
         return SliderOption.format(s.getValue()) + (s.display().endsWith("%") ? "%" : "");
@@ -1650,6 +1664,8 @@ public final class LadsSettingsScreen {
         if (rowHovered && rule != null) {
             tipOption = option;
             tipOptionRule = rule;
+        } else if (rowHovered && option instanceof Speed.SpeedOption) {
+            tipOption = option;
         }
 
         Rect r = new Rect(x + w - controlW - 6, y + 7, controlW, 23);
@@ -2456,7 +2472,7 @@ public final class LadsSettingsScreen {
         return ModuleManager.getInstance().getModules().stream()
             .filter(m -> !ModuleManager.getInstance().isHiddenModule(m.getName()) && ModuleSupport.isBuiltIn(m.getName()) && !com.thelads.core.client.SoundVolumes.NAME.equals(m.getName()))
             .filter(m -> (!enabledOnly || m.isEnabled()) && (!favoritesOnly || m.isFavorite()))
-            .flatMap(m -> optionsOf(m).stream().filter(o -> o.getName().toLowerCase(Locale.ROOT).contains(query)).map(o -> new Hit(m, o)))
+            .flatMap(m -> optionsOf(m).stream().filter(o -> !(o instanceof LabelOption) && o.getName().toLowerCase(Locale.ROOT).contains(query)).map(o -> new Hit(m, o)))
             .sorted(Comparator.comparing((Hit hit) -> hit.option().getName(), String.CASE_INSENSITIVE_ORDER).thenComparing(hit -> hit.module().getName(), String.CASE_INSENSITIVE_ORDER))
             .limit(MAX_OPTION_HITS).map(hit -> (Line)hit).toList();
     }

@@ -10,6 +10,7 @@ import com.thelads.core.modules.BetterResolutionModule;
 import com.thelads.core.modules.HudModule;
 import com.thelads.core.modules.ToggleSprintModule;
 import com.thelads.core.client.util.ClientPaths;
+import com.thelads.core.perf.speed.Speed;
 
 import java.util.Map;
 import java.util.concurrent.Executors;
@@ -926,6 +927,28 @@ public class ConfigManager {
         return mode == 1 || mode == 2 ? mode : 0;
     }
 
+    /** Every saved Performance switch by option name, read before modules exist (Lads Speed); empty without a usable save. */
+    public static Map<String, Boolean> savedPerformanceSwitches() {
+        File configFile = getConfigFile();
+        if (!configFile.exists()) return Map.of();
+        try (InputStreamReader reader = new InputStreamReader(new FileInputStream(configFile), StandardCharsets.UTF_8)) {
+            return performanceSwitches(GSON.fromJson(reader, JsonObject.class));
+        } catch (Exception e) {
+            return Map.of();
+        }
+    }
+
+    private static Map<String, Boolean> performanceSwitches(JsonObject root) {
+        String module = com.thelads.core.modules.PerformanceManagerModule.NAME;
+        if (!PackProfile.allows(module) || testConfigFile == null && !has197PresetApplied(root)
+            || !(legacy(root, "modules", module, "options") instanceof JsonObject options)) return Map.of();
+        Map<String, Boolean> switches = new java.util.HashMap<>();
+        for (String name : options.keySet()) {
+            if (options.get(name).isJsonPrimitive() && options.getAsJsonPrimitive(name).isBoolean()) switches.put(name, options.get(name).getAsBoolean());
+        }
+        return switches;
+    }
+
     /** Writes the config now. Anything {@link #saveLater} still holds is older than this snapshot and is dropped. */
     /** Whether this game version already had its one-time Emotes key clash fix (EmoteKeys). */
     public static boolean emoteKeyClashResolved(String version) { return emoteKeysResolved.contains(version); }
@@ -997,12 +1020,14 @@ public class ConfigManager {
         if (explicitTestFile != null || testConfigFile != null) return;
         Boolean async = null;
         int reflex = 0;
+        String speed = "";
         try {
             JsonObject root = GSON.fromJson(json, JsonObject.class);
             async = PackProfile.allows(com.thelads.core.modules.AsyncModule.NAME) && bool(root.get(ASYNC_OPT_IN_FLAG))
                 && bool(legacy(root, "modules", com.thelads.core.modules.AsyncModule.NAME, "enabled"));
             reflex = reflexMode(root);
-            writeMixinGates(gatesDir(configFile), async, reflex);
+            speed = Speed.gateLine(performanceSwitches(root));
+            writeMixinGates(gatesDir(configFile), async, reflex, speed);
         } catch (Exception ignored) {}
 
         // Mirror to shared, global root, local instance, and all other Lads Client instances
@@ -1012,7 +1037,7 @@ public class ConfigManager {
                 Path targetPath = target.toPath().toAbsolutePath().normalize();
                 if (!targetPath.equals(primaryPath)) {
                     writeAtomic(target, json);
-                    if (async != null) writeMixinGates(gatesDir(target), async, reflex);
+                    if (async != null) writeMixinGates(gatesDir(target), async, reflex, speed);
                 }
             }
         } catch (Exception ignored) {}
@@ -1030,7 +1055,7 @@ public class ConfigManager {
      * True when the file held the other value.
      */
     public static boolean writeMixinGates(File configDir, boolean async) {
-        return writeMixinGates(configDir, async, savedReflexMode());
+        return writeMixinGates(configDir, async, savedReflexMode(), Speed.gateLine(savedPerformanceSwitches()));
     }
 
     /**
@@ -1042,20 +1067,39 @@ public class ConfigManager {
             File file = new File(configDir, "thelads-mixin-gates.properties");
             String old = file.isFile() ? Files.readString(file.toPath(), StandardCharsets.UTF_8) : "";
             if (old.contains("reflex=" + reflex + "\n") || reflex == 0 && !old.contains("reflex=")) return false;
-            writeMixinGates(configDir, old.contains("async=true"), reflex);
+            writeMixinGates(configDir, old.contains("async=true"), reflex, gateSpeed(old));
             return true;
         } catch (Exception e) {
             return false; // never break launching
         }
     }
 
-    private static boolean writeMixinGates(File configDir, boolean async, int reflex) {
+    /** {@link #syncReflexGate} for the Lads Speed switches ({@link Speed#gateLine}). */
+    public static boolean syncSpeedGate(File configDir) {
+        try {
+            File file = new File(configDir, "thelads-mixin-gates.properties");
+            String old = file.isFile() ? Files.readString(file.toPath(), StandardCharsets.UTF_8) : "";
+            String speed = Speed.gateLine(savedPerformanceSwitches());
+            if (speed.equals(gateSpeed(old))) return false;
+            writeMixinGates(configDir, old.contains("async=true"), old.contains("reflex=2") ? 2 : old.contains("reflex=1") ? 1 : 0, speed);
+            return true;
+        } catch (Exception e) {
+            return false; // never break launching
+        }
+    }
+
+    private static String gateSpeed(String gates) {
+        for (String line : gates.split("\n")) if (line.startsWith("speed=")) return line.substring(6).trim();
+        return "";
+    }
+
+    private static boolean writeMixinGates(File configDir, boolean async, int reflex, String speed) {
         try {
             if (!configDir.isDirectory()) return false;
             File file = new File(configDir, "thelads-mixin-gates.properties");
-            String content = "async=" + async + "\nreflex=" + reflex + "\n";
+            String content = "async=" + async + "\nreflex=" + reflex + "\n" + (speed.isEmpty() ? "" : "speed=" + speed + "\n");
             boolean existed = file.isFile();
-            if (!existed && !async && reflex == 0) return false; // no file = the defaults, so an update costs no second cache rebuild
+            if (!existed && !async && reflex == 0 && speed.isEmpty()) return false; // no file = the defaults, so an update costs no second cache rebuild
             if (existed && content.equals(Files.readString(file.toPath(), StandardCharsets.UTF_8))) return false;
             writeAtomic(file, content);
             return existed;
