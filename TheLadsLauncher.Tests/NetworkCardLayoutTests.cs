@@ -25,11 +25,12 @@ public class NetworkCardLayoutTests
         XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
         System.Xml.Linq.XElement Named(string n) => doc.Descendants().Single(e => (string?)e.Attribute(x + "Name") == n);
 
-        // Hero uses the artwork with a left-side scrim; Play, pickers, status, progress and network status are inside the Play panel.
+        // Hero uses the galaxy picture with a left-side scrim and the star layer over it; Play, pickers, status, progress and network status are inside the Play panel.
         var panel = Named("PlayStandardPanel");
         var artworkBrush = panel.Descendants().Single(e => e.Name.LocalName == "ImageBrush"
-            && ((string?)e.Attribute("Source"))?.EndsWith("/Assets/artwork.jpg", StringComparison.Ordinal) == true);
+            && ((string?)e.Attribute("Source"))?.EndsWith("/Assets/galaxy.jpg", StringComparison.Ordinal) == true);
         Assert.Equal("UniformToFill", (string?)artworkBrush.Attribute("Stretch"));
+        Assert.Contains(Named("HeroStars"), panel.Descendants());
         foreach (var n in new[] { "LaunchButton", "LaunchProfileSelector", "LaunchAccountSelector", "StatusText", "ProgressBar", "NetworkStatusText", "NetworkStatusDot", "NetworkPlayButton", "HeroTitle" })
             Assert.Contains(Named(n), panel.Descendants());
 
@@ -64,9 +65,13 @@ public class NetworkCardLayoutTests
         Assert.NotNull(Named("HomeRecordingStatus"));
         foreach (var n in new[] { "HomeLadsSmpStatus", "HomeArashRyleighStatus", "HomeZeroSmpStatus", "HeroLastPlayedText" }) Assert.NotNull(Named(n));
 
-        // The Network card uses an image asset, not a glyph.
+        // The Network card shows the two-line network logo, not a glyph.
         var network = Named("HomeNetworkCard");
-        Assert.Contains(network.Descendants(), e => e.Name.LocalName == "Image" && ((string?)e.Attribute("Source"))!.EndsWith("/Assets/logo.png"));
+        Assert.Contains(network.Descendants(), e => e.Name.LocalName == "Image" && ((string?)e.Attribute("Source"))!.EndsWith("/Assets/the_lads_network.png"));
+
+        // Poster cards: the art row takes the free height of every card.
+        foreach (var n in new[] { "HomeNetworkCard", "HomeLadsSmpCard", "HomeArashRyleighCard", "HomeZeroSmpCard", "HomeRecordingCard" })
+            Assert.Equal("*,Auto,Auto", (string?)Named(n).Elements().Single().Attribute("RowDefinitions"));
 
         // Window size controls moved from the top bar into Settings.
         var settingsCard = Named("AspectLockBtn").Ancestors().Any(a => ((string?)a.Attribute(x + "Name") is "TitleBar" or "ContentTitleBar"));
