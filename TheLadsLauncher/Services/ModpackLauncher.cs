@@ -200,6 +200,17 @@ public static class ModpackLauncher
     private static bool UsesMainSettings(ModpackInstance instance) => !instance.IsExternal
         && ExperiencesService.AllExperiences.Any(e => e.UsesMainSettings && e.Id == ExperiencesService.CanonicalPackId(instance.Id));
 
+    /// <summary>Turns on the resource packs an Experience always has (<see cref="ExperienceDefinition.ForcedResourcePacks"/>).</summary>
+    private static void ApplyForcedResourcePacks(ModpackInstance instance)
+    {
+        var id = ExperiencesService.CanonicalPackId(instance.Id);
+        if (ExperiencesService.AllExperiences.FirstOrDefault(e => e.Id == id)?.ForcedResourcePacks is not { } packs) return;
+        var options = Path.Combine(instance.GameDirectory, "options.txt");
+        var folder = Path.Combine(instance.GameDirectory, "resourcepacks");
+        GameOptionsService.WriteAtomically(options, GameOptionsService.ForceResourcePacks(
+            File.Exists(options) ? File.ReadAllText(options) : "", packs, p => File.Exists(Path.Combine(folder, p))));
+    }
+
     /// <summary>The player's Minecraft settings into the instance: the launcher's shared options.txt, after taking in the selected
     /// profile's when that one is newer (a session whose exit the launcher missed).</summary>
     public static void SyncMainOptionsToInstance(string dataDirectory, ModpackInstance instance)
@@ -428,6 +439,8 @@ public static class ModpackLauncher
             try { SyncMainOptionsToInstance(dataDirectory, instance); }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { status?.Invoke($"Your Minecraft settings were not applied: {e.Message}"); }
         }
+        try { ApplyForcedResourcePacks(instance); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { status?.Invoke($"The pack's resource packs were not turned on: {e.Message}"); }
         // A modpack patch may have created options.txt before the game ever ran (without a "version:" line); without one, 1.13+
         // treats the file as pre-1.13, fails to parse modern key names, and resets every option and keybind to default.
         try { GameOptionsService.EnsureDataVersion(instance.GameDirectory, instance.McVersion, clientJar); }

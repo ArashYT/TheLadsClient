@@ -32,7 +32,9 @@ public sealed record ExperienceDefinition(
     bool InviteOnly = false,
     bool ShadersOnDemand = false,
     // The player's own Minecraft settings (options.txt, key binds), shared with the Lads Client profiles both ways.
-    bool UsesMainSettings = false
+    bool UsesMainSettings = false,
+    // File names in the instance's resourcepacks folder that every launch turns on, lowest priority first.
+    IReadOnlyList<string>? ForcedResourcePacks = null
 );
 
 /// <summary>
@@ -110,14 +112,19 @@ public static class ExperiencesService
         McVersion: "26.4.1",
         Loader: "fabric",
         LoaderVersion: GameVersionPolicy.DefaultFabricLoader("26.4.1"),
-        ModCount: 28,
+        ModCount: 30,
         ServerAddress: "recording.arashyt.ca",
         IconAsset: "avares://TheLadsLauncher/Assets/recording_icon.png",
         RecommendedRamMb: 6144,
         // A new pack build changes this one line (file name and checksum).
-        PackArchiveUrl: "https://bot.arashyt.ca/packs/recording-26.4.1-1.0.0-05bf572cd6765391.zip", PackArchiveSha256: "05BF572CD6765391D302ABF048D10E2AD9E0AF12688F817A22519E91ED20FBD8",
+        PackArchiveUrl: "https://bot.arashyt.ca/packs/recording-26.4.1-1.0.1-7168531ad37c2e6d.zip", PackArchiveSha256: "7168531AD37C2E6D8C8BF500E943E9E34B9B09E34120E528AC58FB053B1E403E",
         InviteOnly: true,
-        UsesMainSettings: true
+        UsesMainSettings: true,
+        ForcedResourcePacks: new[]
+        {
+            "bare-bones.zip", "ores-glow.zip", "icons.zip", "icons-ad-removal.zip", "sharpfonts-32x.zip",
+            "hurt-sounds-2011.zip", "advancement-master-sounds.zip"
+        }
     );
 
     public static readonly IReadOnlyList<ExperienceDefinition> AllExperiences = new[] { LadsSmpReborn, ZeroSmp, ArashRyleigh, Recording };
