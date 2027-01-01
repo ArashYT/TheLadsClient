@@ -4,6 +4,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -509,6 +510,39 @@ public static class GameOptionsService
         }
         WriteAtomically(optionsFile, string.Join(newline, lines) + newline);
     }
+
+    /// <summary>options.txt with these resource packs (file names, lowest priority first) on top of the others in resourcePacks, and
+    /// listed in incompatibleResourcePacks so Minecraft keeps the older-format ones (it takes the compatible ones out again itself).
+    /// A pack that does not <paramref name="exist"/> leaves resourcePacks. The other lines and the line endings stay.</summary>
+    public static string ForceResourcePacks(string optionsText, IReadOnlyList<string> packs, Func<string, bool> exists)
+    {
+        var forced = packs.Select(p => "file/" + p).ToList();
+        var present = packs.Where(exists).Select(p => "file/" + p).ToList();
+        string newline = optionsText.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+        var lines = optionsText.Split('\n').ToList();
+        // "fabric" (the mods' resources) is listed too: unlisted, Minecraft would put it above the forced packs.
+        Edit("resourcePacks", new[] { "vanilla", "fabric" }, list => list.Where(p => !forced.Contains(p)).Concat(present));
+        // Never on the "incompatible" list: Minecraft skips a listed pack that turns out to be compatible (ours all are) for that start.
+        Edit("incompatibleResourcePacks", Array.Empty<string>(), list => list.Where(p => !forced.Contains(p)));
+        return string.Join('\n', lines);
+
+        void Edit(string key, string[] fallback, Func<IReadOnlyList<string>, IEnumerable<string>> change)
+        {
+            int at = lines.FindIndex(l => l.StartsWith(key + ":", StringComparison.Ordinal));
+            List<string>? old = null;
+            if (at >= 0)
+                try { old = JsonSerializer.Deserialize<List<string>>(lines[at][(key.Length + 1)..]); }
+                catch (JsonException) { }
+            var changed = change(old ?? fallback.ToList()).ToList();
+            if (old != null ? changed.SequenceEqual(old) : changed.Count == 0) return;
+            string line = key + ":" + JsonSerializer.Serialize(changed, PackListJson);
+            if (at >= 0) { lines[at] = line + (lines[at].EndsWith('\r') ? "\r" : ""); return; }
+            if (lines[^1].Length > 0) { lines[^1] += newline[..^1]; lines.Add(""); } // no line ending at the end yet
+            lines.Insert(lines.Count - 1, line + newline[..^1]);
+        }
+    }
+
+    private static readonly JsonSerializerOptions PackListJson = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     /// <summary>1.8.9's Vignette is a Lads module option (OptiFine189, "Vignette": 0 default, 1 Fast = off) in thelads_config.json. Only an
     /// existing config is changed: a partial file where none exists would send the first start down the existing-config path. False when
