@@ -90,7 +90,7 @@ W5. [ ] Merge, release + note with media, dev launcher to arash-legion + arash-p
 # Lads Speed: Antimatter methods rebuilt in Lads Core (chat t9be350a8, 2027-01-01)
 Owner rules: own code following vancevoj's methods (credit: Performance screen + patch notes + notices), one update per phase, Sodium/Iris stay until phase 4, no Distant Land / frame generation / upscaling / capes / tab star / bench upload, pure speed only. Real Antimatter jar present -> every Lads Speed feature stands down. 26.4 / 26.4.1 first. Source clone: C:\LadsTmp\am2\s264.
 ## Phase 1 (boot, memory, join/quit, pacing, UI)
-S0. [ ] Scaffold: feature registry, mixin plugin (off beside Antimatter / rival mod / kill switch), Performance screen credit + switches, notices
+S0. [x] Scaffold: feature registry, mixin plugin (off beside Antimatter / rival mod / kill switch), Performance screen credit + switches, notices
 S1. [ ] UI group (snappy menus, boot fade, screenshot work, prewarm, join prefetch, instant keys gated)
 S2. [ ] Join group (fast exit gated, first view, quick login, section buffers, advancements, stronghold rings, key pair, biome tree, template cache)
 S3. [ ] Quit group (quit guard, quit unload, left world)

@@ -15,7 +15,7 @@ import org.slf4j.LoggerFactory;
  */
 public enum SpeedFeature {
     UI_SNAPPY("ui.snappy", "ui", true, false, "Snappy Menus", "Skips the title fade, the hold on the loading picture and the slide of toasts."),
-    UI_BOOT_FADE("ui.bootFade", "ui", true, false, "No Startup Fade", "Shows the title screen the moment loading ends instead of fading into it."),
+    UI_BOOT_FADE("ui.bootFade", "ui", true, false, "Short Startup Fade", "Fades from the loading screen into the title screen in half a second."),
     UI_INSTANT_KEYS("ui.instantKeys", "ui", true, true, "Instant Screen Keys", "Opens the inventory, chat and other screens on the next frame instead of the next tick."),
     UI_SHOT_WORK("ui.shotWork", "ui", true, false, "Smooth Screenshots", "Copies a screenshot from the graphics card alongside the frames, so taking one does not freeze the game."),
     UI_PREWARM("ui.prewarm", "ui", true, false, "Creative Menu Prep", "Builds the creative tabs and item search while the world loads, so the first opening is not slow."),
