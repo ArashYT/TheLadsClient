@@ -38,10 +38,7 @@ public enum SpeedFeature {
     MEM_SHAPES("mem.shapes", "mema", true, false, "Shared Shapes", "Block shapes that are the same use the same lists and grids."),
     MEM_STATES("mem.states", "mema", true, false, "Compact Block States", "Finds neighbouring block states by calculation instead of a table for each one."),
     MEM_MODELS("mem.models", "mema", true, false, "Shared Model Quads", "Models with the same faces use the same data."),
-    MEM_MULTIPART("mem.multipart", "mema", true, false, "Shared Multipart", "Prepares fences, walls and other multi-part models once for each kind of block."),
     MEM_LAZY_MODELS("mem.lazyModels", "mema", false, false, "Models on First Use", "Prepares a block model when it is first drawn instead of at startup. Can cause a small hitch the first time."),
-    BOOT_MODEL_KEYS("boot.modelKeys", "mema", true, false, "Model Name Reuse", "Skips repeated name building while models load."),
-    BOOT_MODEL_PREDICATES("boot.modelPredicates", "mema", true, false, "Model Condition Reuse", "Reads the same model condition only once."),
     BOOT_RESOLVE_ONCE("boot.resolveOnce", "mema", true, false, "Resolve Models Once", "Looks up each model's parents and textures once."),
 
     MEM_FIXERS("mem.fixers", "memb", true, false, "Converters on Use", "Builds the converters for old worlds only when old data has to be read."),
