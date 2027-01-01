@@ -83,6 +83,6 @@ M6. [x] Merge, dev launcher to arash-legion + arash-pc, release + note with medi
 ## Sunflower MC sleep + wake on join (chat t4a9c9c77, 2027-01-01)
 W1. [x] Server: Rust `sunflower-wake` service (stop after 2 empty minutes, asleep status on 25599, whitelisted login starts the server), players.ps1 / panel-start.ps1 know the stub, MANAGE.md
 W2. [x] Client 1.21.1: Sunflower server screen shows "asleep", Join opens a waking-up queue screen that starts the server and joins by itself
-W3. [ ] Test: service on a spare port with a fake server; client screen in game on a QA PC
-W4. [ ] Switch on live (server empty), real stop + wake seen
+W3. [x] Test: service on a spare port with a fake server; client screen in game on a QA PC
+W4. [x] Switch on live (server empty), real stop + wake seen
 W5. [ ] Merge, release + note with media, dev launcher to arash-legion + arash-pc, cleanup, memory
