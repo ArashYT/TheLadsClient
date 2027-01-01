@@ -3,7 +3,21 @@
   "package": "com.thelads.core.v26_2.speed.boot.mixin",
   "plugin": "com.thelads.core.v26_2.speed.SpeedMixinPlugin",
   "compatibilityLevel": "JAVA_25",
-  "client": [],
+  "client": [
+    "BitGridAccess",
+    "BitGridUnionMixin",
+    "FontManagerPrepMixin",
+    "FontSetPrepMixin",
+    "GlslCompilerCacheMixin",
+    "MinecraftG1RoomMixin",
+    "MinecraftShapeMemoEndMixin",
+    "MinecraftShapeOnceEndMixin",
+    "ShapesMemoMixin",
+    "StateCacheShapeMemoMixin",
+    "StateCacheShapeOnceMixin",
+    "StitchHolderAccess",
+    "StitchRegionMixin"
+  ],
   "mixins": [],
   "injectors": { "defaultRequire": 0 }
 }
