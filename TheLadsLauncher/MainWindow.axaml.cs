@@ -535,6 +535,8 @@ public partial class MainWindow : Window
             }
         };
 
+        SyncHeroStars();
+
         if (settings.ShowParticles && !settings.ReducedMotion)
         {
             ParticleCanvas.Children.Add(_meshControl);
@@ -560,6 +562,7 @@ public partial class MainWindow : Window
             bool show = ParticleCheckbox.IsChecked ?? false;
             settings.ShowParticles = show;
             settings.Save();
+            SyncHeroStars();
 
             if (show && !settings.ReducedMotion)
             {
@@ -1292,6 +1295,13 @@ public partial class MainWindow : Window
         UpdateAnimationTimers();
     }
 
+    // Stars on the hero stay still (and lose the shooting star) with particles off or Reduced motion on.
+    private void SyncHeroStars()
+    {
+        HeroStars.Animated = settings.ShowParticles && !settings.ReducedMotion;
+        HeroStars.InvalidateVisual();
+    }
+
     private void UpdateParticles(object? sender, EventArgs e)
     {
         if (!settings.ShowParticles || settings.ReducedMotion) return;
@@ -1305,6 +1315,7 @@ public partial class MainWindow : Window
         double h = ParticleCanvas.Bounds.Height > 0 ? ParticleCanvas.Bounds.Height : 600;
         double step = Math.Min(_particleClock.Elapsed.TotalMilliseconds, 100) / 33.0 * ease;   // speeds are per 33 ms
         _particleClock.Restart();
+        HeroStars.Advance(step * 0.033);
 
         for (int i = 0; i < _particles.Count; i++)
         {

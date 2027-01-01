@@ -38,6 +38,7 @@ public partial class MainWindow
             settings.Save();
             Classes.Set("motion", Controls.Motion.Enabled = !settings.ReducedMotion);
             foreach (var page in ProductivityPages()) Controls.Motion.Cancel(page);
+            SyncHeroStars();
             if (settings.ReducedMotion) { _particleTimer?.Stop(); ParticleCanvas.IsVisible = false; }
             else
             {
