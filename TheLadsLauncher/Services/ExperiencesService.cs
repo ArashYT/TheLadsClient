@@ -117,7 +117,7 @@ public static class ExperiencesService
         IconAsset: "avares://TheLadsLauncher/Assets/recording_icon.png",
         RecommendedRamMb: 6144,
         // A new pack build changes this one line (file name and checksum).
-        PackArchiveUrl: "https://bot.arashyt.ca/packs/recording-26.4.1-1.0.1-7168531ad37c2e6d.zip", PackArchiveSha256: "7168531AD37C2E6D8C8BF500E943E9E34B9B09E34120E528AC58FB053B1E403E",
+        PackArchiveUrl: "https://bot.arashyt.ca/packs/recording-26.4.1-1.0.1-96948d8ae712e030.zip", PackArchiveSha256: "96948D8AE712E0301A89889EB02DF9F288A077AD38A3BA9A402F6466DA8D9898",
         InviteOnly: true,
         UsesMainSettings: true,
         ForcedResourcePacks: new[]
