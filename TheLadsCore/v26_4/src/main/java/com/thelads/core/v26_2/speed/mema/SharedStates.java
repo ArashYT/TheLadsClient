@@ -4,9 +4,9 @@ import com.thelads.core.perf.speed.SpeedFeature;
 import net.minecraft.server.packs.resources.ReloadInstance;
 
 /**
- * mem.states. Method by vancevoj (Antimatter), rebuilt for Lads, sharing only: vanilla already shares the property list and
+ * mem.states. Method by vancevoj (Antimatter), rebuilt for Lads: vanilla already shares the property list and
  * the neighbour columns inside one block, so what repeats is the value array of equal states of different blocks (all
- * stairs, all slabs) and the sturdy-face flags. Nothing writes to either after construction. Neighbour lookup stays vanilla.
+ * stairs, all slabs) and the sturdy-face flags. Nothing writes to either after construction. Neighbours: {@link StateGrid}.
  */
 public final class SharedStates {
     private static final InternTable<ShareKeys.Elements, Comparable<?>[]> VALUES = new InternTable<>(200_000);
