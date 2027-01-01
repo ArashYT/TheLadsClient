@@ -3,7 +3,18 @@
   "package": "com.thelads.core.v26_2.speed.ui.mixin",
   "plugin": "com.thelads.core.v26_2.speed.SpeedMixinPlugin",
   "compatibilityLevel": "JAVA_25",
-  "client": [],
+  "client": [
+    "BootFadeMixin",
+    "CreativeTabsAccessor",
+    "InstantKeysMixin",
+    "JoinPrefetchMixin",
+    "KeyClicksAccessor",
+    "PrewarmMixin",
+    "ShotWorkMixin",
+    "SnappyOverlayMixin",
+    "SnappyTitleMixin",
+    "SnappyToastMixin"
+  ],
   "mixins": [],
   "injectors": { "defaultRequire": 0 }
 }
