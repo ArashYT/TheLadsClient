@@ -3,7 +3,23 @@
   "package": "com.thelads.core.v26_2.speed.join.mixin",
   "plugin": "com.thelads.core.v26_2.speed.SpeedMixinPlugin",
   "compatibilityLevel": "JAVA_25",
-  "client": [],
-  "mixins": [],
+  "client": [
+    "FirstKeyPairMixin",
+    "FirstViewWindowMixin",
+    "LoadTrackerNoDelayMixin",
+    "LoadingScreenFrameExitMixin",
+    "SectionFirstViewMixin"
+  ],
+  "mixins": [
+    "AdvancementFileMixin",
+    "BiomeNodeBoxAccessor",
+    "BiomeTreeBuildMixin",
+    "ConfigurationStepsMixin",
+    "LoginReadyMixin",
+    "ServerKeyPairMixin",
+    "ServerWaitMixin",
+    "StrongholdRingsMixin",
+    "TemplateUpdateMixin"
+  ],
   "injectors": { "defaultRequire": 0 }
 }
