@@ -1,0 +1,71 @@
+...ndefinitely when _nextCheck is 10 min away).
+   Fix: Use a 10-minute interval normally; only switch to 15s polling when PendingVersion != null and !AskBeforeInstall.
+   Risk: Low; manual CheckUpdateBtn click still calls PollForUpdatesAsync(force: true).
+
+10. [Idle / Hidden] Network status 30s DispatcherTimer is unreferenced and never stopped
+    Where: MainWindow.Network.cs:18-23
+    Cost: Low continuous wakeups (estimate: UI-thread timer leak every 30s even while hidden/in-game and after window close if app stays alive).
+    Fix: Store timer in a field, pause/resume it inside UpdateAnimationTimers() when HomePage is hidden or OutOfSight, and stop on Closed.
+    Risk: Low.
+
+11. [Play] Unthrottled FileProgressChanged floods UI dispatcher during asset verify/download
+    Where: MainWindow.axaml.cs:5453-5463
+    Cost: Medium-High during first launch or full verify (estimate: thousands of queued UI-thread InvokeAsync calls causing UI stutter and GC churn).
+    Fix: Apply the same 100ms Environment.TickCount64 throttle used by ByteProgressChanged (line 5425) and ModpackLauncher (line 336).
+    Risk: Very low.
+
+12. [Play] LaunchGame rebuilds hidden Mods and Accounts UI trees on every Play click
+    Where: MainWindow.axaml.cs:5381,5531,5849
+    Cost: Medium (estimate: tens of ms UI-thread layout/control allocation per launch, plus ExperiencesPage.RefreshState() and RefreshHomeCards() churn).
+    Fix: Skip RenderModsInventory() when ModsPage is not visible (mark _modsListStale = true), and avoid full LoadAccounts() rebuild in SignInAsync when account list did not change.
+    Risk: Low; ensure ModsPage re-renders when navigated to.
+
+13. [Play] Redundant synchronous Java version check on UI thread after EnsureJavaAsync
+    Where: MainWindow.axaml.cs:5566,5582; Services/JavaService.cs:301-373
+    Cost: Medium (estimate: sync file read or up to 3s blocking java.exe -version process spawn on UI thread if release file is absent).
+    Fix: Skip GetJavaMajorVersion when EnsureJavaAsync just resolved it, or run the check via Task.Run with a (Path, Mtime) cache.
+    Risk: Low.
+
+14. [Play] StartupBoost.SeedCache and Apply run synchronously on UI thread
+    Where: MainWindow.axaml.cs:5679-5680; Services/StartupBoost.cs:124-151
+    Cost: Medium on first launch/cache miss (estimate: sync multi-MB cache file copy + header validation blocking UI thread during Play).
+    Fix: Wrap StartupBoost.SeedCache and StartupBoost.Apply in Task.Run before BuildProcessAsync.
+    Risk: Low; both only touch filesystem and MLaunchOption.
+
+15. [Update / Memory] Mining bridge PNG frames rendered and encoded on UI thread during update download
+    Where: MainWindow.axaml.cs:722-758,793
+    Cost: Medium-High during updates (estimate: dozens of RenderTargetBitmap draws + PNG encodes on UI thread and tens of MB in _miningFrames while downloading).
+    Fix: Cap frame rate/resolution for bridge frames, encode PNG off the UI thread from raw pixels, or render only when install actually begins.
+    Risk: Medium; must keep bridge handoff seamless and release _miningFrames on failure/cancel.
+
+16. [Update] MeteredDownloader allocates two HttpClients per Velopack request and loses pooling
+    Where: AutoUpdater.cs:56-62
+    Cost: Medium on update checks/downloads (estimate: extra TCP/TLS handshakes and socket churn across feed, delta, and full package requests).
+    Fix: Reuse a shared SocketsHttpHandler with PooledConnectionLifetime inside CountingHandler instead of creating/disposing two HttpClients per call.
+    Risk: Low-Medium; preserve Velopack headers/timeout and avoid disposing shared handler.
+
+17. [Update] Sequential manifest/signature fetches and redundant feed check on delta fallback
+    Where: AutoUpdater.cs:151-157,201-210
+    Cost: Medium latency (estimate: 1 extra GitHub redirect+RTT before download starts; on delta fallback, extra feed download + 2 extra manifest/sig fetches).
+    Fix: Fetch manifest and signature concurrently with Task.WhenAll, and reuse the already-verified statement/UpdateInfo on full-package fallback.
+    Risk: Low.
+
+18. [Update] Pack archive hashed by re-reading entire file from disk after download
+    Where: Services/ExperiencesService.cs:775-785
+    Cost: Medium-High on large experience packs (estimate: doubles disk I/O for hundreds of MB by reading .part back in FileSha256Async).
+    Fix: Feed bytes into IncrementalHash (SHA256) inside ProgressStream while writing to disk, finalizing hash immediately on stream end.
+    Risk: Low; verify hash on exact bytes written before File.Move.
+
+19. [Memory] Unbounded Bitmap caches without eviction, disposal, or downscaling
+    Where: Views/WorldsView.axaml.cs:32-34,268,279; Views/SkinsView.axaml.cs:28,477; MainWindow.Friends.cs:33,143-159
+    Cost: Medium-High over long sessions (estimate: unbounded unmanaged Skia bitmap memory; WorldsView decodes full-res icons via new Bitmap(stream); _friendHeads also caches failed null tasks forever).
+    Fix: Use DecodeToWidth(64) in WorldsView, bound all caches with LRU + Dispose() on eviction (or clear on MemoryTrim), and remove failed tasks from _friendHeads.
+    Risk: Medium; never Dispose() a Bitmap still bound to a visible Image.Source.
+
+20. [Memory] Static startup PixelArt bitmaps never released + ModpacksView evicts Bitmaps without Dispose
+    Where: Controls/Scenes/PixelArt.cs:63-65,176-185; Views/ModpacksView.axaml.cs:71,74,250,995
+    Cost: Low-Medium persistent memory (estimate: dozens of WriteableBitmaps in PixelArt.Textures/FaceCache kept for process lifetime after startup overlay closes; ModpacksView relies on finalizer for evicted native Skia bitmaps).
+    Fix: Add PixelArt.ClearCache() (disposing WriteableBitmaps) called from ReleaseMiningFrames(), and dispose evicted Bitmaps in ModpacksView only when no longer displayed (or clear on page leave).
+    Risk: Low-Medium; ensure no active SceneHost/Image still references disposed bitmaps.
+
+Result summary: Read-only audit completed; 0 files changed, nothing built.
