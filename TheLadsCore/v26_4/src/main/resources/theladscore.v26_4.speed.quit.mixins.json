@@ -3,7 +3,12 @@
   "package": "com.thelads.core.v26_2.speed.quit.mixin",
   "plugin": "com.thelads.core.v26_2.speed.SpeedMixinPlugin",
   "compatibilityLevel": "JAVA_25",
-  "client": [],
+  "client": [
+    "ChunkMapUnloadYieldMixin",
+    "MinecraftLeftWorldMixin",
+    "MinecraftQuitGuardMixin",
+    "ServerThreadQuitGuardMixin"
+  ],
   "mixins": [],
   "injectors": { "defaultRequire": 0 }
 }
