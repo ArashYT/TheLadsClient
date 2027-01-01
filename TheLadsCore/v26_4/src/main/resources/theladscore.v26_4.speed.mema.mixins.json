@@ -3,7 +3,19 @@
   "package": "com.thelads.core.v26_2.speed.mema.mixin",
   "plugin": "com.thelads.core.v26_2.speed.SpeedMixinPlugin",
   "compatibilityLevel": "JAVA_25",
-  "client": [],
+  "client": [
+    "ArrayVoxelShapeShareMixin",
+    "BitSetGridAccessor",
+    "BlockStateFacesMixin",
+    "IdentifierNamesMixin",
+    "ModelDiscoveryOnceMixin",
+    "ReloadNamesMixin",
+    "ReloadShapesMixin",
+    "ReloadStatesMixin",
+    "StateSturdyFacesMixin",
+    "StateValuesMixin",
+    "VoxelShapeShareMixin"
+  ],
   "mixins": [],
   "injectors": { "defaultRequire": 0 }
 }
