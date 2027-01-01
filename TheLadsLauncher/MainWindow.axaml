@@ -204,7 +204,7 @@
                                 <Grid>
                                     <Border>
                                         <Border.Background>
-                                            <ImageBrush Source="avares://TheLadsLauncher/Assets/artwork.jpg" Stretch="UniformToFill" AlignmentX="Right" AlignmentY="Top" />
+                                            <ImageBrush Source="avares://TheLadsLauncher/Assets/galaxy.jpg" Stretch="UniformToFill" AlignmentX="Right" AlignmentY="Top" />
                                         </Border.Background>
                                     </Border>
                                     <Border IsHitTestVisible="False">
@@ -272,7 +272,7 @@
                                 <Grid x:Name="HomeCards" Grid.Row="1" ColumnDefinitions="*,*,*,*,*" ColumnSpacing="8">
                                     <Border x:Name="HomeNetworkCard" Grid.Column="0" Background="#1D1E22" BorderBrush="#34353B" BorderThickness="1" CornerRadius="5" Padding="8">
                                         <Grid RowDefinitions="Auto,*,Auto">
-                                            <Border Height="48" CornerRadius="3" Background="#191A1E" ClipToBounds="True"><Image Source="avares://TheLadsLauncher/Assets/logo.png" Width="132" Height="30" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                                            <Border Height="150" CornerRadius="3" Background="#191A1E" ClipToBounds="True"><Image Source="avares://TheLadsLauncher/Assets/the_lads_network.png" Width="190" Height="120" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
                                             <StackPanel Grid.Row="1" Margin="0,6" Spacing="2" VerticalAlignment="Center">
                                                 <TextBlock Text="The Lads Network" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" />
                                                 <StackPanel Orientation="Horizontal" Spacing="6">
@@ -285,7 +285,7 @@
                                     </Border>
                                     <Border x:Name="HomeLadsSmpCard" Grid.Column="1" Background="#1D1E22" BorderBrush="#34353B" BorderThickness="1" CornerRadius="5" Padding="8">
                                         <Grid RowDefinitions="Auto,*,Auto">
-                                            <Border Height="48" CornerRadius="3" Background="#191A1E" ClipToBounds="True"><Image Source="avares://TheLadsLauncher/Assets/lads_smp_reborn_icon.png" Width="36" Height="36" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="None" /></Border>
+                                            <Border Height="150" CornerRadius="3" Background="#191A1E" ClipToBounds="True"><Image Source="avares://TheLadsLauncher/Assets/lads_smp_reborn_icon.png" Width="120" Height="120" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="None" /></Border>
                                             <StackPanel Grid.Row="1" Margin="0,6" Spacing="2" VerticalAlignment="Center">
                                                 <TextBlock Text="Lads SMP Reborn" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" />
                                                 <TextBlock x:Name="HomeLadsSmpStatus" Foreground="#B8B9C2" FontSize="12" TextTrimming="CharacterEllipsis" />
@@ -295,7 +295,7 @@
                                     </Border>
                                     <Border x:Name="HomeArashRyleighCard" IsVisible="False" Grid.Column="2" Background="#1D1E22" BorderBrush="#34353B" BorderThickness="1" CornerRadius="5" Padding="8">
                                         <Grid RowDefinitions="Auto,*,Auto">
-                                            <Border Height="48" CornerRadius="3" Background="#191A1E" ClipToBounds="True"><Image Source="avares://TheLadsLauncher/Assets/arash_ryleigh_icon.png" Width="36" Height="36" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                                            <Border Height="150" CornerRadius="3" Background="#191A1E" ClipToBounds="True"><Image Source="avares://TheLadsLauncher/Assets/arash_ryleigh_icon.png" Width="120" Height="120" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
                                             <StackPanel Grid.Row="1" Margin="0,6" Spacing="2" VerticalAlignment="Center">
                                                 <TextBlock Text="Sunflower MC" Classes="notranslate" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" />
                                                 <TextBlock x:Name="HomeArashRyleighStatus" Foreground="#B8B9C2" FontSize="12" TextTrimming="CharacterEllipsis" />
@@ -305,7 +305,7 @@
                                     </Border>
                                     <Border x:Name="HomeZeroSmpCard" Grid.Column="3" Background="#1D1E22" BorderBrush="#34353B" BorderThickness="1" CornerRadius="5" Padding="8">
                                         <Grid RowDefinitions="Auto,*,Auto">
-                                            <Border Height="48" CornerRadius="3" Background="#191A1E" ClipToBounds="True"><Image Source="avares://TheLadsLauncher/Assets/zero_smp_icon.png" Width="72" Height="36" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="None" /></Border>
+                                            <Border Height="150" CornerRadius="3" Background="#191A1E" ClipToBounds="True"><Image Source="avares://TheLadsLauncher/Assets/zero_smp_icon.png" Width="140" Height="70" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="None" /></Border>
                                             <StackPanel Grid.Row="1" Margin="0,6" Spacing="2" VerticalAlignment="Center">
                                                 <TextBlock Text="Zero SMP" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" />
                                                 <TextBlock x:Name="HomeZeroSmpStatus" Foreground="#B8B9C2" FontSize="12" TextTrimming="CharacterEllipsis" />
@@ -315,7 +315,7 @@
                                     </Border>
                                     <Border x:Name="HomeRecordingCard" IsVisible="False" Grid.Column="4" Background="#1D1E22" BorderBrush="#34353B" BorderThickness="1" CornerRadius="5" Padding="8">
                                         <Grid RowDefinitions="Auto,*,Auto">
-                                            <Border Height="48" CornerRadius="3" Background="#191A1E" ClipToBounds="True"><Image Source="avares://TheLadsLauncher/Assets/recording_icon.png" Width="36" Height="36" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                                            <Border Height="150" CornerRadius="3" Background="#191A1E" ClipToBounds="True"><Image Source="avares://TheLadsLauncher/Assets/recording_icon.png" Width="120" Height="120" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
                                             <StackPanel Grid.Row="1" Margin="0,6" Spacing="2" VerticalAlignment="Center">
                                                 <TextBlock Text="Advancement Master" Classes="notranslate" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" />
                                                 <TextBlock x:Name="HomeRecordingStatus" Foreground="#B8B9C2" FontSize="12" TextTrimming="CharacterEllipsis" />
