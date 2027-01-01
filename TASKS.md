@@ -85,4 +85,4 @@ W1. [x] Server: Rust `sunflower-wake` service (stop after 2 empty minutes, aslee
 W2. [x] Client 1.21.1: Sunflower server screen shows "asleep", Join opens a waking-up queue screen that starts the server and joins by itself
 W3. [x] Test: service on a spare port with a fake server; client screen in game on a QA PC
 W4. [x] Switch on live (server empty), real stop + wake seen
-W5. [ ] Merge, release + note with media, dev launcher to arash-legion + arash-pc, cleanup, memory
+W5. [x] Merge, release + note with media, dev launcher to arash-legion + arash-pc, cleanup, memory
