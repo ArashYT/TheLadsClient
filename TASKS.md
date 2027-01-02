@@ -100,7 +100,9 @@ S6. [x] Boot group -> done; mixin fast/fixed, need time, atlas cache not in his 
 S7. [x] Pacing group -> done; metronome/anti-lag/fence left to Lads FrameCap/FramePacer, present lock + poll wide not in his public source
 S8. [x] Build green (26.4 jar + tests), in-game sweep with features on, beside Sodium/Iris, and with the real Antimatter jar (ours off) -> green; sweeps 1904+ passed 0 failed on, off, bare, beside Sodium, with real Antimatter (ours off)
 S9. [x] Measure: boot / join / memory / fps before vs after vs real Antimatter -> heap after GC 448 MB on, 521 off, 434 real Antimatter; boot and join inside noise; fps capped at 60
-S10. [ ] Release: version, note with credit + media, CI, publish, bot post, dev launcher to Legion + arash-pc
+S10. [~] Release: version, note with credit + media, CI, publish, bot post, dev launcher to Legion + arash-pc
 ## Phase 2 (simulation, tick, light, worldgen, chunks)  [ ] next update
 ## Phase 3 (entity, GUI, text, particle, GPU)  [ ] next update
 ## Phase 4 (terrain renderer, then Sodium/Iris become fallback)  [ ] next update
+
+W5. [x] Merge, release + note with media, dev launcher to arash-legion + arash-pc, cleanup, memory
