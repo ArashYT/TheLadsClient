@@ -3,7 +3,7 @@
   "package": "com.thelads.core.v26_2.speed.enta.mixin",
   "plugin": "com.thelads.core.v26_2.speed.SpeedMixinPlugin",
   "compatibilityLevel": "JAVA_25",
-  "client": [],
+  "client": ["CubeMixin", "EntityBufferMixin"],
   "mixins": [],
   "injectors": { "defaultRequire": 0 }
 }

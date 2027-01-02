@@ -118,9 +118,9 @@ S10. [x] Release: version, note with credit + media, CI, publish, bot post, dev 
 - skipped on purpose: tick.packets (changes packet timing, anti-ban), his default-off ones (eagerSave, tickRest, parallelSteps, densityReuse, light.remesh, registryLookups), NeoForge-only (hopper, events.*), probes (sim.stats, light.probe); layerBits/ownChanges move to phase 4
 ## Phase 3 (entity, GUI, text, particle, GPU)  [ ] next update
 - [x] P3-0 scaffold: 23 switches, 8 groups (enta entb gui text part gpua gpub frame), mixin configs
-- [ ] P3-1 enta: modelFast, quadFast, itemLists, movingBlocks
-- [ ] P3-2 entb: entityCull, crowd
-- [ ] P3-3 gui: atlas, spriteBatch, vignetteSkip, mapAtlas
+- [ ] P3-1 enta: modelFast written, not built (off next to Sodium); quadFast (no public source), itemLists (would bypass our item culling), movingBlocks (Fabric API replaces the call) left out, switches removed
+- [x] P3-2 entb: left out (entityCull = Lads embedded culler already; crowd unsafe next to our entity mixins, his own build closes it next to other mods); switches + group removed
+- [ ] P3-3 gui: written, not built (spriteBatch + atlas partial, vignetteSkip full; mapAtlas left out = embedded ImmediatelyFast + Lads map frames already, switch removed)
 - [ ] P3-4 text: layout
 - [ ] P3-5 part: particleFast, collide, light
 - [ ] P3-6 gpua: gl.lean, cleanMask, sortRadix

@@ -3,7 +3,13 @@
   "package": "com.thelads.core.v26_2.speed.frame.mixin",
   "plugin": "com.thelads.core.v26_2.speed.SpeedMixinPlugin",
   "compatibilityLevel": "JAVA_25",
-  "client": [],
+  "client": [
+    "CameraFogMixin",
+    "CloudListMixin",
+    "EmptyMeshMixin",
+    "SectionGridMixin",
+    "WeatherColumnsMixin"
+  ],
   "mixins": [],
   "injectors": { "defaultRequire": 0 }
 }

@@ -3,7 +3,13 @@
   "package": "com.thelads.core.v26_2.speed.gui.mixin",
   "plugin": "com.thelads.core.v26_2.speed.SpeedMixinPlugin",
   "compatibilityLevel": "JAVA_25",
-  "client": [],
+  "client": [
+    "AtlasRoomMixin",
+    "EffectIconNameMixin",
+    "GuiPieceReuseMixin",
+    "HudVignetteMixin",
+    "ShaderTintMixin"
+  ],
   "mixins": [],
   "injectors": { "defaultRequire": 0 }
 }

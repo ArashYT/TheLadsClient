@@ -3,7 +3,15 @@
   "package": "com.thelads.core.v26_2.speed.part.mixin",
   "plugin": "com.thelads.core.v26_2.speed.SpeedMixinPlugin",
   "compatibilityLevel": "JAVA_25",
-  "client": [],
+  "client": [
+    "ParticleCollideMixin",
+    "ParticleLightShareMixin",
+    "ParticlePassMixin",
+    "QuadBuilderAccessor",
+    "QuadLayerMixin",
+    "QuadStorageAccessor",
+    "ShapeStopInvoker"
+  ],
   "mixins": [],
   "injectors": { "defaultRequire": 0 }
 }

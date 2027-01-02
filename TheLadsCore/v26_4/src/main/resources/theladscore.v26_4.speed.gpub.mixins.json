@@ -3,7 +3,12 @@
   "package": "com.thelads.core.v26_2.speed.gpub.mixin",
   "plugin": "com.thelads.core.v26_2.speed.SpeedMixinPlugin",
   "compatibilityLevel": "JAVA_25",
-  "client": [],
+  "client": [
+    "EncoderStopsMixin",
+    "NoMarkersMixin",
+    "PassBindingsMixin",
+    "SpareImagesMixin"
+  ],
   "mixins": [],
   "injectors": { "defaultRequire": 0 }
 }
