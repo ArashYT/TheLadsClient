@@ -11,6 +11,7 @@ import com.thelads.core.LadsVersion;
 import com.thelads.core.config.BoolOption;
 import com.thelads.core.config.ColorOption;
 import com.thelads.core.config.DropdownOption;
+import com.thelads.core.config.LabelOption;
 import com.thelads.core.config.Module;
 import com.thelads.core.config.ModuleManager;
 import com.thelads.core.config.Option;
@@ -96,6 +97,7 @@ public final class SchemaExport {
 
         JsonArray optionsArray = new JsonArray();
         for (Option option : module.getOptions()) {
+            if (option instanceof LabelOption || option instanceof com.thelads.core.perf.speed.Speed.SpeedOption) continue; // nothing a server could set
             JsonObject opt = serializeOption(option);
             if (LadsApiRules.isNeverForced(module.getName(), option.getName())) opt.addProperty("control", ServerControl.NEVER.name()); // the client ignores its rules
             optionsArray.add(opt);

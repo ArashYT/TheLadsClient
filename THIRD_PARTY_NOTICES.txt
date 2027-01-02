@@ -142,3 +142,15 @@ For third-party open-source attributions, license texts (LGPL-3.0, LGPL-2.1, MPL
 Apache-2.0, BSD-3-Clause, Unlicense, CC-BY-NC-SA-4.0), and complete modified source code of
 source-integrated mods inside `theladscore.jar`, see `assets/theladscore/licenses/` and
 `META-INF/lads-sources/` inside `game-mods/<version>/theladscore.jar` (or `TheLadsCore/THIRD_PARTY_NOTICES.txt`).
+
+--------------------------------------------------------------------------------
+9. Lads Speed (methods of Antimatter, PolyForm Shield 1.0.0)
+--------------------------------------------------------------------------------
+
+* Antimatter by vancevoj
+  Source: https://github.com/vancevoj/antimatter
+  License: PolyForm Shield License 1.0.0 (https://polyformproject.org/licenses/shield/1.0.0)
+  Required Notice: Copyright 2026 vancevoj
+
+  "Lads Speed" (Performance settings, Minecraft 26.4) re-implements Antimatter's speed methods in The Lads Client's own code,
+  with the author's permission. No Antimatter file is included.

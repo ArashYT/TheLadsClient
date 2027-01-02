@@ -39,7 +39,8 @@ public final class ExternalModSettings {
         }
         external("AppleSkin", "AppleSkin", "appleskin");
         com.thelads.core.modules.PerformanceManagerModule.register(com.thelads.core.modules.PerformanceManagerModule.TEXT_WIDTH_CACHING,
-            com.thelads.core.modules.PerformanceManagerModule.ASYNC_CHAT, com.thelads.core.modules.PerformanceManagerModule.CHUNK_PRIORITY);
+            com.thelads.core.modules.PerformanceManagerModule.ASYNC_CHAT, com.thelads.core.modules.PerformanceManagerModule.CHUNK_PRIORITY,
+            com.thelads.core.modules.PerformanceManagerModule.SPEED);
         external("Lithium", "Lithium", "lithium");
         external("FerriteCore", "FerriteCore", "ferritecore");
         external("XaeroMinimap", "Xaero Minimap", "xaerominimap");
