@@ -94,12 +94,12 @@ public static class ExperiencesService
         McVersion: "1.21.1",
         Loader: "fabric",
         LoaderVersion: GameVersionPolicy.DefaultFabricLoader("1.21.1"),
-        ModCount: 328,
+        ModCount: 333,
         ServerAddress: "mypreciousreighleyissupercuteandlovable.arashyt.ca", // their own server: in the list from the first start
         IconAsset: "avares://TheLadsLauncher/Assets/arash_ryleigh_icon.png",
         RecommendedRamMb: 10240, // 6 GB fails: the pack holds 7.8 GB of live heap
         // A new pack build changes this one line (file name and checksum).
-        PackArchiveUrl: "https://bot.arashyt.ca/packs/arash-ryleigh-1.21.1-1.0.50-83192f1c701928b2.zip", PackArchiveSha256: "2051058315C44EF3096EB7E446FA4B526EDCDFF0E34350F1203F19B30EE42579",
+        PackArchiveUrl: "https://bot.arashyt.ca/packs/arash-ryleigh-1.21.1-1.0.53-ebe68ff1721a1bab.zip", PackArchiveSha256: "EBE68FF1721A1BABB2CECA6357077FC12E35BDA2C817717FA9749D89C7501117",
         InviteOnly: true,
         ShadersOnDemand: true
     );
