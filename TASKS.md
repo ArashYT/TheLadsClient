@@ -114,7 +114,7 @@ S10. [x] Release: version, note with credit + media, CI, publish, bot post, dev 
 - [x] P2-9 review (Claude + Gemini), fixes: FeatureGate claims when switched off + reach 2, LightRun hand-over planned before the write
 - [x] P2-10 QA: sweep 1940/0 with lithium+c2me+scalablelux removed (all hooks applied, no MISS), Antimatter run off, terrain hash identical on/off (10255 chunks); finished chunks differ 46%, vanilla off-vs-off 50%. NOT done: light compare, full-compare collide run
 - [x] P2-11 measure (Legion, 45 s forceload): ours 6144 / 7360 chunks, vanilla 6016, shipped c2me set 4736 / 4864; MSPT under load 38.5 vs 45.0 vs 34.7 ms. With the shipped mods most P2 methods stand down (rivals)
-- [ ] P2-12 release: note + media + credit, bot post, dev launcher both PCs, cleanup, memory
+- [x] P2-12 release: 1.19.0 published 2027-01-02 03:37 UTC (CI run 53241051536 green, signed, bot posted to #changelog, dev launcher jars on both PCs, QA folders cleaned)
 - skipped on purpose: tick.packets (changes packet timing, anti-ban), his default-off ones (eagerSave, tickRest, parallelSteps, densityReuse, light.remesh, registryLookups), NeoForge-only (hopper, events.*), probes (sim.stats, light.probe); layerBits/ownChanges move to phase 4
 ## Phase 3 (entity, GUI, text, particle, GPU)  [ ] next update
 ## Phase 4 (terrain renderer, then Sodium/Iris become fallback)  [ ] next update
