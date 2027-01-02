@@ -64,7 +64,43 @@ public enum SpeedFeature {
     PACING_SOUND_LISTENER("pacing.soundListener", "pacing", true, false, "Smooth Sound Position", "Tells the sound thread where you are at a steady rate instead of on every frame."),
     PACING_TICK_SPREAD("pacing.tickSpread", "pacing", true, false, "Spread Tick Work", "Updates moving textures one frame after the tick, so the tick frame is shorter."),
     PACING_MOUSE_RESAMPLE("pacing.mouseResample", "pacing", true, true, "Even Mouse Motion", "Lines mouse movement up with the time of each frame."),
-    PACING_MOUSE_LATE("pacing.mouseLate", "pacing", true, true, "Late Mouse Read", "Reads the mouse once more right before the view is drawn.");
+    PACING_MOUSE_LATE("pacing.mouseLate", "pacing", true, true, "Late Mouse Read", "Reads the mouse once more right before the view is drawn."),
+
+    SIM_CHUNK_ACCESS("sim.chunkAccess", "sima", true, false, "Last Chunk Kept", "A world remembers the chunk it read last, so the next block read there is quicker."),
+    SIM_BRAIN("sim.brain", "sima", true, false, "Flat Mob Brains", "Villagers and other thinking mobs go through their tasks as plain lists."),
+    SIM_POI("sim.poi", "sima", true, false, "Focused Bed Search", "Villagers and portals search only the heights of a chunk that hold beds, job sites or portals."),
+    SIM_ENTITY_QUERY("sim.entityQuery", "sima", true, false, "Direct Entity Search", "Searches for the entities in a box without making helper objects."),
+    SIM_SECTION_INDEX("sim.sectionIndex", "sima", true, false, "Sorted Entity Sections", "Keeps sorted lists of the entity sections that are searched again and again."),
+
+    SIM_BE_DISPATCH("sim.beDispatch", "simb", true, false, "Chest and Furnace Ticks", "Asks once for a chunk, not once for every chest and furnace in it, whether it runs."),
+    SIM_CHUNK_TICK("sim.chunkTick", "simb", true, false, "Random Tick Picks", "Picks the spots for random ticks, like crop growth, without making an object for each one."),
+    SIM_SECTION_MASK("sim.sectionMask", "simb", true, false, "Block Reach Map", "Knows where blocks reach out of their cell or react to touch, and skips the rest."),
+    SIM_COLLIDE("sim.collide", "simb", true, false, "Fast Full-Block Collisions", "Works out collisions with full blocks by plain arithmetic."),
+    SIM_FLUID_SPREAD("sim.fluidSpread", "simb", true, false, "Lean Water Flow", "Water and lava first check where they can flow, then work out the rest."),
+    SIM_RECIPES("sim.recipes", "simb", true, false, "Recipe Shortlist", "Crafting and furnaces test only the recipes their items can make."),
+
+    TICK_BLOCK_EFFECTS("tick.blockEffects", "tick", true, false, "Fewer Effect Checks", "Asks only the blocks around you that can show an effect, like torches and leaves."),
+    TICK_BIOMES("tick.biomes", "tick", true, false, "Biome Blend Kept", "Works out the sky, fog and music biomes again only when you moved or a chunk arrived."),
+    TICK_IDLE_BLOCKS("tick.idleBlocks", "tick", true, false, "Resting Chests", "Skips closed chests, still bells and shulker boxes, whose tick only moves a lid."),
+
+    LIGHT_ENGINE_BLOCK("light.engineBlock", "light", true, false, "Fast Block Light", "Works out torch light with the game's own rules on a table of the touched chunks. Same light."),
+    LIGHT_ENGINE_SKY("light.engineSky", "light", true, false, "Fast Sky Light", "Works out sky light the same way. Same light."),
+    LIGHT_ENGINE_REMESH("light.engineRemesh", "light", true, false, "Fewer Light Rebuilds", "Rebuilds only the chunk parts whose light really changed."),
+    LIGHT_SNAPSHOTS("light.snapshots", "light", true, false, "Light Maps without Copies", "Publishes new light without copying the whole light map."),
+    LIGHT_PACKET_MARKS("light.packetMarks", "light", true, false, "Single Light Marks", "Marks each chunk part once for every light update from the server."),
+
+    WORLDGEN_DENSITY("worldgen.density", "wga", true, false, "Terrain Noise in Boxes", "Works out the noise of new terrain a box at a time, with the per-height work done once."),
+    WORLDGEN_SURFACE("worldgen.surface", "wga", true, false, "Surface in Stretches", "Chooses the block once for a stretch of a column instead of once per block."),
+    WORLDGEN_BIOMES("worldgen.biomes", "wga", true, false, "Biome Columns", "Searches the biome once per column above the ground."),
+    WORLDGEN_AQUIFER("worldgen.aquifer", "wga", true, false, "Water Pocket Lookup", "Looks up nearby underground water once per grid cell instead of once per block."),
+
+    WORLDGEN_REGION("worldgen.region", "wgb", true, false, "Direct Neighbour Chunks", "New chunks reach their neighbours without a check for every block."),
+    WORLDGEN_FEATURES("worldgen.parallelFeatures", "wgb", true, false, "Trees and Ores Together", "Places trees, ores and structure parts of several new chunks at once where they cannot touch."),
+    WORLDGEN_MORE("worldgen.moreAtOnce", "wgb", true, false, "More Chunks at Once", "Loads up to 16 new chunks at once instead of 4, nearest first."),
+
+    CHUNKS_PALETTE_READS("chunks.paletteReads", "chunks", true, false, "Direct Block Reads", "Reads blocks straight from a chunk's storage, with a fast path for the common layouts."),
+    CHUNKS_CLIENT_INDEX("chunks.clientIndex", "chunks", true, false, "Quick Chunk Slots", "Finds a chunk's slot with one multiplication."),
+    CHUNKS_PACK_FAST("chunks.packFast", "chunks", true, false, "Fast Chunk Saving", "Packs a chunk for saving through one small table instead of new ones per part.");
 
     /** Group names in page order, each with the heading it gets in Performance; a group is also a mixin config and a package. */
     static final Map<String, String> GROUPS = orderedGroups();
@@ -179,6 +215,13 @@ public enum SpeedFeature {
         groups.put("memb", "Memory: worlds and mobs");
         groups.put("boot", "Startup");
         groups.put("pacing", "Frames and input");
+        groups.put("sima", "World: mobs and entities");
+        groups.put("simb", "World: blocks and chunks");
+        groups.put("tick", "Client tick");
+        groups.put("light", "Light");
+        groups.put("wga", "New terrain: shape");
+        groups.put("wgb", "New terrain: loading");
+        groups.put("chunks", "Chunks");
         return java.util.Collections.unmodifiableMap(groups);
     }
 }

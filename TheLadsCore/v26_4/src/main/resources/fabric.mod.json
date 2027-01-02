@@ -95,7 +95,14 @@
     "theladscore.v26_4.speed.mema.mixins.json",
     "theladscore.v26_4.speed.memb.mixins.json",
     "theladscore.v26_4.speed.boot.mixins.json",
-    "theladscore.v26_4.speed.pacing.mixins.json"
+    "theladscore.v26_4.speed.pacing.mixins.json",
+    "theladscore.v26_4.speed.sima.mixins.json",
+    "theladscore.v26_4.speed.simb.mixins.json",
+    "theladscore.v26_4.speed.tick.mixins.json",
+    "theladscore.v26_4.speed.light.mixins.json",
+    "theladscore.v26_4.speed.wga.mixins.json",
+    "theladscore.v26_4.speed.wgb.mixins.json",
+    "theladscore.v26_4.speed.chunks.mixins.json"
   ],
   "jars": [
     {

@@ -1,0 +1,19 @@
+{
+  "required": false,
+  "package": "com.thelads.core.v26_2.speed.tick.mixin",
+  "plugin": "com.thelads.core.v26_2.speed.SpeedMixinPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "BellAccessor",
+    "BiomeBlendMixin",
+    "BlockEffectsMixin",
+    "ChestLidAccessor",
+    "EnderChestLidAccessor",
+    "IdleBlocksMixin",
+    "LidStateAccessor",
+    "RandomSeedAccessor",
+    "ShulkerLidAccessor"
+  ],
+  "mixins": [],
+  "injectors": { "defaultRequire": 0 }
+}

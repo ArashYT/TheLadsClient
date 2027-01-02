@@ -467,6 +467,15 @@ public final class QaProbe26 {
                 }
             }
             case "world" -> {}
+            case "spnormal" -> { // a fresh normal (not flat) world with a fixed seed, for world generation runs
+                String w = "qa_speed_normal";
+                var settings = new net.minecraft.world.level.LevelSettings(w, net.minecraft.world.level.GameType.CREATIVE,
+                    new net.minecraft.world.level.LevelSettings.DifficultySettings(net.minecraft.world.Difficulty.PEACEFUL, false, true), true,
+                    net.minecraft.world.level.WorldDataConfiguration.DEFAULT);
+                mc.createWorldOpenFlows().createFreshLevel(w, settings, new net.minecraft.world.level.levelgen.WorldOptions(135L, true, false),
+                    registries -> registries.lookupOrThrow(net.minecraft.core.registries.Registries.WORLD_PRESET)
+                        .getOrThrow(net.minecraft.world.level.levelgen.presets.WorldPresets.NORMAL).value().createWorldDimensions(), mc.gui.screen());
+            }
             case "rmspworld" -> {
                 Path sp = gameDir.resolve("saves").resolve("qa_b1_sp");
                 if (Files.exists(sp)) {

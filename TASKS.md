@@ -102,5 +102,19 @@ S8. [x] Build green (26.4 jar + tests), in-game sweep with features on, beside S
 S9. [x] Measure: boot / join / memory / fps before vs after vs real Antimatter -> heap after GC 448 MB on, 521 off, 434 real Antimatter; boot and join inside noise; fps capped at 60
 S10. [x] Release: version, note with credit + media, CI, publish, bot post, dev launcher to Legion + arash-pc -> 1.18.0 published 2027-01-02 01:23 UTC, bot posted, dev launcher jars on both PCs
 ## Phase 2 (simulation, tick, light, worldgen, chunks)  [ ] next update
+- [x] P2-0 scaffold: 29 switches, 7 groups (sima simb tick light wga wgb chunks), mixin configs
+- [x] P2-1 sima: chunkAccess, brain, poi, entityQuery, sectionIndex (entityFluid: vanilla 26.4 already does it; spawnStart: needs access widener, tiny gain)
+- [x] P2-2 simb: beDispatch, chunkTick, sectionMask, collide, fluidSpread, recipes
+- [x] P2-3 tick: blockEffects, biomes, idleBlocks
+- [x] P2-4 light: engineBlock, engineSky, engineRemesh, snapshots, packetMarks (engineClient left out: light lands in later frames, clashes with ClientLevelLightPollMixin)
+- [x] P2-5 wga: density (noise boxes only), surface, biomes, aquifer (lean: vanilla 26.4 already does it)
+- [x] P2-6 wgb: region, parallelFeatures, moreAtOnce
+- [x] P2-7 chunks: paletteReads, clientIndex, packFast (ready + pace left out: they change the chunk batch acknowledgement timing, anti-ban)
+- [x] P2-8 build green on Legion (speed tests + :v26_4:test + build, 9b0d378dd; all versions before the tag)
+- [x] P2-9 review (Claude + Gemini), fixes: FeatureGate claims when switched off + reach 2, LightRun hand-over planned before the write
+- [x] P2-10 QA: sweep 1940/0 with lithium+c2me+scalablelux removed (all hooks applied, no MISS), Antimatter run off, terrain hash identical on/off (10255 chunks); finished chunks differ 46%, vanilla off-vs-off 50%. NOT done: light compare, full-compare collide run
+- [x] P2-11 measure (Legion, 45 s forceload): ours 6144 / 7360 chunks, vanilla 6016, shipped c2me set 4736 / 4864; MSPT under load 38.5 vs 45.0 vs 34.7 ms. With the shipped mods most P2 methods stand down (rivals)
+- [ ] P2-12 release: note + media + credit, bot post, dev launcher both PCs, cleanup, memory
+- skipped on purpose: tick.packets (changes packet timing, anti-ban), his default-off ones (eagerSave, tickRest, parallelSteps, densityReuse, light.remesh, registryLookups), NeoForge-only (hopper, events.*), probes (sim.stats, light.probe); layerBits/ownChanges move to phase 4
 ## Phase 3 (entity, GUI, text, particle, GPU)  [ ] next update
 ## Phase 4 (terrain renderer, then Sodium/Iris become fallback)  [ ] next update

@@ -1,0 +1,22 @@
+{
+  "required": false,
+  "package": "com.thelads.core.v26_2.speed.wgb.mixin",
+  "plugin": "com.thelads.core.v26_2.speed.SpeedMixinPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "BeardifierMixin",
+    "BitSetStorageAccessor",
+    "ChunkStatusTasksMixin",
+    "DiscreteVoxelShapeMixin",
+    "MinecraftServerMixin",
+    "NetherFortressStructureMixin",
+    "RandomizedIntStateProviderMixin",
+    "StrongholdStructureMixin",
+    "StructurePieceMixin",
+    "ThrottlingChunkTaskDispatcherMixin",
+    "WorldGenRegionFarReadMixin",
+    "WorldGenRegionMixin"
+  ],
+  "mixins": [],
+  "injectors": { "defaultRequire": 0 }
+}
