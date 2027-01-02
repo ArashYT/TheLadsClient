@@ -130,6 +130,6 @@ S10. [x] Release: version, note with credit + media, CI, publish, bot post, dev 
 - [x] P3-10 review (2 Claude + Gemini), fixes in da249916e
 - [x] P3-11 QA: sweep with rivals removed (all hooks applied, no MISS), shipped mod set, Antimatter run off, picture compare on/off
 - [ ] P3-12 measure: uncapped fps scene on/off/shipped (NOT DONE: harness caps 26.4 at 60/120 fps, all runs ~60; needs an uncapped scene)
-- [ ] P3-13 release: note + media + credit, bot post, dev launcher both PCs, cleanup, memory
+- [x] P3-13 release: 1.20.0 published 2027-01-02 05:58 UTC, bot posted, dev launcher both PCs, cleanup, memory
 - not in his public source (names only): samebytes, rendercore, skycolor, windowclear, tagbatch, blur, oled*; animTex: Lads has its own
 ## Phase 4 (terrain renderer, then Sodium/Iris become fallback)  [ ] next update
