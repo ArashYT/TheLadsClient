@@ -107,7 +107,7 @@ public enum KillBannerStyle {
     POPMONZ_SQUID("popmonz-squid", "POPMONZ - SQUID", Type.COMPOSITE, 0f, 0f, 82.5f, -25.0f, 38f, 94.5f, false, true, true, true, true, 5, 0, 0, null, new String[] {"DEFAULT", "VARIANT 1"}, null),
     PRIME_V26("prime-v26", "PRIME, V26", Type.COMPOSITE, 0f, 0f, 72.5f, -17.0f, 38f, 84.5f, false, true, true, true, true, 5, 0, 0, null, new String[] {"DEFAULT", "VARIANT 1", "VARIANT 2", "VARIANT 3"}, null),
     /** Ours (tools/killbanner-bloom/make.py). It belongs to an item ({@link #itemOnly}): keep it last, after every offered skin. */
-    AMETHYST_BLOOM("amethyst-bloom", "Amethyst Bloom", Type.COMPOSITE, 0f, 0f, 54.0f, 0.0f, 38f, 66.0f, false, true, true, true, true, 5, 0, 0, null, new String[] {"Default"}, null);
+    AMETHYST_BLOOM("amethyst-bloom", "Amethyst Bloom", Type.COMPOSITE, 0f, 0f, 54.0f, 0.0f, 38f, 64.0f, false, true, true, true, true, 5, 0, 0, null, new String[] {"Default"}, null);
 
     public enum Type {
         ANIMATED_STRIP,
