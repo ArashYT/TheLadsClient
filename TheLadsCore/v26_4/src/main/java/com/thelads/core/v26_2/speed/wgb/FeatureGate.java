@@ -30,7 +30,8 @@ public final class FeatureGate {
     private volatile int reach;
 
     private FeatureGate(ServerLevel level) {
-        reach = OtherMods.vanillaWorld(level.registryAccess()) ? 1 : 2;
+        // Two from the start: a look further than the chunks written is only seen once it has happened.
+        reach = 2;
     }
 
     private static FeatureGate of(ServerLevel level) {
@@ -60,14 +61,13 @@ public final class FeatureGate {
         // Switched off with work still under way: keep the order until that is done.
         if (!on && !gate.gate.busy()) return body.get();
         ChunkPos pos = chunk.getPos();
+        // Also when switched off: work still under way may hold the same structures.
         long[] starts = NONE;
-        if (on) {
-            try {
-                starts = structures(chunk);
-            } catch (Throwable t) {
-                SpeedFeature.fail(SpeedFeature.WORLDGEN_FEATURES, t);
-                on = false;
-            }
+        try {
+            starts = structures(chunk);
+        } catch (Throwable t) {
+            SpeedFeature.fail(SpeedFeature.WORLDGEN_FEATURES, t);
+            on = false;
         }
         return gate.gate.submit(new Claims(around(pos, 0, 1), around(pos, 2, gate.reach), starts), on, body);
     }

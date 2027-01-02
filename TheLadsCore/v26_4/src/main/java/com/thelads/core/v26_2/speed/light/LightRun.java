@@ -96,6 +96,7 @@ public abstract class LightRun {
 
     private Long2ObjectOpenHashMap<Part> parts = new Long2ObjectOpenHashMap<>();
     private final List<Part> written = new ArrayList<>();
+    private final LongOpenHashSet planned = new LongOpenHashSet();
     private Part last;
     private final LongRing decreases = new LongRing(), increases = new LongRing();
     private long[] firstDecreases, firstIncreases;
@@ -153,6 +154,7 @@ public abstract class LightRun {
             empty(gameIncreases, firstIncreases);
             count = work();
             if (sampled) check = new GameCheck(count);
+            else plan();
             done = true;
         } catch (Throwable t) {
             SpeedFeature.fail(feature, t);
@@ -352,9 +354,15 @@ public abstract class LightRun {
         return lowest == LightLog.NO_SOURCES ? otherwise : lowest;
     }
 
-    private void commit() {
+    /** Everything of the hand-over that can fail, while the game's own queues can still be given back. */
+    private void plan() {
+        planned.clear();
         DataLayerStorageMap<?> shown = client && SpeedFeature.LIGHT_ENGINE_REMESH.on() ? visible() : null;
-        for (Part part : written) LightMarks.forEach(part.key, shown == null ? part.marks : seen(part, shown), affected::add);
+        for (Part part : written) LightMarks.forEach(part.key, shown == null ? part.marks : seen(part, shown), planned::add);
+    }
+
+    private void commit() {
+        affected.addAll(planned);
         for (Part part : written) {
             if (changed.add(part.key)) layers.setLayer(part.key, new DataLayer(part.light));
             else System.arraycopy(part.light, 0, part.layer.getData(), 0, 2048); // the game knows this copy by identity
