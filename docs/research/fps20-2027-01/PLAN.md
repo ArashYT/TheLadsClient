@@ -75,3 +75,20 @@ Stop rule: +20 % reached AND every remaining candidate is measured under 1 % or 
 
 - arash-pc stays banned: the Reflex / strong-GPU gain is then judged from the 12-28 numbers only.
 - If +20 % on Legion is reached only with Lads Speed phases 2-4, the release rhythm of that chat (one update per phase) decides when it ships.
+
+## Changes after the Gemini review (2027-01-01, `gemini-plan-review.txt`)
+
+Measuring:
+- Pass number = geometric mean of per-scene frame-time ratios (variant / B0), not the median of averages. Each heavy scene (entities, crowd, fly, storage) is also shown alone and may not get slower.
+- One scene per launch segment: 20 s warm-up in the same scene before the timed part, 30 s idle between scenes; scene order rotates per run so heat does not always hit the same scene. GPU temperature logged per scene.
+- Scenes must reach the hooks they judge: crowd players carry capes, wearables and real skins; storage shulkers are filled; half of the mobs keep AI.
+- `bench` times the frame on the CPU side; PresentMon gives the shown-frame numbers. Both are in the CSV. Borderless full screen at the panel's native size, DPI scale checked.
+- Harness JVM flags = the launcher's player flags on 26.4 (harness change in F0). The 144 fps pass is judged by frame time and 1 % low, not average fps.
+
+Added candidates for F4 (per frame, to be confirmed by F2 allocation profile):
+- `MixinPlayerInfo` / `PlayerHandler`: new skin + texture objects on every `getSkin()`.
+- `@WrapOperation` boxing on hot paths with the feature off: `PvpGlintMixin26`, `FoodHudMixin`, `HudTweaksMixin26`, `SectionQueueMixin26`, `ItemPhysicsRenderMixin` + `OldAnimationsDroppedItemMixin`, `OldAnimationsHeldItemMixin`.
+- `NativeOldAnimations.sink` / `NativeItemPhysics.submit`: new Sink + Quaternionf per dropped item per frame.
+- `NativeRenderScale.beginFrame`: module lookup + new settings record per frame at 100 % scale.
+- `MinimapIntegration.size()`: three reflective calls per HUD build.
+- A/B: ImmediatelyFast `sign_text_buffering`.
