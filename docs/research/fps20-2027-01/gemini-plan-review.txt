@@ -1,0 +1,25 @@
+(1) Missed frame-cost candidates (V=TheLadsCore/v26_4/src/main/java/com/thelads/core/v26_2, C=TheLadsCore/common/src/main/java/com/thelads/core):
+1. V/embedded/capes/mixin/MixinPlayerInfo.java:38-75 & V/embedded/capes/handler/PlayerHandler.java:113-124 - Every PlayerInfo.getSkin() call (inside extractPlayerState per player per frame) allocates new ResourceTexture and PlayerSkin objects (plus uuid.toString() x2, Capes.identifier() x2, and Identifier.parse() for Capes-mod capes) and runs CosmeticsManager.shouldRender().
+2. V/feature/pvp/mixin/PvpGlintMixin26.java:20-33 - Two @WrapOperation hooks on RenderType.writeDynamicTransforms run on every dynamic transform write per frame (even with Glint Colorizer off), allocating Operation wrappers and Object[] arg arrays on every draw call.
+3. V/feature/NativeOldAnimations.java:417-425 & V/feature/NativeItemPhysics.java:118-132 - NativeOldAnimations.sink(pose) allocates a new anonymous Sink and new Quaternionf per rotation, and default-on NativeItemPhysics.submit() calls it for every visible dropped item every frame.
+4. V/feature/NativeOldAnimations.java:333-358 & V/mixin/OldAnimationsHeldItemMixin.java:33-40 - Default-on OldAnimations (audit claimed "no waste") runs thirdPerson() per player per frame in AvatarRenderer.extractRenderState, calling getModelBoundingBox() and re-resolving non-flat held items via updateForLiving(); OldAnimationsHeldItemMixin also uses @WrapOperation on ItemStackRenderState.submit (boxing 3 ints + Operation per armed entity) without ever cancelling original.call.
+5. V/feature/NativeRenderScale.java:43,181-183 & C/modules/BetterResolutionModule.java:35-38 - BetterResolutionModule defaults to enabled (at 100% scale), so RenderScaleMixin -> beginFrame() does a ModuleManager.getModule() lookup and allocates a new RenderScalePolicy.Settings record every frame.
+6. V/feature/food/mixin/FoodHudMixin.java:24-29,42-48 - @WrapOperation wraps blitSprite (10 food icons) and extractHeart (10+ hearts) every HUD frame, boxing 4 ints or 2 ints + 3 booleans + Operation per icon even with AppleSkin off, though it never cancels original.call.
+7. V/mixin/SectionQueueMixin26.java:18-22 - @WrapOperation on BlockPos.distToCenterSqr in SectionTaskDynamicQueue.poll() boxes a Double and allocates an Operation for every candidate section scanned during chunk meshing.
+8. V/mixin/ItemPhysicsRenderMixin.java:28-36 & V/mixin/OldAnimationsDroppedItemMixin.java:31-40 - Two stacked @WrapOperation hooks on ItemEntityRenderer.submitMultipleFromCount box int light and allocate Operation + Object[6] twice per dropped item per frame.
+9. V/feature/MinimapIntegration.java:55-64 & C/client/hud/XaeroMinimapHudElement.java:11 - Every HUD build (60/s), prepareRender() calls MinimapIntegration.size(), running 3 uncached reflective getMethod().invoke() calls and allocating int[2].
+10. V/hudextras/mixin/HudTweaksMixin26.java:131-166 - Four @WrapOperation hooks on extractArmor/extractHearts/extractFood/extractAirBubbles box up to 9 primitives + Operation each per HUD frame even when Raised is idle.
+
+(2) Flaws in PLAN.md / RIG.md measuring method:
+1. Median of per-scene avg FPS (PLAN.md:19) is skewed by fast scenes (cave/hud) and violates Amdahl's law; use geometric mean of per-scene FPS ratios (or frame time ms) and check heavy scenes individually.
+2. Running 8 scenes back-to-back (~9 min) in one launch on a laptop (RIG.md:148-162) causes thermal throttling on late scenes, while warming up only on stand leaves JIT/Vulkan pipelines cold for particles, signs, rain, and crowd.
+3. Synthetic scenes miss target hooks: crowd fake players lack capes/wearables/skins (RIG.md:137,208), storage shulkers have empty NBT (skipping ShulkerIconRendererMixin #18), and NoAI mobs drop entity tick cost.
+4. BenchFrameMixin26 (RIG.md:50-54) times renderFrame HEAD-to-HEAD (CPU loop + swapchain stalls, not GPU time), and windowed LADS_SHOWCASE_WINDOW=1920x1080 hits DWM composition and Legion Windows DPI scaling.
+5. Harness JVM flags diverge from player defaults (RIG.md:189): -XX:+DisableAttachMechanism blocks tooling, LaunchService GC flags aren't applied on 26.4, and the 144-cap pass masks >144 fps CPU gains if judged by avg FPS.
+
+(3) First 3 items to do:
+1. Fix F0 rig gaps (caped/cosmetic fake players, filled shulkers, LaunchService JVM flags, per-scene warmup/cooldown, geomean metric) and run F2 JFR execution + allocation attribution on Legion B0 to split Fabric events (16.7%), extractPlayerState (10-21%), and the 500-600 MB/s allocators.
+2. Cut top per-frame allocators/boxers: cache PlayerSkin/ResourceTexture in MixinPlayerInfo/PlayerHandler, reuse Xaero ConsistentBitArray (#3), and remove hot @WrapOperation boxing + Sink/Quaternionf churn (PvpGlintMixin26, OldAnimations/ItemPhysics, FoodHudMixin, SectionQueueMixin26).
+3. Land the largest non-rewrite CPU wins: ETF/EMF idle early-out flag (#5), Xaero minimap content redraw cap (#3), and A/B test already-embedded ImmediatelyFast sign_text_buffering (ImmediatelyFastConfig.java:40) + HudTexture (#10).
+
+Files changed: none (read-only review).
