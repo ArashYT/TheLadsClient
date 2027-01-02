@@ -60,7 +60,9 @@ def outline(image, colour=INK):
 
 def save(image, name):
     ART.mkdir(parents=True, exist_ok=True)
-    image.resize((image.width * SCALE, image.height * SCALE), Image.NEAREST).save(ART / name, optimize=True)
+    # Drawn at 2x, shipped at 1.5x: at 2x the frame's lower crystal reached into the raised hotbar of Sunflower MC.
+    big = image.resize((image.width * SCALE * 4, image.height * SCALE * 4), Image.NEAREST)
+    big.resize((image.width * SCALE * 3 // 4, image.height * SCALE * 3 // 4), Image.LANCZOS).save(ART / name, optimize=True)
 
 
 def petal(d, cx, cy, deg, inner, outer, half, base, light, rim):
@@ -189,8 +191,8 @@ def pips():
     d.line(SHARD + [tip], fill=GOLD_L)
     save(outline(image), "pip.png")
     up, d = canvas(17, 23)
-    d.polygon(SHARD, fill=VIOLET_D, outline=GOLD_D)
-    d.line([tip, foot], fill=VIOLET)
+    d.polygon(SHARD, fill=VIOLET, outline=GOLD)
+    d.line([tip, foot], fill=VIOLET_L)
     save(outline(up), "pip_up.png")
 
 
