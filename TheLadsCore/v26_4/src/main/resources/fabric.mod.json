@@ -102,6 +102,13 @@
     "theladscore.v26_4.speed.light.mixins.json",
     "theladscore.v26_4.speed.wga.mixins.json",
     "theladscore.v26_4.speed.wgb.mixins.json",
+    "theladscore.v26_4.speed.enta.mixins.json",
+    "theladscore.v26_4.speed.gui.mixins.json",
+    "theladscore.v26_4.speed.text.mixins.json",
+    "theladscore.v26_4.speed.part.mixins.json",
+    "theladscore.v26_4.speed.gpua.mixins.json",
+    "theladscore.v26_4.speed.gpub.mixins.json",
+    "theladscore.v26_4.speed.frame.mixins.json",
     "theladscore.v26_4.speed.chunks.mixins.json"
   ],
   "jars": [

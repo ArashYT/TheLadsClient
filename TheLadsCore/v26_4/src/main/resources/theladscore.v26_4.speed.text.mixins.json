@@ -1,0 +1,14 @@
+{
+  "required": false,
+  "package": "com.thelads.core.v26_2.speed.text.mixin",
+  "plugin": "com.thelads.core.v26_2.speed.SpeedMixinPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "FontSetEpochMixin",
+    "GuiTextLayoutMixin",
+    "LanguageOrderMixin",
+    "WorldTextLayoutMixin"
+  ],
+  "mixins": [],
+  "injectors": { "defaultRequire": 0 }
+}

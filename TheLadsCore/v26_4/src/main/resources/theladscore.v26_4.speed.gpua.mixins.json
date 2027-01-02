@@ -1,0 +1,16 @@
+{
+  "required": false,
+  "package": "com.thelads.core.v26_2.speed.gpua.mixin",
+  "plugin": "com.thelads.core.v26_2.speed.SpeedMixinPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "FrontendCommandEncoderMixin",
+    "GlCommandEncoderMixin",
+    "GlStateManagerMixin",
+    "RenderTargetDescriptorMixin",
+    "VertexArraySeparateMixin",
+    "VertexSortingMixin"
+  ],
+  "mixins": [],
+  "injectors": { "defaultRequire": 0 }
+}

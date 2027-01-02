@@ -100,7 +100,32 @@ public enum SpeedFeature {
 
     CHUNKS_PALETTE_READS("chunks.paletteReads", "chunks", true, false, "Direct Block Reads", "Reads blocks straight from a chunk's storage, with a fast path for the common layouts."),
     CHUNKS_CLIENT_INDEX("chunks.clientIndex", "chunks", true, false, "Quick Chunk Slots", "Finds a chunk's slot with one multiplication."),
-    CHUNKS_PACK_FAST("chunks.packFast", "chunks", true, false, "Fast Chunk Saving", "Packs a chunk for saving through one small table instead of new ones per part.");
+    CHUNKS_PACK_FAST("chunks.packFast", "chunks", true, false, "Fast Chunk Saving", "Packs a chunk for saving through one small table instead of new ones per part."),
+
+    RENDER_MODEL_FAST("render.modelFast", "enta", true, false, "Fast Mob Models", "Works out each corner of a model part once instead of three times."),
+
+
+    GUI_ATLAS("gui.atlas", "gui", true, false, "Items in One Pass", "Draws the items of the hotbar and of menus together and keeps the ones that did not change."),
+    GUI_SPRITE_BATCH("gui.spriteBatch", "gui", true, false, "Kept HUD Icons", "Reuses HUD icons and backgrounds that did not move."),
+    GUI_VIGNETTE_SKIP("gui.vignetteSkip", "gui", true, false, "No Empty Vignette", "Leaves out the dark screen edge while it is fully invisible."),
+
+    TEXT_LAYOUT("text.layout", "text", true, false, "Kept Text", "Keeps the layout of text that did not change, on screen and in the world."),
+
+    RENDER_PARTICLE_FAST("render.particleFast", "part", true, false, "Fast Particles", "Writes each particle as one block of four corners."),
+    PARTICLES_COLLIDE("particles.collide", "part", true, false, "Lean Particle Collisions", "Particles test the same blocks without making helper objects."),
+    PARTICLES_LIGHT("particles.light", "part", true, false, "Shared Particle Light", "Particles in the same block share one light lookup."),
+
+    GL_LEAN("gl.lean", "gpua", true, false, "Lean OpenGL", "Tells the graphics driver only what changed since the last draw."),
+    GPU_CLEAN_MASK("gpu.cleanMask", "gpua", true, false, "Boat Mask on Demand", "Clears the picture that keeps water out of boats only after a boat was drawn."),
+    RENDER_SORT_RADIX("render.sortRadix", "gpua", true, false, "Fast See-through Sorting", "Sorts large see-through buffers in one linear pass, in the same order."),
+
+    GPU_STOPS("gpu.stops", "gpub", true, false, "Fewer Vulkan Stops", "Vulkan: waits for the graphics card only before a command that needs it."),
+    GPU_NO_MARKERS("gpu.noMarkers", "gpub", true, false, "No Vulkan Markers", "Vulkan: leaves out progress notes that only a driver crash report reads."),
+    GPU_SPARE_IMAGES("gpu.spareImages", "gpub", true, false, "Spare Vulkan Images", "Vulkan without VSync: two more pictures to draw into, so the game waits less for the screen."),
+
+    RENDER_CLOUDS("render.clouds", "frame", true, false, "Clouds Ahead of Time", "Prepares the next cloud list on another processor core."),
+    FRAME_LESS_GARBAGE("frame.lessGarbage", "frame", true, false, "Less Repeated Work", "Work the game repeats for the same answer in one frame is done once."),
+    RENDER_WEATHER_CACHE("render.weatherCache", "frame", true, false, "Weather Once per Tick", "Reads the weather around you once per game tick and skips rain outside the picture.");
 
     /** Group names in page order, each with the heading it gets in Performance; a group is also a mixin config and a package. */
     static final Map<String, String> GROUPS = orderedGroups();
@@ -222,6 +247,13 @@ public enum SpeedFeature {
         groups.put("wga", "New terrain: shape");
         groups.put("wgb", "New terrain: loading");
         groups.put("chunks", "Chunks");
+        groups.put("enta", "Drawing: models and items");
+        groups.put("gui", "Drawing: HUD and menus");
+        groups.put("text", "Text");
+        groups.put("part", "Particles");
+        groups.put("gpua", "Graphics card: OpenGL");
+        groups.put("gpub", "Graphics card: Vulkan");
+        groups.put("frame", "Every frame");
         return java.util.Collections.unmodifiableMap(groups);
     }
 }
