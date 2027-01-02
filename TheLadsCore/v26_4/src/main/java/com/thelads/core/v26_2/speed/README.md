@@ -12,7 +12,7 @@ Never paste or translate his files line by line.
 | Mixins | `speed/<group>/mixin/`, listed in `"client"` of `theladscore.v26_4.speed.<group>.mixins.json` |
 | Minecraft-free logic and its tests | `common`, `com.thelads.core.perf.speed.<group>` |
 
-Groups: `ui join quit mema memb boot pacing` (phase 1), `sima simb tick light wga wgb chunks` (phase 2). Only touch your own group's folders and its one mixin config. `SpeedFeature`,
+Groups: `ui join quit mema memb boot pacing` (phase 1), `sima simb tick light wga wgb chunks` (phase 2), `enta entb gui text part gpua gpub frame` (phase 3). Only touch your own group's folders and its one mixin config. `SpeedFeature`,
 `SpeedMixinPlugin`, `fabric.mod.json` and the settings page are finished: every feature is already registered there.
 Nothing but mixins (and their accessors) in the `mixin` package; helper classes there crash when loaded.
 

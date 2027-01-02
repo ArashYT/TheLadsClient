@@ -1,0 +1,9 @@
+{
+  "required": false,
+  "package": "com.thelads.core.v26_2.speed.part.mixin",
+  "plugin": "com.thelads.core.v26_2.speed.SpeedMixinPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [],
+  "mixins": [],
+  "injectors": { "defaultRequire": 0 }
+}

@@ -101,7 +101,7 @@ S7. [x] Pacing group -> done; metronome/anti-lag/fence left to Lads FrameCap/Fra
 S8. [x] Build green (26.4 jar + tests), in-game sweep with features on, beside Sodium/Iris, and with the real Antimatter jar (ours off) -> green; sweeps 1904+ passed 0 failed on, off, bare, beside Sodium, with real Antimatter (ours off)
 S9. [x] Measure: boot / join / memory / fps before vs after vs real Antimatter -> heap after GC 448 MB on, 521 off, 434 real Antimatter; boot and join inside noise; fps capped at 60
 S10. [x] Release: version, note with credit + media, CI, publish, bot post, dev launcher to Legion + arash-pc -> 1.18.0 published 2027-01-02 01:23 UTC, bot posted, dev launcher jars on both PCs
-## Phase 2 (simulation, tick, light, worldgen, chunks)  [ ] next update
+## Phase 2 (simulation, tick, light, worldgen, chunks)  [x] 1.19.0
 - [x] P2-0 scaffold: 29 switches, 7 groups (sima simb tick light wga wgb chunks), mixin configs
 - [x] P2-1 sima: chunkAccess, brain, poi, entityQuery, sectionIndex (entityFluid: vanilla 26.4 already does it; spawnStart: needs access widener, tiny gain)
 - [x] P2-2 simb: beDispatch, chunkTick, sectionMask, collide, fluidSpread, recipes
@@ -117,4 +117,19 @@ S10. [x] Release: version, note with credit + media, CI, publish, bot post, dev 
 - [x] P2-12 release: 1.19.0 published 2027-01-02 03:37 UTC (CI run 53241051536 green, signed, bot posted to #changelog, dev launcher jars on both PCs, QA folders cleaned)
 - skipped on purpose: tick.packets (changes packet timing, anti-ban), his default-off ones (eagerSave, tickRest, parallelSteps, densityReuse, light.remesh, registryLookups), NeoForge-only (hopper, events.*), probes (sim.stats, light.probe); layerBits/ownChanges move to phase 4
 ## Phase 3 (entity, GUI, text, particle, GPU)  [ ] next update
+- [x] P3-0 scaffold: 23 switches, 8 groups (enta entb gui text part gpua gpub frame), mixin configs
+- [ ] P3-1 enta: modelFast, quadFast, itemLists, movingBlocks
+- [ ] P3-2 entb: entityCull, crowd
+- [ ] P3-3 gui: atlas, spriteBatch, vignetteSkip, mapAtlas
+- [ ] P3-4 text: layout
+- [ ] P3-5 part: particleFast, collide, light
+- [ ] P3-6 gpua: gl.lean, cleanMask, sortRadix
+- [ ] P3-7 gpub: stops, noMarkers, spareImages
+- [ ] P3-8 frame: clouds, lessGarbage, sound.listener, tickSpread, weatherCache
+- [ ] P3-9 build green on Legion (speed tests + :v26_4 build; all versions before the tag)
+- [ ] P3-10 review (Claude + Gemini), fixes
+- [ ] P3-11 QA: sweep with rivals removed (all hooks applied, no MISS), shipped mod set, Antimatter run off, picture compare on/off
+- [ ] P3-12 measure: uncapped fps scene on/off/shipped
+- [ ] P3-13 release: note + media + credit, bot post, dev launcher both PCs, cleanup, memory
+- not in his public source (names only): samebytes, rendercore, skycolor, windowclear, tagbatch, blur, oled*; animTex: Lads has its own
 ## Phase 4 (terrain renderer, then Sodium/Iris become fallback)  [ ] next update
