@@ -2884,5 +2884,35 @@
     "sounds": [
       "theladscore:killbanner/prime-kill-5"
     ]
+  },
+  "amethyst-bloom_kill_1": {
+    "category": "player",
+    "sounds": [
+      "theladscore:killbanner/amethyst-bloom-kill-1"
+    ]
+  },
+  "amethyst-bloom_kill_2": {
+    "category": "player",
+    "sounds": [
+      "theladscore:killbanner/amethyst-bloom-kill-2"
+    ]
+  },
+  "amethyst-bloom_kill_3": {
+    "category": "player",
+    "sounds": [
+      "theladscore:killbanner/amethyst-bloom-kill-3"
+    ]
+  },
+  "amethyst-bloom_kill_4": {
+    "category": "player",
+    "sounds": [
+      "theladscore:killbanner/amethyst-bloom-kill-4"
+    ]
+  },
+  "amethyst-bloom_kill_5": {
+    "category": "player",
+    "sounds": [
+      "theladscore:killbanner/amethyst-bloom-kill-5"
+    ]
   }
 }

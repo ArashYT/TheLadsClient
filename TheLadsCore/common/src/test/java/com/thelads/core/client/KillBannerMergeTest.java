@@ -19,7 +19,7 @@ class KillBannerMergeTest {
         assertNull(KillBannerStyle.ION.mergedInto());
         assertFalse(KillBannerStyle.shown().contains(KillBannerStyle.IONEP5), "not offered");
         assertTrue(KillBannerStyle.shown().contains(KillBannerStyle.ION));
-        assertEquals(KillBannerStyle.values().length - 30, KillBannerStyle.shown().size(), "30 folded away");
+        assertEquals(KillBannerStyle.listed().length - 30, KillBannerStyle.shown().size(), "30 folded away");
         var pick = KillBannerModule.pick(KillBannerStyle.IONEP5, 2, KillBannerStyle.IONEP5);
         assertSame(KillBannerStyle.ION, pick.style());
         assertEquals(3, pick.variant(), "Ion EP 5 variant 2 is Ion's variant 3");
