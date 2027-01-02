@@ -118,16 +118,16 @@ S10. [x] Release: version, note with credit + media, CI, publish, bot post, dev 
 - skipped on purpose: tick.packets (changes packet timing, anti-ban), his default-off ones (eagerSave, tickRest, parallelSteps, densityReuse, light.remesh, registryLookups), NeoForge-only (hopper, events.*), probes (sim.stats, light.probe); layerBits/ownChanges move to phase 4
 ## Phase 3 (entity, GUI, text, particle, GPU)  [ ] next update
 - [x] P3-0 scaffold: 23 switches, 8 groups (enta entb gui text part gpua gpub frame), mixin configs
-- [ ] P3-1 enta: modelFast written, not built (off next to Sodium); quadFast (no public source), itemLists (would bypass our item culling), movingBlocks (Fabric API replaces the call) left out, switches removed
+- [x] P3-1 enta: modelFast written + built (off next to Sodium); quadFast (no public source), itemLists (would bypass our item culling), movingBlocks (Fabric API replaces the call) left out, switches removed
 - [x] P3-2 entb: left out (entityCull = Lads embedded culler already; crowd unsafe next to our entity mixins, his own build closes it next to other mods); switches + group removed
-- [ ] P3-3 gui: written, not built (spriteBatch + atlas partial, vignetteSkip full; mapAtlas left out = embedded ImmediatelyFast + Lads map frames already, switch removed)
-- [ ] P3-4 text: layout
-- [ ] P3-5 part: particleFast, collide, light
-- [ ] P3-6 gpua: gl.lean, cleanMask, sortRadix
-- [ ] P3-7 gpub: stops, noMarkers, spareImages
-- [ ] P3-8 frame: clouds, lessGarbage, sound.listener, tickSpread, weatherCache
-- [ ] P3-9 build green on Legion (speed tests + :v26_4 build; all versions before the tag)
-- [ ] P3-10 review (Claude + Gemini), fixes
+- [x] P3-3 gui: written + built (spriteBatch + atlas partial, vignetteSkip full; mapAtlas left out = embedded ImmediatelyFast + Lads map frames already, switch removed)
+- [x] P3-4 text: layout (vertex cache left out)
+- [x] P3-5 part: particleFast, collide, light
+- [x] P3-6 gpua: gl.lean, cleanMask, sortRadix
+- [x] P3-7 gpub: stops, noMarkers, spareImages
+- [x] P3-8 frame: clouds, lessGarbage, weatherCache (sound.listener, tickSpread left out, switches removed)
+- [x] P3-9 build green on Legion da249916e (speed tests + :v26_4 build; all versions before the tag)
+- [x] P3-10 review (2 Claude + Gemini), fixes in da249916e
 - [ ] P3-11 QA: sweep with rivals removed (all hooks applied, no MISS), shipped mod set, Antimatter run off, picture compare on/off
 - [ ] P3-12 measure: uncapped fps scene on/off/shipped
 - [ ] P3-13 release: note + media + credit, bot post, dev launcher both PCs, cleanup, memory
