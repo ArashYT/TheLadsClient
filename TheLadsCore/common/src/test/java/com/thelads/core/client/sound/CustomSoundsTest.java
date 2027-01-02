@@ -166,7 +166,7 @@ class CustomSoundsTest {
     @Test
     void killBannerYourSoundsKeepSavedChoicesAndFallBackToTheChime() {
         KillBannerModule module = new KillBannerModule();
-        assertEquals(KillBannerStyle.values().length, module.customSound.getChoices().length, "Custom Sound's saved indexes do not move");
+        assertEquals(KillBannerStyle.listed().length, module.customSound.getChoices().length, "Custom Sound's saved indexes do not move");
         module.bannerStyle.setIndex(KillBannerModule.CUSTOM);
         assertFalse(module.chosen().ownSounds());
         module.ownSounds.set(true);

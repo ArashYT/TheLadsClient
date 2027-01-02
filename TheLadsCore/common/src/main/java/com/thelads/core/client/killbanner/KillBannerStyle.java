@@ -105,7 +105,9 @@ public enum KillBannerStyle {
     POPMONZ_CAPYBARA("popmonz-capybara", "POPMONZ - CAPYBARA", Type.COMPOSITE, 0f, 0f, 82.5f, -35.0f, 38f, 94.5f, false, true, true, true, true, 5, 0, 0, null, new String[] {"DEFAULT", "VARIANT 1"}, null),
     POPMONZ_CAT("popmonz-cat", "POPMONZ - CAT", Type.COMPOSITE, 0f, 0f, 82.5f, -20.0f, 38f, 94.5f, false, true, true, true, true, 5, 0, 0, null, new String[] {"DEFAULT", "VARIANT 1"}, null),
     POPMONZ_SQUID("popmonz-squid", "POPMONZ - SQUID", Type.COMPOSITE, 0f, 0f, 82.5f, -25.0f, 38f, 94.5f, false, true, true, true, true, 5, 0, 0, null, new String[] {"DEFAULT", "VARIANT 1"}, null),
-    PRIME_V26("prime-v26", "PRIME, V26", Type.COMPOSITE, 0f, 0f, 72.5f, -17.0f, 38f, 84.5f, false, true, true, true, true, 5, 0, 0, null, new String[] {"DEFAULT", "VARIANT 1", "VARIANT 2", "VARIANT 3"}, null);
+    PRIME_V26("prime-v26", "PRIME, V26", Type.COMPOSITE, 0f, 0f, 72.5f, -17.0f, 38f, 84.5f, false, true, true, true, true, 5, 0, 0, null, new String[] {"DEFAULT", "VARIANT 1", "VARIANT 2", "VARIANT 3"}, null),
+    /** Ours (tools/killbanner-bloom/make.py). It belongs to an item ({@link #itemOnly}): keep it last, after every offered skin. */
+    AMETHYST_BLOOM("amethyst-bloom", "Amethyst Bloom", Type.COMPOSITE, 0f, 0f, 72.0f, 0.0f, 38f, 84.0f, false, true, true, true, true, 5, 0, 0, null, new String[] {"Default"}, null);
 
     public enum Type {
         ANIMATED_STRIP,
@@ -243,12 +245,22 @@ public enum KillBannerStyle {
         return all[Math.max(0, Math.min(all.length - 1, variant))];
     }
 
-    /** True for a skin folded into another: it stays for saved configs but is not offered. */
-    public boolean hidden() {
-        return MERGED.containsKey(id);
+    /** A skin an item brings with it ({@code KillBannerModule.overrideSkinId}): never in the lists, never picked at random. */
+    public boolean itemOnly() {
+        return this == AMETHYST_BLOOM;
     }
 
-    /** The skins offered to choose from: every one not folded into another. */
+    /** True for a skin folded into another (it stays for saved configs) or an item's: it is not offered. */
+    public boolean hidden() {
+        return MERGED.containsKey(id) || itemOnly();
+    }
+
+    /** The skins the saved dropdown indexes count, folded ones included: every one but the items'. */
+    public static KillBannerStyle[] listed() {
+        return java.util.Arrays.stream(values()).filter(s -> !s.itemOnly()).toArray(KillBannerStyle[]::new);
+    }
+
+    /** The skins offered to choose from: every one not hidden. */
     public static java.util.List<KillBannerStyle> shown() {
         java.util.List<KillBannerStyle> out = new java.util.ArrayList<>();
         for (KillBannerStyle s : values()) if (!s.hidden()) out.add(s);

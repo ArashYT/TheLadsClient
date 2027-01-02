@@ -20,13 +20,26 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.Supplier;
 
 public class KillBannerModule extends Module {
     public static final int BASE = 0, REAVER = 1, ROGUE = 2, CUSTOM = 3;
     public static final int RANDOM_OFF = 0, RANDOM_VARIANT = 1, RANDOM_SKIN = 2, RANDOM_CHOSEN = 3, RANDOM_PER_LIFE = 4, RANDOM_PER_LIFE_CHOSEN = 5;
 
+    /** For other mods: the id of the skin every kill uses right now (an item's skin), or null for the player's own choice. */
+    public static volatile Supplier<String> overrideSkinId = () -> null;
+
+    private static Pick override() {
+        try {
+            KillBannerStyle style = KillBannerStyle.byId(overrideSkinId.get());
+            return style == null ? null : new Pick(style, 0, style);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
     private static String[] createStyleChoices() {
-        KillBannerStyle[] styles = KillBannerStyle.values();
+        KillBannerStyle[] styles = KillBannerStyle.listed();
         String[] choices = new String[styles.length + 1];
         choices[0] = "Base";
         choices[1] = "Reaver";
@@ -39,7 +52,7 @@ public class KillBannerModule extends Module {
     }
 
     private static String[] createCustomChoices() {
-        KillBannerStyle[] styles = KillBannerStyle.values();
+        KillBannerStyle[] styles = KillBannerStyle.listed();
         String[] choices = new String[styles.length];
         choices[0] = "Base";
         choices[1] = "Reaver";
@@ -193,7 +206,7 @@ public class KillBannerModule extends Module {
         if (style == KillBannerStyle.DEFAULT) return BASE;
         if (style == KillBannerStyle.REAVER) return REAVER;
         if (style == KillBannerStyle.ROGUE) return ROGUE;
-        KillBannerStyle[] all = KillBannerStyle.values();
+        KillBannerStyle[] all = KillBannerStyle.listed();
         for (int i = 3; i < all.length; i++) {
             if (all[i] == style) return i + 1;
         }
@@ -265,6 +278,8 @@ public class KillBannerModule extends Module {
 
     /** The banner as set, without randomizing. */
     public Pick chosen() {
+        Pick override = override();
+        if (override != null) return override;
         if (packRotates()) return packSkin(System.nanoTime());
         int index = bannerStyle.getIndex();
         KillBannerStyle style = index == CUSTOM ? visualOrSoundSkin(customVisual.getIndex()) : skin(index);
@@ -325,6 +340,8 @@ public class KillBannerModule extends Module {
             resetStreak();
         }
         lastKillAt = now;
+        Pick override = override();
+        if (override != null) return override;
         if (packRotates()) return packSkin(now);
         int mode = randomize.getIndex();
         if (mode == RANDOM_PER_LIFE) {
