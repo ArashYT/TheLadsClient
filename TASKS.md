@@ -91,13 +91,13 @@ W5. [ ] Merge, release + note with media, dev launcher to arash-legion + arash-p
 Owner rules: own code following vancevoj's methods (credit: Performance screen + patch notes + notices), one update per phase, Sodium/Iris stay until phase 4, no Distant Land / frame generation / upscaling / capes / tab star / bench upload, pure speed only. Real Antimatter jar present -> every Lads Speed feature stands down. 26.4 / 26.4.1 first. Source clone: C:\LadsTmp\am2\s264.
 ## Phase 1 (boot, memory, join/quit, pacing, UI)
 S0. [x] Scaffold: feature registry, mixin plugin (off beside Antimatter / rival mod / kill switch), Performance screen credit + switches, notices
-S1. [ ] UI group (snappy menus, boot fade, screenshot work, prewarm, join prefetch, instant keys gated)
-S2. [ ] Join group (fast exit gated, first view, quick login, section buffers, advancements, stronghold rings, key pair, biome tree, template cache)
-S3. [ ] Quit group (quit guard, quit unload, left world)
-S4. [ ] Memory A (ids, shapes, states, models, multipart, model keys/predicates/resolve once)
-S5. [ ] Memory B (fixers, container locks, entity model cubes, glyphs, waiting ticks, dfu, templates, probe)
-S6. [ ] Boot group (mixin fast/fixed, font prep, stitch fast, shape memo, grid union, shape once, need time, shader cache, G1 room)
-S7. [ ] Pacing group (exact clock, metronome, governor, thread hygiene, poll wide, sound listener, tick spread, mouse resample gated)
+S1. [x] UI group -> done; forced overlay fade removed in review (server pack timing stays vanilla), prewarm + instant keys gated
+S2. [x] Join group -> done; section buffers skipped (no gain found), first view steps aside for Sodium
+S3. [x] Quit group -> done; guard never halts while save work is seen (own design, no public source)
+S4. [x] Memory A -> done; multipart, model keys, model predicates dropped (vanilla 26.4 already does them)
+S5. [x] Memory B -> done; dfu skipped (stub only in his source)
+S6. [x] Boot group -> done; mixin fast/fixed, need time, atlas cache not in his public source
+S7. [x] Pacing group -> done; metronome/anti-lag/fence left to Lads FrameCap/FramePacer, present lock + poll wide not in his public source
 S8. [ ] Build green (26.4 jar + tests), in-game sweep with features on, beside Sodium/Iris, and with the real Antimatter jar (ours off)
 S9. [ ] Measure: boot / join / memory / fps before vs after vs real Antimatter
 S10. [ ] Release: version, note with credit + media, CI, publish, bot post, dev launcher to Legion + arash-pc
