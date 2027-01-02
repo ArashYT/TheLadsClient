@@ -67,15 +67,13 @@ public enum SpeedFeature {
     PACING_MOUSE_LATE("pacing.mouseLate", "pacing", true, true, "Late Mouse Read", "Reads the mouse once more right before the view is drawn."),
 
     SIM_CHUNK_ACCESS("sim.chunkAccess", "sima", true, false, "Last Chunk Kept", "A world remembers the chunk it read last, so the next block read there is quicker."),
-    SIM_ENTITY_FLUID("sim.entityFluid", "sima", true, false, "Skip Dry Water Checks", "Mobs and items are not checked for water and lava where there is none."),
     SIM_BRAIN("sim.brain", "sima", true, false, "Flat Mob Brains", "Villagers and other thinking mobs go through their tasks as plain lists."),
-    SIM_SPAWN_START("sim.spawnStart", "sima", true, false, "Quick Spawn Rejects", "A mob spawn that starts inside solid ground ends before the block is read."),
     SIM_POI("sim.poi", "sima", true, false, "Focused Bed Search", "Villagers and portals search only the heights of a chunk that hold beds, job sites or portals."),
     SIM_ENTITY_QUERY("sim.entityQuery", "sima", true, false, "Direct Entity Search", "Searches for the entities in a box without making helper objects."),
-    SIM_SECTION_INDEX("sim.sectionIndex", "sima", true, false, "Entity Search Shortcuts", "Skips a search where no entity of the wanted kind has been."),
+    SIM_SECTION_INDEX("sim.sectionIndex", "sima", true, false, "Sorted Entity Sections", "Keeps sorted lists of the entity sections that are searched again and again."),
 
     SIM_BE_DISPATCH("sim.beDispatch", "simb", true, false, "Chest and Furnace Ticks", "Asks once for a chunk, not once for every chest and furnace in it, whether it runs."),
-    SIM_CHUNK_TICK("sim.chunkTick", "simb", true, false, "Ticking Chunk List", "Keeps a list of the chunks that run, instead of checking every loaded chunk each tick."),
+    SIM_CHUNK_TICK("sim.chunkTick", "simb", true, false, "Random Tick Picks", "Picks the spots for random ticks, like crop growth, without making an object for each one."),
     SIM_SECTION_MASK("sim.sectionMask", "simb", true, false, "Block Reach Map", "Knows where blocks reach out of their cell or react to touch, and skips the rest."),
     SIM_COLLIDE("sim.collide", "simb", true, false, "Fast Full-Block Collisions", "Works out collisions with full blocks by plain arithmetic."),
     SIM_FLUID_SPREAD("sim.fluidSpread", "simb", true, false, "Lean Water Flow", "Water and lava first check where they can flow, then work out the rest."),
@@ -88,13 +86,11 @@ public enum SpeedFeature {
     LIGHT_ENGINE_BLOCK("light.engineBlock", "light", true, false, "Fast Block Light", "Works out torch light with the game's own rules on a table of the touched chunks. Same light."),
     LIGHT_ENGINE_SKY("light.engineSky", "light", true, false, "Fast Sky Light", "Works out sky light the same way. Same light."),
     LIGHT_ENGINE_REMESH("light.engineRemesh", "light", true, false, "Fewer Light Rebuilds", "Rebuilds only the chunk parts whose light really changed."),
-    LIGHT_ENGINE_CLIENT("light.engineClient", "light", true, false, "Light off the Frame", "Gives light work one millisecond per frame and finishes the rest in the background."),
     LIGHT_SNAPSHOTS("light.snapshots", "light", true, false, "Light Maps without Copies", "Publishes new light without copying the whole light map."),
     LIGHT_PACKET_MARKS("light.packetMarks", "light", true, false, "Single Light Marks", "Marks each chunk part once for every light update from the server."),
 
-    WORLDGEN_DENSITY("worldgen.density", "wga", true, false, "Ground Heights Only", "Works out where the ground is only at the heights that need it."),
+    WORLDGEN_DENSITY("worldgen.density", "wga", true, false, "Terrain Noise in Boxes", "Works out the noise of new terrain a box at a time, with the per-height work done once."),
     WORLDGEN_SURFACE("worldgen.surface", "wga", true, false, "Surface in Stretches", "Chooses the block once for a stretch of a column instead of once per block."),
-    WORLDGEN_LEAN("worldgen.lean", "wga", true, false, "Lean Terrain Rules", "Goes through the terrain rules without making an object per block."),
     WORLDGEN_BIOMES("worldgen.biomes", "wga", true, false, "Biome Columns", "Searches the biome once per column above the ground."),
     WORLDGEN_AQUIFER("worldgen.aquifer", "wga", true, false, "Water Pocket Lookup", "Looks up nearby underground water once per grid cell instead of once per block."),
 
@@ -103,10 +99,8 @@ public enum SpeedFeature {
     WORLDGEN_MORE("worldgen.moreAtOnce", "wgb", true, false, "More Chunks at Once", "Loads up to 16 new chunks at once instead of 4, nearest first."),
 
     CHUNKS_PALETTE_READS("chunks.paletteReads", "chunks", true, false, "Direct Block Reads", "Reads blocks straight from a chunk's storage, with a fast path for the common layouts."),
-    CHUNKS_READY("chunks.ready", "chunks", true, false, "Chunks Unpacked Early", "Unpacks chunks from the server on the network thread, so the frame only puts them in place."),
     CHUNKS_CLIENT_INDEX("chunks.clientIndex", "chunks", true, false, "Quick Chunk Slots", "Finds a chunk's slot with one multiplication."),
-    CHUNKS_PACK_FAST("chunks.packFast", "chunks", true, false, "Fast Chunk Saving", "Packs a chunk for saving through one small table instead of new ones per part."),
-    CHUNKS_PACE("chunks.pace", "chunks", true, false, "Chunks over Frames", "Puts chunks that arrive together in place over the next few frames, within 20 ms.");
+    CHUNKS_PACK_FAST("chunks.packFast", "chunks", true, false, "Fast Chunk Saving", "Packs a chunk for saving through one small table instead of new ones per part.");
 
     /** Group names in page order, each with the heading it gets in Performance; a group is also a mixin config and a package. */
     static final Map<String, String> GROUPS = orderedGroups();

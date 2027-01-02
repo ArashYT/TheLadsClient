@@ -4,7 +4,27 @@
   "plugin": "com.thelads.core.v26_2.speed.SpeedMixinPlugin",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "BrainPlanMixin",
+    "ClassInstanceMultiMapAccessor",
+    "EnchantmentTickMixin",
+    "EntitySectionQueryMixin",
+    "EntitySectionStorageIndexMixin",
+    "EntitySectionStorageWalkMixin",
+    "GateBehaviorLoopMixin",
+    "GoalSelectorFlagsMixin",
+    "LevelRecentChunkMixin",
+    "LivingEntityEquipmentAccessor",
+    "MoveToBlockGoalReachMixin",
+    "PoiManagerColumnsMixin",
+    "RemoveBlockGoalAccessor",
+    "SectionStorageInvoker",
+    "SectionStoragePutMixin",
+    "ServerChunkCacheAccessMixin",
+    "ShufflingListAccessor",
+    "TicketStorageRemovalsMixin"
   ],
   "mixins": [],
-  "injectors": { "defaultRequire": 0 }
+  "injectors": {
+    "defaultRequire": 0
+  }
 }

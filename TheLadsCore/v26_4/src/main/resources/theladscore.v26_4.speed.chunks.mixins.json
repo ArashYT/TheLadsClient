@@ -4,6 +4,9 @@
   "plugin": "com.thelads.core.v26_2.speed.SpeedMixinPlugin",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "ClientChunkSlotMixin",
+    "PaletteReadMixin",
+    "SectionPackMixin"
   ],
   "mixins": [],
   "injectors": { "defaultRequire": 0 }

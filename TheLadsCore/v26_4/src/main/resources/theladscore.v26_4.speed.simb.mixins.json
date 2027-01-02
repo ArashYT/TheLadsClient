@@ -4,6 +4,19 @@
   "plugin": "com.thelads.core.v26_2.speed.SpeedMixinPlugin",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "BlockEntityRoundMixin",
+    "ChunkRunsMixin",
+    "EntityCollideMixin",
+    "EntityInsideMixin",
+    "EpochChunkHolderMixin",
+    "EpochEntityLoadMixin",
+    "EpochSimulationMixin",
+    "FlowMixin",
+    "RandomTicksMixin",
+    "ReachMarkMixin",
+    "RecipeMapMixin",
+    "SpotDiceAccessor",
+    "TagEpochMixin"
   ],
   "mixins": [],
   "injectors": { "defaultRequire": 0 }

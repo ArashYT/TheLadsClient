@@ -4,6 +4,12 @@
   "plugin": "com.thelads.core.v26_2.speed.SpeedMixinPlugin",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "AquiferNearestMixin",
+    "ColumnBiomesMixin",
+    "PerlinBoxMixin",
+    "SmearedBoxMixin",
+    "TerrainStretchMixin",
+    "VeinDensityAccess"
   ],
   "mixins": [],
   "injectors": { "defaultRequire": 0 }
