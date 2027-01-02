@@ -133,3 +133,20 @@ S10. [x] Release: version, note with credit + media, CI, publish, bot post, dev 
 - [x] P3-13 release: 1.20.0 published 2027-01-02 05:58 UTC, bot posted, dev launcher both PCs, cleanup, memory
 - not in his public source (names only): samebytes, rendercore, skycolor, windowclear, tagbatch, blur, oled*; animTex: Lads has its own
 ## Phase 4 (terrain renderer, then Sodium/Iris become fallback)  [ ] next update
+
+# FPS +20 % (chat tb2e1bb7d, 2027-01-02) - plan: docs/research/fps20-2027-01/PLAN.md, rig: RIG.md
+Goal: >= +20 % fps on 26.4.1, same graphics settings, same things on screen (culling of unseen allowed), every function still working, checkpoints `fps20-cpN`.
+- [ ] F0-1 `bench` verb (QaBench stats + QaBench26 scenes + frame mixin + world build), unit test
+- [ ] F0-2 harness: player JVM flags on 26.4, rig script (hidden start, fresh world copy, interleaved variants), report
+- [ ] F0-3 Legion rig folder, build, test world built + zipped, noise check (3 runs, spread < 3 %)
+- [ ] F0-4 baseline B0 (1.20.0 main) + 1.17.65 reference, all 8 scenes, uncapped + 144
+- [ ] F1 function snapshot on B0 (sweep, probes, screenshots) + gap checks (HUD modules, visual, input, culling)
+- [ ] F2 JFR attribution: Fabric events per listener, extractPlayerState, allocation sites
+- [ ] F3 Xaero: bit-array reuse, minimap redraw cap
+- [ ] F4 own hooks: boxing WrapOperations, PlayerInfo skin objects, HUD loops, capture lambdas, font cache, ChatHeads
+- [ ] F5 culling of unseen: players in occlusion culling, block entities, particles, capes/wearables
+- [ ] F6 allocation / GC, FerriteCore, ScalableLux bump
+- [ ] F7 pacing / Reflex default
+- [ ] F8 Lads Speed parts 1-3 measured on/off (their P3-12), phase 4 left to chat t9be350a8
+- [ ] F9 launcher: start-up + idle findings (Gemini list)
+- [ ] F10 function pass after, ports to other versions, release + note + media, dev launcher both PCs, clean-up, memory
