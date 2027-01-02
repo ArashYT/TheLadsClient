@@ -30,7 +30,7 @@ abstract class GuiPieceReuseMixin {
         GuiPipeline pipeline, TextureSetup textures, Matrix3x2f pose, int x0, int y0, int x1, int y1,
         float u0, float u1, float v0, float v1, int color, ScreenRectangle scissor, Operation<BlitRenderState> original
     ) {
-        boolean on = SpeedFeature.GUI_SPRITE_BATCH.on();
+        boolean on = SpeedFeature.GUI_SPRITE_BATCH.on() && com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread();
         if (on) {
             try {
                 BlitRenderState kept = KeptPieces.picture(pipeline, textures, pose, x0, y0, x1, y1, u0, u1, v0, v1, color, scissor);
@@ -41,7 +41,13 @@ abstract class GuiPieceReuseMixin {
             }
         }
         BlitRenderState made = original.call(pipeline, textures, pose, x0, y0, x1, y1, u0, u1, v0, v1, color, scissor);
-        if (on) KeptPieces.keep(made);
+        if (on) {
+            try {
+                KeptPieces.keep(made);
+            } catch (Throwable t) {
+                SpeedFeature.fail(SpeedFeature.GUI_SPRITE_BATCH, t);
+            }
+        }
         return made;
     }
 
@@ -52,7 +58,7 @@ abstract class GuiPieceReuseMixin {
         GuiPipeline pipeline, TextureSetup textures, Matrix3x2fc pose, int x0, int y0, int x1, int y1,
         int top, int bottom, ScreenRectangle scissor, Operation<ColoredRectangleRenderState> original
     ) {
-        boolean on = SpeedFeature.GUI_SPRITE_BATCH.on();
+        boolean on = SpeedFeature.GUI_SPRITE_BATCH.on() && com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread();
         if (on) {
             try {
                 ColoredRectangleRenderState kept = KeptPieces.rectangle(pipeline, textures, pose, x0, y0, x1, y1, top, bottom, scissor);
@@ -63,7 +69,13 @@ abstract class GuiPieceReuseMixin {
             }
         }
         ColoredRectangleRenderState made = original.call(pipeline, textures, pose, x0, y0, x1, y1, top, bottom, scissor);
-        if (on) KeptPieces.keep(made);
+        if (on) {
+            try {
+                KeptPieces.keep(made);
+            } catch (Throwable t) {
+                SpeedFeature.fail(SpeedFeature.GUI_SPRITE_BATCH, t);
+            }
+        }
         return made;
     }
 }

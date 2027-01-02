@@ -32,7 +32,7 @@ public final class CleanMask {
         if (texture == null || texture.getFormat() != GpuFormat.R32_FLOAT) return false;
         if (!SpeedFeature.GPU_CLEAN_MASK.on()) return false;
         try {
-            if (IRIS && net.irisshaders.iris.api.v0.IrisApi.getInstance().isShaderPackInUse()) {
+            if (shaderPackOn()) {
                 clean = NONE;
                 return false;
             }
@@ -47,8 +47,21 @@ public final class CleanMask {
     /** The game just cleared {@code texture} as a whole. */
     public static void cleared(GpuTexture texture, Vector4fc clearColor) {
         if (texture == null || texture.getFormat() != GpuFormat.R32_FLOAT) return;
-        color.set(clearColor);
-        clean = new WeakReference<>(texture);
+        try {
+            if (shaderPackOn()) { // a pack may draw into the mask without telling us
+                clean = NONE;
+                return;
+            }
+            color.set(clearColor);
+            clean = new WeakReference<>(texture);
+        } catch (Throwable t) {
+            clean = NONE;
+            SpeedFeature.fail(SpeedFeature.GPU_CLEAN_MASK, t);
+        }
+    }
+
+    private static boolean shaderPackOn() {
+        return IRIS && net.irisshaders.iris.api.v0.IrisApi.getInstance().isShaderPackInUse();
     }
 
     /** A clear or copy is about to write into {@code texture}. */

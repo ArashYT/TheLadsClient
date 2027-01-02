@@ -25,8 +25,12 @@ public abstract class VertexArraySeparateMixin {
     @WrapOperation(method = "bind", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/ARBVertexAttribBinding;glBindVertexBuffer(IIJI)V"))
     private void lads$speed$gpua$attachOnce(int slot, int handle, long offset, int stride, Operation<Void> original,
             @Local(argsOnly = true) GpuBufferSlice[] vertexBuffers) {
-        if (lads$speed$gpua$attached == null) {
-            lads$speed$gpua$attached = new GpuBuffer[vertexBuffers.length];
+        if (slot < 0 || slot >= vertexBuffers.length) {
+            original.call(slot, handle, offset, stride);
+            return;
+        }
+        if (lads$speed$gpua$attached == null || lads$speed$gpua$attached.length < vertexBuffers.length) {
+            lads$speed$gpua$attached = new GpuBuffer[vertexBuffers.length]; // nothing known about any slot
             lads$speed$gpua$offsets = new long[vertexBuffers.length];
         }
         // 0: the game detaches first on some Mesa drivers, and the attach that follows must then happen

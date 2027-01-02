@@ -59,6 +59,7 @@ public final class WeatherColumns {
     /** Compares the columns the game just put in {@code state} with ours. */
     public static void compare(ClientLevel level, float partial, Vec3 camera, WeatherRenderState state) {
         if (compared >= COMPARED_FRAMES || state.intensity <= 0.0F || PictureMods.replay()) return;
+        if (state.rainColumns.isEmpty() && state.snowColumns.isEmpty()) return; // nothing to compare in a dry biome
         try {
             compared++;
             read(level, camera, state.radius, false);

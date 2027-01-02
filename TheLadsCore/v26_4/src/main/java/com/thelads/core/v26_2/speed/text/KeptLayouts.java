@@ -174,7 +174,7 @@ public final class KeptLayouts {
             if (refused) return false;
             if (next != style) {
                 if (style == null || !next.equals(style)) {
-                    if (next.isObfuscated() || !(next.getFont() instanceof FontDescription.Resource)
+                    if (next.isObfuscated() || next.getHoverEvent() != null || !(next.getFont() instanceof FontDescription.Resource)
                             || !key.number(STYLE) || !key.item(next, styleHash(next))) return refuse();
                 }
                 style = next;

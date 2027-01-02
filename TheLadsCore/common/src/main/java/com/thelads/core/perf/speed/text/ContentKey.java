@@ -68,7 +68,7 @@ public final class ContentKey {
                 || !Arrays.equals(numbers, 0, numberCount, key.numbers, 0, key.numberCount)) return false;
         for (int i = 0; i < itemCount; i++) {
             Object a = items[i], b = key.items[i];
-            if (a != b && !a.equals(b)) return false;
+            if (!java.util.Objects.equals(a, b)) return false;
         }
         return true;
     }

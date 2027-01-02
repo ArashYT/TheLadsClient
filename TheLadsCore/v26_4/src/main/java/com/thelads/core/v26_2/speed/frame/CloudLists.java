@@ -107,7 +107,8 @@ public final class CloudLists {
                     spare.length = spare.faces.position();
                     spare.good = picture.get() == look.picture(); // else a resource reload came in between
                 } catch (Throwable t) {
-                    SpeedFeature.fail(SpeedFeature.RENDER_CLOUDS, t);
+                    // a resource reload swapping the cloud picture under the worker is not a fault
+                    if (picture.get() == look.picture()) SpeedFeature.fail(SpeedFeature.RENDER_CLOUDS, t);
                 } finally {
                     spare.working = false;
                 }
