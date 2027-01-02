@@ -1,7 +1,6 @@
-package com.thelads.core.client;
+package com.thelads.core.config;
 
 import com.thelads.core.client.killbanner.KillBannerStyle;
-import com.thelads.core.config.PackProfile;
 import com.thelads.core.modules.KillBannerModule;
 import java.util.Arrays;
 import org.junit.jupiter.api.AfterEach;
