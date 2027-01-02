@@ -1,0 +1,55 @@
+Read-only audit of `TheLadsLauncher` (no files changed).
+
+### (A) Startup (Main → first window shown)
+
+**1. Cold-start 300 ms blocking named-pipe timeout**
+- Where: `Program.cs:131-136`, `Services/DeepLinkService.cs:154`
+- Cost: Estimate ~300 ms wall-clock stall on every cold start before Avalonia initializes (`ConnectAsync(300)`).
+- Fix: Gate with a per-user `Mutex` (<1 ms); only connect to the pipe when the mutex is already held.
+- Risk: Handle `AbandonedMutexException` and include `LADS_PIPE_TAG` so QA sandboxes stay isolated.
+
+**2. Eager XAML creation of 10 hidden views + global TextBlock hook**
+- Where: `MainWindow.axaml:331,367-371,603,738,741,806`, `Services/LauncherTranslator.cs:88-89`
+- Cost: Estimate ~150–400 ms UI thread + ~25–50 MB RAM constructing all hidden pages and firing `Changed` on every `TextBlock`/`Run`.
+- Fix: Lazily construct secondary views (`Worlds`, `Servers`, `Friends`, `Modpacks`, `Skins`, `PackBrowser`, `ControlsSettings`, `FileEditor`) on first visit.
+- Risk: Startup code touching named page fields (`ExperiencesPage`, `FriendsPage`, `SkinsPage`) needs lazy accessors/null checks.
+
+**3. Synchronous I/O, DPAPI, and Java PATH/Program Files scan in `MainWindow()`**
+- Where: `MainWindow.axaml.cs:180-282,592-602`, `Services/JavaService.cs:250-298`, `Services/AccountExportService.cs:46-64`
+- Cost: Estimate ~100–350 ms blocking UI thread before `Show()` (settings/profile `.bak` copy, DPAPI decrypt, `Thread.Sleep` publish retry, 10+ dir Java scan, duplicate `RefreshState`).
+- Fix: Defer `PopulateJavaSelector`, `LoadProfilesUI`, `RenderAccountsList`, `AccountExportService.Publish`, `ExperiencesPage.RefreshState`, and `ReloadModsInventory` to post-`Opened` async work.
+- Risk: 1–2 frames of placeholder state on Home cards/account chip until async load completes.
+
+### (B) Idle cost (open, hidden, or minimized)
+
+**4. Unpaused 3 s `_friendsTimer` deep-cloning chats on UI thread + permanent WebSocket**
+- Where: `MainWindow.Friends.cs:65-68,79-109`, `Services/FriendsService.cs:97-108,191`
+- Cost: Estimate 20 UI wakeups/min forever (even in tray/minimized), cloning `_friends`/`_chats` every 3 s + 30 s WS keep-alives.
+- Fix: Pause `_friendsTimer` when `OutOfSight`, stop it in `Closed`, and check a version int instead of cloning `Current` every tick.
+- Risk: Running-game `friends.json` badge won't update while hidden (refreshes immediately on restore).
+
+**5. `_statsTimer` never stops when hidden/minimized + UI-thread disk marker scans**
+- Where: `MainWindow.axaml.cs:495-499,885-900,935-936,1443-1488`
+- Cost: Estimate 60 UI wakeups/min open (`Process.Refresh()`), 12/min hidden/minimized + sync marker disk I/O every 30 s; breaks idle sleep.
+- Fix: Stop `_statsTimer` when `OutOfSight` (rely on window/process events) and move `AnyMarkerRunningCached` off the UI thread.
+- Risk: Externally started games won't trigger Efficiency Mode while hidden until window restore.
+
+**6. 15 s `_updateCheckTimer` polling forever for a 10-minute interval**
+- Where: `MainWindow.axaml.cs:454-456`, `AutoUpdater.cs:346-361`
+- Cost: Estimate 4 UI wakeups/min forever (including hidden/minimized) only to return on `UtcNow < _nextCheck`; `AskBeforeInstall` is already `true`.
+- Fix: Increase interval to 10 min or use a background `PeriodicTimer` off the UI thread.
+- Risk: Negligible; `Ready` event and manual check button already handle immediate updates.
+
+**7. 20 fps particle/starfield redraws with O(n²) mesh & per-frame brush allocations**
+- Where: `MainWindow.axaml.cs:502-503,554,1305-1356,6820-6889`, `Controls/StarfieldControl.cs:25-99`
+- Cost: Estimate ~2–6% CPU + 20 fps GPU wakes while open on Home (25 nebula ellipses, 780 pair `Sqrt` checks, 110 stars, new gradient brush/pen per shooting-star frame); every `PointerMoved` resets the 20 s idle stop.
+- Fix: Cache nebulae/shooting-star brush, lower FPS (10–12), and wake on click/wheel/key rather than every mouse-move pixel.
+- Risk: Slightly less fluid background drift; verify shooting-star gradient reuse visually.
+
+**8. Unbounded 60+ Hz `RequestAnimationFrame` spin on idle Skins tab**
+- Where: `Controls/SkinModel3D.cs:120-142`
+- Cost: Estimate 60–144 UI callbacks/s + 15–30 fps software 3D rasterization (~3–8% CPU) indefinitely while active on Skins tab (no idle timeout).
+- Fix: Add a ~15–20 s idle stop and use a `DispatcherTimer` at target FPS when not dragging instead of spinning `RequestAnimationFrame`.
+- Risk: 3D preview stops breathing/auto-rotating while idle until user interacts again.
+
+Files changed: none (read-only audit).
