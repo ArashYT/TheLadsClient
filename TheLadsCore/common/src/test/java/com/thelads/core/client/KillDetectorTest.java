@@ -391,7 +391,7 @@ class KillDetectorTest {
         assertEquals(KillBannerStyle.DEFAULT, KillBannerModule.skin(KillBannerModule.BASE));
         assertEquals(KillBannerStyle.REAVER, KillBannerModule.skin(KillBannerModule.REAVER));
         assertEquals(KillBannerStyle.ROGUE, KillBannerModule.skin(KillBannerModule.ROGUE));
-        for (KillBannerStyle style : KillBannerStyle.values()) {
+        for (KillBannerStyle style : KillBannerStyle.listed()) {
             assertEquals(style, KillBannerModule.skin(KillBannerModule.styleIndexOf(style)), style + " round-trips through its Style index");
             if (style.ordinal() > 2) assertEquals(style.displayName, module.bannerStyle.getChoices()[KillBannerModule.styleIndexOf(style)]);
             assertEquals(style, KillBannerModule.visualOrSoundSkin(style.ordinal()));
