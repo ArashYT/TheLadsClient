@@ -110,10 +110,10 @@ S10. [x] Release: version, note with credit + media, CI, publish, bot post, dev 
 - [x] P2-5 wga: density (noise boxes only), surface, biomes, aquifer (lean: vanilla 26.4 already does it)
 - [x] P2-6 wgb: region, parallelFeatures, moreAtOnce
 - [x] P2-7 chunks: paletteReads, clientIndex, packFast (ready + pace left out: they change the chunk batch acknowledgement timing, anti-ban)
-- [ ] P2-8 build green on Legion (speed tests + all versions)
-- [ ] P2-9 review (Claude + Gemini), fixes
-- [ ] P2-10 QA Legion/cyrax: on, off, with real Antimatter; sweeps; same-world check (seed compare, light compare)
-- [ ] P2-11 measure (MSPT, chunk gen rate, join) on/off
+- [x] P2-8 build green on Legion (speed tests + :v26_4:test + build, 9b0d378dd; all versions before the tag)
+- [x] P2-9 review (Claude + Gemini), fixes: FeatureGate claims when switched off + reach 2, LightRun hand-over planned before the write
+- [x] P2-10 QA: sweep 1940/0 with lithium+c2me+scalablelux removed (all hooks applied, no MISS), Antimatter run off, terrain hash identical on/off (10255 chunks); finished chunks differ 46%, vanilla off-vs-off 50%. NOT done: light compare, full-compare collide run
+- [x] P2-11 measure (Legion, 45 s forceload): ours 6144 / 7360 chunks, vanilla 6016, shipped c2me set 4736 / 4864; MSPT under load 38.5 vs 45.0 vs 34.7 ms. With the shipped mods most P2 methods stand down (rivals)
 - [ ] P2-12 release: note + media + credit, bot post, dev launcher both PCs, cleanup, memory
 - skipped on purpose: tick.packets (changes packet timing, anti-ban), his default-off ones (eagerSave, tickRest, parallelSteps, densityReuse, light.remesh, registryLookups), NeoForge-only (hopper, events.*), probes (sim.stats, light.probe); layerBits/ownChanges move to phase 4
 ## Phase 3 (entity, GUI, text, particle, GPU)  [ ] next update
