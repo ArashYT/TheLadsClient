@@ -85,7 +85,7 @@ W1. [x] Server: Rust `sunflower-wake` service (stop after 2 empty minutes, aslee
 W2. [x] Client 1.21.1: Sunflower server screen shows "asleep", Join opens a waking-up queue screen that starts the server and joins by itself
 W3. [x] Test: service on a spare port with a fake server; client screen in game on a QA PC
 W4. [x] Switch on live (server empty), real stop + wake seen
-W5. [ ] Merge, release + note with media, dev launcher to arash-legion + arash-pc, cleanup, memory
+W5. [x] Merge, release + note with media, dev launcher to arash-legion + arash-pc, cleanup, memory
 
 # Lads Speed: Antimatter methods rebuilt in Lads Core (chat t9be350a8, 2027-01-01)
 Owner rules: own code following vancevoj's methods (credit: Performance screen + patch notes + notices), one update per phase, Sodium/Iris stay until phase 4, no Distant Land / frame generation / upscaling / capes / tab star / bench upload, pure speed only. Real Antimatter jar present -> every Lads Speed feature stands down. 26.4 / 26.4.1 first. Source clone: C:\LadsTmp\am2\s264.
@@ -100,9 +100,7 @@ S6. [x] Boot group -> done; mixin fast/fixed, need time, atlas cache not in his 
 S7. [x] Pacing group -> done; metronome/anti-lag/fence left to Lads FrameCap/FramePacer, present lock + poll wide not in his public source
 S8. [x] Build green (26.4 jar + tests), in-game sweep with features on, beside Sodium/Iris, and with the real Antimatter jar (ours off) -> green; sweeps 1904+ passed 0 failed on, off, bare, beside Sodium, with real Antimatter (ours off)
 S9. [x] Measure: boot / join / memory / fps before vs after vs real Antimatter -> heap after GC 448 MB on, 521 off, 434 real Antimatter; boot and join inside noise; fps capped at 60
-S10. [~] Release: version, note with credit + media, CI, publish, bot post, dev launcher to Legion + arash-pc
+S10. [x] Release: version, note with credit + media, CI, publish, bot post, dev launcher to Legion + arash-pc -> 1.18.0 published 2027-01-02 01:23 UTC, bot posted, dev launcher jars on both PCs
 ## Phase 2 (simulation, tick, light, worldgen, chunks)  [ ] next update
 ## Phase 3 (entity, GUI, text, particle, GPU)  [ ] next update
 ## Phase 4 (terrain renderer, then Sodium/Iris become fallback)  [ ] next update
-
-W5. [x] Merge, release + note with media, dev launcher to arash-legion + arash-pc, cleanup, memory
