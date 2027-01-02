@@ -1,0 +1,28 @@
+{
+  "required": false,
+  "package": "com.thelads.core.v26_2.speed.mema.mixin",
+  "plugin": "com.thelads.core.v26_2.speed.SpeedMixinPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "ArrayVoxelShapeShareMixin",
+    "BitSetGridAccessor",
+    "BlockStateFacesMixin",
+    "IdentifierNamesMixin",
+    "LazyBakeMixin",
+    "LazyLookupMixin",
+    "LazySheetMixin",
+    "ModelDiscoveryOnceMixin",
+    "QuadShareMixin",
+    "ReloadNamesMixin",
+    "ReloadQuadsMixin",
+    "ReloadShapesMixin",
+    "ReloadStatesMixin",
+    "StateGridMixin",
+    "StateNeighbourMixin",
+    "StateSturdyFacesMixin",
+    "StateValuesMixin",
+    "VoxelShapeShareMixin"
+  ],
+  "mixins": [],
+  "injectors": { "defaultRequire": 0 }
+}

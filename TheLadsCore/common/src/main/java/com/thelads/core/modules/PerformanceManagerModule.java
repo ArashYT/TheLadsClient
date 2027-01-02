@@ -12,13 +12,14 @@ import com.thelads.core.perf.FlushBatching;
 import com.thelads.core.perf.FontWidthCache;
 import com.thelads.core.perf.MemoryGuard;
 import com.thelads.core.perf.Perf189Settings;
+import com.thelads.core.perf.speed.Speed;
 import java.util.Set;
 import java.util.function.Consumer;
 
 public class PerformanceManagerModule extends Module {
     public static final String NAME = "Performance";
     public static final String TEXT_WIDTH_CACHING = "Global Text Width Caching", PARALLAX_FIX = "Camera Parallax Fix (1.8.9)",
-        ASYNC_CHAT = "Async Chat", CHUNK_PRIORITY = "Smart Chunk Priority";
+        ASYNC_CHAT = "Async Chat", CHUNK_PRIORITY = "Smart Chunk Priority", SPEED = Speed.OPTION;
     /** Options only some game versions act on; "Reduce Background FPS" has no effect anywhere (DynamicFPS does that job). */
     private static final Set<String> VERSION_BOUND = Set.of("Reduce Background FPS", TEXT_WIDTH_CACHING, PARALLAX_FIX, ASYNC_CHAT, CHUNK_PRIORITY);
     private static volatile Set<String> supported = Set.of();
@@ -30,7 +31,9 @@ public class PerformanceManagerModule extends Module {
     }
 
     /** Options that do nothing on this game version are not shown. */
-    public boolean hidden(Option option) { return VERSION_BOUND.contains(option.getName()) && !supported.contains(option.getName()); }
+    public boolean hidden(Option option) {
+        return VERSION_BOUND.contains(option.getName()) && !supported.contains(option.getName()) || Speed.hidden(option, supported.contains(SPEED));
+    }
 
     /** A BoolOption whose value is mirrored into a static flag on every change and load. */
     private static final class Mirrored extends BoolOption {
@@ -155,5 +158,6 @@ public class PerformanceManagerModule extends Module {
                 ChunkPriority.enabled = get();
             }
         });
+        for (Option option : Speed.options()) addOption(option);
     }
 }

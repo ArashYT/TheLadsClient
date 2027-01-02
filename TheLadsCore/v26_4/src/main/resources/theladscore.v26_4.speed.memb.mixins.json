@@ -1,0 +1,21 @@
+{
+  "required": false,
+  "package": "com.thelads.core.v26_2.speed.memb.mixin",
+  "plugin": "com.thelads.core.v26_2.speed.SpeedMixinPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "DataFixersAccessor",
+    "DataFixersMixin",
+    "FixerNamesMixin",
+    "PalettedContainerMixin",
+    "CubeDefinitionMixin",
+    "CodepointMapAccessor",
+    "UnihexGlyphAccessor",
+    "UnihexProviderMixin",
+    "LevelChunkTicksMixin",
+    "StructureTemplateMixin",
+    "TitleScreenProbeMixin"
+  ],
+  "mixins": [],
+  "injectors": { "defaultRequire": 0 }
+}

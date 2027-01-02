@@ -1,0 +1,22 @@
+{
+  "required": false,
+  "package": "com.thelads.core.v26_2.speed.pacing.mixin",
+  "plugin": "com.thelads.core.v26_2.speed.SpeedMixinPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "BackgroundPriorityMixin",
+    "ExactClockMixin",
+    "ExactTimerMixin",
+    "GovernorMarksMixin",
+    "LateMouseMixin",
+    "MinecraftSdlAccessor",
+    "MouseFlowMixin",
+    "MouseReportTimeMixin",
+    "SdlMotionInvoker",
+    "SoundListenerMixin",
+    "TickSpreadMixin",
+    "WorkerLimitMixin"
+  ],
+  "mixins": [],
+  "injectors": { "defaultRequire": 0 }
+}

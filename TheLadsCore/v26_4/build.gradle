@@ -259,7 +259,33 @@ tasks.register('runEmfModelHandlerTest', JavaExec) {
     mainClass = 'com.thelads.core.v26_2.embedded.emf.models.EMFModelHandlerTest'
 }
 
+// Lads Speed: JUnit for the pure-logic tests of the speed groups.
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.register('runSpeedBootChecks', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.thelads.core.v26_2.speed.boot.SpeedBootChecks'
+}
+
+tasks.register('runSpeedJoinChecks', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.thelads.core.v26_2.speed.join.SpeedJoinChecks'
+}
+
+tasks.register('runSpeedMembChecks', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.thelads.core.v26_2.speed.memb.SpeedMembChecks'
+}
+
 tasks.named('test') {
     failOnNoDiscoveredTests = false
+    useJUnitPlatform()
+    dependsOn tasks.named('runSpeedBootChecks'), tasks.named('runSpeedJoinChecks'), tasks.named('runSpeedMembChecks')
     dependsOn tasks.named('runShowcaseTest'), tasks.named('runSocialChecks'), tasks.named('runCodecChecks'), tasks.named('runJadeStandDownTest'), tasks.named('runQuickPackConfigTest'), tasks.named('runRequestLimiterTest'), tasks.named('runEmfModelHandlerTest')
 }
